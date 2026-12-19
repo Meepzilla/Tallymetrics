@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "5.14.0",
+    date: "2026-12-19",
+    title: "Filter Students by Group",
+    summary: "The Students page can now show just the students in one of your groups.",
+    changes: [
+      { category: "added", summary: "Group Filter on the Students Page", detail: "Once you've made a group (Groups, at the top of the Students page), choose it in the new group menu next to the sort menu to see only its students, in cards or the list. Choose All students to see everyone again. Search, sort and Show Archived still work within the group." },
+    ],
+  },
+  {
     version: "5.13.0",
     date: "2026-12-19",
     title: "Student List View",

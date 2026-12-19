@@ -6,7 +6,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { UserSearch, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AppLoadingSkeleton from '@/components/layout/AppLoadingSkeleton';
-import StudentFilters, { type StudentSortOrder } from '@/components/student-selection/StudentFilters';
+import StudentFilters, { ALL_GROUPS, type StudentSortOrder } from '@/components/student-selection/StudentFilters';
+import { useStudentGroups } from '@/hooks/use-student-groups';
 import StudentSelectionGrid from '@/components/student-selection/StudentSelectionGrid';
 import StudentSelectionList from '@/components/student-selection/StudentSelectionList';
 import { getStudentsView, setStudentsView, type StudentsView } from '@/lib/ui-preferences';
@@ -15,7 +16,12 @@ import { LazyBoundary, retryableLazy } from '@/components/ui/lazy-boundary';
 const ManageGroupsDialog = retryableLazy(() => import('@/components/student-groups/ManageGroupsDialog'));
 
 export default function StudentProfileLandingPage() {
-  const { students, loading, openAddStudentModal } = useStudentData();
+  const { students, loading, openAddStudentModal, currentUser } = useStudentData();
+  const { groups } = useStudentGroups(currentUser?.uid);
+  const [groupIdChoice, setGroupId] = useState<string>(ALL_GROUPS);
+  // A group deleted (or renamed away) since it was chosen falls back to every student.
+  const selectedGroup = groups.find(g => g.id === groupIdChoice);
+  const groupId = selectedGroup ? selectedGroup.id : ALL_GROUPS;
   const [showArchived, setShowArchived] = useState(false);
   const [isGroupsOpen, setIsGroupsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -33,6 +39,12 @@ export default function StudentProfileLandingPage() {
       studentsToFilter = studentsToFilter.filter(student => !student.isArchived);
     }
     
+    // Filter by group
+    if (selectedGroup) {
+      const inGroup = new Set(selectedGroup.studentIds);
+      studentsToFilter = studentsToFilter.filter(student => inGroup.has(student.id));
+    }
+
     // Filter by search term
     if (searchTerm.trim()) {
         studentsToFilter = studentsToFilter.filter(student => 
@@ -63,7 +75,7 @@ export default function StudentProfileLandingPage() {
 
     return studentsToFilter;
 
-  }, [students, showArchived, searchTerm, sortOrder]);
+  }, [students, showArchived, searchTerm, sortOrder, selectedGroup]);
 
   if (loading) {
     return <AppLoadingSkeleton />;
@@ -104,6 +116,9 @@ export default function StudentProfileLandingPage() {
                 onAddStudent={openAddStudentModal}
                 view={view}
                 setView={setView}
+                groups={groups}
+                groupId={groupId}
+                setGroupId={setGroupId}
             />
         </CardContent>
       </Card>
