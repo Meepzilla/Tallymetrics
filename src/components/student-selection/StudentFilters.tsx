@@ -7,8 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Search, ArrowUpDown, Archive, PlusCircle, LayoutGrid, List } from 'lucide-react';
+import { Search, ArrowUpDown, Archive, PlusCircle, LayoutGrid, List, UsersRound } from 'lucide-react';
 import type { StudentsView } from '@/lib/ui-preferences';
+import type { StudentGroup } from '@/lib/student-groups';
+
+/** The group filter's value for no group: every student. */
+export const ALL_GROUPS = 'all';
 
 export type StudentSortOrder = 'name-asc' | 'name-desc' | 'date-desc' | 'date-asc' | 'updated-desc' | 'updated-asc';
 
@@ -22,6 +26,9 @@ interface StudentFiltersProps {
   onAddStudent: () => void;
   view: StudentsView;
   setView: (value: StudentsView) => void;
+  groups: StudentGroup[];
+  groupId: string;
+  setGroupId: (value: string) => void;
 }
 
 const StudentFilters: React.FC<StudentFiltersProps> = ({
@@ -34,6 +41,9 @@ const StudentFilters: React.FC<StudentFiltersProps> = ({
   onAddStudent,
   view,
   setView,
+  groups,
+  groupId,
+  setGroupId,
 }) => {
 
   return (
@@ -63,6 +73,20 @@ const StudentFilters: React.FC<StudentFiltersProps> = ({
           <SelectItem value="updated-asc">Last Updated: Oldest</SelectItem>
         </SelectContent>
       </Select>
+      {groups.length > 0 && (
+        <Select value={groupId} onValueChange={setGroupId}>
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by group">
+            <UsersRound className="mr-2 h-4 w-4 text-muted-foreground" aria-hidden />
+            <SelectValue placeholder="All students" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_GROUPS}>All students</SelectItem>
+            {groups.map(g => (
+              <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
       <div role="group" aria-label="Student layout" className="flex items-center rounded-md border p-1 gap-1">
         <Button type="button" size="sm" variant={view === 'cards' ? 'secondary' : 'ghost'} aria-pressed={view === 'cards'} onClick={() => setView('cards')} className="h-8">
           <LayoutGrid className="mr-1.5 h-4 w-4" aria-hidden /> Cards
