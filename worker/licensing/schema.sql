@@ -7,18 +7,17 @@ CREATE TABLE IF NOT EXISTS licenses (
   id TEXT PRIMARY KEY,
   -- SHA-256 of the key in standard form (TM-XXXX-XXXX-XXXX-XXXX). The key itself is never stored.
   key_hash TEXT NOT NULL UNIQUE,
-  plan TEXT NOT NULL CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer')),
+  plan TEXT NOT NULL CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'school', 'site', 'developer')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled', 'revoked')),
   -- When the license stops (ms since 1970): the end of the paid period for a subscription, an end date for a
   -- developer code or site license. NULL means it doesn't (lifetime, or a code with no end date).
   expires_at INTEGER,
-  max_devices INTEGER NOT NULL DEFAULT 3,
+  max_devices INTEGER NOT NULL DEFAULT 5,
   -- Who a developer code or site license was issued to, for the issuer's own records.
   note TEXT,
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT UNIQUE,
   stripe_checkout_session_id TEXT UNIQUE,
-  stripe_payment_intent_id TEXT UNIQUE,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );

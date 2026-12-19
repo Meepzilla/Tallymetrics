@@ -32,6 +32,7 @@ describe('license client with licensing off (the shipped app)', () => {
     expect(s.requests).toEqual([]);
     expect(storage.getItem(client.LICENSE_DEVICE_KEY)).toBeNull();
     expect(await client.currentEntitlement(options)).toMatchObject({ level: 'unrestricted', canEdit: true });
+    expect(storage.getItem(client.TRIAL_START_KEY)).toBeNull();
   });
 });
 
@@ -105,6 +106,7 @@ describe('license client', () => {
     const end = s.clock.now + 24 * 60 * 60 * 1000;
     const { json } = await s.issue({ plan: 'developer', expiresAt: end });
     const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    storage.setItem(client.TRIAL_START_KEY, '2020-01-01'); // a trial long over
     expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
     await client.activateLicense(json.key as string, options);
     expect(await client.currentEntitlement(options)).toMatchObject({ level: 'licensed', canEdit: true });

@@ -7,7 +7,9 @@
 //
 // This file has no imports: the Worker bundles it too, outside the Next.js app and its "@/" paths.
 
-export const LICENSE_PLANS = ['monthly', 'yearly', 'lifetime', 'site', 'developer'] as const;
+// monthly and yearly: a solo clinician's subscription. school and site (district): a site license, issued by hand after
+// an invoice is paid. lifetime and developer: never sold; issued by hand (the owner's own account, testers).
+export const LICENSE_PLANS = ['monthly', 'yearly', 'lifetime', 'school', 'site', 'developer'] as const;
 export type LicensePlan = (typeof LICENSE_PLANS)[number];
 
 export const TOKEN_VERSION = 1;

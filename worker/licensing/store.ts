@@ -16,12 +16,11 @@ export interface LicenseRecord {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_checkout_session_id: string | null;
-  stripe_payment_intent_id: string | null;
   created_at: number;
   updated_at: number;
 }
 
-export type StripeLookup = 'stripe_subscription_id' | 'stripe_checkout_session_id' | 'stripe_payment_intent_id';
+export type StripeLookup = 'stripe_subscription_id' | 'stripe_checkout_session_id';
 
 export type LicenseUpdate = Partial<Pick<LicenseRecord, 'status' | 'expires_at' | 'max_devices' | 'note'>>;
 
@@ -52,7 +51,7 @@ export interface D1Database {
   prepare(sql: string): D1PreparedStatement;
 }
 
-const LOOKUP_COLUMNS: readonly StripeLookup[] = ['stripe_subscription_id', 'stripe_checkout_session_id', 'stripe_payment_intent_id'];
+const LOOKUP_COLUMNS: readonly StripeLookup[] = ['stripe_subscription_id', 'stripe_checkout_session_id'];
 const UPDATE_COLUMNS = ['status', 'expires_at', 'max_devices', 'note'] as const;
 
 export class D1LicenseStore implements LicenseStore {
@@ -71,11 +70,11 @@ export class D1LicenseStore implements LicenseStore {
   async insert(r: LicenseRecord) {
     await this.db.prepare(
       `INSERT INTO licenses (id, key_hash, plan, status, expires_at, max_devices, note, stripe_customer_id,
-        stripe_subscription_id, stripe_checkout_session_id, stripe_payment_intent_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
       r.id, r.key_hash, r.plan, r.status, r.expires_at, r.max_devices, r.note, r.stripe_customer_id,
-      r.stripe_subscription_id, r.stripe_checkout_session_id, r.stripe_payment_intent_id, r.created_at, r.updated_at,
+      r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at,
     ).run();
   }
 

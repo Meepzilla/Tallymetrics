@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import AppHeader, { TopStrip } from '@/components/layout/app-header';
 import StorageFailureBanner from '@/components/StorageFailureBanner';
+import LicenseBanner from '@/components/LicenseBanner';
 import { MENU_POSITION_EVENT, SIDEBAR_ENABLED_KEY, getMenuPosition, readSidebarEnabled } from '@/lib/ui-preferences';
 import TopEdgeBar from '@/components/layout/TopEdgeBar';
 import AppFooter from '@/components/layout/app-footer';
@@ -172,6 +173,8 @@ export default function AppLayout({
           <main ref={mainRef} id="main-content" tabIndex={-1} className="flex flex-1 min-w-0 min-h-0 flex-col overflow-y-auto focus:outline-none">
             {/* Storage failures stay visible on every page until fixed or dismissed. */}
             <StorageFailureBanner />
+            {/* Trial, grace and read-only notices; nothing at all while licensing is off. */}
+            <LicenseBanner />
             {/* On Reports the page is at least as tall as the screen, so the footer (copyright, privacy notice,
                 hotkeys) sits just below it and is reached by scrolling down, even when the open tab is short.
                 flex: 1 0 auto keeps the content's own height as the base: with flex-1 (a zero base) plus a minimum
