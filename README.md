@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Tallymetrics: data collection and progress reports for IEP goals" width="100%"></p>
+<p align="center"><img src="docs/banner.png" alt="Tallymetrics: your central hub for student goal management and progress tracking" width="100%"></p>
 
 # Tallymetrics
 

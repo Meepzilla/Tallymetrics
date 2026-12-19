@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useStudentData } from '@/hooks/use-student-data';
 import Link from 'next/link';
 import { UserPlus, ListPlus, ClipboardList, BarChart2, Users, Target, Activity, CheckSquare } from 'lucide-react';
-import { APP_NAME } from '@/lib/appConstants';
+import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { formatDate, parseDateOnly } from '@/lib/helpers';
 import { Skeleton } from '@/components/ui/skeleton';
 import AppLoadingSkeleton from '@/components/layout/AppLoadingSkeleton';
@@ -97,9 +97,12 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="pb-6 border-b">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Welcome to {APP_NAME}</h1>
-        <p className="text-muted-foreground">Your central hub for student goal management and progress tracking.</p>
+      <div className="pb-6 border-b flex items-center gap-4">
+        <LogoMark className="h-14 w-14 sm:h-16 sm:w-16 text-foreground" />
+        <div className="min-w-0">
+          <h1 className="text-3xl sm:text-4xl leading-tight text-foreground"><Wordmark /></h1>
+          <p className="text-muted-foreground">Your central hub for student goal management and progress tracking.</p>
+        </div>
       </div>
 
       <BackupReminder />

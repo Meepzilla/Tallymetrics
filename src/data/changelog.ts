@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "5.14.1",
+    date: "2026-12-19",
+    title: "Dashboard Banner",
+    summary: "The Dashboard now opens with the Tallymetrics logo and name.",
+    changes: [
+      { category: "improved", summary: "Dashboard Header Updated", detail: "The top of the Dashboard shows the Tallymetrics logo and name with \"Your central hub for student goal management and progress tracking\" under it, in place of \"Welcome to Tallymetrics\"." },
+    ],
+  },
+  {
     version: "5.14.0",
     date: "2026-12-19",
     title: "Filter Students by Group",
