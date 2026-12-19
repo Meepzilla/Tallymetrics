@@ -22,8 +22,7 @@ const html = `<body style="margin:0;width:1600px;height:400px;background:${NAVY}
 ${mark}
 <div>
   <div style="font-size:150px;line-height:1;letter-spacing:-0.025em;font-weight:700;color:#fff">Tally<span style="color:${GOLD}">metrics</span></div>
-  <div style="margin-top:20px;white-space:nowrap;font-size:36px;font-weight:500;color:${MUTED};letter-spacing:0">Data collection and progress reports for IEP goals</div>
-  <div style="margin-top:12px;white-space:nowrap;font-size:30px;font-weight:500;color:${GOLD};letter-spacing:.01em">No account. No server. Student data stays on the device.</div>
+  <div style="margin-top:22px;white-space:nowrap;font-size:32px;font-weight:500;color:${MUTED};letter-spacing:0">Your central hub for student goal management and progress tracking.</div>
 </div></body>`;
 
 const browser = await chromium.launch();
