@@ -1,0 +1,220 @@
+// The license server: routes under /api/license/ on the app's own Worker. Same address as the app, so the app's
+// Content Security Policy (connect-src 'self') needs no change.
+//
+// It answers only when licensing is turned on for the Worker (LICENSING_ENABLED = "true", with the database and
+// signing key set up: see docs/licensing.md). Otherwise every route answers 404 and nothing is read or stored.
+//
+//   POST /api/license/activate       { key, deviceId, appVersion }   → { token }
+//   POST /api/license/deactivate     { key, deviceId }               → { ok }
+//   POST /api/license/checkout-key   { sessionId }                   → { key }   (after a Stripe checkout)
+//   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
+//   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
+//   POST /api/license/admin/revoke   { key },                                  Authorization: Bearer ADMIN_TOKEN → { ok }
+//
+// Requests carry only a license key, the app's random device ID and its version. Nothing about students.
+
+import { normalizeLicenseKey } from '../../src/lib/licensing/key-format';
+import { LICENSE_PLANS, TOKEN_VERSION, importPrivateKey, signLicenseToken, type LicensePlan } from '../../src/lib/licensing/token';
+import { checkoutLicenseKey, randomId, randomLicenseKey, sha256Hex, timingSafeEqual } from './crypto';
+import { D1LicenseStore, type D1Database, type LicenseRecord, type LicenseStore } from './store';
+import { DEFAULT_MAX_DEVICES, handleStripeEvent, verifyStripeSignature, type StripeEvent } from './stripe';
+
+export interface LicenseEnv {
+  /** "true" turns the license server on. */
+  LICENSING_ENABLED?: string;
+  /** The D1 database (binding in wrangler.jsonc). */
+  LICENSE_DB?: D1Database;
+  /** Secret: the ECDSA P-256 private key as JWK text, from scripts/license-keygen.mjs. */
+  LICENSE_SIGNING_KEY?: string;
+  /** Secret: works out each Stripe buyer's key from their checkout (any long random string; never change it). */
+  LICENSE_KEY_SECRET?: string;
+  /** Secret: the Stripe webhook endpoint's signing secret (whsec_…). */
+  STRIPE_WEBHOOK_SECRET?: string;
+  /** Secret: the bearer token for the admin routes that issue and revoke keys. */
+  ADMIN_TOKEN?: string;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** A token for a license that isn't a subscription must be refreshed online within this long. */
+export const OFFLINE_TOKEN_LIFETIME_MS = 180 * DAY_MS;
+const MAX_BODY_BYTES = 64 * 1024;
+const SUBSCRIPTION_PLANS: readonly LicensePlan[] = ['monthly', 'yearly'];
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    },
+  });
+}
+const fail = (error: string, status: number) => json({ error }, status);
+
+async function readBody(request: Request): Promise<string | null> {
+  const text = await request.text();
+  return new TextEncoder().encode(text).length > MAX_BODY_BYTES ? null : text;
+}
+
+function parseJson(text: string): Record<string, unknown> | null {
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const isDeviceId = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(value);
+
+/** When a token for this license, issued now, stops being valid. */
+export function tokenExpiry(license: LicenseRecord, now: number): number {
+  if (SUBSCRIPTION_PLANS.includes(license.plan)) return license.expires_at ?? now;
+  return Math.min(license.expires_at ?? Infinity, now + OFFLINE_TOKEN_LIFETIME_MS);
+}
+
+export interface LicenseServer {
+  store: LicenseStore;
+  env: LicenseEnv;
+  now: () => number;
+}
+
+async function activate(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const key = typeof body.key === 'string' ? normalizeLicenseKey(body.key) : null;
+  if (!key) return fail('bad_format', 400);
+  if (!isDeviceId(body.deviceId)) return fail('bad_request', 400);
+  const appVersion = typeof body.appVersion === 'string' ? body.appVersion.slice(0, 32) : '';
+  const license = await server.store.findByKeyHash(await sha256Hex(key));
+  if (!license) return fail('unknown_key', 404);
+  if (license.status === 'revoked') return fail('revoked', 403);
+
+  const devices = await server.store.activations(license.id);
+  if (!devices.includes(body.deviceId) && devices.length >= license.max_devices) return fail('device_limit', 409);
+
+  const now = server.now();
+  await server.store.touchActivation(license.id, body.deviceId, appVersion, now);
+  const privateKey = await importPrivateKey(JSON.parse(server.env.LICENSE_SIGNING_KEY!));
+  const token = await signLicenseToken(
+    { v: TOKEN_VERSION, lid: license.id, plan: license.plan, dev: body.deviceId, iat: now, exp: tokenExpiry(license, now) },
+    privateKey,
+  );
+  return json({ token });
+}
+
+async function deactivate(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const key = typeof body.key === 'string' ? normalizeLicenseKey(body.key) : null;
+  if (!key || !isDeviceId(body.deviceId)) return fail('bad_request', 400);
+  const license = await server.store.findByKeyHash(await sha256Hex(key));
+  if (license) await server.store.removeActivation(license.id, body.deviceId);
+  // The same answer whether or not the key exists, so this route can't be used to test keys.
+  return json({ ok: true });
+}
+
+async function checkoutKey(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const secret = server.env.LICENSE_KEY_SECRET;
+  if (!secret) return fail('not_enabled', 404);
+  const sessionId = typeof body.sessionId === 'string' && /^cs_[A-Za-z0-9_]{1,200}$/.test(body.sessionId) ? body.sessionId : null;
+  if (!sessionId) return fail('bad_request', 400);
+  const license = await server.store.findByStripe('stripe_checkout_session_id', sessionId);
+  // Not there yet: Stripe's webhook can arrive a few seconds after the buyer returns, so the page asks again.
+  if (!license) return fail('pending', 404);
+  return json({ key: await checkoutLicenseKey(secret, sessionId) });
+}
+
+async function stripeWebhook(request: Request, rawBody: string, server: LicenseServer): Promise<Response> {
+  const secret = server.env.STRIPE_WEBHOOK_SECRET;
+  const keySecret = server.env.LICENSE_KEY_SECRET;
+  if (!secret || !keySecret) return fail('not_enabled', 404);
+  const now = server.now();
+  if (!(await verifyStripeSignature(rawBody, request.headers.get('Stripe-Signature'), secret, now))) return fail('bad_signature', 400);
+  const event = parseJson(rawBody) as StripeEvent | null;
+  if (!event || typeof event.id !== 'string' || typeof event.type !== 'string') return fail('bad_request', 400);
+  const outcome = await handleStripeEvent(event, { store: server.store, keySecret, now });
+  return json({ received: true, ...outcome });
+}
+
+async function isAdmin(request: Request, env: LicenseEnv): Promise<boolean> {
+  const expected = env.ADMIN_TOKEN;
+  const header = request.headers.get('Authorization') ?? '';
+  // An admin token shorter than 32 characters is treated as not set, so a weak one can't be used by mistake.
+  if (!expected || expected.length < 32 || !header.startsWith('Bearer ')) return false;
+  return timingSafeEqual(header.slice(7), expected);
+}
+
+function parseExpiry(value: unknown): number | null | undefined {
+  if (value === undefined || value === null) return null;
+  const ms = typeof value === 'number' ? value : typeof value === 'string' ? Date.parse(value) : NaN;
+  return Number.isFinite(ms) ? ms : undefined;
+}
+
+async function adminIssue(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const plan = body.plan as LicensePlan;
+  if (!LICENSE_PLANS.includes(plan)) return fail('bad_plan', 400);
+  const expiresAt = parseExpiry(body.expiresAt);
+  if (expiresAt === undefined) return fail('bad_expiry', 400);
+  if (SUBSCRIPTION_PLANS.includes(plan) && expiresAt === null) return fail('subscription_needs_expiry', 400);
+  const maxDevices = body.maxDevices === undefined ? DEFAULT_MAX_DEVICES : Number(body.maxDevices);
+  if (!Number.isInteger(maxDevices) || maxDevices < 1 || maxDevices > 10000) return fail('bad_max_devices', 400);
+  const note = typeof body.note === 'string' ? body.note.slice(0, 200) : null;
+
+  const key = randomLicenseKey();
+  const now = server.now();
+  const id = randomId();
+  await server.store.insert({
+    id, key_hash: await sha256Hex(key), plan, status: 'active', expires_at: expiresAt, max_devices: maxDevices, note,
+    stripe_customer_id: null, stripe_subscription_id: null, stripe_checkout_session_id: null, stripe_payment_intent_id: null,
+    created_at: now, updated_at: now,
+  });
+  // The only time the key is shown: only its hash is kept.
+  return json({ id, key, plan, expiresAt, maxDevices });
+}
+
+async function adminRevoke(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const key = typeof body.key === 'string' ? normalizeLicenseKey(body.key) : null;
+  if (!key) return fail('bad_format', 400);
+  const license = await server.store.findByKeyHash(await sha256Hex(key));
+  if (!license) return fail('unknown_key', 404);
+  await server.store.update(license.id, { status: 'revoked' }, server.now());
+  return json({ ok: true, id: license.id });
+}
+
+/** Whether the Worker has everything the license server needs. */
+export function licenseServerEnabled(env: LicenseEnv): boolean {
+  return env.LICENSING_ENABLED === 'true' && !!env.LICENSE_DB && !!env.LICENSE_SIGNING_KEY;
+}
+
+/** Handles a request under /api/license/, given a store (tests pass an in-memory one). */
+export async function handleLicenseRoute(request: Request, server: LicenseServer): Promise<Response> {
+  const path = new URL(request.url).pathname.replace(/^\/api\/license\//, '');
+  if (request.method !== 'POST') return fail('method_not_allowed', 405);
+  const rawBody = await readBody(request);
+  if (rawBody === null) return fail('too_large', 413);
+  if (path === 'stripe-webhook') return stripeWebhook(request, rawBody, server);
+
+  const body = parseJson(rawBody);
+  if (!body) return fail('bad_request', 400);
+  switch (path) {
+    case 'activate': return activate(body, server);
+    case 'deactivate': return deactivate(body, server);
+    case 'checkout-key': return checkoutKey(body, server);
+    case 'admin/issue':
+    case 'admin/revoke':
+      if (!(await isAdmin(request, server.env))) return fail('not_found', 404);
+      return path === 'admin/issue' ? adminIssue(body, server) : adminRevoke(body, server);
+    default:
+      return fail('not_found', 404);
+  }
+}
+
+/** The Worker's entry point for /api/license/: 404 for everything while licensing is off. */
+export async function handleLicenseRequest(request: Request, env: LicenseEnv): Promise<Response> {
+  if (!licenseServerEnabled(env)) return fail('not_found', 404);
+  try {
+    return await handleLicenseRoute(request, { store: new D1LicenseStore(env.LICENSE_DB!), env, now: Date.now });
+  } catch (error) {
+    console.error('License server error', error);
+    return fail('server_error', 500);
+  }
+}

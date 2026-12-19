@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
 
-// Unit tests for the app's logic (src/**/*.test.ts). Run with `npm test`.
+// Unit tests for the app's logic (src/**/*.test.ts) and the license server (worker/**/*.test.ts). Run with `npm test`.
 //
 // Tests run in US Pacific time on every machine, CI included. Date-only values (YYYY-MM-DD) read as UTC midnight land
 // on the previous day west of UTC; in UTC that bug is invisible, so date tests would pass whether or not it is there.
@@ -12,7 +12,7 @@ export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   test: {
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'worker/**/*.test.ts'],
     environment: 'node',
   },
 });

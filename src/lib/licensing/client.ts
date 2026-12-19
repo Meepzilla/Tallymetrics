@@ -1,0 +1,162 @@
+// The app's side of licensing: the license kept on this device, and the requests that activate, refresh and remove
+// it. Only the License card calls these, and it is shown only when licensing is turned on (config.ts).
+//
+// While licensing is off (config.ts) every function here does nothing: no request is made and nothing is read or
+// stored. Tests turn it on for a call by passing `enabled: true`.
+//
+// A request carries only the license key, this device's random ID and the app version. No student data, and nothing
+// typed about students, is ever sent; license-client.test.ts checks the request bodies.
+
+import { readLocal, removeLocal, writeLocal } from '../safe-storage';
+import { storageKey } from '../storage-names';
+import { generateUUID } from '../helpers';
+import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
+import { UNRESTRICTED, entitlementFor, type Entitlement } from './entitlement';
+import { normalizeLicenseKey } from './key-format';
+import { licenseStatus, shouldRefresh, type LicenseStatus } from './status';
+import { decodeLicenseToken, importPublicKey, verifyLicenseToken, type LicenseTokenPayload } from './token';
+
+// Plain localStorage, outside passcode encryption: a license key is not student data, and the app must be able to
+// read it before the passcode is entered. None of these are in backups, so a restored backup never carries a
+// license (or another device's ID) to a new device.
+export const LICENSE_KEY_KEY = storageKey('license_key');
+export const LICENSE_TOKEN_KEY = storageKey('license_token');
+export const LICENSE_DEVICE_KEY = storageKey('license_device');
+
+/** Why a license request failed, worded for the License card. */
+export type LicenseError =
+  | 'bad_format'
+  | 'unknown_key'
+  | 'revoked'
+  | 'device_limit'
+  | 'offline'
+  | 'server_error'
+  | 'bad_token'
+  | 'disabled';
+
+export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
+  bad_format: 'That doesn\'t look like a license key. Keys start with TM- and have four groups of four letters and numbers.',
+  unknown_key: 'That license key wasn\'t found. Check it against your receipt.',
+  revoked: 'That license key is no longer active. Contact support if you think this is a mistake.',
+  device_limit: 'That license key is already in use on as many devices as it allows. Remove it from a device you no longer use, then try again.',
+  offline: 'The license server couldn\'t be reached. Check the connection and try again.',
+  server_error: 'The license server had a problem. Try again in a few minutes.',
+  bad_token: 'The license server sent a reply this app couldn\'t check. Try again, or contact support.',
+  disabled: 'Licensing isn\'t turned on in this version of the app.',
+};
+
+export type LicenseResult = { ok: true; status: LicenseStatus } | { ok: false; error: LicenseError };
+
+type Fetch = typeof fetch;
+
+export interface LicenseClientOptions {
+  fetchImpl?: Fetch;
+  now?: () => number;
+  /** The public key to check tokens with (tests pass their own); defaults to the one built into the app. */
+  publicKey?: JsonWebKey | null;
+  /** Whether licensing is on; defaults to the app's switch (off). Tests pass true. */
+  enabled?: boolean;
+}
+
+const isEnabled = (options: LicenseClientOptions) => options.enabled ?? licensingEnabled();
+
+/** This device's random ID, made the first time it is asked for. */
+export function getDeviceId(): string {
+  const existing = readLocal(LICENSE_DEVICE_KEY);
+  if (existing) return existing;
+  const id = generateUUID();
+  writeLocal(LICENSE_DEVICE_KEY, id);
+  return id;
+}
+
+export function storedLicenseKey(): string | null {
+  return readLocal(LICENSE_KEY_KEY);
+}
+
+async function verify(token: string, jwk: JsonWebKey | null): Promise<LicenseTokenPayload | null> {
+  if (!jwk) return null;
+  try {
+    return await verifyLicenseToken(token, await importPublicKey(jwk));
+  } catch {
+    return null;
+  }
+}
+
+/** The license on this device as it stands now, checked offline against the public key. */
+export async function currentLicenseStatus(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
+  if (!isEnabled(options)) return { state: 'none' };
+  const now = (options.now ?? Date.now)();
+  const token = readLocal(LICENSE_TOKEN_KEY);
+  if (!token) return licenseStatus(null, { deviceId: '', now, verified: true });
+  const payload = await verify(token, options.publicKey === undefined ? LICENSE_PUBLIC_KEY : options.publicKey);
+  return licenseStatus(payload, { deviceId: getDeviceId(), now, verified: payload !== null });
+}
+
+async function post(path: string, body: unknown, fetchImpl: Fetch): Promise<{ status: number; json: Record<string, unknown> } | null> {
+  try {
+    const response = await fetchImpl(`${LICENSE_API_BASE}/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+    const json = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    return { status: response.status, json };
+  } catch {
+    return null;
+  }
+}
+
+const SERVER_ERRORS: readonly LicenseError[] = ['bad_format', 'unknown_key', 'revoked', 'device_limit'];
+
+/** Activates a key on this device (or refreshes it, if it is already active here) and keeps the token. */
+export async function activateLicense(typedKey: string, options: LicenseClientOptions = {}): Promise<LicenseResult> {
+  if (!isEnabled(options)) return { ok: false, error: 'disabled' };
+  const key = normalizeLicenseKey(typedKey);
+  if (!key) return { ok: false, error: 'bad_format' };
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const deviceId = getDeviceId();
+  const reply = await post('activate', { key, deviceId, appVersion: process.env.NEXT_PUBLIC_APP_VERSION ?? '' }, fetchImpl);
+  if (!reply) return { ok: false, error: 'offline' };
+  if (reply.status !== 200) {
+    const error = reply.json.error as LicenseError;
+    return { ok: false, error: SERVER_ERRORS.includes(error) ? error : 'server_error' };
+  }
+  const token = typeof reply.json.token === 'string' ? reply.json.token : '';
+  const jwk = options.publicKey === undefined ? LICENSE_PUBLIC_KEY : options.publicKey;
+  const payload = await verify(token, jwk);
+  if (!payload || payload.dev !== deviceId) return { ok: false, error: 'bad_token' };
+  writeLocal(LICENSE_KEY_KEY, key);
+  writeLocal(LICENSE_TOKEN_KEY, token);
+  return { ok: true, status: await currentLicenseStatus(options) };
+}
+
+/**
+ * Gets a fresh token for the stored key when the current one is due for it (see shouldRefresh), so a renewal,
+ * cancellation or refund reaches the device. Offline or on a server error the token on the device is kept as it is.
+ * A key the server no longer recognizes or has revoked is kept too, so its token simply runs out.
+ */
+export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
+  if (!isEnabled(options)) return { state: 'none' };
+  const key = storedLicenseKey();
+  const token = readLocal(LICENSE_TOKEN_KEY);
+  const now = (options.now ?? Date.now)();
+  if (key && token && shouldRefresh(decodeLicenseToken(token), now)) await activateLicense(key, options);
+  return currentLicenseStatus(options);
+}
+
+/** Removes the license from this device, and tells the server so the device no longer counts against the key. */
+export async function removeLicense(options: LicenseClientOptions = {}): Promise<void> {
+  if (!isEnabled(options)) return;
+  const key = storedLicenseKey();
+  if (key) await post('deactivate', { key, deviceId: getDeviceId() }, options.fetchImpl ?? fetch);
+  removeLocal(LICENSE_KEY_KEY);
+  removeLocal(LICENSE_TOKEN_KEY);
+}
+
+/** What this user may do now. Full access, without reading anything, while licensing is off. */
+export async function currentEntitlement(options: LicenseClientOptions = {}): Promise<Entitlement> {
+  if (!isEnabled(options)) return UNRESTRICTED;
+  return entitlementFor(await currentLicenseStatus(options), true);
+}
