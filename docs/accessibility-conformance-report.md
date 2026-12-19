@@ -2,7 +2,7 @@
 
 **Last updated: December 12, 2026 · Tallymetrics 5.3.1.** This update re-checked the focus and button name fixes in 5.3.1, after the 5.3.0 re-check of the changes made since version 4.6.1; the Evaluation methods list says what was re-checked and how. The earlier evaluation notes are kept as they were.
 
-Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on three criteria involving the Reports charts (1.1.1, 1.4.1 and 1.4.13). This report uses the ITI VPAT 2.5 format (WCAG edition).
+Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on two criteria involving the Reports charts (1.4.1 and 1.4.13). This report uses the ITI VPAT 2.5 format (WCAG edition).
 
 ## Report information
 
@@ -72,7 +72,7 @@ The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA
 
 | Criterion | Conformance | Remarks |
 | --- | --- | --- |
-| 1.1.1 Non-text Content | Partially Supports | Icon buttons, progress bars and form controls have text names, and decorative icons are hidden. The Reports charts are images of data without a full text alternative. The same data is available as text on the Sessions page, in the written progress narrative, and in the CSV export. |
+| 1.1.1 Non-text Content | Supports | Icon buttons, progress bars and form controls have text names, and decorative icons are hidden. Each Reports chart has a name that says what it shows, and a "Show data as table" button under it swaps the chart for a table of the same figures. The data is also available as text on the Sessions page, in the written progress narrative, and in the CSV export. |
 | 1.2.1 Audio-only and Video-only (Prerecorded) | Not Applicable | No audio or video content. |
 | 1.2.2 Captions (Prerecorded) | Not Applicable | No video. |
 | 1.2.3 Audio Description or Media Alternative (Prerecorded) | Not Applicable | No video. |
@@ -132,7 +132,7 @@ The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA
 
 | Limitation | Criteria | Workaround today | Planned fix |
 | --- | --- | --- | --- |
-| Reports charts have no text alternative | 1.1.1 | The same data is on the Sessions page, in the written narrative and in the CSV export. For Goal Attainment Scaling, the GAS summary table gives each goal's levels as text, and a key under each GAS chart says what each level means. The At a glance table at the top of Reports gives every goal's status, latest value, average, target and trend as text, and each attendance calendar day is a button whose name reads out what happened that day | Add a "Show data as table" toggle under each chart |
+| Reports charts have no text alternative | 1.1.1 | The same data is on the Sessions page, in the written narrative and in the CSV export. For Goal Attainment Scaling, the GAS summary table gives each goal's levels as text, and a key under each GAS chart says what each level means. The At a glance table at the top of Reports gives every goal's status, latest value, average, target and trend as text, and each attendance calendar day is a button whose name reads out what happened that day | Fixed in 5.15.0: every chart has a "Show data as table" toggle |
 | Chart series are told apart by color | 1.4.1 | A text legend names each series, and the narrative states the results. The attendance calendar marks each day ✓ (held) or ✕ (missed) as well as by color, with a key underneath | Done in 5.12.6 for the one line chart whose series looked alike (Syllable Fluency counts: the second series is dashed with square markers, and the legend shows the dash). Other line charts already used different dash patterns; bar series are still told apart by color and legend text |
 | Chart tooltips can't be dismissed with Escape | 1.4.13 | Moving the pointer away hides them, and the values are available as text | Escape handling added in 5.12.6; pending a re-test |
 | Pinch zoom on iPad not yet confirmed on district devices | 1.4.4 | Display Size setting; desktop browser zoom works | Confirm on a district iPad, and add larger Display Size options if needed |

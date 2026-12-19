@@ -77,7 +77,7 @@ export function VocabularyGrowthCharts({ goal, recorded, studentHistory }: { goa
             <ChartContainer config={SESSION_WORDS_CONFIG} className="h-full w-full">
               <BarChart data={sessionRows} margin={{ top: 10, right: 10, left: -20, bottom: 5 }} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+                <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
                 <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                 <ChartTooltip
                   content={
@@ -109,7 +109,7 @@ export function VocabularyGrowthCharts({ goal, recorded, studentHistory }: { goa
                 <BarChart data={categoryRows} layout="vertical" margin={{ top: 5, right: 16, left: 0, bottom: 5 }} accessibilityLayer>
                   <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                   <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
-                  <YAxis type="category" dataKey="name" width={92} tickLine={false} axisLine={false} interval={0} />
+                  <YAxis type="category" dataKey="name" name="Category" width={92} tickLine={false} axisLine={false} interval={0} />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <ChartLegend content={<ChartLegendContent />} />
                   <Bar dataKey="unprompted" stackId="a" fill="var(--color-unprompted)" />

@@ -113,7 +113,7 @@ export default function AttendanceCard({ sessions }: Props) {
             <ChartContainer config={chartConfig} className="h-[260px] w-full">
               <BarChart data={chartRows} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                <XAxis dataKey="name" name="Status" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <ChartLegend content={<ChartLegendContent />} />

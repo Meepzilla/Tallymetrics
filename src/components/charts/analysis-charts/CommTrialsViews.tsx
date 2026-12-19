@@ -171,7 +171,7 @@ function PromptFading({ goal, recorded }: { goal: Goal; recorded: RecordedGoalSe
       <ChartContainer config={fadingConfig} className="h-56 w-full">
         <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} />
+          <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} />
           <YAxis reversed domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} width={40} tickLine={false} axisLine={false}
             tickFormatter={(v: number) => RANKED_SUPPORT[v] ?? ''} />
           <ChartTooltip content={<ChartTooltipContent formatter={(_v, _n, item) => {

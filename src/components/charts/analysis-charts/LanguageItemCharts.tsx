@@ -52,7 +52,7 @@ export function LanguageSampleCharts({ goal, recorded, showLengths = true, showS
           <ChartContainer config={LENGTH_CONFIG} className="h-full w-full">
             <BarChart data={distribution} margin={{ top: 10, right: 10, left: -20, bottom: 5 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+              <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
               <ChartTooltip content={<ChartTooltipContent labelFormatter={(l: unknown) => `${l} ${unitWord}`} />} />
               <Bar dataKey="count" fill="var(--color-count)" radius={[3, 3, 0, 0]} />
@@ -67,7 +67,7 @@ export function LanguageSampleCharts({ goal, recorded, showLengths = true, showS
           <ChartContainer config={SAMPLE_CONFIG} className="h-full w-full">
             <ComposedChart data={perSession} margin={{ top: 10, right: 10, left: -20, bottom: 5 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+              <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
               <ChartTooltip content={<ChartTooltipContent />} />
               <ChartLegend content={<ChartLegendContent />} />
@@ -105,7 +105,7 @@ export function ItemMasteryCharts({ goal, recorded, studentHistory }: { goal: Go
           <ChartContainer config={MASTERED_CONFIG} className="h-full w-full">
             <LineChart data={overTime} margin={{ top: 10, right: 20, left: -20, bottom: 5 }} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+              <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis allowDecimals={false} domain={[0, total]} tickLine={false} axisLine={false} />
               <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
               <ReferenceLine y={total} stroke="hsl(var(--chart-5))" strokeDasharray="6 4"

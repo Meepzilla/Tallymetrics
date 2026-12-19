@@ -4,6 +4,8 @@ import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Table2 } from "lucide-react"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const
@@ -34,6 +36,151 @@ function useChart() {
   return context
 }
 
+
+// --- Text alternative (WCAG 1.1.1) ---
+// Every chart can be read as a table: the rows come from the chart's own `data` and its series, so the figures a
+// chart draws and the figures in its table can't drift apart. Charts need no extra props.
+
+export type ChartTable = {
+  /** What the chart shows, for the chart's accessible name and the table's caption. */
+  summary: string
+  columns: { key: string; header: string }[]
+  /** Formats the category column when its values are raw numbers such as timestamps. */
+  categoryFormat?: (v: number) => string
+  rows: Record<string, unknown>[]
+  /** How many rows the data has; `rows` stops at CHART_TABLE_MAX_ROWS. */
+  total: number
+  /** The unit the chart's value axis shows (such as "%"), added to each number; only when every value axis agrees. */
+  unit?: string
+}
+
+const CHART_TABLE_MAX_ROWS = 400
+
+function humanizeKey(key: string): string {
+  const spaced = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim()
+  return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : key
+}
+
+function isSeriesType(type: unknown): boolean {
+  return type === RechartsPrimitive.Line || type === RechartsPrimitive.Bar || type === RechartsPrimitive.Area
+}
+
+type ChartKeys = { x?: string; xName?: string; xFormat?: (v: number) => string; y?: string; yName?: string; series: string[]; valueAxisUnits: string[] }
+
+/** The category axis and series keys declared under a chart element (fragments and arrays are looked through). */
+function collectChartKeys(nodes: React.ReactNode, found: ChartKeys) {
+  React.Children.forEach(nodes, (node) => {
+    if (!React.isValidElement(node)) return
+    const props = node.props as { dataKey?: unknown; name?: unknown; type?: unknown; tickFormatter?: unknown; unit?: unknown; hide?: unknown; children?: React.ReactNode }
+    const isAxis = node.type === RechartsPrimitive.XAxis || node.type === RechartsPrimitive.YAxis
+    if (node.type === React.Fragment) {
+      collectChartKeys(props.children, found)
+    } else if (isAxis && typeof props.dataKey !== "string") {
+      // An axis with no dataKey carries the values; its unit (if any) is what the numbers are in.
+      if (!props.hide) found.valueAxisUnits.push(typeof props.unit === "string" ? props.unit : "")
+    } else if (node.type === RechartsPrimitive.XAxis && typeof props.dataKey === "string") {
+      found.x ??= props.dataKey
+      if (typeof props.name === "string") found.xName ??= props.name
+      // A numeric axis (times as epoch milliseconds, say) is read through the same formatter its ticks use.
+      if (props.type === "number" && typeof props.tickFormatter === "function") found.xFormat ??= props.tickFormatter as (v: number) => string
+    } else if (node.type === RechartsPrimitive.YAxis && typeof props.dataKey === "string") {
+      found.y ??= props.dataKey
+      if (typeof props.name === "string") found.yName ??= props.name
+    } else if (isSeriesType(node.type) && typeof props.dataKey === "string" && !props.hide) {
+      if (!found.series.includes(props.dataKey)) found.series.push(props.dataKey)
+    }
+  })
+}
+
+/** The chart element handed to ChartContainer (the one Recharts chart inside the ResponsiveContainer). */
+function chartElementOf(children: React.ReactNode): React.ReactElement<{ data?: unknown; children?: React.ReactNode; accessibilityLayer?: boolean }> | null {
+  const first = React.Children.toArray(children).find(React.isValidElement)
+  return (first as React.ReactElement<{ data?: unknown; children?: React.ReactNode }> | undefined) ?? null
+}
+
+/**
+ * The table behind a chart: a category column (the axis that names each point) and one column per series that has
+ * at least one value. Null when the chart's data or series can't be read (nothing is then offered).
+ */
+export function chartTableFrom(children: React.ReactNode, config: ChartConfig): ChartTable | null {
+  const chart = chartElementOf(children)
+  const data = chart?.props.data
+  if (!chart || !Array.isArray(data) || data.length === 0) return null
+  const found: ChartKeys = { series: [], valueAxisUnits: [] }
+  collectChartKeys(chart.props.children, found)
+
+  const rowsAll = data.filter((row): row is Record<string, unknown> => typeof row === "object" && row !== null)
+  const labelOf = (key: string, name?: string) => {
+    const configured = config[key]?.label
+    return typeof configured === "string" && configured ? configured : name || humanizeKey(key)
+  }
+  const categoryKey = found.x ?? found.y
+  const seriesKeys = found.series.filter(key => rowsAll.some(row => row[key] !== undefined && row[key] !== null))
+  if (rowsAll.length === 0 || seriesKeys.length === 0) return null
+
+  const columns: ChartTable["columns"] = []
+  if (categoryKey) columns.push({ key: categoryKey, header: labelOf(categoryKey, found.x ? found.xName : found.yName) })
+  else columns.push({ key: "", header: "Point" })
+  for (const key of seriesKeys) {
+    if (key !== categoryKey) columns.push({ key, header: labelOf(key) })
+  }
+  const seriesHeaders = columns.slice(1).map(c => c.header)
+  const units = found.valueAxisUnits
+  const unit = units.length > 0 && units[0] && units.every(u => u === units[0]) ? units[0] : undefined
+  return {
+    unit,
+    categoryFormat: found.x ? found.xFormat : undefined,
+    summary: `${seriesHeaders.join(", ")} by ${columns[0].header.toLowerCase()}, ${rowsAll.length} ${rowsAll.length === 1 ? "point" : "points"}`,
+    columns,
+    rows: rowsAll.slice(0, CHART_TABLE_MAX_ROWS),
+    total: rowsAll.length,
+  }
+}
+
+function tableCell(value: unknown, unit = "", format?: (v: number) => string): string {
+  if (format && typeof value === "number" && Number.isFinite(value)) return format(value)
+  if (typeof value === "number") return Number.isFinite(value) ? `${Math.round(value * 100) / 100}${unit}` : "\u2014"
+  if (typeof value === "string") return value || "\u2014"
+  if (typeof value === "boolean") return value ? "Yes" : "No"
+  return "\u2014"
+}
+
+const ChartDataTable = ({ table, id }: { table: ChartTable; id: string }) => (
+  <div
+    id={id}
+    role="region"
+    aria-label={`Data table: ${table.summary}`}
+    // A scrolling area is reachable from the keyboard.
+    tabIndex={0}
+    className="min-h-0 flex-1 overflow-auto rounded-md border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    <table className="w-full border-collapse text-xs">
+      <thead className="sticky top-0 bg-muted">
+        <tr>
+          {table.columns.map(col => (
+            <th key={col.key || "point"} scope="col" className="px-2 py-1.5 text-left font-medium">{col.header}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row, i) => (
+          <tr key={i} className="border-t">
+            {table.columns.map((col, c) => {
+              const text = col.key ? tableCell(row[col.key], c === 0 ? "" : table.unit, c === 0 ? table.categoryFormat : undefined) : String(i + 1)
+              return c === 0
+                ? <th key={c} scope="row" className="px-2 py-1 text-left font-normal">{text}</th>
+                : <td key={c} className="px-2 py-1 tabular-nums">{text}</td>
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {table.total > table.rows.length && (
+      <p className="px-2 py-1.5 text-muted-foreground">Showing the first {table.rows.length} of {table.total} rows.</p>
+    )}
+  </div>
+)
+
 const ChartContainer = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> & {
@@ -46,6 +193,9 @@ const ChartContainer = React.forwardRef<
   const uniqueId = React.useId()
   const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`
   const innerRef = React.useRef<HTMLDivElement | null>(null)
+  const [showTable, setShowTable] = React.useState(false)
+  const table = chartTableFrom(children, config)
+  const tableId = `${chartId}-table`
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
       innerRef.current = node
@@ -72,21 +222,48 @@ const ChartContainer = React.forwardRef<
     }
   }, [])
 
+  // A chart that opted into Recharts' own keyboard layer keeps it; the others are one image with a name, and the
+  // table is how their figures are read.
+  const ownKeyboardLayer = chartElementOf(children)?.props.accessibilityLayer === true
+  const plotProps = table && !ownKeyboardLayer ? { role: "img", "aria-label": `Chart of ${table.summary}` } : {}
+
   return (
     <ChartContext.Provider value={{ config }}>
       <div
         data-chart={chartId}
         ref={setRefs}
         className={cn(
-          "flex aspect-video justify-center text-xs [&[data-tooltip-dismissed]_.recharts-tooltip-wrapper]:!invisible [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none",
+          "flex aspect-video flex-col text-xs [&[data-tooltip-dismissed]_.recharts-tooltip-wrapper]:!invisible [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none",
           className
         )}
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer>
-          {children}
-        </RechartsPrimitive.ResponsiveContainer>
+        {table && (
+          <div className="flex shrink-0 justify-end pb-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
+              aria-expanded={showTable}
+              aria-controls={showTable ? tableId : undefined}
+              onClick={() => setShowTable(v => !v)}
+            >
+              <Table2 className="h-3.5 w-3.5" aria-hidden />
+              Show data as table
+            </Button>
+          </div>
+        )}
+        {table && showTable ? (
+          <ChartDataTable table={table} id={tableId} />
+        ) : (
+          <div className="flex min-h-0 flex-1 justify-center" {...plotProps}>
+            <RechartsPrimitive.ResponsiveContainer>
+              {children}
+            </RechartsPrimitive.ResponsiveContainer>
+          </div>
+        )}
       </div>
     </ChartContext.Provider>
   )
