@@ -14,7 +14,6 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
-  "vars": { "LICENSING_ENABLED": "true" }
-  // Add once the staging database exists (npx wrangler d1 create tallymetrics-licenses-staging):
-  // "d1_databases": [{ "binding": "LICENSE_DB", "database_name": "tallymetrics-licenses-staging", "database_id": "…" }]
+  "vars": { "LICENSING_ENABLED": "true" },
+  "d1_databases": [{ "binding": "LICENSE_DB", "database_name": "tallymetrics-licenses-staging", "database_id": "2e8eb605-b5c9-4544-83c0-7323b18e7d71" }]
 }
