@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { memoryStorage } from './helpers';
+import { testServer } from '../../../worker/__tests__/test-server';
+
+// The app's license client against a real license server (in memory), with an in-memory localStorage.
+
+let storage: ReturnType<typeof memoryStorage>;
+let client: typeof import('../licensing/client');
+
+beforeEach(async () => {
+  storage = memoryStorage();
+  vi.stubGlobal('window', { localStorage: storage });
+  vi.stubGlobal('localStorage', storage);
+  vi.resetModules();
+  client = await import('../licensing/client');
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('license client', () => {
+  it('activates a key, keeps the token and reports the license active', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'developer' });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now };
+    const result = await client.activateLicense(json.key as string, options);
+    expect(result).toMatchObject({ ok: true, status: { state: 'active', plan: 'developer' } });
+    expect(client.storedLicenseKey()).toBe(json.key);
+    expect(await client.currentLicenseStatus(options)).toMatchObject({ state: 'active' });
+  });
+
+  it('sends only the key, the device ID and the app version', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'developer' });
+    await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: s.publicJwk });
+    await client.removeLicense({ fetchImpl: s.fetchImpl });
+    expect(s.requests.map(r => Object.keys(r.body as object).sort())).toEqual([
+      ['appVersion', 'deviceId', 'key'],
+      ['deviceId', 'key'],
+    ]);
+  });
+
+  it('refuses a token not signed by the built-in key', async () => {
+    const s = await testServer();
+    const other = await testServer();
+    const { json } = await s.issue({ plan: 'developer' });
+    const result = await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: other.publicJwk });
+    expect(result).toEqual({ ok: false, error: 'bad_token' });
+    expect(client.storedLicenseKey()).toBeNull();
+  });
+
+  it('reports a token copied from another device as invalid', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'developer' });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now };
+    await client.activateLicense(json.key as string, options);
+    storage.setItem(client.LICENSE_DEVICE_KEY, 'some-other-device');
+    expect((await client.currentLicenseStatus(options)).state).toBe('invalid');
+  });
+
+  it('turns server answers and a failed connection into the card\'s errors', async () => {
+    const s = await testServer();
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    expect(await client.activateLicense('oops', options)).toEqual({ ok: false, error: 'bad_format' });
+    expect(await client.activateLicense('TM-0000-0000-0000-0000', options)).toEqual({ ok: false, error: 'unknown_key' });
+    const offline = (async () => { throw new TypeError('Failed to fetch'); }) as typeof fetch;
+    expect(await client.activateLicense('TM-0000-0000-0000-0000', { ...options, fetchImpl: offline })).toEqual({ ok: false, error: 'offline' });
+  });
+
+  it('refreshes a week-old token, and keeps it when the server can\'t be reached', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'lifetime' });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now };
+    await client.activateLicense(json.key as string, options);
+    const first = storage.getItem(client.LICENSE_TOKEN_KEY);
+
+    s.clock.now += 8 * 24 * 60 * 60 * 1000;
+    const offline = (async () => { throw new TypeError('Failed to fetch'); }) as typeof fetch;
+    await client.refreshLicenseIfDue({ ...options, fetchImpl: offline });
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(first);
+
+    expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).not.toBe(first);
+  });
+
+  it('removes the license from the device and frees its slot on the server', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'developer', maxDevices: 1 });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    await client.activateLicense(json.key as string, options);
+    await client.removeLicense(options);
+    expect(client.storedLicenseKey()).toBeNull();
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    expect(await s.store.activations([...s.store.licenses.keys()][0])).toEqual([]);
+  });
+});

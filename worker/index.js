@@ -2,6 +2,11 @@
 // (301), so the app and its data never load over an unencrypted connection. Everything else is served from the
 // static build unchanged. With "run_worker_first" in wrangler.jsonc the Worker sees every request, including ones
 // for files that exist; without it, Cloudflare would serve those over HTTP before the Worker ran.
+//
+// It also hosts the license server under /api/license/ (worker/licensing/api.ts). That is off unless the Worker is
+// set up for it (docs/licensing.md); while off, those routes answer 404 and nothing else changes.
+import { handleLicenseRequest } from './licensing/api';
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -17,6 +22,7 @@ export default {
         },
       });
     }
+    if (url.pathname.startsWith('/api/license/')) return handleLicenseRequest(request, env);
     return env.ASSETS.fetch(request);
   },
 };

@@ -1,0 +1,143 @@
+// Stripe webhooks: checks each delivery's signature, then keeps the license database in step with payments.
+//
+// Set metadata "plan" (monthly, yearly or lifetime) on each Payment Link or Checkout Session; a checkout without it
+// is ignored. Subscriptions are checkouts in subscription mode, lifetime is a one-time payment.
+//
+// Events handled (choose these when adding the webhook endpoint in Stripe):
+// - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license.
+// - customer.subscription.created, customer.subscription.updated: the license runs to the end of the paid period
+//   (this event also arrives on each renewal); a subscription that has ended or stopped being paid is cancelled.
+// - customer.subscription.deleted: the license is cancelled, ending when the subscription ended.
+// - charge.refunded: a fully refunded lifetime license is revoked.
+
+import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual } from './crypto';
+import type { LicenseStore } from './store';
+import type { LicensePlan } from '../../src/lib/licensing/token';
+
+/** How old a signed delivery may be (Stripe's own libraries use 5 minutes). */
+export const SIGNATURE_TOLERANCE_SECONDS = 300;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/**
+ * How long a new subscription's license runs before the first subscription event sets its real end: the events can
+ * arrive in any order, so the checkout gives the license a period of its own, a few days longer than the plan's.
+ */
+const PROVISIONAL_PERIOD_MS: Record<'monthly' | 'yearly', number> = { monthly: 35 * DAY_MS, yearly: 370 * DAY_MS };
+export const DEFAULT_MAX_DEVICES = 3;
+
+/** Whether the Stripe-Signature header is valid for this body and secret, and recent. */
+export async function verifyStripeSignature(rawBody: string, header: string | null, secret: string, nowMs: number): Promise<boolean> {
+  if (!header) return false;
+  const parts = header.split(',').map(p => p.trim().split('='));
+  const timestamp = Number(parts.find(([k]) => k === 't')?.[1]);
+  const signatures = parts.filter(([k]) => k === 'v1').map(([, v]) => v ?? '');
+  if (!Number.isFinite(timestamp) || signatures.length === 0) return false;
+  if (Math.abs(nowMs / 1000 - timestamp) > SIGNATURE_TOLERANCE_SECONDS) return false;
+  const expected = await hmacSha256Hex(secret, `${timestamp}.${rawBody}`);
+  for (const signature of signatures) if (await timingSafeEqual(signature, expected)) return true;
+  return false;
+}
+
+type StripeObject = Record<string, unknown>;
+export interface StripeEvent { id: string; type: string; data: { object: StripeObject } }
+
+const str = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
+/** A Stripe ID field, which is an ID string, or an object with one when the field was expanded. */
+const idOf = (value: unknown): string | null => str(value) ?? (value && typeof value === 'object' ? str((value as StripeObject).id) : null);
+
+/** The end of a subscription's paid period, in ms. Newer API versions keep it on each item instead of the subscription. */
+export function subscriptionPeriodEnd(sub: StripeObject): number | null {
+  if (typeof sub.current_period_end === 'number') return sub.current_period_end * 1000;
+  const items = (sub.items as { data?: StripeObject[] } | undefined)?.data ?? [];
+  const ends = items.map(i => i.current_period_end).filter((v): v is number => typeof v === 'number');
+  return ends.length ? Math.max(...ends) * 1000 : null;
+}
+
+const ENDED_SUBSCRIPTION = new Set(['canceled', 'incomplete_expired', 'unpaid']);
+
+export interface WebhookContext { store: LicenseStore; keySecret: string; now: number }
+export type WebhookOutcome = { handled: boolean; note: string };
+
+async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
+  const sessionId = str(session.id);
+  if (!sessionId) return { handled: false, note: 'no session id' };
+  if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+    return { handled: false, note: 'not paid yet' };
+  }
+  const plan = str((session.metadata as StripeObject | undefined)?.plan);
+  if (plan !== 'monthly' && plan !== 'yearly' && plan !== 'lifetime') return { handled: false, note: 'no plan in metadata' };
+  if (await ctx.store.findByStripe('stripe_checkout_session_id', sessionId)) return { handled: true, note: 'already created' };
+
+  const key = await checkoutLicenseKey(ctx.keySecret, sessionId);
+  const subscription = idOf(session.subscription);
+  await ctx.store.insert({
+    id: randomId(),
+    key_hash: await sha256Hex(key),
+    plan: plan as LicensePlan,
+    status: 'active',
+    expires_at: plan === 'lifetime' ? null : ctx.now + PROVISIONAL_PERIOD_MS[plan],
+    max_devices: DEFAULT_MAX_DEVICES,
+    note: null,
+    stripe_customer_id: idOf(session.customer),
+    stripe_subscription_id: plan === 'lifetime' ? null : subscription,
+    stripe_checkout_session_id: sessionId,
+    stripe_payment_intent_id: plan === 'lifetime' ? idOf(session.payment_intent) : null,
+    created_at: ctx.now,
+    updated_at: ctx.now,
+  });
+  return { handled: true, note: `created ${plan} license` };
+}
+
+async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: WebhookContext): Promise<WebhookOutcome> {
+  const subId = str(sub.id);
+  const license = subId ? await ctx.store.findByStripe('stripe_subscription_id', subId) : null;
+  // A subscription event that arrives before its checkout: the checkout's provisional period covers it, and the
+  // next renewal sends this event again.
+  if (!license) return { handled: false, note: 'no license for this subscription yet' };
+  if (license.status === 'revoked') return { handled: true, note: 'license is revoked' };
+  if (deleted || ENDED_SUBSCRIPTION.has(String(sub.status))) {
+    const endedAt = typeof sub.ended_at === 'number' ? sub.ended_at * 1000 : ctx.now;
+    await ctx.store.update(license.id, { status: 'cancelled', expires_at: Math.min(endedAt, license.expires_at ?? endedAt) }, ctx.now);
+    return { handled: true, note: 'cancelled' };
+  }
+  const periodEnd = subscriptionPeriodEnd(sub);
+  await ctx.store.update(license.id, { status: 'active', ...(periodEnd !== null ? { expires_at: periodEnd } : {}) }, ctx.now);
+  return { handled: true, note: 'period updated' };
+}
+
+async function handleRefund(charge: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
+  if (charge.refunded !== true) return { handled: false, note: 'partial refund' };
+  const paymentIntent = idOf(charge.payment_intent);
+  const license = paymentIntent ? await ctx.store.findByStripe('stripe_payment_intent_id', paymentIntent) : null;
+  if (!license) return { handled: false, note: 'no lifetime license for this payment' };
+  await ctx.store.update(license.id, { status: 'revoked' }, ctx.now);
+  return { handled: true, note: 'revoked' };
+}
+
+/** Applies one verified event to the database. A retried delivery of an event already handled changes nothing. */
+export async function handleStripeEvent(event: StripeEvent, ctx: WebhookContext): Promise<WebhookOutcome> {
+  if (await ctx.store.hasEvent(event.id)) return { handled: true, note: 'duplicate' };
+  const object = event.data?.object ?? {};
+  let outcome: WebhookOutcome;
+  switch (event.type) {
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded':
+      outcome = await handleCheckout(object, ctx);
+      break;
+    case 'customer.subscription.created':
+    case 'customer.subscription.updated':
+      outcome = await handleSubscription(object, false, ctx);
+      break;
+    case 'customer.subscription.deleted':
+      outcome = await handleSubscription(object, true, ctx);
+      break;
+    case 'charge.refunded':
+      outcome = await handleRefund(object, ctx);
+      break;
+    default:
+      return { handled: false, note: 'event type not used' };
+  }
+  // Only recorded once it has been applied, so a delivery that failed part-way is applied in full on Stripe's retry.
+  await ctx.store.recordEvent(event.id, event.type, ctx.now);
+  return outcome;
+}

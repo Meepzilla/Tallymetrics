@@ -15,6 +15,7 @@ import InterfaceSettingsCard from '@/components/settings/InterfaceSettingsCard';
 import AbcListsCard from '@/components/settings/AbcListsCard';
 import BuiltInGoalsCard from '@/components/settings/BuiltInGoalsCard';
 import CustomGoalTypesCard from '@/components/settings/CustomGoalTypesCard';
+import LicenseCard from '@/components/settings/LicenseCard';
 
 export default function SettingsPage() {
   return (
@@ -45,6 +46,9 @@ export default function SettingsPage() {
       >
         <PasscodeCard />
       </SingleTabGate>
+
+      {/* Renders nothing until licensing is turned on in the build (lib/licensing/config.ts). */}
+      <LicenseCard />
 
       <InterfaceSettingsCard />
 

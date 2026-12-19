@@ -42,6 +42,8 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 
 Connect the app to subscription keys held in a database, kept in step with payments for monthly, yearly and lifetime plans.
 
+Status: the license server, database schema, Stripe webhook, developer codes and the app's License card are built and tested, but not turned on. See [licensing.md](licensing.md) for what remains and how to turn it on.
+
 | Item | Owner | Size |
 | --- | --- | --- |
 | **Decide the model:** prices, the plans (monthly, yearly, lifetime, and a district site license paid by purchase order), trial length, and what a lapsed subscription can still do. | Developer, SLP lead | S |
