@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import LicenseCard from '@/components/settings/LicenseCard';
 import LicensePurchasedPage from '@/app/(app)/license-purchased/page';
+import LicenseBanner, { LicenseNotice } from '@/components/LicenseBanner';
+import { UNRESTRICTED, entitlementFor } from '@/lib/licensing/entitlement';
+import { trialStatus } from '@/lib/licensing/trial';
 
 // With licensing off (the shipped app), Settings shows no License card and the purchase page sells and reads nothing.
 describe('licensing screens while licensing is off', () => {
@@ -14,5 +17,35 @@ describe('licensing screens while licensing is off', () => {
     const html = renderToStaticMarkup(<LicensePurchasedPage />);
     expect(html).toContain('available in this version');
     expect(html).not.toMatch(/Getting your license key|Activate/);
+  });
+
+  it('no page shows a trial, grace or read-only notice', () => {
+    expect(renderToStaticMarkup(<LicenseBanner />)).toBe('');
+    expect(renderToStaticMarkup(<LicenseNotice entitlement={UNRESTRICTED} />)).toBe('');
+  });
+});
+
+// The notices themselves, for the states licensing can reach once it is switched on (rendered directly here).
+describe('license notices', () => {
+  const render = (e: Parameters<typeof LicenseNotice>[0]['entitlement']) => renderToStaticMarkup(<LicenseNotice entitlement={e} />);
+
+  it('read-only after the trial, with what is still allowed', () => {
+    const html = render(entitlementFor({ state: 'none' }, true, trialStatus('2020-01-01', '2026-12-19')));
+    expect(html).toContain('Read-only');
+    expect(html).toContain('free trial has ended');
+    expect(html).toMatch(/view,\s+export, back up and delete/);
+    expect(html).toMatch(/href="\/settings\/?#license"/);
+  });
+
+  it('days left on the trial', () => {
+    expect(render(entitlementFor({ state: 'none' }, true, trialStatus('2026-12-10', '2026-12-19')))).toContain('Free trial: 21 days left');
+  });
+
+  it('a grace-period reminder', () => {
+    expect(render(entitlementFor({ state: 'grace', plan: 'yearly' }, true))).toContain('License ended');
+  });
+
+  it('nothing with a current license', () => {
+    expect(render(entitlementFor({ state: 'active', plan: 'yearly' }, true))).toBe('');
   });
 });

@@ -12,6 +12,7 @@ import {
   isValidStoredCustomGoalType,
   saveCustomGoalTypes,
 } from '@/lib/custom-goal-types';
+import { assertCanEdit } from '@/lib/licensing/entitlement-store';
 
 const MAX_NAME_LENGTH = 60;
 const COPY_SUFFIX = ' (Copy)';
@@ -40,7 +41,9 @@ export function useCustomGoalTypes(userId: string | undefined) {
     };
   }, [userId]);
 
+  // Adding or changing a type throws while the app is read-only (licensing/entitlement-store); deleting one never does.
   const saveCustomType = useCallback((draft: Omit<CustomGoalType, 'id' | 'version' | 'createdAt'> & { id?: string; version?: number; createdAt?: string }) => {
+    assertCanEdit();
     const all = getCustomGoalTypes(userId);
     const existing = draft.id ? all.find(t => t.id === draft.id) : undefined;
     const now = new Date().toISOString();
@@ -64,6 +67,7 @@ export function useCustomGoalTypes(userId: string | undefined) {
   }, [userId]);
 
   const duplicateCustomType = useCallback((id: string) => {
+    assertCanEdit();
     const all = getCustomGoalTypes(userId);
     const source = all.find(t => t.id === id);
     if (!source) return null;
@@ -84,6 +88,7 @@ export function useCustomGoalTypes(userId: string | undefined) {
   }, [userId]);
 
   const setCustomTypeArchived = useCallback((id: string, isArchived: boolean) => {
+    assertCanEdit();
     const all = getCustomGoalTypes(userId);
     saveCustomGoalTypes(userId, all.map(t => (t.id === id ? { ...t, isArchived, updatedAt: new Date().toISOString() } : t)));
   }, [userId]);
@@ -94,6 +99,7 @@ export function useCustomGoalTypes(userId: string | undefined) {
   }, [userId]);
 
   const importCustomTypes = useCallback((incoming: CustomGoalType[]) => {
+    assertCanEdit();
     const all = getCustomGoalTypes(userId);
     const byId = new Map(all.map(t => [t.id, t]));
     let added = 0;

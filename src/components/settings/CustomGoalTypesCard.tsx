@@ -191,6 +191,10 @@ export default function CustomGoalTypesCard() {
     }
   };
 
+  const saveFailed = (err: unknown) => {
+    toast({ title: "Couldn't save", description: err instanceof Error ? err.message : 'The change could not be saved.', variant: 'destructive' });
+  };
+
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -327,8 +331,12 @@ export default function CustomGoalTypesCard() {
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        const copy = duplicateCustomType(ct.id);
-                        if (copy) toast({ title: 'Duplicated', description: `Created “${copy.name}”.` });
+                        try {
+                          const copy = duplicateCustomType(ct.id);
+                          if (copy) toast({ title: 'Duplicated', description: `Created “${copy.name}”.` });
+                        } catch (err) {
+                          saveFailed(err);
+                        }
                       }}
                     >
                       <Copy className="h-3.5 w-3.5 mr-1" />
@@ -339,7 +347,13 @@ export default function CustomGoalTypesCard() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setCustomTypeArchived(ct.id, !ct.isArchived)}
+                        onClick={() => {
+                          try {
+                            setCustomTypeArchived(ct.id, !ct.isArchived);
+                          } catch (err) {
+                            saveFailed(err);
+                          }
+                        }}
                       >
                         {ct.isArchived ? (
                           <><ArchiveRestore className="h-3.5 w-3.5 mr-1" />Restore</>

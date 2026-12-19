@@ -12,9 +12,10 @@ import {
   LICENSE_ERROR_MESSAGES, activateLicense, refreshLicenseIfDue, removeLicense, storedLicenseKey,
 } from '@/lib/licensing/client';
 import { maskLicenseKey } from '@/lib/licensing/key-format';
+import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
 import { PLAN_LABELS, type LicenseStatus } from '@/lib/licensing/status';
 import {
-  CLINICIAN_PLANS, CUSTOMER_PORTAL_URL, DISTRICT_OFFER, PRICES_ARE_PLACEHOLDERS, isContactLink, isStripeLink,
+  CUSTOMER_PORTAL_URL, SITE_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
 } from '@/lib/licensing/plans';
 
 // Settings → License: enter a license key, see the plan and when it renews or ends, and remove it from this device.
@@ -38,9 +39,8 @@ function BuyPlans() {
   return (
     <section aria-labelledby="license-plans" className="space-y-3">
       <h3 id="license-plans" className="font-semibold">Buy a license</h3>
-      {PRICES_ARE_PLACEHOLDERS && <p className="text-sm text-muted-foreground">Prices shown are placeholders and not final.</p>}
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {CLINICIAN_PLANS.map(p => (
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {SOLO_PLANS.map(p => (
           <li key={p.plan} className="flex flex-col gap-2 rounded-lg border p-4">
             <span className="font-medium">{p.name}</span>
             <span><span className="text-2xl font-bold">{p.price}</span> <span className="text-sm text-muted-foreground">{p.per}</span></span>
@@ -51,11 +51,16 @@ function BuyPlans() {
           </li>
         ))}
       </ul>
-      <div className="rounded-lg border p-4 text-sm">
-        <p className="font-medium">{DISTRICT_OFFER.name}: {DISTRICT_OFFER.price} {DISTRICT_OFFER.per}</p>
-        <p className="text-muted-foreground">{DISTRICT_OFFER.summary}</p>
-        {isContactLink(DISTRICT_OFFER.contact)
-          && <a className="underline" href={DISTRICT_OFFER.contact} target="_blank" rel="noopener noreferrer">Ask for a quote</a>}
+      <div className="space-y-2 rounded-lg border p-4 text-sm">
+        <p className="font-medium">Schools and districts</p>
+        <ul className="space-y-1">
+          {SITE_OFFERS.map(o => (
+            <li key={o.plan}><span className="font-medium">{o.name}:</span> {o.price} {o.per}. <span className="text-muted-foreground">{o.summary}</span></li>
+          ))}
+        </ul>
+        <p className="text-muted-foreground">Billed by quote and invoice; purchase orders accepted.</p>
+        {isContactLink(SITE_QUOTE_CONTACT)
+          && <a className="underline" href={SITE_QUOTE_CONTACT} target="_blank" rel="noopener noreferrer">Ask for a quote</a>}
       </div>
     </section>
   );
@@ -72,6 +77,7 @@ function LicenseCardBody() {
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const entitlement = useEntitlement();
 
   useEffect(() => {
     let cancelled = false;
@@ -93,6 +99,7 @@ function LicenseCardBody() {
       setStatus(result.status);
       setSavedKey(storedLicenseKey());
       setTyped('');
+      void refreshEntitlement();
     } else {
       setError(LICENSE_ERROR_MESSAGES[result.error]);
     }
@@ -104,10 +111,11 @@ function LicenseCardBody() {
     setBusy(false);
     setSavedKey(null);
     setStatus({ state: 'none' });
+    void refreshEntitlement();
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card id="license" className="shadow-lg">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" aria-hidden="true" /> License</CardTitle>
         <CardDescription>
@@ -117,6 +125,13 @@ function LicenseCardBody() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p aria-live="polite">{status ? statusLine(status) : 'Checking license…'}</p>
+        {status && status.state !== 'active' && status.state !== 'grace' && entitlement.trial && (
+          <p className="text-sm">
+            {entitlement.trial.state === 'active'
+              ? `Free trial: ${entitlement.trial.daysLeft} day${entitlement.trial.daysLeft === 1 ? '' : 's'} left. No card needed.`
+              : 'The free trial has ended; the app is read-only until a license is entered.'}
+          </p>
+        )}
         {savedKey && <p className="text-sm text-muted-foreground">Key: <span className="font-mono">{maskLicenseKey(savedKey)}</span></p>}
         <form onSubmit={activate} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1">

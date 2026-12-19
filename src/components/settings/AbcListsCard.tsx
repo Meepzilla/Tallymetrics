@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAbcLists } from '@/hooks/use-abc-lists';
 import { DEFAULT_ABC_LISTS, isAbcListsDamaged, saveAbcLists, type AbcLists } from '@/lib/abc-lists';
 import { ABC_REPLACEMENT_BEHAVIOR, BEHAVIOR_FUNCTIONS, type BehaviorFunction } from '@/lib/goal-constants';
+import { assertCanEdit } from '@/lib/licensing/entitlement-store';
 
 const NO_FUNCTION = 'none';
 const MAX_ITEM_LENGTH = 60;
@@ -78,6 +79,7 @@ export default function AbcListsCard() {
   // refuses, so say so instead of letting the edit look saved.
   const save = (next: AbcLists) => {
     try {
+      assertCanEdit();
       saveAbcLists(next);
     } catch (error) {
       toast({ title: "Couldn't save", description: error instanceof Error ? error.message : 'The ABC lists could not be saved.', variant: 'destructive' });
@@ -85,6 +87,7 @@ export default function AbcListsCard() {
   };
   const reset = () => {
     try {
+      assertCanEdit();
       saveAbcLists(null);
       toast({ title: 'ABC lists reset', description: 'The default antecedents, behaviors and consequences are back.' });
     } catch (error) {

@@ -1,14 +1,15 @@
 // Stripe webhooks: checks each delivery's signature, then keeps the license database in step with payments.
 //
-// Set metadata "plan" (monthly, yearly or lifetime) on each Payment Link or Checkout Session; a checkout without it
-// is ignored. Subscriptions are checkouts in subscription mode, lifetime is a one-time payment.
+// Set metadata "plan" (monthly or yearly) on each Payment Link or Checkout Session; a checkout without it is ignored.
+// Both are subscriptions (checkouts in subscription mode). Lifetime, school and district licenses are never sold
+// through checkout: they are issued by hand (admin/issue).
 //
 // Events handled (choose these when adding the webhook endpoint in Stripe):
 // - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license.
 // - customer.subscription.created, customer.subscription.updated: the license runs to the end of the paid period
 //   (this event also arrives on each renewal); a subscription that has ended or stopped being paid is cancelled.
 // - customer.subscription.deleted: the license is cancelled, ending when the subscription ended.
-// - charge.refunded: a fully refunded lifetime license is revoked.
+// A refund ends a license only by cancelling its subscription (refund and cancel in Stripe), or by admin/revoke.
 
 import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual } from './crypto';
 import type { LicenseStore } from './store';
@@ -23,7 +24,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * arrive in any order, so the checkout gives the license a period of its own, a few days longer than the plan's.
  */
 const PROVISIONAL_PERIOD_MS: Record<'monthly' | 'yearly', number> = { monthly: 35 * DAY_MS, yearly: 370 * DAY_MS };
-export const DEFAULT_MAX_DEVICES = 3;
+/** Devices a license may be active on unless issued with its own number (a school or district license's seats). */
+export const DEFAULT_MAX_DEVICES = 5;
 
 /** Whether the Stripe-Signature header is valid for this body and secret, and recent. */
 export async function verifyStripeSignature(rawBody: string, header: string | null, secret: string, nowMs: number): Promise<boolean> {
@@ -65,7 +67,7 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
     return { handled: false, note: 'not paid yet' };
   }
   const plan = str((session.metadata as StripeObject | undefined)?.plan);
-  if (plan !== 'monthly' && plan !== 'yearly' && plan !== 'lifetime') return { handled: false, note: 'no plan in metadata' };
+  if (plan !== 'monthly' && plan !== 'yearly') return { handled: false, note: 'no plan in metadata' };
   if (await ctx.store.findByStripe('stripe_checkout_session_id', sessionId)) return { handled: true, note: 'already created' };
 
   const key = await checkoutLicenseKey(ctx.keySecret, sessionId);
@@ -75,13 +77,12 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
     key_hash: await sha256Hex(key),
     plan: plan as LicensePlan,
     status: 'active',
-    expires_at: plan === 'lifetime' ? null : ctx.now + PROVISIONAL_PERIOD_MS[plan],
+    expires_at: ctx.now + PROVISIONAL_PERIOD_MS[plan],
     max_devices: DEFAULT_MAX_DEVICES,
     note: null,
     stripe_customer_id: idOf(session.customer),
-    stripe_subscription_id: plan === 'lifetime' ? null : subscription,
+    stripe_subscription_id: subscription,
     stripe_checkout_session_id: sessionId,
-    stripe_payment_intent_id: plan === 'lifetime' ? idOf(session.payment_intent) : null,
     created_at: ctx.now,
     updated_at: ctx.now,
   });
@@ -105,15 +106,6 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
   return { handled: true, note: 'period updated' };
 }
 
-async function handleRefund(charge: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
-  if (charge.refunded !== true) return { handled: false, note: 'partial refund' };
-  const paymentIntent = idOf(charge.payment_intent);
-  const license = paymentIntent ? await ctx.store.findByStripe('stripe_payment_intent_id', paymentIntent) : null;
-  if (!license) return { handled: false, note: 'no lifetime license for this payment' };
-  await ctx.store.update(license.id, { status: 'revoked' }, ctx.now);
-  return { handled: true, note: 'revoked' };
-}
-
 /** Applies one verified event to the database. A retried delivery of an event already handled changes nothing. */
 export async function handleStripeEvent(event: StripeEvent, ctx: WebhookContext): Promise<WebhookOutcome> {
   if (await ctx.store.hasEvent(event.id)) return { handled: true, note: 'duplicate' };
@@ -130,9 +122,6 @@ export async function handleStripeEvent(event: StripeEvent, ctx: WebhookContext)
       break;
     case 'customer.subscription.deleted':
       outcome = await handleSubscription(object, true, ctx);
-      break;
-    case 'charge.refunded':
-      outcome = await handleRefund(object, ctx);
       break;
     default:
       return { handled: false, note: 'event type not used' };

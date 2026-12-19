@@ -1,20 +1,19 @@
 // What Tallymetrics costs and where to buy it. Licensing is off (config.ts), so nothing here is shown yet.
 //
-// PLACEHOLDERS: the prices are not decided, and the links are empty until the Stripe Payment Links and customer
-// portal exist (docs/licensing.md). A plan with no link shows as "not available yet" rather than a broken button.
+// The prices are settled. The links are empty until the Stripe Payment Links, customer portal and quote contact exist
+// (docs/licensing.md); a plan with no link shows as "not available yet" rather than a broken button.
 //
-// Clinicians buy monthly, yearly or lifetime plans themselves by card. Districts buy site licenses by quote and
-// invoice (purchase order), and their key is issued by hand (admin/issue with plan "site").
+// Solo clinicians subscribe monthly or yearly by card. Schools and districts buy site licenses by quote and invoice
+// (purchase orders accepted), and their key is issued by hand (admin/issue with plan "school" or "site", and seats
+// as maxDevices). Lifetime is not sold: it is issued by hand for the owner's own account.
 
 import type { LicensePlan } from './token';
 
-/** True while the prices below are placeholders; the License card says so. */
-export const PRICES_ARE_PLACEHOLDERS = true;
 
-export interface ClinicianPlan {
-  plan: Extract<LicensePlan, 'monthly' | 'yearly' | 'lifetime'>;
+export interface SoloPlan {
+  plan: Extract<LicensePlan, 'monthly' | 'yearly'>;
   name: string;
-  /** Display price, e.g. "$9". */
+  /** Display price, e.g. "$20". */
   price: string;
   /** What the price is per, e.g. "per month". */
   per: string;
@@ -26,21 +25,27 @@ export interface ClinicianPlan {
   paymentLink: string | null;
 }
 
-export const CLINICIAN_PLANS: readonly ClinicianPlan[] = [
-  { plan: 'monthly', name: 'Monthly', price: '$9', per: 'per month', summary: 'Cancel any time.', paymentLink: null },
-  { plan: 'yearly', name: 'Yearly', price: '$90', per: 'per year', summary: 'Two months free compared with monthly.', paymentLink: null },
-  { plan: 'lifetime', name: 'Lifetime', price: '$199', per: 'once', summary: 'Pay once; includes future updates.', paymentLink: null },
+export const SOLO_PLANS: readonly SoloPlan[] = [
+  { plan: 'monthly', name: 'Solo monthly', price: '$20', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: null },
+  { plan: 'yearly', name: 'Solo yearly', price: '$199', per: 'per year', summary: 'One clinician. $41 less than paying monthly.', paymentLink: null },
 ];
 
-export const DISTRICT_OFFER = {
-  name: 'District site license',
-  /** Display price per clinician seat. */
-  price: '$60',
-  per: 'per clinician per year',
-  summary: 'One key for your district\'s clinicians, billed by quote and invoice (purchase orders accepted).',
-  /** Where districts ask for a quote: a mailto: or https: address. Null until there is one. */
-  contact: null as string | null,
-};
+export interface SiteOffer {
+  plan: Extract<LicensePlan, 'school' | 'site'>;
+  name: string;
+  /** Display price per clinician. */
+  price: string;
+  per: string;
+  summary: string;
+}
+
+export const SITE_OFFERS: readonly SiteOffer[] = [
+  { plan: 'school', name: 'School', price: '$179', per: 'per clinician per year', summary: 'One key for a school\'s clinicians.' },
+  { plan: 'site', name: 'District', price: '$149', per: 'per clinician per year', summary: 'One key for a district\'s clinicians.' },
+];
+
+/** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */
+export const SITE_QUOTE_CONTACT: string | null = null;
 
 /** Stripe's customer portal login link (https://billing.stripe.com/p/login/…), where subscribers cancel or change cards. */
 export const CUSTOMER_PORTAL_URL: string | null = null;

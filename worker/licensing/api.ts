@@ -164,7 +164,7 @@ async function adminIssue(body: Record<string, unknown>, server: LicenseServer):
   const id = randomId();
   await server.store.insert({
     id, key_hash: await sha256Hex(key), plan, status: 'active', expires_at: expiresAt, max_devices: maxDevices, note,
-    stripe_customer_id: null, stripe_subscription_id: null, stripe_checkout_session_id: null, stripe_payment_intent_id: null,
+    stripe_customer_id: null, stripe_subscription_id: null, stripe_checkout_session_id: null,
     created_at: now, updated_at: now,
   });
   // The only time the key is shown: only its hash is kept.

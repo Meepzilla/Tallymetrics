@@ -1,17 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { CLINICIAN_PLANS, CUSTOMER_PORTAL_URL, DISTRICT_OFFER, isContactLink, isStripeLink } from '../licensing/plans';
+import {
+  CUSTOMER_PORTAL_URL, SITE_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
+} from '../licensing/plans';
 
 describe('license plans', () => {
-  it('offer clinicians monthly, yearly and lifetime, each with a price', () => {
-    expect(CLINICIAN_PLANS.map(p => p.plan)).toEqual(['monthly', 'yearly', 'lifetime']);
-    for (const p of CLINICIAN_PLANS) expect(p.price).toMatch(/^\$\d+(\.\d{2})?$/);
-    expect(DISTRICT_OFFER.price).toMatch(/^\$\d+/);
+  it('have the settled prices', () => {
+    expect(SOLO_PLANS.map(p => [p.plan, p.price, p.per])).toEqual([
+      ['monthly', '$20', 'per month'],
+      ['yearly', '$199', 'per year'],
+    ]);
+    expect(SITE_OFFERS.map(o => [o.plan, o.price, o.per])).toEqual([
+      ['school', '$179', 'per clinician per year'],
+      ['site', '$149', 'per clinician per year'],
+    ]);
+  });
+
+  it('never sell lifetime', () => {
+    expect([...SOLO_PLANS, ...SITE_OFFERS].some(p => (p.plan as string) === 'lifetime')).toBe(false);
   });
 
   it('only ever link to Stripe, or to an email or https contact', () => {
-    for (const p of CLINICIAN_PLANS) expect(p.paymentLink === null || isStripeLink(p.paymentLink)).toBe(true);
+    for (const p of SOLO_PLANS) expect(p.paymentLink === null || isStripeLink(p.paymentLink)).toBe(true);
     expect(CUSTOMER_PORTAL_URL === null || isStripeLink(CUSTOMER_PORTAL_URL)).toBe(true);
-    expect(DISTRICT_OFFER.contact === null || isContactLink(DISTRICT_OFFER.contact)).toBe(true);
+    expect(SITE_QUOTE_CONTACT === null || isContactLink(SITE_QUOTE_CONTACT)).toBe(true);
   });
 
   it('accept Stripe https links and refuse look-alikes', () => {

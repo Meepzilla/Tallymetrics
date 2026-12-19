@@ -10,6 +10,7 @@ import {
   studentGroupsKey,
   type StudentGroup,
 } from '@/lib/student-groups';
+import { assertCanEdit } from '@/lib/licensing/entitlement-store';
 
 /** The saved groups (sorted by name) and functions to change them; updates wherever groups are shown. */
 export function useStudentGroups(userId: string | undefined) {
@@ -30,7 +31,9 @@ export function useStudentGroups(userId: string | undefined) {
     };
   }, [userId]);
 
+  // Saving a group throws while the app is read-only (licensing/entitlement-store); deleting one never does.
   const saveGroup = useCallback((group: Omit<StudentGroup, 'id'> & { id?: string }) => {
+    assertCanEdit();
     const all = getStudentGroups(userId);
     const saved: StudentGroup = { id: group.id ?? generateUUID(), name: group.name.trim(), studentIds: group.studentIds };
     saveStudentGroups(userId, group.id ? all.map(g => (g.id === group.id ? saved : g)) : [...all, saved]);

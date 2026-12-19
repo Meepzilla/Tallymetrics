@@ -11,6 +11,7 @@ import {
   MAX_COMM_FUNCTIONS, MAX_COMM_FUNCTION_LABEL, isCommFunctionsDamaged, newCommFunctionKey, saveCommFunctions,
 } from '@/lib/comm-functions';
 import { DEFAULT_COMM_FUNCTIONS, isUnknownCommFunction, type CommFunction } from '@/lib/goal-constants/communication';
+import { assertCanEdit } from '@/lib/licensing/entitlement-store';
 
 // Settings → Communication Functions: the functions tallied by Communication Functions goals in Data Entry. Like the
 // ABC lists, they can be added, reordered and removed, and reset to the defaults. A removed function is hidden rather
@@ -28,6 +29,7 @@ export default function CommFunctionsCard() {
 
   const save = (next: CommFunction[] | null, done?: string) => {
     try {
+      assertCanEdit();
       saveCommFunctions(next);
       if (done) toast({ title: done });
     } catch (error) {

@@ -1,11 +1,16 @@
 // What a user may do, given their license. This is the single place enforcement is decided: any screen that limits
 // something asks here, and gets full access whenever licensing is off (config.ts), whatever is stored on the device.
 //
-// Whatever a license's state, viewing, backing up, exporting and deleting one's own data are always allowed: a lapsed
-// license must never hold anyone's student records hostage.
+// The rules, the same on every plan:
+// - a valid license, or one within its 30-day grace period, gives full access;
+// - without one, the 30-day free trial (no card) gives full access;
+// - otherwise the app is read-only: no new sessions and no changes to students, goals or other data.
+// Viewing, backing up, exporting, printing and deleting one's own data are always allowed: a lapsed license must
+// never hold anyone's student records hostage.
 
 import { licensingEnabled } from './config';
 import type { LicenseState, LicenseStatus } from './status';
+import type { TrialStatus } from './trial';
 
 export type EntitlementLevel =
   /** Licensing is off: everything allowed, nothing shown. */
@@ -14,6 +19,8 @@ export type EntitlementLevel =
   | 'licensed'
   /** Past expiry but within the grace period: everything allowed, with a reminder to renew. */
   | 'grace'
+  /** No valid license, within the free trial: everything allowed, with a reminder of the days left. */
+  | 'trial'
   /** No valid license: read-only. */
   | 'limited';
 
@@ -31,6 +38,8 @@ export interface Entitlement {
   canDelete: true;
   /** Whether to show a renew or activate reminder. */
   showReminder: boolean;
+  /** The trial, when there is one (shown in reminders). */
+  trial?: TrialStatus;
 }
 
 const ALWAYS = { canView: true, canExport: true, canDelete: true } as const;
@@ -38,12 +47,20 @@ const ALWAYS = { canView: true, canExport: true, canDelete: true } as const;
 export const UNRESTRICTED: Entitlement = { level: 'unrestricted', canEdit: true, showReminder: false, ...ALWAYS };
 
 /**
- * The entitlement for a license status. `enabled` defaults to the app's switch; tests pass true to exercise the
- * licensed, grace and limited states. With licensing off the status is ignored.
+ * The entitlement for a license status and the trial. `enabled` defaults to the app's switch; tests pass true to
+ * exercise the other states. With licensing off the status and trial are ignored.
  */
-export function entitlementFor(status: LicenseStatus | null, enabled: boolean = licensingEnabled()): Entitlement {
+export function entitlementFor(
+  status: LicenseStatus | null,
+  enabled: boolean = licensingEnabled(),
+  trial: TrialStatus | null = null,
+): Entitlement {
   if (!enabled) return UNRESTRICTED;
   const licenseState = status?.state ?? 'none';
+  const withTrial = trial ? { trial } : {};
+  if (licenseState !== 'active' && licenseState !== 'grace' && trial?.state === 'active') {
+    return { level: 'trial', licenseState, canEdit: true, showReminder: true, ...withTrial, ...ALWAYS };
+  }
   switch (licenseState) {
     case 'active':
       return { level: 'licensed', licenseState, canEdit: true, showReminder: false, ...ALWAYS };
@@ -52,6 +69,6 @@ export function entitlementFor(status: LicenseStatus | null, enabled: boolean = 
     case 'none':
     case 'invalid':
     case 'expired':
-      return { level: 'limited', licenseState, canEdit: false, showReminder: true, ...ALWAYS };
+      return { level: 'limited', licenseState, canEdit: false, showReminder: true, ...withTrial, ...ALWAYS };
   }
 }

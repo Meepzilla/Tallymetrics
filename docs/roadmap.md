@@ -42,22 +42,22 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 
 Connect the app to subscription keys held in a database, kept in step with payments for monthly, yearly and lifetime plans.
 
-Status: the license server, database schema, Stripe webhook, developer codes and the app's License card are built and tested, but not turned on. See [licensing.md](licensing.md) for what remains and how to turn it on.
+Status: the license server, database schema, Stripe webhook, developer codes, the License card, the 30-day trial and read-only enforcement are built and tested, but not turned on. A staging Worker config and end-to-end checklist are ready; the staging database, signing keys and Stripe test setup are not created yet. See [licensing.md](licensing.md) for what remains and how to turn it on.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Decide the model:** decided: clinicians buy monthly, yearly or lifetime plans by card, and districts buy site licenses by quote and invoice. Still open: final prices (placeholders in `plans.ts`), trial length, and what a lapsed license locks (built as read-only). | Developer, SLP lead | S |
-| **Purchase flow for clinicians:** built, behind the switch. Plans and Buy links in Settings → License, the `/license-purchased/` page that shows and activates the key, and a Manage subscription link. Needs the Stripe Payment Links and final prices. | Developer | M |
-| **Payments and the license database:** a payment provider's checkout and customer portal, a database of licenses, and a webhook that keeps each license's plan and expiry in step with payments, refunds and cancellations. | Developer | L |
+| **Decide the model:** decided. Clinicians buy $20/month or $199/year by card; schools ($179) and districts ($149 per clinician per year) buy by quote and invoice; a 30-day no-card trial; 5 devices per key; a lapsed license is read-only with export always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
+| **Purchase flow for clinicians:** built, behind the switch. Plans and Buy links in Settings → License, the `/license-purchased/` page that shows and activates the key, and a Manage subscription link. Needs the Stripe Payment Links. | Developer | M |
+| **Payments and the license database:** a payment provider's checkout and customer portal, a database of licenses, and a webhook that keeps each license's plan and expiry in step with payments, renewals and cancellations. | Developer | L |
 | **Key activation in the app:** an Enter License Key screen in Settings, activation and a periodic check against the database, a signed license token kept on the device, and a grace period offline. | Developer | L |
-| **Plan limits and lapse behavior:** what is locked when a license lapses. Never lock a user out of their own data: viewing, backup and export always work. | Developer, SLP lead | M |
+| **Plan limits and lapse behavior:** built, behind the switch. Read-only after the trial or grace period: adding and changing are refused with a notice, and a banner on every page explains; viewing, backup, restore, export and delete always work. Next: show editors as read-only instead of refusing on save. | Developer, SLP lead | M |
 | **District licenses:** one key for many seats, seat counts, and a way for an admin to issue and revoke seats. | Developer, District IT | L |
 | **Developer and complimentary codes:** keys issued from the database with no payment, for the developer, testers, pilot users and comps. Each can be limited by date and device count, and revoked. A small admin page or script issues them. | Developer | M |
 | **Privacy and policy updates:** the Privacy Notice, IT overview, DPA prep and security docs must describe the new network call and the billing data held. | Developer, District IT | M |
 
 **Proposed design**
 
-- **Database:** Cloudflare D1, on the same account as the live site. A `licenses` table holds the key (stored as a hash), the plan (`monthly`, `yearly`, `lifetime`, `site` or `developer`), the status, `expires_at` (empty for lifetime), the seat limit, the payment provider's customer and subscription IDs, and the last webhook event.
+- **Database:** Cloudflare D1, on the same account as the live site. A `licenses` table holds the key (stored as a hash), the plan (`monthly`, `yearly`, `school`, `site`, `lifetime` or `developer`), the status, `expires_at` (empty for lifetime), the seat limit, the payment provider's customer and subscription IDs, and the last webhook event.
 - **Payments:** Stripe (or Paddle or Lemon Squeezy, if a merchant of record is wanted to handle sales tax). Monthly and yearly plans are subscriptions; lifetime is a one-time payment. A webhook endpoint on the existing Worker (`worker/index.js`) updates the database on each paid, renewed, refunded or cancelled event, and is verified by the provider's signature.
 - **Activation API:** `POST /api/license/activate` and `POST /api/license/refresh` on the same Worker. Being on the app's own address keeps the current Content Security Policy (`connect-src 'self'`) as it is.
 - **Offline-first token:** the Worker returns a token signed with an Ed25519 key, holding the plan, its expiry and a device ID. The app checks the signature with a public key built into the app, so it works offline. It refreshes when online, about once a week. Grace periods: 30 days past expiry for monthly and yearly plans. A lifetime token never expires.

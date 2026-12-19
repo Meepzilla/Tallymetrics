@@ -12,6 +12,8 @@ import { storageKey } from '../storage-names';
 import { generateUUID } from '../helpers';
 import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
 import { UNRESTRICTED, entitlementFor, type Entitlement } from './entitlement';
+import { isTrialDay, trialStatus, type TrialStatus } from './trial';
+import { localDayKey } from '../helpers';
 import { normalizeLicenseKey } from './key-format';
 import { licenseStatus, shouldRefresh, type LicenseStatus } from './status';
 import { decodeLicenseToken, importPublicKey, verifyLicenseToken, type LicenseTokenPayload } from './token';
@@ -22,6 +24,8 @@ import { decodeLicenseToken, importPublicKey, verifyLicenseToken, type LicenseTo
 export const LICENSE_KEY_KEY = storageKey('license_key');
 export const LICENSE_TOKEN_KEY = storageKey('license_token');
 export const LICENSE_DEVICE_KEY = storageKey('license_device');
+/** The day this device's free trial started (YYYY-MM-DD). */
+export const TRIAL_START_KEY = storageKey('trial_started');
 
 /** Why a license request failed, worded for the License card. */
 export type LicenseError =
@@ -155,10 +159,26 @@ export async function removeLicense(options: LicenseClientOptions = {}): Promise
   removeLocal(LICENSE_TOKEN_KEY);
 }
 
-/** What this user may do now. Full access, without reading anything, while licensing is off. */
+/**
+ * This device's trial, starting it today if it hasn't started. A stored value that isn't a day counts as a trial that
+ * has ended, rather than starting a new one.
+ */
+export function currentTrial(options: LicenseClientOptions = {}): TrialStatus | null {
+  if (!isEnabled(options)) return null;
+  const today = localDayKey(new Date((options.now ?? Date.now)()));
+  let started = readLocal(TRIAL_START_KEY);
+  if (started === null) {
+    writeLocal(TRIAL_START_KEY, today);
+    started = today;
+  }
+  if (!isTrialDay(started)) return { state: 'ended', startedOn: today, endsOn: today, daysLeft: 0 };
+  return trialStatus(started, today);
+}
+
+/** What this user may do now. Full access, without reading or storing anything, while licensing is off. */
 export async function currentEntitlement(options: LicenseClientOptions = {}): Promise<Entitlement> {
   if (!isEnabled(options)) return UNRESTRICTED;
-  return entitlementFor(await currentLicenseStatus(options), true);
+  return entitlementFor(await currentLicenseStatus(options), true, currentTrial(options));
 }
 
 /** A Stripe Checkout Session ID as Stripe writes it into the success page's address, or null. */

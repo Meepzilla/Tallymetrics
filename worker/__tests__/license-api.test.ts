@@ -87,6 +87,13 @@ describe('activation', () => {
 });
 
 describe('admin routes', () => {
+  it('issue school and district site licenses with their seats as the device cap, and default to 5 devices', async () => {
+    const s = await testServer();
+    expect((await s.issue({ plan: 'school', maxDevices: 12, note: 'Example Elementary' })).json).toMatchObject({ plan: 'school', maxDevices: 12 });
+    expect((await s.issue({ plan: 'site', maxDevices: 140 })).json).toMatchObject({ plan: 'site', maxDevices: 140 });
+    expect((await s.issue({ plan: 'lifetime' })).json).toMatchObject({ plan: 'lifetime', maxDevices: 5 });
+  });
+
   it('are hidden (404) without the admin token, or with a short one set', async () => {
     const s = await testServer();
     expect((await s.call('admin/issue', { plan: 'developer' })).status).toBe(404);
@@ -130,26 +137,33 @@ const checkout = (id: string, plan: string, extra: Record<string, unknown> = {})
 describe('Stripe webhook', () => {
   it('refuses a bad, missing or stale signature', async () => {
     const s = await testServer();
-    expect((await stripeCall(s, checkout('a', 'lifetime'), { secret: 'whsec_wrong' })).status).toBe(400);
-    expect((await stripeCall(s, checkout('a', 'lifetime'), { at: s.clock.now - 10 * 60 * 1000 })).status).toBe(400);
-    expect((await s.call('stripe-webhook', JSON.stringify(checkout('a', 'lifetime')))).status).toBe(400);
+    expect((await stripeCall(s, checkout('a', 'yearly'), { secret: 'whsec_wrong' })).status).toBe(400);
+    expect((await stripeCall(s, checkout('a', 'yearly'), { at: s.clock.now - 10 * 60 * 1000 })).status).toBe(400);
+    expect((await s.call('stripe-webhook', JSON.stringify(checkout('a', 'yearly')))).status).toBe(400);
     expect(s.store.licenses.size).toBe(0);
   });
 
-  it('creates a lifetime license on checkout, whose key the buyer can fetch, once', async () => {
+  it('creates a license on checkout, whose key the buyer can fetch, once', async () => {
     const s = await testServer();
-    expect((await s.call('checkout-key', { sessionId: 'cs_life' })).json.error).toBe('pending');
-    await stripeCall(s, checkout('life', 'lifetime', { payment_intent: 'pi_1' }));
-    await stripeCall(s, checkout('life', 'lifetime', { payment_intent: 'pi_1' }));
+    expect((await s.call('checkout-key', { sessionId: 'cs_year' })).json.error).toBe('pending');
+    await stripeCall(s, checkout('year', 'yearly', { subscription: 'sub_y' }));
+    await stripeCall(s, checkout('year', 'yearly', { subscription: 'sub_y' }));
     expect(s.store.licenses.size).toBe(1);
-    const { json } = await s.call('checkout-key', { sessionId: 'cs_life' });
+    expect([...s.store.licenses.values()][0]).toMatchObject({ plan: 'yearly', max_devices: 5 });
+    const { json } = await s.call('checkout-key', { sessionId: 'cs_year' });
     expect((await s.call('activate', { key: json.key, deviceId: DEVICE })).status).toBe(200);
+  });
+
+  it('never sells lifetime, school or district through checkout', async () => {
+    const s = await testServer();
+    for (const plan of ['lifetime', 'school', 'site', 'developer']) await stripeCall(s, checkout(`x${plan}`, plan));
+    expect(s.store.licenses.size).toBe(0);
   });
 
   it('ignores an unpaid checkout or one with no plan', async () => {
     const s = await testServer();
-    await stripeCall(s, checkout('u', 'lifetime', { payment_status: 'unpaid' }));
-    await stripeCall(s, { ...checkout('n', 'lifetime'), data: { object: { id: 'cs_n', payment_status: 'paid' } } });
+    await stripeCall(s, checkout('u', 'yearly', { payment_status: 'unpaid' }));
+    await stripeCall(s, { ...checkout('n', 'yearly'), data: { object: { id: 'cs_n', payment_status: 'paid' } } });
     expect(s.store.licenses.size).toBe(0);
   });
 
@@ -183,14 +197,5 @@ describe('Stripe webhook', () => {
     await s.store.update(license.id, { expires_at: 1 }, s.clock.now);
     expect((await stripeCall(s, event)).json.note).toBe('duplicate');
     expect(s.store.licenses.get(license.id)?.expires_at).toBe(1);
-  });
-
-  it('revokes a fully refunded lifetime license, but not a partly refunded one', async () => {
-    const s = await testServer();
-    await stripeCall(s, checkout('r', 'lifetime', { payment_intent: 'pi_r' }));
-    await stripeCall(s, { id: 'evt_p', type: 'charge.refunded', data: { object: { payment_intent: 'pi_r', refunded: false } } });
-    expect([...s.store.licenses.values()][0].status).toBe('active');
-    await stripeCall(s, { id: 'evt_f', type: 'charge.refunded', data: { object: { payment_intent: 'pi_r', refunded: true } } });
-    expect([...s.store.licenses.values()][0].status).toBe('revoked');
   });
 });

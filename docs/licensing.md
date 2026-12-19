@@ -2,31 +2,47 @@
 
 Status: **built, not turned on.** One constant, `LICENSING_ENABLED` in `src/lib/licensing/config.ts`, is `false`, so the shipped app behaves exactly as before: full access for everyone, no License card, no license requests, nothing stored. The Worker's `/api/license/` routes answer 404.
 
-There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. The locked, grace and expired states are exercised only in tests, which pass `enabled: true`.
+There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. The trial, grace and read-only states are exercised only in tests, which pass `enabled: true` (or mock the switch), and on the staging Worker below, whose app build comes from a branch that is never merged.
 
 ## How it works
 
 - **License server**: `worker/licensing/` runs on the app's existing Cloudflare Worker, under `/api/license/`. It is on the app's own address, so the Content Security Policy (`connect-src 'self'`) is unchanged.
 - **Database**: Cloudflare D1 (`worker/licensing/schema.sql`) holds licenses and the devices they are active on. It holds no student data, names, email addresses or card details. Keys are stored only as SHA-256 hashes.
-- **Plans**: `monthly`, `yearly`, `lifetime`, `site` (district, many devices) and `developer` (issued by hand, no payment).
-- **Payments**: Stripe webhooks keep the database in step with checkouts, renewals, cancellations and refunds (`worker/licensing/stripe.ts`).
+- **Plans and prices** (`src/lib/licensing/plans.ts`):
+  | Plan | Price | Sold by |
+  |---|---|---|
+  | `monthly` | $20 a month | Stripe checkout |
+  | `yearly` | $199 a year | Stripe checkout |
+  | `school` | $179 per clinician per year | quote and invoice, issued by hand |
+  | `site` (district) | $149 per clinician per year | quote and invoice, issued by hand |
+  | `lifetime` | not sold | issued by hand, for the owner's own account |
+  | `developer` | not sold | issued by hand, for testing |
+- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (school and district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
+- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan.
 - **On the device**: the app activates a key and keeps a token signed by the server (ECDSA P-256). The app checks the token with the public key built into it, so licensing works offline.
   - **Subscriptions**: the token runs to the end of the paid period.
   - **Lifetime, site and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
   - **Grace period**: a license keeps working for 30 days after its token expires.
   - **Refresh**: the app asks for a fresh token when online once its token is a week old.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
+- **Free trial**: 30 days, no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. Clearing the browser's storage starts a new one: it is a courtesy, not a lock.
 - **Entitlement**: `src/lib/licensing/entitlement.ts` is the single place enforcement is decided. While licensing is off it always gives full access.
   - An active license gives full access, and a license in its grace period gives full access with a reminder.
-  - No license, or an invalid or expired one, makes the app read-only.
-  - Viewing, backup, export and deleting one's own data are always allowed.
+  - Without one, the trial gives full access with a "days left" notice.
+  - Otherwise the app is read-only (`canEdit` false).
+  - `canView`, `canExport` and `canDelete` are always true: viewing, backups, restores, CSV export, printed reports and deleting one's own data are never locked.
+- **Enforcement** (`src/lib/licensing/entitlement-store.ts`):
+  - `LicenseBanner`, on every page, keeps the entitlement current (on load, on focus and hourly) and shows the trial, grace or read-only notice.
+  - Every action in the data provider (`use-student-data.tsx`) that adds or changes data is refused while read-only, with a notice: recording and editing sessions, adding and editing students and goals, templates, imports and merges. Deletes, backup restore and export are not checked.
+  - So are student groups, custom goal types, ABC lists and communication functions. Restoring a backup still writes all of them.
+  - While licensing is off, `canEditNow()` is always true and none of this reads or stores anything.
+- **Revoking**: a revoked key can't be activated or refreshed, but a token already on a device keeps working until it runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Not built yet
 
-- **Wiring enforcement into screens**: the entitlement states exist, but no screen uses them yet. When licensing is turned on, Data Entry and the editors would check `currentEntitlement().canEdit`.
-- **Final prices, payment links and a district contact**: `src/lib/licensing/plans.ts` holds placeholder prices and empty links. A plan without a link shows "Not available yet".
-- **Free trial**: none yet.
+- **Payment links, portal link and a quote contact**: `src/lib/licensing/plans.ts` has the prices but no links yet. A plan without a link shows "Not available yet".
+- **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
 - **Privacy documents**: before launch, update the Privacy Notice, `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md`. They currently say the app contacts no server.
@@ -56,19 +72,44 @@ Do these in order. Each step is safe on its own: licensing stays off until the l
    - `ADMIN_TOKEN`: another long random string, at least 32 characters, for issuing developer codes.
    - `STRIPE_WEBHOOK_SECRET`: from step 4.
 4. **Set up Stripe**:
-   - Make the products, and a Payment Link for each, with metadata `plan` set to `monthly`, `yearly` or `lifetime`.
+   - Make the two products ($20 a month, $199 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
    - Turn on the customer portal (Settings → Billing → Customer portal) and copy its login link.
-   - Put the prices, the Payment Links, the portal link and a district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`, and set `PRICES_ARE_PLACEHOLDERS` to `false`.
+   - Put the Payment Links, the portal link and a school and district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.
    - Add a webhook endpoint at `https://<app address>/api/license/stripe-webhook` for these events:
      - `checkout.session.completed`
      - `checkout.session.async_payment_succeeded`
      - `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`
-     - `charge.refunded`
 5. **Turn on the server**: set the Worker variable `LICENSING_ENABLED` to `true`.
 6. **Turn on the app**: in a reviewed pull request, set `LICENSING_ENABLED` to `true` in `src/lib/licensing/config.ts` and update `license-entitlement.test.ts` to match. The License card appears in Settings.
 
-To try the whole flow before launch, do steps 1–5, then make that change on a branch (its preview build shows the card) and issue yourself a developer code. Don't merge it until launch.
+Try the whole flow on staging (below) before doing these for production.
+
+## Staging
+
+A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **own** database, signing keys, secrets and a Stripe **test-mode** account. Nothing is shared with production, and production never has a way to switch licensing on: the staging app is built from a branch that is never merged.
+
+**Set up** (each of these needs the owner's go-ahead, one at a time):
+1. Signing keys for staging: `node scripts/license-keygen.mjs` (a different pair from production).
+2. Database: `npx wrangler d1 create tallymetrics-licenses-staging`, then `npx wrangler d1 execute tallymetrics-licenses-staging --remote --file worker/licensing/schema.sql`, then add the binding to `wrangler.staging.jsonc`.
+3. Secrets, with `npx wrangler secret put <NAME> -c wrangler.staging.jsonc`: `LICENSE_SIGNING_KEY`, `LICENSE_KEY_SECRET`, `ADMIN_TOKEN`, `STRIPE_WEBHOOK_SECRET`.
+4. Stripe, in test mode: the two products and Payment Links (success URL on the staging address), the customer portal, and a webhook to `https://<staging address>/api/license/stripe-webhook`.
+
+**Build and deploy**:
+1. Make a branch named `staging/licensing` from master. On it, in `src/lib/licensing/config.ts`, set `LICENSING_ENABLED` to `true` and `LICENSE_PUBLIC_KEY` to the staging public key, and put the test-mode links in `plans.ts`.
+   - `license-entitlement.test.ts` fails on this branch. That is deliberate: its checks stay red, so it can't be merged by mistake. Never open a pull request from it.
+2. `npm run build:static && npx wrangler deploy -c wrangler.staging.jsonc`
+
+**End-to-end checklist** (on the staging address; Stripe test card `4242 4242 4242 4242`):
+- [ ] **Trial**: a fresh browser shows "Free trial: 30 days left"; recording a session works.
+- [ ] **Trial ends**: set the device's date more than 30 days ahead and reload. The read-only notice shows; saving a session, a student edit, a goal and a group are refused; deleting a session, exporting CSV, a backup and a restore all work.
+- [ ] **Buy**: Settings → License → Monthly. Pay with the test card. The purchase page shows the key; "Activate on this device" activates it and the notice goes.
+- [ ] **Activate elsewhere**: the same key on four more browsers works; a sixth is refused with the device limit. Removing it from one frees a place.
+- [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.
+- [ ] **Lapse**: cancel in the customer portal and advance the test clock past the period end. With the date moved past that end, the device shows the grace reminder; more than 30 days past it, read-only.
+- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; the device keeps working until its token runs out (see Revoking above).
+- [ ] **Export while lapsed**: with the device read-only, CSV export, printed reports, a backup and restoring that backup all work.
+- [ ] **Offline**: with the network off, a licensed device keeps full access.
 
 ## Selling
 
@@ -82,7 +123,7 @@ If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dash
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
-3. Once it's paid, issue a site license (below) with `"plan":"site"`, `maxDevices` set to the number of seats, and `expiresAt` at the end of the term. Send the key to their IT contact.
+3. Once it's paid, issue a license (below) with `"plan":"school"` for one school or `"plan":"site"` for a district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
 
@@ -96,5 +137,5 @@ curl -X POST https://<app address>/api/license/admin/issue \
 
 - The key is shown once, in the reply. Only its hash is kept.
 - Leave out `expiresAt` for a code with no end date.
-- The same route issues `site` and `lifetime` keys, for example for a district paying by purchase order.
+- The same route issues `school` and `site` keys for schools and districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
 - To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`.

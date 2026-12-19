@@ -23,6 +23,7 @@ import { visibleTemplates, deletedBuiltInTemplates as listDeletedBuiltIns, resto
 // Static import (6.7 KB, no Zod) ensures comm-functions.ts registers its loader on every route
 // (Reports, Progress Report, Profiles, Dashboard), not just Data Entry and Settings.
 import { loadCustomCommFunctions } from '@/lib/comm-functions';
+import { canEditNow, READ_ONLY_MESSAGE } from '@/lib/licensing/entitlement-store';
 
 // All student data for the app (students, goal templates, sessions) and the actions that change it. Storage
 // lives in use-data-storage.ts and lib/data-store.ts; what happens on load, import and restore is worked out in
@@ -864,19 +865,38 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   // The data-changing actions, queued (see oneAtATime). Memoized, so components that depend on them keep the
   // same functions from render to render.
-  const queued = useMemo(() => ({
-    addStudent: oneAtATime(addStudent), updateStudent: oneAtATime(updateStudent), deleteStudent: oneAtATime(deleteStudent),
-    deleteStudents: oneAtATime(deleteStudents), importStudents: oneAtATime(importStudents),
-    assignGoalToStudent: oneAtATime(assignGoalToStudent), removeGoalFromStudent: oneAtATime(removeGoalFromStudent),
-    duplicateStudentGoal: oneAtATime(duplicateStudentGoal),
-    updateStudentGoal: oneAtATime(updateStudentGoal),
-    addGoalTemplate: oneAtATime(addGoalTemplate), updateGoalTemplate: oneAtATime(updateGoalTemplate),
-    deleteGoalTemplate: oneAtATime(deleteGoalTemplate), archiveGoalTemplates: oneAtATime(archiveGoalTemplates),
-    assignTemplateToStudents: oneAtATime(assignTemplateToStudents), restoreBuiltInTemplates: oneAtATime(restoreBuiltInTemplates),
-    addSession: oneAtATime(addSession), updateSession: oneAtATime(updateSession), deleteSession: oneAtATime(deleteSession),
-    mergeSessionRecords: oneAtATime(mergeSessionRecords), importSessions: oneAtATime(importSessions),
-    restoreBackup: oneAtATime(restoreBackup),
-  }), [oneAtATime, addStudent, updateStudent, deleteStudent, deleteStudents, importStudents, assignGoalToStudent,
+  //
+  // Actions that add or change data go through editOnly: when licensing is on and the trial or license has ended
+  // (licensing/entitlement-store), they are refused with a notice and give back their usual "not saved" value.
+  // While licensing is off canEditNow() is always true and they run exactly as before. Deleting, restoring a
+  // backup and exporting are never refused.
+  const queued = useMemo(() => {
+    const editOnly = <A extends unknown[], R,>(action: (...args: A) => Promise<R>, refused: () => R) => {
+      const run = oneAtATime(action);
+      return (...args: A): Promise<R> => {
+        if (canEditNow()) return run(...args);
+        toast({ title: 'Read-only', description: READ_ONLY_MESSAGE, variant: 'destructive' });
+        return Promise.resolve(refused());
+      };
+    };
+    return {
+      addStudent: editOnly(addStudent, () => null), updateStudent: editOnly(updateStudent, () => false),
+      deleteStudent: oneAtATime(deleteStudent), deleteStudents: oneAtATime(deleteStudents),
+      importStudents: editOnly(importStudents, () => null),
+      assignGoalToStudent: editOnly(assignGoalToStudent, () => false), removeGoalFromStudent: oneAtATime(removeGoalFromStudent),
+      duplicateStudentGoal: editOnly(duplicateStudentGoal, () => null),
+      updateStudentGoal: editOnly(updateStudentGoal, () => false),
+      addGoalTemplate: editOnly(addGoalTemplate, () => null), updateGoalTemplate: editOnly(updateGoalTemplate, () => false),
+      deleteGoalTemplate: oneAtATime(deleteGoalTemplate), archiveGoalTemplates: editOnly(archiveGoalTemplates, () => undefined),
+      assignTemplateToStudents: editOnly(assignTemplateToStudents, () => ({ assigned: 0, skipped: 0 })),
+      restoreBuiltInTemplates: editOnly(restoreBuiltInTemplates, () => undefined),
+      addSession: editOnly(addSession, () => null), updateSession: editOnly(updateSession, () => false),
+      deleteSession: oneAtATime(deleteSession),
+      mergeSessionRecords: editOnly(mergeSessionRecords, () => false),
+      importSessions: editOnly(importSessions, () => ({ newCount: 0, duplicateCount: 0, unmatchedCount: 0, addedGoalCount: 0 })),
+      restoreBackup: oneAtATime(restoreBackup),
+    };
+  }, [oneAtATime, toast, addStudent, updateStudent, deleteStudent, deleteStudents, importStudents, assignGoalToStudent,
     removeGoalFromStudent, duplicateStudentGoal, updateStudentGoal, addGoalTemplate, updateGoalTemplate, deleteGoalTemplate, archiveGoalTemplates,
     assignTemplateToStudents, restoreBuiltInTemplates, addSession, updateSession, deleteSession, mergeSessionRecords,
     importSessions, restoreBackup]);
