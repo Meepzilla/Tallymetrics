@@ -1,6 +1,7 @@
 // A license server for tests: an in-memory store, a fresh signing key and a clock the test controls.
 import { handleLicenseRoute, type LicenseEnv } from '../licensing/api';
 import { MemoryLicenseStore } from './memory-store';
+import { hmacSha256Hex } from '../licensing/crypto';
 
 export const ADMIN_TOKEN = 'admin-token-for-tests-0123456789abcdef';
 
@@ -40,5 +41,12 @@ export async function testServer(env: Partial<LicenseEnv> = {}) {
     const response = await call(url.replace(/^\/api\/license\//, ''), body);
     return new Response(JSON.stringify(response.json), { status: response.status });
   }) as typeof fetch;
-  return { store, clock, env: fullEnv, publicJwk, call, issue, fetchImpl, requests };
+  /** Delivers a Stripe event, signed as Stripe would sign it. */
+  const stripe = async (event: Record<string, unknown>) => {
+    const body = JSON.stringify(event);
+    const t = Math.floor(clock.now / 1000);
+    const sig = await hmacSha256Hex(fullEnv.STRIPE_WEBHOOK_SECRET!, `${t}.${body}`);
+    return call('stripe-webhook', body, { 'Stripe-Signature': `t=${t},v1=${sig}` });
+  };
+  return { store, clock, env: fullEnv, publicJwk, call, issue, stripe, fetchImpl, requests };
 }

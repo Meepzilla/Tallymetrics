@@ -46,7 +46,8 @@ Status: the license server, database schema, Stripe webhook, developer codes and
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Decide the model:** prices, the plans (monthly, yearly, lifetime, and a district site license paid by purchase order), trial length, and what a lapsed subscription can still do. | Developer, SLP lead | S |
+| **Decide the model:** decided: clinicians buy monthly, yearly or lifetime plans by card, and districts buy site licenses by quote and invoice. Still open: final prices (placeholders in `plans.ts`), trial length, and what a lapsed license locks (built as read-only). | Developer, SLP lead | S |
+| **Purchase flow for clinicians:** built, behind the switch. Plans and Buy links in Settings → License, the `/license-purchased/` page that shows and activates the key, and a Manage subscription link. Needs the Stripe Payment Links and final prices. | Developer | M |
 | **Payments and the license database:** a payment provider's checkout and customer portal, a database of licenses, and a webhook that keeps each license's plan and expiry in step with payments, refunds and cancellations. | Developer | L |
 | **Key activation in the app:** an Enter License Key screen in Settings, activation and a periodic check against the database, a signed license token kept on the device, and a grace period offline. | Developer | L |
 | **Plan limits and lapse behavior:** what is locked when a license lapses. Never lock a user out of their own data: viewing, backup and export always work. | Developer, SLP lead | M |
@@ -110,6 +111,6 @@ Status: the license server, database schema, Stripe webhook, developer codes and
 ## Open questions
 
 1. **Who is it for?** If a Lane ESD or district rollout is the plan, keep Now as written. If it is mainly for personal use, drop the district items and favor Next.
-2. **Who buys it?** Individual clinicians paying by card, or districts paying by purchase order. This decides whether self-serve checkout or site licenses come first.
+2. **Who buys it?** Decided: both. Individual clinicians pay by card, and districts pay by quote and invoice. Before selling to districts, confirm ownership and conflict-of-interest rules with your employer.
 3. **Do users ask for sync or multi-device use?** This decides whether Later holds an optional sync feature or stays focused on a single device.
 4. **Is Android a real target or a side channel?** This sets how much the signing and filesystem work is worth, and whether Google Play billing rules apply.

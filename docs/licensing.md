@@ -25,7 +25,8 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 ## Not built yet
 
 - **Wiring enforcement into screens**: the entitlement states exist, but no screen uses them yet. When licensing is turned on, Data Entry and the editors would check `currentEntitlement().canEdit`.
-- **Purchase pages**: a page that shows the buyer their key after checkout (it would call `checkout-key` with the `session_id` Stripe adds to the success URL), and pricing and checkout links.
+- **Final prices, payment links and a district contact**: `src/lib/licensing/plans.ts` holds placeholder prices and empty links. A plan without a link shows "Not available yet".
+- **Free trial**: none yet.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
 - **Privacy documents**: before launch, update the Privacy Notice, `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md`. They currently say the app contacts no server.
@@ -56,6 +57,9 @@ Do these in order. Each step is safe on its own: licensing stays off until the l
    - `STRIPE_WEBHOOK_SECRET`: from step 4.
 4. **Set up Stripe**:
    - Make the products, and a Payment Link for each, with metadata `plan` set to `monthly`, `yearly` or `lifetime`.
+   - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
+   - Turn on the customer portal (Settings → Billing → Customer portal) and copy its login link.
+   - Put the prices, the Payment Links, the portal link and a district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`, and set `PRICES_ARE_PLACEHOLDERS` to `false`.
    - Add a webhook endpoint at `https://<app address>/api/license/stripe-webhook` for these events:
      - `checkout.session.completed`
      - `checkout.session.async_payment_succeeded`
@@ -65,6 +69,22 @@ Do these in order. Each step is safe on its own: licensing stays off until the l
 6. **Turn on the app**: in a reviewed pull request, set `LICENSING_ENABLED` to `true` in `src/lib/licensing/config.ts` and update `license-entitlement.test.ts` to match. The License card appears in Settings.
 
 To try the whole flow before launch, do steps 1–5, then make that change on a branch (its preview build shows the card) and issue yourself a developer code. Don't merge it until launch.
+
+## Selling
+
+**Clinicians buy for themselves.**
+1. They see the plans in Settings → License, which links to Stripe's checkout.
+2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar.
+3. Subscribers cancel or change cards through the "Manage subscription" link, which goes to Stripe's customer portal.
+
+If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the same route: `POST /api/license/checkout-key` with `{"sessionId":"cs_…"}`. The key is worked out from the checkout, so it can always be recovered, even though it isn't stored.
+
+**Districts buy by quote and invoice.**
+1. A district asks for a quote through the contact in Settings → License.
+2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
+3. Once it's paid, issue a site license (below) with `"plan":"site"`, `maxDevices` set to the number of seats, and `expiresAt` at the end of the term. Send the key to their IT contact.
+
+Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
 
 ## Issuing developer codes
 

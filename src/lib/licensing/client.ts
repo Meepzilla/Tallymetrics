@@ -160,3 +160,39 @@ export async function currentEntitlement(options: LicenseClientOptions = {}): Pr
   if (!isEnabled(options)) return UNRESTRICTED;
   return entitlementFor(await currentLicenseStatus(options), true);
 }
+
+/** A Stripe Checkout Session ID as Stripe writes it into the success page's address, or null. */
+export function parseCheckoutSessionId(value: string | null): string | null {
+  return value && /^cs_[A-Za-z0-9_]{1,200}$/.test(value) ? value : null;
+}
+
+export type CheckoutKeyResult = { ok: true; key: string } | { ok: false; error: 'pending' | 'offline' | 'server_error' | 'disabled' };
+
+/** Asks the license server once for the key bought in this checkout. 'pending' means the payment isn't recorded yet. */
+export async function fetchCheckoutKey(sessionId: string, options: LicenseClientOptions = {}): Promise<CheckoutKeyResult> {
+  if (!isEnabled(options)) return { ok: false, error: 'disabled' };
+  const reply = await post('checkout-key', { sessionId }, options.fetchImpl ?? fetch);
+  if (!reply) return { ok: false, error: 'offline' };
+  if (reply.status === 404 && reply.json.error === 'pending') return { ok: false, error: 'pending' };
+  const key = typeof reply.json.key === 'string' ? normalizeLicenseKey(reply.json.key) : null;
+  return reply.status === 200 && key ? { ok: true, key } : { ok: false, error: 'server_error' };
+}
+
+/**
+ * Asks for the checkout's key until it is ready: Stripe tells the license server about the payment a few seconds
+ * after the buyer comes back, so the first answers can be 'pending'. Stops at the first other answer.
+ */
+export async function waitForCheckoutKey(
+  sessionId: string,
+  options: LicenseClientOptions & { attempts?: number; delayMs?: number; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<CheckoutKeyResult> {
+  const attempts = options.attempts ?? 10;
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)));
+  let result: CheckoutKeyResult = { ok: false, error: 'pending' };
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) await sleep(options.delayMs ?? 2000);
+    result = await fetchCheckoutKey(sessionId, options);
+    if (result.ok || result.error !== 'pending') return result;
+  }
+  return result;
+}
