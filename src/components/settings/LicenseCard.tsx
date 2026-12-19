@@ -15,8 +15,8 @@ import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { PLAN_LABELS, type LicenseStatus } from '@/lib/licensing/status';
 
 // Settings → License: enter a license key, see the plan and when it renews or ends, and remove it from this device.
-// Shown only when licensing is turned on in the build (lib/licensing/config.ts); until then this renders nothing and
-// makes no requests.
+// Shown only when LICENSING_ENABLED is true (lib/licensing/config.ts); until then this renders nothing and makes no
+// requests.
 
 function statusLine(status: LicenseStatus): string {
   const plan = status.plan ? PLAN_LABELS[status.plan] : '';

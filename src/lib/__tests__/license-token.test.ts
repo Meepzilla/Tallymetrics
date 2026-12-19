@@ -5,7 +5,6 @@ import {
 } from '../licensing/token';
 import { licenseKeyFromBytes, maskLicenseKey, normalizeLicenseKey } from '../licensing/key-format';
 import { GRACE_PERIOD_MS, REFRESH_AFTER_MS, isLicensed, licenseStatus, shouldRefresh } from '../licensing/status';
-import { licensingEnabled } from '../licensing/config';
 
 async function keyPair() {
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
@@ -115,8 +114,3 @@ describe('license status', () => {
   });
 });
 
-describe('licensing switch', () => {
-  it('is off in this build: no public key and no NEXT_PUBLIC_LICENSING', () => {
-    expect(licensingEnabled()).toBe(false);
-  });
-});

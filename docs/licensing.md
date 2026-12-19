@@ -1,6 +1,8 @@
 # Licensing
 
-Status: **built, not turned on.** The live app shows no License card, makes no license requests and locks nothing. The Worker's `/api/license/` routes answer 404.
+Status: **built, not turned on.** One constant, `LICENSING_ENABLED` in `src/lib/licensing/config.ts`, is `false`, so the shipped app behaves exactly as before: full access for everyone, no License card, no license requests, nothing stored. The Worker's `/api/license/` routes answer 404.
+
+There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. The locked, grace and expired states are exercised only in tests, which pass `enabled: true`.
 
 ## How it works
 
@@ -14,11 +16,15 @@ Status: **built, not turned on.** The live app shows no License card, makes no l
   - **Grace period**: a license keeps working for 30 days after its token expires.
   - **Refresh**: the app asks for a fresh token when online once its token is a week old.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
+- **Entitlement**: `src/lib/licensing/entitlement.ts` is the single place enforcement is decided. While licensing is off it always gives full access.
+  - An active license gives full access, and a license in its grace period gives full access with a reminder.
+  - No license, or an invalid or expired one, makes the app read-only.
+  - Viewing, backup, export and deleting one's own data are always allowed.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Not built yet
 
-- **Lapse behavior**: what, if anything, a lapsed license locks. Whatever it locks, viewing, backup and export must always keep working.
+- **Wiring enforcement into screens**: the entitlement states exist, but no screen uses them yet. When licensing is turned on, Data Entry and the editors would check `currentEntitlement().canEdit`.
 - **Purchase pages**: a page that shows the buyer their key after checkout (it would call `checkout-key` with the `session_id` Stripe adds to the success URL), and pricing and checkout links.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
@@ -56,9 +62,9 @@ Do these in order. Each step is safe on its own: licensing stays off until the l
      - `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`
      - `charge.refunded`
 5. **Turn on the server**: set the Worker variable `LICENSING_ENABLED` to `true`.
-6. **Turn on the app**: build with `NEXT_PUBLIC_LICENSING=on` (in Cloudflare Builds' environment variables). The License card appears in Settings.
+6. **Turn on the app**: in a reviewed pull request, set `LICENSING_ENABLED` to `true` in `src/lib/licensing/config.ts` and update `license-entitlement.test.ts` to match. The License card appears in Settings.
 
-To test before launch, do steps 1–5, then build a preview with `NEXT_PUBLIC_LICENSING=on` and issue yourself a developer code.
+To try the whole flow before launch, do steps 1–5, then make that change on a branch (its preview build shows the card) and issue yourself a developer code. Don't merge it until launch.
 
 ## Issuing developer codes
 

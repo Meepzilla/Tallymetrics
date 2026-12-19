@@ -1,13 +1,17 @@
 // The app's side of licensing: the license kept on this device, and the requests that activate, refresh and remove
 // it. Only the License card calls these, and it is shown only when licensing is turned on (config.ts).
 //
+// While licensing is off (config.ts) every function here does nothing: no request is made and nothing is read or
+// stored. Tests turn it on for a call by passing `enabled: true`.
+//
 // A request carries only the license key, this device's random ID and the app version. No student data, and nothing
 // typed about students, is ever sent; license-client.test.ts checks the request bodies.
 
 import { readLocal, removeLocal, writeLocal } from '../safe-storage';
 import { storageKey } from '../storage-names';
 import { generateUUID } from '../helpers';
-import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY } from './config';
+import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
+import { UNRESTRICTED, entitlementFor, type Entitlement } from './entitlement';
 import { normalizeLicenseKey } from './key-format';
 import { licenseStatus, shouldRefresh, type LicenseStatus } from './status';
 import { decodeLicenseToken, importPublicKey, verifyLicenseToken, type LicenseTokenPayload } from './token';
@@ -27,7 +31,8 @@ export type LicenseError =
   | 'device_limit'
   | 'offline'
   | 'server_error'
-  | 'bad_token';
+  | 'bad_token'
+  | 'disabled';
 
 export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   bad_format: 'That doesn\'t look like a license key. Keys start with TM- and have four groups of four letters and numbers.',
@@ -37,6 +42,7 @@ export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   offline: 'The license server couldn\'t be reached. Check the connection and try again.',
   server_error: 'The license server had a problem. Try again in a few minutes.',
   bad_token: 'The license server sent a reply this app couldn\'t check. Try again, or contact support.',
+  disabled: 'Licensing isn\'t turned on in this version of the app.',
 };
 
 export type LicenseResult = { ok: true; status: LicenseStatus } | { ok: false; error: LicenseError };
@@ -48,7 +54,11 @@ export interface LicenseClientOptions {
   now?: () => number;
   /** The public key to check tokens with (tests pass their own); defaults to the one built into the app. */
   publicKey?: JsonWebKey | null;
+  /** Whether licensing is on; defaults to the app's switch (off). Tests pass true. */
+  enabled?: boolean;
 }
+
+const isEnabled = (options: LicenseClientOptions) => options.enabled ?? licensingEnabled();
 
 /** This device's random ID, made the first time it is asked for. */
 export function getDeviceId(): string {
@@ -74,6 +84,7 @@ async function verify(token: string, jwk: JsonWebKey | null): Promise<LicenseTok
 
 /** The license on this device as it stands now, checked offline against the public key. */
 export async function currentLicenseStatus(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
+  if (!isEnabled(options)) return { state: 'none' };
   const now = (options.now ?? Date.now)();
   const token = readLocal(LICENSE_TOKEN_KEY);
   if (!token) return licenseStatus(null, { deviceId: '', now, verified: true });
@@ -101,6 +112,7 @@ const SERVER_ERRORS: readonly LicenseError[] = ['bad_format', 'unknown_key', 're
 
 /** Activates a key on this device (or refreshes it, if it is already active here) and keeps the token. */
 export async function activateLicense(typedKey: string, options: LicenseClientOptions = {}): Promise<LicenseResult> {
+  if (!isEnabled(options)) return { ok: false, error: 'disabled' };
   const key = normalizeLicenseKey(typedKey);
   if (!key) return { ok: false, error: 'bad_format' };
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -126,6 +138,7 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
  * A key the server no longer recognizes or has revoked is kept too, so its token simply runs out.
  */
 export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
+  if (!isEnabled(options)) return { state: 'none' };
   const key = storedLicenseKey();
   const token = readLocal(LICENSE_TOKEN_KEY);
   const now = (options.now ?? Date.now)();
@@ -135,8 +148,15 @@ export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): P
 
 /** Removes the license from this device, and tells the server so the device no longer counts against the key. */
 export async function removeLicense(options: LicenseClientOptions = {}): Promise<void> {
+  if (!isEnabled(options)) return;
   const key = storedLicenseKey();
   if (key) await post('deactivate', { key, deviceId: getDeviceId() }, options.fetchImpl ?? fetch);
   removeLocal(LICENSE_KEY_KEY);
   removeLocal(LICENSE_TOKEN_KEY);
+}
+
+/** What this user may do now. Full access, without reading anything, while licensing is off. */
+export async function currentEntitlement(options: LicenseClientOptions = {}): Promise<Entitlement> {
+  if (!isEnabled(options)) return UNRESTRICTED;
+  return entitlementFor(await currentLicenseStatus(options), true);
 }

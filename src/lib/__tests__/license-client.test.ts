@@ -19,11 +19,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('license client with licensing off (the shipped app)', () => {
+  it('makes no requests, stores nothing and gives full access, even with a license stored on the device', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'developer' });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'disabled' });
+    storage.setItem(client.LICENSE_KEY_KEY, json.key as string);
+    storage.setItem(client.LICENSE_TOKEN_KEY, 'not-a-token');
+    expect(await client.refreshLicenseIfDue(options)).toEqual({ state: 'none' });
+    await client.removeLicense(options);
+    expect(s.requests).toEqual([]);
+    expect(storage.getItem(client.LICENSE_DEVICE_KEY)).toBeNull();
+    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'unrestricted', canEdit: true });
+  });
+});
+
 describe('license client', () => {
   it('activates a key, keeps the token and reports the license active', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
     const result = await client.activateLicense(json.key as string, options);
     expect(result).toMatchObject({ ok: true, status: { state: 'active', plan: 'developer' } });
     expect(client.storedLicenseKey()).toBe(json.key);
@@ -33,8 +49,8 @@ describe('license client', () => {
   it('sends only the key, the device ID and the app version', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
-    await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: s.publicJwk });
-    await client.removeLicense({ fetchImpl: s.fetchImpl });
+    await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, enabled: true });
+    await client.removeLicense({ fetchImpl: s.fetchImpl, enabled: true });
     expect(s.requests.map(r => Object.keys(r.body as object).sort())).toEqual([
       ['appVersion', 'deviceId', 'key'],
       ['deviceId', 'key'],
@@ -45,7 +61,7 @@ describe('license client', () => {
     const s = await testServer();
     const other = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
-    const result = await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: other.publicJwk });
+    const result = await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: other.publicJwk, enabled: true });
     expect(result).toEqual({ ok: false, error: 'bad_token' });
     expect(client.storedLicenseKey()).toBeNull();
   });
@@ -53,7 +69,7 @@ describe('license client', () => {
   it('reports a token copied from another device as invalid', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
     await client.activateLicense(json.key as string, options);
     storage.setItem(client.LICENSE_DEVICE_KEY, 'some-other-device');
     expect((await client.currentLicenseStatus(options)).state).toBe('invalid');
@@ -61,7 +77,7 @@ describe('license client', () => {
 
   it('turns server answers and a failed connection into the card\'s errors', async () => {
     const s = await testServer();
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, enabled: true };
     expect(await client.activateLicense('oops', options)).toEqual({ ok: false, error: 'bad_format' });
     expect(await client.activateLicense('TM-0000-0000-0000-0000', options)).toEqual({ ok: false, error: 'unknown_key' });
     const offline = (async () => { throw new TypeError('Failed to fetch'); }) as typeof fetch;
@@ -71,7 +87,7 @@ describe('license client', () => {
   it('refreshes a week-old token, and keeps it when the server can\'t be reached', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'lifetime' });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
     await client.activateLicense(json.key as string, options);
     const first = storage.getItem(client.LICENSE_TOKEN_KEY);
 
@@ -84,10 +100,24 @@ describe('license client', () => {
     expect(storage.getItem(client.LICENSE_TOKEN_KEY)).not.toBe(first);
   });
 
+  it('gives full access with a valid license, and read-only access once it has run out', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 24 * 60 * 60 * 1000;
+    const { json } = await s.issue({ plan: 'developer', expiresAt: end });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
+    await client.activateLicense(json.key as string, options);
+    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'licensed', canEdit: true });
+    s.clock.now = end + 1;
+    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'grace', canEdit: true, showReminder: true });
+    s.clock.now = end + 31 * 24 * 60 * 60 * 1000;
+    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
+  });
+
   it('removes the license from the device and frees its slot on the server', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer', maxDevices: 1 });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, enabled: true };
     await client.activateLicense(json.key as string, options);
     await client.removeLicense(options);
     expect(client.storedLicenseKey()).toBeNull();
