@@ -76,7 +76,7 @@ const GasTScoreLineChart: React.FC<GasTScoreLineChartProps> = ({ sessions, histo
           <ChartContainer config={{ tScore: { label: 'T-score', color: 'hsl(var(--chart-1))' } }} className="h-full w-full">
             <LineChart data={data} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" dataKey="time" domain={['dataMin', 'dataMax']} tickFormatter={shortDate} tickLine={false} axisLine={false} tickMargin={8} />
+              <XAxis type="number" dataKey="time" name="Date" domain={['dataMin', 'dataMax']} tickFormatter={shortDate} tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis domain={[20, 80]} tickLine={false} axisLine={false} tickMargin={8} />
               <ChartTooltip
                 content={({ active, payload }: any) => {

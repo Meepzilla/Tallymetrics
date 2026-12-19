@@ -131,11 +131,11 @@ const HBars: React.FC<{
         <ChartContainer
           config={config}
           className="w-full"
-          style={{ height: 30 * rows.length + (series.length > 1 ? 60 : 30) }}
+          style={{ height: 30 * rows.length + (series.length > 1 ? 60 : 30) + 28 }}
         >
           <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
             <XAxis type="number" allowDecimals={max !== undefined} domain={max !== undefined ? [0, max] : undefined} tickLine={false} axisLine={false} />
-            <YAxis type="category" dataKey="name" width={labelWidth} tickLine={false} axisLine={false} interval={0} tick={<OneLineTick />} />
+            <YAxis type="category" dataKey="name" name="Item" width={labelWidth} tickLine={false} axisLine={false} interval={0} tick={<OneLineTick />} />
             <ChartTooltip content={<ChartTooltipContent formatter={unit ? unitTooltipFormatter(config, unit[0], unit[1]) : undefined} />} />
             {series.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
             {series.map(s => <Bar key={s.key} dataKey={s.key} stackId="a" fill={`var(--color-${s.key})`} />)}
@@ -558,7 +558,7 @@ const GoalChartCard: React.FC<{
                 <ChartContainer config={lineChartConfig} className="h-full w-full">
                   <ProgressChart data={points} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={!asBars} />
-                    <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+                    <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
                     <YAxis domain={[info.min ?? 0, yMax]} unit={info.unit === '%' ? '%' : undefined} tickLine={false} axisLine={false} tickMargin={8}
                       ticks={isGas ? [...GAS_LEVELS] : (info.max !== undefined && info.max <= 10 ? Array.from({ length: info.max + 1 }, (_, i) => i) : undefined)}
                       tickFormatter={isGas ? gasTick : undefined}
@@ -649,7 +649,7 @@ const GoalChartCard: React.FC<{
                   >
                     <BarChart data={points} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+                      <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
                       <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                       <ChartTooltip content={<ChartTooltipContent />} />
                       <ChartLegend content={<ChartLegendContent />} />
@@ -670,7 +670,7 @@ const GoalChartCard: React.FC<{
                   <ChartContainer config={COMM_USES_CONFIG} className="h-full w-full">
                     <BarChart data={points} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+                      <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
                       <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                       <ChartTooltip content={<ChartTooltipContent formatter={unitTooltipFormatter(COMM_USES_CONFIG, 'use', 'uses')} />} />
                       <ChartLegend content={<ChartLegendContent />} />
@@ -692,7 +692,7 @@ const GoalChartCard: React.FC<{
                   <ChartContainer config={COMM_UNKNOWN_CONFIG} className="h-full w-full">
                     <BarChart data={points} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+                      <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
                       <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                       <ChartTooltip content={<ChartTooltipContent formatter={unitTooltipFormatter(COMM_UNKNOWN_CONFIG, 'use', 'uses')} />} />
                       <ChartLegend content={<ChartLegendContent />} />

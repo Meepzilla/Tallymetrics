@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "5.15.0",
+    date: "2026-12-19",
+    title: "Charts as Tables",
+    summary: "Every chart on Reports can now be read as a table.",
+    changes: [
+      { category: "added", summary: "Show Data as Table Buttons", detail: "A \"Show data as table\" button sits above each chart. It swaps the chart for a table of the same figures, for screen readers and for anyone who prefers numbers. Each chart also has a name that says what it shows." },
+    ],
+  },
+  {
     version: "5.14.1",
     date: "2026-12-19",
     title: "Dashboard Banner",

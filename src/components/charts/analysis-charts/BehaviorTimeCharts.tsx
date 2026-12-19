@@ -36,7 +36,7 @@ const TimeBars: React.FC<{ title: string; hint: string; rows: TimingBucket[]; va
         >
           <BarChart data={rows} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} interval="preserveStartEnd" />
+            <XAxis dataKey="name" name="Time" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} interval="preserveStartEnd" />
             <YAxis tickLine={false} axisLine={false} allowDecimals />
             <ChartTooltip content={<ChartTooltipContent />} />
             <Bar dataKey="value" fill="var(--color-value)" radius={[3, 3, 0, 0]} />
@@ -120,7 +120,7 @@ const BehaviorTimeCharts: React.FC<{ type: string; recorded: Recorded[] }> = ({ 
           <ChartContainer config={{ value: { label: trend.title, color: 'hsl(var(--chart-2))' } }} className="h-[180px] w-full">
             <LineChart data={trend.points} margin={{ top: 8, right: 16, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
+              <XAxis dataKey="label" name="Period" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
               <YAxis tickLine={false} axisLine={false} allowDecimals unit={trend.unit === '%' ? '%' : undefined} />
               <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
               <Line type="monotone" dataKey="value" stroke="var(--color-value)" strokeWidth={2} dot />
