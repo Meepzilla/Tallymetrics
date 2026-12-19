@@ -13,6 +13,9 @@ import {
 } from '@/lib/licensing/client';
 import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { PLAN_LABELS, type LicenseStatus } from '@/lib/licensing/status';
+import {
+  CLINICIAN_PLANS, CUSTOMER_PORTAL_URL, DISTRICT_OFFER, PRICES_ARE_PLACEHOLDERS, isContactLink, isStripeLink,
+} from '@/lib/licensing/plans';
 
 // Settings → License: enter a license key, see the plan and when it renews or ends, and remove it from this device.
 // Shown only when LICENSING_ENABLED is true (lib/licensing/config.ts); until then this renders nothing and makes no
@@ -28,6 +31,34 @@ function statusLine(status: LicenseStatus): string {
     case 'grace': return `${plan} license ended on ${date(status.expiresAt)}. It keeps working until ${date(status.graceEndsAt)}; go online to refresh it, or renew.`;
     case 'expired': return `${plan} license ended on ${date(status.expiresAt)}. Your data is still here and can always be viewed, backed up and exported.`;
   }
+}
+
+/** The plans to buy, for a device without a current license. A plan whose link isn't set up yet says so. */
+function BuyPlans() {
+  return (
+    <section aria-labelledby="license-plans" className="space-y-3">
+      <h3 id="license-plans" className="font-semibold">Buy a license</h3>
+      {PRICES_ARE_PLACEHOLDERS && <p className="text-sm text-muted-foreground">Prices shown are placeholders and not final.</p>}
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {CLINICIAN_PLANS.map(p => (
+          <li key={p.plan} className="flex flex-col gap-2 rounded-lg border p-4">
+            <span className="font-medium">{p.name}</span>
+            <span><span className="text-2xl font-bold">{p.price}</span> <span className="text-sm text-muted-foreground">{p.per}</span></span>
+            <span className="text-sm text-muted-foreground">{p.summary}</span>
+            {isStripeLink(p.paymentLink)
+              ? <Button asChild className="mt-auto"><a href={p.paymentLink} target="_blank" rel="noopener noreferrer">Buy {p.name}</a></Button>
+              : <span className="mt-auto text-sm text-muted-foreground">Not available yet.</span>}
+          </li>
+        ))}
+      </ul>
+      <div className="rounded-lg border p-4 text-sm">
+        <p className="font-medium">{DISTRICT_OFFER.name}: {DISTRICT_OFFER.price} {DISTRICT_OFFER.per}</p>
+        <p className="text-muted-foreground">{DISTRICT_OFFER.summary}</p>
+        {isContactLink(DISTRICT_OFFER.contact)
+          && <a className="underline" href={DISTRICT_OFFER.contact} target="_blank" rel="noopener noreferrer">Ask for a quote</a>}
+      </div>
+    </section>
+  );
 }
 
 export default function LicenseCard() {
@@ -106,10 +137,18 @@ function LicenseCardBody() {
         </form>
         {error && <p id="license-error" role="alert" className="text-sm text-destructive">{error}</p>}
         {savedKey && (
-          <Button type="button" variant="outline" onClick={remove} disabled={busy}>
-            Remove license from this device
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {(status?.plan === 'monthly' || status?.plan === 'yearly') && isStripeLink(CUSTOMER_PORTAL_URL) && (
+              <Button asChild variant="outline">
+                <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer">Manage subscription</a>
+              </Button>
+            )}
+            <Button type="button" variant="outline" onClick={remove} disabled={busy}>
+              Remove license from this device
+            </Button>
+          </div>
         )}
+        {status && status.state !== 'active' && <BuyPlans />}
       </CardContent>
     </Card>
   );

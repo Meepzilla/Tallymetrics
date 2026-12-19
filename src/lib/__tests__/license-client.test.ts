@@ -125,3 +125,53 @@ describe('license client', () => {
     expect(await s.store.activations([...s.store.licenses.keys()][0])).toEqual([]);
   });
 });
+
+describe('buying a license', () => {
+  const paidCheckout = (id: string) => ({
+    id: `evt_${id}`,
+    type: 'checkout.session.completed',
+    data: { object: { id, payment_status: 'paid', metadata: { plan: 'yearly' }, subscription: 'sub_x' } },
+  });
+
+  it('reads only a well-formed checkout ID', () => {
+    expect(client.parseCheckoutSessionId('cs_test_a1B2c3')).toBe('cs_test_a1B2c3');
+    for (const bad of [null, '', 'pi_123', 'cs_', 'cs_abc/../x', 'cs_abc&x=1']) expect(client.parseCheckoutSessionId(bad)).toBeNull();
+  });
+
+  it('asks for nothing while licensing is off', async () => {
+    const s = await testServer();
+    expect(await client.fetchCheckoutKey('cs_test_1', { fetchImpl: s.fetchImpl })).toEqual({ ok: false, error: 'disabled' });
+    expect(s.requests).toEqual([]);
+  });
+
+  it('waits for the payment to be recorded, then gives the key, which activates', async () => {
+    const s = await testServer();
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    let sleeps = 0;
+    const sleep = async () => {
+      sleeps++;
+      // Stripe's webhook arrives while the page is waiting.
+      if (sleeps === 2) await s.stripe(paidCheckout('cs_test_buy'));
+    };
+    const result = await client.waitForCheckoutKey('cs_test_buy', { ...options, sleep, attempts: 5 });
+    expect(result.ok).toBe(true);
+    expect(sleeps).toBe(2);
+    if (!result.ok) return;
+    expect(await client.activateLicense(result.key, options)).toMatchObject({ ok: true, status: { state: 'active', plan: 'yearly' } });
+  });
+
+  it('gives up as pending when the payment never arrives', async () => {
+    const s = await testServer();
+    const result = await client.waitForCheckoutKey('cs_test_never', { fetchImpl: s.fetchImpl, enabled: true, attempts: 3, sleep: async () => {} });
+    expect(result).toEqual({ ok: false, error: 'pending' });
+    expect(s.requests).toHaveLength(3);
+  });
+
+  it('stops at once when the server can\'t be reached', async () => {
+    const offline = (async () => { throw new TypeError('Failed to fetch'); }) as typeof fetch;
+    let sleeps = 0;
+    const result = await client.waitForCheckoutKey('cs_test_x', { fetchImpl: offline, enabled: true, sleep: async () => { sleeps++; } });
+    expect(result).toEqual({ ok: false, error: 'offline' });
+    expect(sleeps).toBe(0);
+  });
+});

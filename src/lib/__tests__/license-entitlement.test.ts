@@ -31,6 +31,17 @@ describe('licensing switch', () => {
   });
 });
 
+describe('purchase page', () => {
+  it('reads only the checkout ID from the address, and only after checking licensing is on', () => {
+    const source = readFileSync('src/app/(app)/license-purchased/page.tsx', 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    expect(source.match(/URLSearchParams|searchParams|location\.(search|hash)/g)).toEqual(['URLSearchParams', 'location.search']);
+    expect(source).toContain("new URLSearchParams(window.location.search).get('session_id')");
+    expect(source.indexOf('if (!licensingEnabled()) return;')).toBeGreaterThan(-1);
+    expect(source.indexOf('if (!licensingEnabled()) return;')).toBeLessThan(source.indexOf('URLSearchParams'));
+    expect(source).not.toMatch(/process\.env/);
+  });
+});
+
 describe('entitlement with licensing off', () => {
   it('is full access whatever the license says', () => {
     for (const state of STATES) expect(entitlementFor({ state })).toEqual(UNRESTRICTED);

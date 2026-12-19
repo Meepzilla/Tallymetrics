@@ -31,6 +31,7 @@ const PAGE_TITLES: [string, string][] = [
   ['/help', 'Help'],
   ['/privacy', 'Privacy Notice'],
   ['/progress-report', 'Progress Report'],
+  ['/license-purchased', 'Your License'],
 ];
 
 export default function AppLayout({
