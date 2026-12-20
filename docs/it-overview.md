@@ -137,16 +137,16 @@ Suggested district guidance for staff:
 - Treat CSV exports as plain-text student records: approved storage only, no unencrypted email, deleted when no longer needed.
 - At the end of each year, delete students who have left, after any records the district must keep are saved.
 
-## Licensing (planned)
+## Licensing
 
-Tallymetrics is becoming a paid product: individual clinicians by subscription, districts by quote and invoice. The licensing code is built but **switched off**; everything above describes the app as it runs today. When it is switched on:
+Tallymetrics is a paid product: individual clinicians by subscription, districts by quote and invoice. Licensing is **on**, and everything above except this section describes the app without it. With licensing on:
 
-- The app contacts a license server at its own address (`/api/license/`, a Cloudflare Worker with a Cloudflare D1 database) to activate a key and, about once a week when online, to refresh it. Each request carries only the license key, a random device ID made by the app and the app version. **No student data is ever sent**, and an automated test checks the request body.
-- The license server holds a hash of each key, its plan, status and end date, a seat limit, the random IDs of the devices using it (with app version and first and last seen times), and Stripe reference numbers. No names, emails or card numbers.
+- The app contacts a license server at its own address (`/api/license/`, a Cloudflare Worker with a Cloudflare D1 database) to activate a key and, when online, to check it at launch, when the app comes back into focus and every 5 minutes while it is open. Each request carries only the license key, a random device ID made by the app and the app version. **No student data is ever sent**, and an automated test checks the request body.
+- The license server holds a hash of each key, its plan, status and end date, a seat limit, the random IDs of the devices using it (with app version and first and last seen times), and Stripe reference numbers. No names or card numbers. It also keeps the buyer's checkout email for individual purchases and, where the vault is set up, an encrypted copy of the key that only the private admin app can read.
 - Individual purchases are paid through Stripe, which holds the buyer's name, email and card under its own privacy policy. District purchases are invoiced; the key is issued by hand.
 - The app works offline with a signed license that it checks on the device. After a 30-day free trial or a license's 30-day grace period ends, the app becomes read-only; viewing, printing, export, backup, restore and deletion always work, so student records are never locked away.
 - The Content Security Policy doesn't change: the license server is on the app's own address.
-- The Privacy Notice gains a Licenses and payments section at the same moment.
+- The Privacy Notice has a Licenses and payments section while licensing is on.
 
 ## Open items and questions for IT
 

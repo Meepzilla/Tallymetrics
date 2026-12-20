@@ -1,6 +1,6 @@
 # Licensing
 
-Status: **built, not turned on.** One constant, `LICENSING_ENABLED` in `src/lib/licensing/config.ts`, is `false`, so the shipped app behaves exactly as before: full access for everyone, no License card, no license requests, nothing stored. The Worker's `/api/license/` routes answer 404.
+Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 30-day trial, the License card and license checks, and Stripe live-mode payment links, webhook and customer portal are set up. With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
 
 There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. The trial, grace and read-only states are exercised only in tests, which pass `enabled: true` (or mock the switch), and on the staging Worker below, whose app build comes from a branch that is never merged.
 
@@ -52,7 +52,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 
 ## Turning it on
 
-Do these in order. Each step is safe on its own: licensing stays off until the last one.
+This is how production was turned on, kept as the checklist for a fresh environment. Do these in order. Each step is safe on its own: licensing stays off until the last one.
 
 1. **Make the signing keys** (on your own computer):
    ```bash

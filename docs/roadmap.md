@@ -42,7 +42,7 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 
 Sell Tallymetrics to individual clinicians by subscription, and to districts by quote and invoice, without ever sending student data anywhere.
 
-Status: built and tested, **not turned on** (`LICENSING_ENABLED` is `false`; the shipped app is unchanged). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
+Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
