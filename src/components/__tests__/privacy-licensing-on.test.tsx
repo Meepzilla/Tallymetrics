@@ -30,4 +30,15 @@ describe('Privacy Notice with licensing on', () => {
   it('names Stripe as the payment processor', () => {
     expect(html).toContain('https://stripe.com/privacy');
   });
+
+  it('discloses the buyer email and encrypted key copy kept for online purchases', () => {
+    expect(html).toContain('the email address given at checkout');
+    expect(html).toContain('an encrypted copy of the key');
+  });
+
+  it('promises 72-hour breach notice for license data and a change notice', () => {
+    expect(html).toContain('within 72 hours of learning');
+    expect(html).toContain('Changes to this notice');
+    expect(html).toContain('Who this covers');
+  });
 });

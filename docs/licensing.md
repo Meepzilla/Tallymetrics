@@ -7,7 +7,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 ## How it works
 
 - **License server**: `worker/licensing/` runs on the app's existing Cloudflare Worker, under `/api/license/`. It is on the app's own address, so the Content Security Policy (`connect-src 'self'`) is unchanged.
-- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`) holds licenses and the devices they are active on. It holds no student data, names, email addresses or card details. Keys are stored only as SHA-256 hashes.
+- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`) holds licenses and the devices they are active on. It holds no student data, names or card details. Keys are stored as SHA-256 hashes on master. The staging branch adds the buyer's checkout email on the license record and an encrypted, recoverable copy of each Stripe-issued key (approved Dec 20, 2026, staging-proven); the Privacy Notice, Terms and DPA prep wording already describe that end state, so they must not ship ahead of that code reaching production.
 - **Plans and prices** (`src/lib/licensing/plans.ts`):
   | Plan | Price | Sold by |
   |---|---|---|

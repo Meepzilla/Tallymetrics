@@ -12,7 +12,7 @@ import { licensingEnabled } from '@/lib/licensing/config';
 
 export const metadata = { title: `Privacy Notice | ${APP_NAME}` };
 
-const LAST_UPDATED = 'November 30, 2026';
+const LAST_UPDATED = 'December 20, 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -41,9 +41,12 @@ function LicenseSection() {
       <p>
         The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,
         its plan, status and end date, the devices it is active on (their random IDs, the app version, and when each was
-        first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers. It keeps
-        no names, email addresses or card details. Like any website, Cloudflare sees the network (IP) address of each
-        request in order to answer it; the license server does not record it.
+        first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers and the
+        email address given at checkout, so your key can be delivered and resent. For a license bought online it also
+        keeps an encrypted copy of the key, so a lost key can be reissued to the buyer; the copy can only be opened with
+        a separate secret held on the license admin service, not on this server. It keeps no names or card details. Like
+        any website, Cloudflare sees the network (IP) address of each request in order to answer it; the license server
+        does not record it.
       </p>
       <p>
         <strong>Payments</strong> are handled by Stripe, which collects your name, email address and card details under{' '}
@@ -57,8 +60,12 @@ function LicenseSection() {
       </p>
       <p>
         License records are kept while the license is active and afterwards for as long as tax and accounting rules
-        require. To ask what is held about a license, or to have a device&apos;s record removed, contact the address on
-        your receipt.
+        require. To ask what is held about a license, to have the email address on it removed, or to have a
+        device&apos;s record removed, contact the address on your receipt. If we are ever legally compelled to disclose
+        license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach
+        affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning
+        about it, and say what was affected, when it happened, and what we have done about it. Student data cannot be
+        affected by a server breach, because it never reaches a server.
       </p>
     </Section>
   );
@@ -87,6 +94,13 @@ export default function PrivacyPage() {
           </p>
         </CardContent>
       </Card>
+
+      <Section title="Who this covers">
+        <p>
+          You, the clinician, are the customer. Your students are not customers and have no account. Their information
+          is in the app only because you put it there. The app collects nothing from a student or a family directly.
+        </p>
+      </Section>
 
       <Section title="What is stored">
         <p>Only what you type or record in the app:</p>
@@ -139,8 +153,11 @@ export default function PrivacyPage() {
       <Section title="How it is used">
         <p>
           Only to record and report students&apos; progress on their goals. It is never sold, shared, used for advertising,
-          or used to build profiles. This meets the requirements of FERPA and Oregon&apos;s Student Information Protection
-          Act (ORS 336.184).
+          used to build profiles, or used to train AI models. This meets the requirements of FERPA and Oregon&apos;s
+          Student Information Protection Act (ORS 336.184). The district stays the custodian of its students&apos;
+          education records; for any student information a district treats as disclosed to {APP_NAME}, {APP_NAME} acts
+          as a school official, uses it only to provide the service, and does not disclose it again. A data privacy
+          agreement for districts is available on request from the address on your receipt or your district quote.
         </p>
       </Section>
 
@@ -157,6 +174,13 @@ export default function PrivacyPage() {
         <p>
           Follow your district&apos;s procedure for a lost device. With Passcode Protection on, the student data on it
           stays encrypted and can&apos;t be read without the passcode or the recovery key shown when the passcode was set.
+        </p>
+      </Section>
+
+      <Section title="Changes to this notice">
+        <p>
+          If a change affects what happens to student or license information, we will note the change at the top of
+          this page and, where license holders are affected, email them before the change takes effect.
         </p>
       </Section>
 
