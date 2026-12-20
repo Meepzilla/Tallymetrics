@@ -57,6 +57,15 @@ export function subscriptionPeriodEnd(sub: StripeObject): number | null {
 
 const ENDED_SUBSCRIPTION = new Set(['canceled', 'incomplete_expired', 'unpaid']);
 
+/**
+ * Whether the subscription is paused: by the customer portal's pause (pause_collection set; Stripe keeps the status
+ * "active" and moves the period on without charging) or with status "paused". A paused subscription is not paying, so
+ * its period end must not extend the license.
+ */
+export function subscriptionPaused(sub: StripeObject): boolean {
+  return sub.status === 'paused' || (!!sub.pause_collection && typeof sub.pause_collection === 'object');
+}
+
 export interface WebhookContext { store: LicenseStore; keySecret: string; now: number }
 export type WebhookOutcome = { handled: boolean; note: string };
 
@@ -102,6 +111,15 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
     return { handled: true, note: 'cancelled' };
   }
   const periodEnd = subscriptionPeriodEnd(sub);
+  if (subscriptionPaused(sub)) {
+    // The license runs to the end of the last period paid for, and no further, until the subscription resumes and
+    // a paid period moves it on again. (While paused, Stripe's period end keeps moving, so only ever shorten.)
+    const paidUntil = Math.min(license.expires_at ?? Infinity, periodEnd ?? Infinity);
+    if (Number.isFinite(paidUntil) && paidUntil !== license.expires_at) {
+      await ctx.store.update(license.id, { expires_at: paidUntil }, ctx.now);
+    }
+    return { handled: true, note: 'paused' };
+  }
   await ctx.store.update(license.id, { status: 'active', ...(periodEnd !== null ? { expires_at: periodEnd } : {}) }, ctx.now);
   return { handled: true, note: 'period updated' };
 }

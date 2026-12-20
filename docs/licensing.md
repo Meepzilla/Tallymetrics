@@ -18,7 +18,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
 - **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (school and district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
-- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan.
+- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan. A paused subscription (the customer portal's pause, or Stripe's `paused` status) is not extended: the license runs to the end of the last paid period, and moves on again once the subscription resumes and is paid.
 - **On the device**: the app activates a key and keeps a token signed by the server (ECDSA P-256). The app checks the token with the public key built into it, so licensing works offline.
   - **Subscriptions**: the token runs to the end of the paid period.
   - **Lifetime, site and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
