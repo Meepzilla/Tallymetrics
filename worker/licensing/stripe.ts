@@ -13,8 +13,8 @@
 //   ignores any later event but another deletion, which can only shorten it.
 // A refund ends a license only by cancelling its subscription (refund and cancel in Stripe), or by admin/revoke.
 
-import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual } from './crypto';
-import type { LicenseStore } from './store';
+import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual, vaultEncrypt } from './crypto';
+import type { LicenseRecord, LicenseStore } from './store';
 import type { LicensePlan } from '../../src/lib/licensing/token';
 
 /** How old a signed delivery may be (Stripe's own libraries use 5 minutes). */
@@ -74,7 +74,27 @@ export function subscriptionPaused(sub: StripeObject): boolean {
   return sub.status === 'paused' || (!!sub.pause_collection && typeof sub.pause_collection === 'object');
 }
 
-export interface WebhookContext { store: LicenseStore; keySecret: string; now: number }
+/** The key vault version of the copy a checkout stores (version 1 belongs to the admin app). */
+export const STRIPE_KEY_VAULT_VERSION = 2;
+
+/**
+ * keySecret works out each buyer's key. vaultSecretV2 (KEY_VAULT_SECRET_V2), when set, also stores an encrypted copy
+ * of the key that the admin app can reveal; without it the license is hash-only.
+ */
+export interface WebhookContext { store: LicenseStore; keySecret: string; vaultSecretV2?: string; now: number }
+
+type VaultFields = Pick<LicenseRecord, 'key_ciphertext' | 'key_nonce' | 'key_last4' | 'key_vault_version'>;
+
+/** The key vault columns for this key, or null when there is no vault secret or encrypting fails. */
+async function vaultFields(key: string, secret: string | undefined): Promise<VaultFields | null> {
+  if (!secret) return null;
+  try {
+    const { ciphertextB64, nonceB64 } = await vaultEncrypt(secret, key);
+    return { key_ciphertext: ciphertextB64, key_nonce: nonceB64, key_last4: key.slice(-4), key_vault_version: STRIPE_KEY_VAULT_VERSION };
+  } catch {
+    return null;
+  }
+}
 export type WebhookOutcome = { handled: boolean; note: string };
 
 async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
@@ -89,7 +109,10 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
 
   const key = await checkoutLicenseKey(ctx.keySecret, sessionId);
   const subscription = idOf(session.subscription);
-  await ctx.store.insert({
+  // The buyer's purchase email: the one entered at checkout, else the one the session was created with.
+  const details = session.customer_details as StripeObject | null | undefined;
+  const email = str(details?.email) ?? str(session.customer_email);
+  const record: LicenseRecord = {
     id: randomId(),
     key_hash: await sha256Hex(key),
     plan: plan as LicensePlan,
@@ -102,7 +125,21 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
     stripe_checkout_session_id: sessionId,
     created_at: ctx.now,
     updated_at: ctx.now,
-  });
+    email,
+    // The app install that clicked Buy (its device ID, set on the payment link), or null when the link had none.
+    client_reference_id: str(session.client_reference_id),
+  };
+  const vault = await vaultFields(key, ctx.vaultSecretV2);
+  if (vault) {
+    try {
+      await ctx.store.insert({ ...record, ...vault });
+      return { handled: true, note: `created ${plan} license` };
+    } catch {
+      // A vault problem (such as a database without the vault columns) never fails the purchase: store it hash-only.
+      // Any other failure happens again below and is reported as before.
+    }
+  }
+  await ctx.store.insert(record);
   return { handled: true, note: `created ${plan} license` };
 }
 

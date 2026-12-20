@@ -39,6 +39,37 @@ export async function checkoutLicenseKey(secret: string, checkoutSessionId: stri
   return licenseKeyFromBytes(await hmacSha256(secret, `checkout:${checkoutSessionId}`));
 }
 
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary);
+};
+const fromBase64 = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+/** The key vault's AES-GCM key: the secret is base64 of 32 raw bytes (the admin app's format). */
+async function vaultKey(secretB64: string, usage: 'encrypt' | 'decrypt'): Promise<CryptoKey> {
+  const raw = fromBase64(secretB64);
+  if (raw.length !== 32) throw new Error('Key vault secret must be 32 bytes');
+  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, [usage]);
+}
+
+/**
+ * Encrypts a license key for the key vault, so the admin app can reveal it later: AES-GCM with a fresh 12-byte
+ * random nonce, both returned as base64. `nonce` is only for tests, which need a fixed one.
+ */
+export async function vaultEncrypt(secretB64: string, plaintext: string, nonce?: Uint8Array): Promise<{ ciphertextB64: string; nonceB64: string }> {
+  const iv = nonce ?? crypto.getRandomValues(new Uint8Array(12));
+  if (iv.length !== 12) throw new Error('Key vault nonce must be 12 bytes');
+  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await vaultKey(secretB64, 'encrypt'), encoder.encode(plaintext));
+  return { ciphertextB64: toBase64(new Uint8Array(ciphertext)), nonceB64: toBase64(iv) };
+}
+
+/** Decrypts a key vault value (used by tests; the admin app does this for real). */
+export async function vaultDecrypt(secretB64: string, ciphertextB64: string, nonceB64: string): Promise<string> {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(nonceB64) }, await vaultKey(secretB64, 'decrypt'), fromBase64(ciphertextB64));
+  return new TextDecoder().decode(plain);
+}
+
 export function randomId(): string {
   return crypto.randomUUID();
 }

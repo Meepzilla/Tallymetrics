@@ -55,6 +55,13 @@ vi.mock('@/lib/data-migrations', () => ({
     students, templates, templatesChanged: false, studentsChanged: false, linkedStudents: null,
   }),
 }));
+// These tests are about rename and goal-update behavior, not licensing. With licensing on, the fixture students
+// (created 2026-01-01) would put the trial long past ended and every edit would be refused as read-only, so the
+// switch is mocked off here. The read-only gate itself is covered in license-read-only.test.tsx.
+vi.mock('@/lib/licensing/config', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/licensing/config')>()),
+  licensingEnabled: () => false,
+}));
 const auth = { currentUser: { uid: 'u1' }, loading: false };
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => auth }));
 const toast = vi.fn();

@@ -9,7 +9,8 @@ import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/helpers';
 import { licensingEnabled } from '@/lib/licensing/config';
 import {
-  LICENSE_ERROR_MESSAGES, activateLicense, refreshLicenseIfDue, removeLicense, storedLicenseKey,
+  LICENSE_ERROR_MESSAGES, activateLicense, getDeviceId, refreshLicenseIfDue, removeLicense, storedLicenseKey,
+  withClientReference,
 } from '@/lib/licensing/client';
 import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
@@ -46,7 +47,7 @@ function BuyPlans() {
             <span><span className="text-2xl font-bold">{p.price}</span> <span className="text-sm text-muted-foreground">{p.per}</span></span>
             <span className="text-sm text-muted-foreground">{p.summary}</span>
             {isStripeLink(p.paymentLink)
-              ? <Button asChild className="mt-auto"><a href={p.paymentLink} target="_blank" rel="noopener noreferrer">Buy {p.name}</a></Button>
+              ? <Button asChild className="mt-auto"><a href={withClientReference(p.paymentLink, getDeviceId())} target="_blank" rel="noopener noreferrer">Buy {p.name}</a></Button>
               : <span className="mt-auto text-sm text-muted-foreground">Not available yet.</span>}
           </li>
         ))}
