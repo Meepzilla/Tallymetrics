@@ -86,12 +86,15 @@ export function getDeviceId(): string {
 export function withClientReference<T extends string | null>(paymentLink: T, deviceId: string): T {
   if (!paymentLink) return paymentLink;
   try {
-    const url = new URL(paymentLink);
-    url.searchParams.set('client_reference_id', deviceId);
-    return url.toString() as T;
+    new URL(paymentLink);
   } catch {
     return paymentLink;
   }
+  const stamped = `client_reference_id=${encodeURIComponent(deviceId)}`;
+  if (/[?&]client_reference_id=/.test(paymentLink)) {
+    return paymentLink.replace(/([?&])client_reference_id=[^&]*/, `$1${stamped}`) as T;
+  }
+  return `${paymentLink}${paymentLink.includes('?') ? '&' : '?'}${stamped}` as T;
 }
 
 export function storedLicenseKey(): string | null {
