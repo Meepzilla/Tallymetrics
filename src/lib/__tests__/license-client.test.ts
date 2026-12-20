@@ -101,47 +101,206 @@ describe('license client', () => {
     expect(storage.getItem(client.LICENSE_TOKEN_KEY)).not.toBe(first);
   });
 
-  it('drops a revoked key at the next refresh, with no grace period', async () => {
-    const s = await testServer();
-    const { json } = await s.issue({ plan: 'yearly', expiresAt: s.clock.now + 365 * 24 * 60 * 60 * 1000 });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
-    storage.setItem(client.TRIAL_START_KEY, '2020-01-01'); // a trial long over
-    await client.activateLicense(json.key as string, options);
-    await s.call('admin/revoke', { key: json.key }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+  describe('refreshing at launch after a key is revoked or deleted', () => {
+    const HOUR = 60 * 60 * 1000;
+    const offline = (async () => { throw new TypeError('Failed to fetch'); }) as typeof fetch;
+    const serverError = (async () => new Response(JSON.stringify({ error: 'server_error' }), { status: 500 })) as typeof fetch;
 
-    // Not due yet: the token on the device still stands.
-    expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
-    // Due (a week on): the server refuses it as revoked, and the device lets it go at once.
-    s.clock.now += 8 * 24 * 60 * 60 * 1000;
-    expect((await client.refreshLicenseIfDue(options)).state).toBe('none');
-    expect(client.storedLicenseKey()).toBeNull();
-    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
-    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
-  });
+    async function licensedDevice() {
+      const s = await testServer();
+      const { json } = await s.issue({ plan: 'developer' });
+      const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+      storage.setItem(client.TRIAL_START_KEY, '2020-01-01'); // a trial long over, so unlicensed means read-only
+      await client.activateLicense(json.key as string, options);
+      const key = json.key as string;
+      const token = storage.getItem(client.LICENSE_TOKEN_KEY);
+      return { s, options, key, token };
+    }
 
-  it('keeps the token when the server doesn\'t recognize the key, so a server fault can\'t lock devices', async () => {
-    const s = await testServer();
-    const { json } = await s.issue({ plan: 'lifetime' });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
-    await client.activateLicense(json.key as string, options);
-    const token = storage.getItem(client.LICENSE_TOKEN_KEY);
-    s.store.licenses.clear();
-    s.clock.now += 8 * 24 * 60 * 60 * 1000;
-    expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
-    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
-  });
+    it('does not ask the server before the hour is up, and does once it is', async () => {
+      const { s, options } = await licensedDevice();
+      const before = s.requests.length;
+      s.clock.now += HOUR - 1;
+      await client.refreshLicenseIfDue(options);
+      expect(s.requests.length).toBe(before);
+      s.clock.now += 1;
+      await client.refreshLicenseIfDue(options);
+      expect(s.requests.length).toBe(before + 1);
+    });
 
-  it('carries a cancellation to the device at the next refresh, then the grace period runs', async () => {
-    const s = await testServer();
-    const end = s.clock.now + 300 * 24 * 60 * 60 * 1000;
-    const { json } = await s.issue({ plan: 'yearly', expiresAt: end });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
-    await client.activateLicense(json.key as string, options);
-    const [license] = [...s.store.licenses.values()];
-    // Cancelled today, as when a refund is given and the subscription is cancelled at once.
-    s.clock.now += 8 * 24 * 60 * 60 * 1000;
-    await s.store.update(license.id, { status: 'cancelled', expires_at: s.clock.now - 1 }, s.clock.now);
-    expect((await client.refreshLicenseIfDue(options)).state).toBe('grace');
+    it('clears the key and token and reports unlicensed (read-only) when the key was revoked', async () => {
+      const { s, options, key } = await licensedDevice();
+      await s.call('admin/revoke', { key }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+      s.clock.now += HOUR;
+      expect(await client.refreshLicenseIfDue(options)).toEqual({ state: 'none' });
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBeNull();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
+    });
+
+    async function districtMemberDevice() {
+      const d = await licensedDevice();
+      const row = [...d.s.store.licenses.values()][0];
+      d.s.store.licenses.set(row.id, { ...row, plan: 'district_member', max_devices: 3, org_id: 'org-1' });
+      d.s.store.organizations.set('org-1', { id: 'org-1', status: 'active', term_end: d.s.clock.now + 400 * 24 * HOUR });
+      return d;
+    }
+
+    it('clears the key and token when a district member\'s organization is suspended', async () => {
+      const { s, options } = await districtMemberDevice();
+      s.store.organizations.set('org-1', { id: 'org-1', status: 'suspended', term_end: null });
+      s.clock.now += HOUR;
+      expect(await client.refreshLicenseIfDue(options)).toEqual({ state: 'none' });
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBeNull();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    });
+
+    it('clears the key and token when a district member\'s organization term has been shortened past now', async () => {
+      const { s, options } = await districtMemberDevice();
+      s.store.organizations.set('org-1', { id: 'org-1', status: 'active', term_end: s.clock.now });
+      s.clock.now += HOUR;
+      expect(await client.refreshLicenseIfDue(options)).toEqual({ state: 'none' });
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBeNull();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    });
+
+    it('clears the key and token and reports unlicensed when the key was deleted (unknown_key)', async () => {
+      const { s, options } = await licensedDevice();
+      s.store.licenses.clear();
+      s.clock.now += HOUR;
+      expect(await client.refreshLicenseIfDue(options)).toEqual({ state: 'none' });
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBeNull();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
+    });
+
+    it('keeps the key and token and stays licensed when offline, even for a revoked key', async () => {
+      const { s, options, key, token } = await licensedDevice();
+      await s.call('admin/revoke', { key }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+      s.clock.now += HOUR;
+      expect((await client.refreshLicenseIfDue({ ...options, fetchImpl: offline })).state).toBe('active');
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'licensed', canEdit: true });
+    });
+
+    it('keeps the key and token on a server error', async () => {
+      const { s, options, key, token } = await licensedDevice();
+      s.clock.now += HOUR;
+      expect((await client.refreshLicenseIfDue({ ...options, fetchImpl: serverError })).state).toBe('active');
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+    });
+
+    describe('event-driven checks (launch, focus, visibility, every 5 minutes), with no token-age gate', () => {
+      /** Stubs window and document as event targets, and starts the banner's checks against this test's server. */
+      async function startChecks(options: Parameters<typeof client.refreshLicense>[0]) {
+        const win = Object.assign(new EventTarget(), { localStorage: storage });
+        const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+        vi.stubGlobal('window', win);
+        vi.stubGlobal('document', doc);
+        const store = await import('../licensing/entitlement-store');
+        const banner = await import('../../components/LicenseBanner');
+        const runs: Promise<unknown>[] = [];
+        const stop = banner.startLicenseChecks(() => { runs.push(store.refreshEntitlement({ ...options, enabled: true })); });
+        const settle = () => Promise.all(runs);
+        return { win, doc, store, banner, runs, stop, settle };
+      }
+
+      it('asks the server on window focus and on becoming visible, even with a token issued a moment ago', async () => {
+        const { s, options } = await licensedDevice();
+        const { win, doc, stop, settle } = await startChecks(options);
+        await settle();
+        const afterLaunch = s.requests.length;
+        s.clock.now += 1000; // the token is one second old, far short of REFRESH_AFTER_MS
+        win.dispatchEvent(new Event('focus'));
+        await settle();
+        expect(s.requests.length).toBe(afterLaunch + 1);
+        doc.dispatchEvent(new Event('visibilitychange'));
+        await settle();
+        expect(s.requests.length).toBe(afterLaunch + 2);
+        stop();
+      });
+
+      it('checks at launch with a fresh token', async () => {
+        const { s, options } = await licensedDevice();
+        const before = s.requests.length;
+        const { stop, settle } = await startChecks(options);
+        await settle();
+        expect(s.requests.length).toBe(before + 1);
+        stop();
+      });
+
+      it('registers a repeating check every 5 minutes, and the teardown clears it', async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        try {
+          const banner = await import('../../components/LicenseBanner');
+          expect(banner.RECHECK_MS).toBe(5 * 60 * 1000);
+          vi.stubGlobal('window', Object.assign(new EventTarget(), { localStorage: storage }));
+          vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }));
+          const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+          const check = vi.fn();
+          const stop = banner.startLicenseChecks(check);
+          expect(setIntervalSpy).toHaveBeenCalledWith(check, 5 * 60 * 1000);
+          expect(check).toHaveBeenCalledTimes(1); // launch
+          vi.advanceTimersByTime(5 * 60 * 1000);
+          expect(check).toHaveBeenCalledTimes(2);
+          vi.advanceTimersByTime(10 * 60 * 1000);
+          expect(check).toHaveBeenCalledTimes(4);
+          stop();
+          vi.advanceTimersByTime(15 * 60 * 1000);
+          expect(check).toHaveBeenCalledTimes(4);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
+      it('shares one request among overlapping checks', async () => {
+        const { s, options } = await licensedDevice();
+        const store = await import('../licensing/entitlement-store');
+        const before = s.requests.length;
+        const a = store.refreshEntitlement(options);
+        const b = store.refreshEntitlement(options);
+        expect(b).toBe(a);
+        await Promise.all([a, b]);
+        expect(s.requests.length).toBe(before + 1);
+        await store.refreshEntitlement(options);
+        expect(s.requests.length).toBe(before + 2);
+      });
+
+      it('still clears the key and token when a focus check finds the key revoked, with a fresh token', async () => {
+        const { s, options, key } = await licensedDevice();
+        const { win, store, stop, settle } = await startChecks(options);
+        await settle();
+        expect(store.getEntitlement()).toMatchObject({ canEdit: true }); // licensed after the launch check
+        await s.call('admin/revoke', { key }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+        s.clock.now += 1000;
+        win.dispatchEvent(new Event('focus'));
+        await settle();
+        expect(storage.getItem(client.LICENSE_KEY_KEY)).toBeNull();
+        expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+        expect(store.getEntitlement()).toMatchObject({ level: 'limited', canEdit: false });
+        stop();
+      });
+
+      it('refreshLicense keeps the key and token when offline or on a server error, even with a revoked key', async () => {
+        const { s, options, key, token } = await licensedDevice();
+        await s.call('admin/revoke', { key }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+        expect((await client.refreshLicense({ ...options, fetchImpl: offline })).state).toBe('active');
+        expect((await client.refreshLicense({ ...options, fetchImpl: serverError })).state).toBe('active');
+        expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
+        expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+      });
+    });
+
+    it('keeps the key and token on a device_limit refusal', async () => {
+      const { s, options, key, token } = await licensedDevice();
+      const deviceLimit = (async () => new Response(JSON.stringify({ error: 'device_limit' }), { status: 403 })) as typeof fetch;
+      s.clock.now += HOUR;
+      expect((await client.refreshLicenseIfDue({ ...options, fetchImpl: deviceLimit })).state).toBe('active');
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+    });
   });
 
   it('gives full access with a valid license, and read-only access once it has run out', async () => {
@@ -218,5 +377,18 @@ describe('buying a license', () => {
     const result = await client.waitForCheckoutKey('cs_test_x', { fetchImpl: offline, enabled: true, sleep: async () => { sleeps++; } });
     expect(result).toEqual({ ok: false, error: 'offline' });
     expect(sleeps).toBe(0);
+  });
+});
+
+describe('payment link client_reference_id', () => {
+  it('stamps the device ID as client_reference_id and keeps existing query parameters', () => {
+    const stamped = new URL(client.withClientReference('https://buy.stripe.com/test_abc?prefilled_email=a%40b.co', 'device-123'));
+    expect(stamped.origin + stamped.pathname).toBe('https://buy.stripe.com/test_abc');
+    expect(stamped.searchParams.get('client_reference_id')).toBe('device-123');
+    expect(stamped.searchParams.get('prefilled_email')).toBe('a@b.co');
+  });
+
+  it('leaves a null link as null', () => {
+    expect(client.withClientReference(null, 'device-123')).toBeNull();
   });
 });

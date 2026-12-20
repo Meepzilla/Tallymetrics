@@ -1,16 +1,20 @@
 // An in-memory LicenseStore for tests, behaving like the D1 one.
-import type { LicenseRecord, LicenseStore, LicenseUpdate, StripeLookup } from '../licensing/store';
+import type { LicenseRecord, LicenseStore, OrganizationRecord, LicenseUpdate, StripeLookup } from '../licensing/store';
 
 export class MemoryLicenseStore implements LicenseStore {
   licenses = new Map<string, LicenseRecord>();
   devices = new Map<string, Map<string, { appVersion: string; firstSeen: number; lastSeen: number }>>();
   events = new Set<string>();
+  organizations = new Map<string, OrganizationRecord>();
 
   async findByKeyHash(keyHash: string) {
     return [...this.licenses.values()].find(l => l.key_hash === keyHash) ?? null;
   }
   async findByStripe(field: StripeLookup, value: string) {
     return [...this.licenses.values()].find(l => l[field] === value) ?? null;
+  }
+  async findOrganization(id: string) {
+    return this.organizations.get(id) ?? null;
   }
   async insert(record: LicenseRecord) {
     for (const l of this.licenses.values()) {
