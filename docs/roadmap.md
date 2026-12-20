@@ -1,8 +1,8 @@
 # Tallymetrics Roadmap
 
-Last updated: December 19, 2026 · Tallymetrics 5.14.0
+Last updated: December 20, 2026 · Tallymetrics 5.14.0
 
-This is a draft. The "Now" section assumes a district rollout; see Open questions at the end.
+This is a draft. The plan is now to sell Tallymetrics to clinicians, schools and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
 **Owners** are roles, not names; put a person against each role when one is decided.
 
@@ -40,36 +40,39 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 
 ### Licensing and subscriptions
 
-Connect the app to subscription keys held in a database, kept in step with payments for monthly, yearly and lifetime plans.
+Sell Tallymetrics to individual clinicians by subscription, and to schools and districts by quote and invoice, without ever sending student data anywhere.
 
-Status: the license server, database schema, Stripe webhook, developer codes, the License card, the 30-day trial and read-only enforcement are built and tested, but not turned on. A staging Worker config and end-to-end checklist are ready; the staging database, signing keys and Stripe test setup are not created yet. See [licensing.md](licensing.md) for what remains and how to turn it on.
+Status: built and tested, **not turned on** (`LICENSING_ENABLED` is `false`; the shipped app is unchanged). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Decide the model:** decided. Clinicians buy $20/month or $199/year by card; schools ($179) and districts ($149 per clinician per year) buy by quote and invoice; a 30-day no-card trial; 5 devices per key; a lapsed license is read-only with export always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
-| **Purchase flow for clinicians:** built, behind the switch. Plans and Buy links in Settings → License, the `/license-purchased/` page that shows and activates the key, and a Manage subscription link. Needs the Stripe Payment Links. | Developer | M |
-| **Payments and the license database:** a payment provider's checkout and customer portal, a database of licenses, and a webhook that keeps each license's plan and expiry in step with payments, renewals and cancellations. | Developer | L |
-| **Key activation in the app:** an Enter License Key screen in Settings, activation and a periodic check against the database, a signed license token kept on the device, and a grace period offline. | Developer | L |
-| **Plan limits and lapse behavior:** built, behind the switch. Read-only after the trial or grace period: adding and changing are refused with a notice, and a banner on every page explains; viewing, backup, restore, export and delete always work. Next: show editors as read-only instead of refusing on save. | Developer, SLP lead | M |
-| **District licenses:** one key for many seats, seat counts, and a way for an admin to issue and revoke seats. | Developer, District IT | L |
-| **Developer and complimentary codes:** keys issued from the database with no payment, for the developer, testers, pilot users and comps. Each can be limited by date and device count, and revoked. A small admin page or script issues them. | Developer | M |
-| **Privacy and policy updates:** the Privacy Notice, IT overview, DPA prep and security docs must describe the new network call and the billing data held. | Developer, District IT | M |
+| **Decide the model:** done. $20/month or $199/year by card; school $179 and district $149 per clinician per year by quote and invoice; a 30-day no-card trial; 5 devices per key; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
+| **License server, database and Stripe webhook:** done, behind the switch. Monthly and yearly checkouts, renewals and cancellations; a paused subscription is not extended. | Developer | L, done |
+| **Key activation, trial and enforcement in the app:** done, behind the switch. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. | Developer | L, done |
+| **School, district and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable. | Developer | M, done |
+| **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done; the staging database is reported created. Left: its binding, the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
+| **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md); the in-app Privacy Notice gains a Licenses and payments section automatically when licensing is turned on. Left: lawyer review and the placeholders (business name, support email). | Developer | M |
+| **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
+| **Revocation and refunds reach the device sooner:** today a revoked or refunded license keeps working on a device until its token runs out, plus the grace period (up to a year for a yearly plan). Have a refresh that is refused as revoked or ended replace the token. | Developer | S |
+| **Production launch:** production keys, database and secrets; live Stripe products, links, portal and webhook; a reviewed pull request that turns licensing on; the owner's lifetime key. | Developer | M |
 
-**Proposed design**
+### Launch readiness (business)
 
-- **Database:** Cloudflare D1, on the same account as the live site. A `licenses` table holds the key (stored as a hash), the plan (`monthly`, `yearly`, `school`, `site`, `lifetime` or `developer`), the status, `expires_at` (empty for lifetime), the seat limit, the payment provider's customer and subscription IDs, and the last webhook event.
-- **Payments:** Stripe (or Paddle or Lemon Squeezy, if a merchant of record is wanted to handle sales tax). Monthly and yearly plans are subscriptions; lifetime is a one-time payment. A webhook endpoint on the existing Worker (`worker/index.js`) updates the database on each paid, renewed, refunded or cancelled event, and is verified by the provider's signature.
-- **Activation API:** `POST /api/license/activate` and `POST /api/license/refresh` on the same Worker. Being on the app's own address keeps the current Content Security Policy (`connect-src 'self'`) as it is.
-- **Offline-first token:** the Worker returns a token signed with an Ed25519 key, holding the plan, its expiry and a device ID. The app checks the signature with a public key built into the app, so it works offline. It refreshes when online, about once a week. Grace periods: 30 days past expiry for monthly and yearly plans. A lifetime token never expires.
-- **No student data:** license calls carry only the key, a random device ID and the app version. Nothing typed about students is sent. This is what keeps the privacy agreement simple, so it needs a test that inspects the request body.
-- **Developer codes live in the database, never in the app:** the app's code is public and served as static files, so a code or bypass built into it could be read and shared by anyone. A developer code is a `developer` row with no payment IDs, an optional expiry and a device cap. It goes through the same activation as a paid key and can be revoked. The admin endpoint that issues codes needs its own secret, held only in the Worker's settings.
-- **Abuse limits:** a cap on active devices per key, rate limiting on activation, and revoking a key from the database.
+Not code, but each blocks taking money.
 
-**Tensions to settle first**
+| Item | Owner | Size |
+| --- | --- | --- |
+| **Employer clearance:** written confirmation from the employer that the developer owns Tallymetrics and may sell it, and how conflict-of-interest rules apply, above all to districts the employer serves. Do this first. | Developer | S |
+| **Business setup:** a legal entity (or a sole proprietorship with an EIN), a business bank account in the live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
+| **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
+| **Support:** a support email, and the school and district quote contact in `plans.ts`. | Developer | S |
+| **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
+| **Marketing:** a landing page (screenshots, pricing, the privacy pitch, a free-trial link), a short demo video, and a paid pilot with SLPs outside the employer's districts for testimonials. | Developer, SLP lead | L |
 
-- The IT overview, DPA prep and Privacy Notice say "no server, no accounts". Licensing adds a server that holds billing data (name, email and payment status, though never card numbers or student data). The docs and District IT must be updated before this ships.
-- Districts usually pay by purchase order and invoice, not by card. A site license issued by hand may matter more than self-serve checkout.
+**Things to keep in mind**
+
 - If the Android app is ever listed on Google Play, Play's billing rules apply to in-app purchases. Selling only on the website avoids this while the APK is installed directly.
+- Rate limiting on `/api/license/activate` (a Cloudflare rule) before launch.
 
 ### Data safety without a server
 
@@ -110,7 +113,7 @@ Status: the license server, database schema, Stripe webhook, developer codes, th
 
 ## Open questions
 
-1. **Who is it for?** If a Lane ESD or district rollout is the plan, keep Now as written. If it is mainly for personal use, drop the district items and favor Next.
-2. **Who buys it?** Decided: both. Individual clinicians pay by card, and districts pay by quote and invoice. Before selling to districts, confirm ownership and conflict-of-interest rules with your employer.
+1. **Who is it for?** Decided: sold to individual clinicians, schools and districts. A Lane ESD rollout is now one possible customer, subject to the employer clearance above.
+2. **Who buys it?** Decided: individual clinicians by card; schools and districts by quote and invoice. Before selling at all, confirm ownership and conflict-of-interest rules with your employer.
 3. **Do users ask for sync or multi-device use?** This decides whether Later holds an optional sync feature or stays focused on a single device.
 4. **Is Android a real target or a side channel?** This sets how much the signing and filesystem work is worth, and whether Google Play billing rules apply.

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import LicenseCard from '@/components/settings/LicenseCard';
 import LicensePurchasedPage from '@/app/(app)/license-purchased/page';
+import PrivacyPage from '@/app/(app)/privacy/page';
 import LicenseBanner, { LicenseNotice } from '@/components/LicenseBanner';
 import { UNRESTRICTED, entitlementFor } from '@/lib/licensing/entitlement';
 import { trialStatus } from '@/lib/licensing/trial';
@@ -17,6 +18,12 @@ describe('licensing screens while licensing is off', () => {
     const html = renderToStaticMarkup(<LicensePurchasedPage />);
     expect(html).toContain('available in this version');
     expect(html).not.toMatch(/Getting your license key|Activate/);
+  });
+
+  it('the Privacy Notice says nothing is sent to a server, and has no license section', () => {
+    const html = renderToStaticMarkup(<PrivacyPage />);
+    expect(html).toContain('Nothing is sent to a server');
+    expect(html).not.toContain('Licenses and payments');
   });
 
   it('no page shows a trial, grace or read-only notice', () => {
