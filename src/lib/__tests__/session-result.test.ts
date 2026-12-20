@@ -46,7 +46,7 @@ describe('goal lines, family B: counts', () => {
     const data = { requestingItemsSpontaneous: 3, commentingPrompted: 1, greetingEmerging: 2, unknownSpontaneous: 1 };
     const [result, target] = text(goalSessionLine(g, data, ctx));
     expect(result).toContain('Functions used spontaneously: 1.');
-    expect(result).toContain('3 times spontaneously, 2 times in an emerging form without a prompt, and 1 times with a prompt');
+    expect(result).toContain('3 times spontaneously, 2 times in an emerging form without a prompt, and 1 time with a prompt');
     expect(result).toContain("Ava also communicated 1 time where the function couldn't be determined (1 spontaneous); these were recorded but not counted toward the goal.");
     expect(target).toBe('Target: 1 short of the session target (2 functions).');
   });
@@ -210,11 +210,11 @@ describe('the whole session', () => {
     expect(wholeSessionNoteText(withBarriers!)).not.toMatch(/fatigue/i);
   });
 
-  it('a missed session has the attendance line only, and its note', () => {
+  it('a missed session has the missed line only, and its note', () => {
     const note = wholeSessionNote(session({ missed: { reason: 'student-absent', note: 'Field trip' }, goals: [] }), { name: 'Ava' })!;
     expect(note.goals).toEqual([]);
-    expect(note.attendance).toBe('0 held · 1 missed (Student absent 1)');
-    expect(wholeSessionNoteText(note).split('\n\n').slice(1)).toEqual(['Attendance: 0 held · 1 missed (Student absent 1)', 'Note: Field trip']);
+    expect(note.attendance).toBe('Missed: Student absent');
+    expect(wholeSessionNoteText(note).split('\n\n').slice(1)).toEqual(['Missed: Student absent', 'Note: Field trip']);
   });
 });
 
@@ -296,5 +296,47 @@ describe('Data Entry preview matches Session Details', () => {
     // What Session Details shows for the saved session (round-tripped through storage as JSON).
     expect(wholeSessionNoteText(wholeSessionNote(JSON.parse(JSON.stringify(saved)), { name: 'Ava Lee' }, [g1, g2, g3])!)).toBe(preview);
     expect(preview.split('\n\n')).toHaveLength(5);
+  });
+});
+
+describe('SOAP form', () => {
+  const g1 = goal({ id: 'a', name: 'Produce /s/', type: 'ARTICULATION' });
+  const g2 = goal({ id: 'b', name: 'Raise hand', type: 'BEHAVIOR_FREQUENCY' });
+  const s = session({
+    date: '2026-12-15T17:00:00.000Z', time: '09:00', endTime: '09:30', activity: 'Board game', notes: 'Tired after recess',
+    goals: [
+      { goalId: 'a', goalName: 'Produce /s/', goalType: 'ARTICULATION', data: { correct: 3, incorrect: 1, nextStep: 'Move to phrases' } },
+      { goalId: 'b', goalName: 'Raise hand', goalType: 'BEHAVIOR_FREQUENCY', data: { count: 2 } },
+    ],
+    originalGoalHeaders: [g1, g2],
+  });
+
+  it('starts the Plan from the goals\' next steps, as typed', async () => {
+    const { soapPlanStart } = await import('../session-result');
+    expect(soapPlanStart(wholeSessionNote(s, { name: 'Ava' }))).toBe('Produce /s/: Move to phrases');
+    expect(soapPlanStart(null)).toBe('');
+  });
+
+  it('puts the generated note under Objective, without next steps, and keeps blank sections headed', async () => {
+    const { soapNoteText } = await import('../session-result');
+    const note = wholeSessionNote(s, { name: 'Ava' })!;
+    const out = soapNoteText(note, { subjective: '', assessment: '  ', plan: 'Produce /s/: Move to phrases' });
+    expect(out).toBe([
+      note.header.join('\n'),
+      'Subjective:\n',
+      'Objective:\nProduce /s/\nResult: Accuracy: 75%. Across all trials, Ava gave 3 correct responses and 1 incorrect response out of 4 opportunities.\n\nRaise hand\nResult: Occurrences: 2.\n\nGeneral notes: Tired after recess',
+      'Assessment:\n',
+      'Plan:\nProduce /s/: Move to phrases',
+    ].join('\n\n'));
+    expect(out.match(/Move to phrases/g)).toHaveLength(1);
+  });
+
+  it('uses what the clinician typed', async () => {
+    const { soapNoteText } = await import('../session-result');
+    const out = soapNoteText(wholeSessionNote(s, { name: 'Ava' })!, { subjective: 'Reported a headache', assessment: 'Steady accuracy', plan: 'Phrases next week' });
+    expect(out).toContain('Subjective:\nReported a headache');
+    expect(out).toContain('Assessment:\nSteady accuracy');
+    expect(out).toContain('Plan:\nPhrases next week');
+    expect(out).not.toMatch(/[<>*#`]/);
   });
 });

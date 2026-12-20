@@ -6,6 +6,7 @@ import { sessionFromState } from '@/lib/data-entry-session';
 import { wholeSessionNote } from '@/lib/session-result';
 import { useSessionDate } from '@/components/forms/session-date-context';
 import { CopySessionNoteButton, WholeSessionNoteView } from './SessionNoteView';
+import SoapNoteForm from './SoapNoteForm';
 
 /**
  * Data Entry: the whole-session note for the student and session in progress. It is built from the session exactly
@@ -27,7 +28,10 @@ export default function SessionNotePreview({ student, state, sessionTimes }: {
       <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium">Session note preview</summary>
       {open && (
         <div className="space-y-2 pb-2">
-          <div className="flex justify-end"><CopySessionNoteButton note={note} studentName={student.name} /></div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <SoapNoteForm note={note} studentName={student.name} compact />
+            <CopySessionNoteButton note={note} studentName={student.name} />
+          </div>
           <WholeSessionNoteView note={note} compact />
         </div>
       )}

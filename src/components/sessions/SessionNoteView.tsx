@@ -56,7 +56,7 @@ export function WholeSessionNoteView({ note, compact = false }: { note: WholeSes
       <div className="font-medium">
         {note.header.map(h => <p key={h}>{h}</p>)}
       </div>
-      {note.attendance && <p><span className="font-medium">Attendance:</span> {note.attendance}</p>}
+      {note.attendance && <p className="font-medium">{note.attendance}</p>}
       {note.goals.map(block => (
         <section key={block.goalId} className="space-y-1">
           <h4 className="font-semibold text-primary">{block.goalName}</h4>
