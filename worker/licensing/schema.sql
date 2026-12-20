@@ -1,7 +1,8 @@
 -- The license database (Cloudflare D1). Apply with:
 --   npx wrangler d1 execute tallymetrics-licenses --remote --file worker/licensing/schema.sql
--- It holds licenses and the devices they are active on. It never holds student data, and it holds no names, email
--- addresses or card details either: the payment provider keeps those, linked here only by its own IDs.
+-- It holds licenses and the devices they are active on. It never holds student data, and it holds no names or card
+-- details: the payment provider keeps those, linked here only by its own IDs. It does store the buyer's purchase
+-- email on the license row (licenses.email), for license administration.
 
 CREATE TABLE IF NOT EXISTS licenses (
   id TEXT PRIMARY KEY,
@@ -19,7 +20,19 @@ CREATE TABLE IF NOT EXISTS licenses (
   stripe_subscription_id TEXT UNIQUE,
   stripe_checkout_session_id TEXT UNIQUE,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  -- The buyer's purchase email from the Stripe checkout, for license administration. NULL when the checkout had
+  -- none, and on licenses issued by hand.
+  email TEXT,
+  -- Stripe's client_reference_id from the checkout: the random device ID of the app install that clicked Buy (set on
+  -- the payment link). NULL when the checkout had none, and on licenses issued by hand.
+  client_reference_id TEXT,
+  -- Key vault: the key encrypted so the admin app can reveal it (AES-GCM, base64), its last 4 characters and the
+  -- vault secret's version (2 is the Stripe checkout copy). All NULL on a hash-only license.
+  key_ciphertext TEXT,
+  key_nonce TEXT,
+  key_last4 TEXT,
+  key_vault_version INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS activations (

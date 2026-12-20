@@ -26,7 +26,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - **Subscriptions**: the token runs to the end of the paid period.
   - **Lifetime, site and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
   - **Grace period**: a license keeps working for 30 days after its token expires.
-  - **Refresh**: the app asks for a fresh token when online once its token is a week old.
+  - **Refresh**: the app asks for a fresh token when online once its token is an hour old.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
 - **Free trial**: 30 days, no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. If that stored day is missing but the device already has students, the trial counts from the day the earliest was created (`src/lib/licensing/trial-data.ts`), so removing that one value doesn't start a new trial. Clearing all of the browser's storage, data included, does: it is a courtesy, not a lock.
 - **Entitlement**: `src/lib/licensing/entitlement.ts` is the single place enforcement is decided. While licensing is off it always gives full access.
@@ -39,11 +39,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - Every action in the data provider (`use-student-data.tsx`) that adds or changes data is refused while read-only, with a notice: recording and editing sessions, adding and editing students and goals, templates, imports and merges. Deletes, backup restore and export are not checked.
   - So are student groups, custom goal types, ABC lists and communication functions. Restoring a backup still writes all of them.
   - While licensing is off, `canEditNow()` is always true and none of this reads or stores anything.
-- **Cancelling and revoking**: a device asks for a fresh token once its token is a week old, whenever it is online.
-  - A **cancelled** license's new token ends when the license ended, then the 30-day grace period runs.
-  - A **revoked** key is refused, and the device drops it at once, with no grace period. Use it for refunds and for keys shared beyond their plan.
-  - A key the server doesn't recognize at all is kept until its token runs out, so a fault on the server's side can't lock every device.
-  - A device that stays offline keeps its token until it runs out, plus the grace period: offline checks can't learn of a cancellation.
+- **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch (and when the app comes back into focus or on its hourly check), at most once an hour. A revoked or deleted license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Not built yet
@@ -100,6 +96,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 1. Signing keys for staging: `node scripts/license-keygen.mjs` (a different pair from production).
 2. Database: `npx wrangler d1 create tallymetrics-licenses-staging`, then `npx wrangler d1 execute tallymetrics-licenses-staging --remote --file worker/licensing/schema.sql`, then add the binding to `wrangler.staging.jsonc`.
 3. Secrets, with `npx wrangler secret put <NAME> -c wrangler.staging.jsonc`: `LICENSE_SIGNING_KEY`, `LICENSE_KEY_SECRET`, `ADMIN_TOKEN`, `STRIPE_WEBHOOK_SECRET`.
+   - Optional, `KEY_VAULT_SECRET_V2`: the admin app's version 2 key vault secret (base64 of 32 bytes). When it is set, each license a Stripe checkout creates also stores an encrypted copy of its key (`key_ciphertext`, `key_nonce`, `key_last4`, `key_vault_version` 2), which the admin app can reveal. Without it, Stripe keys stay hash-only, as before. A vault problem (bad secret, missing columns) never fails a purchase: the license is stored hash-only instead. The vault columns come from the admin app's D1 migration, not from `schema.sql`.
 4. Stripe, in test mode: the two products and Payment Links (success URL on the staging address), the customer portal, and a webhook to `https://<staging address>/api/license/stripe-webhook`.
 
 **Build and deploy**:
@@ -114,7 +111,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 - [ ] **Activate elsewhere**: the same key on four more browsers works; a sixth is refused with the device limit. Removing it from one frees a place.
 - [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.
 - [ ] **Lapse**: cancel in the customer portal and advance the test clock past the period end. With the date moved past that end, the device shows the grace reminder; more than 30 days past it, read-only.
-- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active". Set the device's date a week ahead and reload: the license is gone and the app is read-only (or back on its trial).
+- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; an hour after the device's last check, relaunch it online and it drops to read-only (see Revoking above).
 - [ ] **Export while lapsed**: with the device read-only, CSV export, printed reports, a backup and restoring that backup all work.
 - [ ] **Offline**: with the network off, a licensed device keeps full access.
 
