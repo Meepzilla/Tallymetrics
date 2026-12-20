@@ -1,9 +1,12 @@
 // The free trial: 30 days of full access, no card and no sign-up. It starts on this device the first time the app
 // checks its license with licensing on, and is kept as that day (YYYY-MM-DD) in local storage.
 //
-// Without a server a trial can't be tied to a person: someone who clears the app's storage by hand starts a new one.
-// That also deletes every student and session on the device, which is the practical limit. A start day in the future
-// (a clock set back, or an edited value) counts as an ended trial, so it can't be used to stretch the trial out.
+// Without a server a trial can't be tied to a person. If the stored day is missing but the device already has students,
+// the trial counts from the day the earliest of them was created (client.ts, trial-data.ts), so removing
+// that one value doesn't start a new trial. Clearing all of the app's storage, students and sessions included, does:
+// that is the practical limit. Editing the stored value to a later valid day, or moving every record's creation date,
+// isn't detected. A start day in the future (a clock set back, or an edited value) counts as an ended trial, so it
+// can't be used to stretch the trial out.
 
 export const TRIAL_DAYS = 30;
 

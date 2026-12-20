@@ -7,8 +7,10 @@
 // Events handled (choose these when adding the webhook endpoint in Stripe):
 // - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license.
 // - customer.subscription.created, customer.subscription.updated: the license runs to the end of the paid period
-//   (this event also arrives on each renewal); a subscription that has ended or stopped being paid is cancelled.
-// - customer.subscription.deleted: the license is cancelled, ending when the subscription ended.
+//   (this event also arrives on each renewal) while the subscription is active or trialing; a past_due or other
+//   unpaid status leaves it as it is; a subscription that has ended or stopped being paid is cancelled.
+// - customer.subscription.deleted: the license is cancelled, ending when the subscription ended. A cancelled license
+//   ignores any later event but another deletion, which can only shorten it.
 // A refund ends a license only by cancelling its subscription (refund and cancel in Stripe), or by admin/revoke.
 
 import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual } from './crypto';
@@ -56,6 +58,12 @@ export function subscriptionPeriodEnd(sub: StripeObject): number | null {
 }
 
 const ENDED_SUBSCRIPTION = new Set(['canceled', 'incomplete_expired', 'unpaid']);
+/**
+ * The statuses in which the subscription has been paid for its current period, so its period end may extend the
+ * license. Any other status (past_due after a failed renewal, incomplete, or one Stripe adds later) leaves the license
+ * as it is: Stripe moves the period end on before the renewal is paid, and the app's grace period covers retries.
+ */
+const PAID_SUBSCRIPTION = new Set(['active', 'trialing']);
 
 /**
  * Whether the subscription is paused: by the customer portal's pause (pause_collection set; Stripe keeps the status
@@ -105,6 +113,10 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
   // next renewal sends this event again.
   if (!license) return { handled: false, note: 'no license for this subscription yet' };
   if (license.status === 'revoked') return { handled: true, note: 'license is revoked' };
+  // A cancelled Stripe subscription never comes back (buying again is a new checkout and a new license), and Stripe
+  // doesn't deliver events in order: an older "updated" event arriving after the deletion must not revive it. Only a
+  // deletion is applied, and only ever to shorten it.
+  if (license.status === 'cancelled' && !deleted) return { handled: true, note: 'license is cancelled' };
   if (deleted || ENDED_SUBSCRIPTION.has(String(sub.status))) {
     const endedAt = typeof sub.ended_at === 'number' ? sub.ended_at * 1000 : ctx.now;
     await ctx.store.update(license.id, { status: 'cancelled', expires_at: Math.min(endedAt, license.expires_at ?? endedAt) }, ctx.now);
@@ -120,6 +132,7 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
     }
     return { handled: true, note: 'paused' };
   }
+  if (!PAID_SUBSCRIPTION.has(String(sub.status))) return { handled: true, note: 'not paid: left as it is' };
   await ctx.store.update(license.id, { status: 'active', ...(periodEnd !== null ? { expires_at: periodEnd } : {}) }, ctx.now);
   return { handled: true, note: 'period updated' };
 }

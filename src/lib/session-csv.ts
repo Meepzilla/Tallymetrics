@@ -152,11 +152,12 @@ function deidentifiedGoalValue(key: string, value: unknown, captureType: string)
 }
 
 // Goal data strings that are always one of a fixed set of codes (never typed), kept in a de-identified export.
-const DEIDENTIFIED_CODES: Record<string, readonly string[]> = {
+// No prototype, so an imported goal data key such as "toString" finds nothing here rather than Object.prototype's.
+const DEIDENTIFIED_CODES: Record<string, readonly string[]> = Object.assign(Object.create(null), {
   listener: ['familiar', 'unfamiliar'],
   task: ['words', 'sentences', 'conversation'],
   countConverted: ['COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS'],
-};
+});
 
 // `unit` means a different thing per goal type: Intelligibility judges words or utterances; a language sample
 // (built in, or a custom utterances goal) counts words or morphemes.
@@ -165,7 +166,7 @@ const SAMPLE_UNITS: readonly string[] = ['words', 'morphemes'];
 
 function deidentifiedCodes(key: string, captureType: string): readonly string[] | undefined {
   if (key === 'unit') return captureType === 'INTELLIGIBILITY' ? INTELLIGIBILITY_UNITS : SAMPLE_UNITS;
-  return DEIDENTIFIED_CODES[key];
+  return Object.hasOwn(DEIDENTIFIED_CODES, key) ? DEIDENTIFIED_CODES[key] : undefined;
 }
 
 const TRIAL_STATUS_CODES: readonly unknown[] = ['correct', 'incorrect', 'approximate', 'untouched'] satisfies TrialStatus[];

@@ -23,7 +23,9 @@ import { visibleTemplates, deletedBuiltInTemplates as listDeletedBuiltIns, resto
 // Static import (6.7 KB, no Zod) ensures comm-functions.ts registers its loader on every route
 // (Reports, Progress Report, Profiles, Dashboard), not just Data Entry and Settings.
 import { loadCustomCommFunctions } from '@/lib/comm-functions';
-import { canEditNow, READ_ONLY_MESSAGE } from '@/lib/licensing/entitlement-store';
+import { canEditNow, READ_ONLY_MESSAGE, refreshEntitlement } from '@/lib/licensing/entitlement-store';
+import { licensingEnabled } from '@/lib/licensing/config';
+import { noteLoadedStudents } from '@/lib/licensing/trial-data';
 
 // All student data for the app (students, goal templates, sessions) and the actions that change it. Storage
 // lives in use-data-storage.ts and lib/data-store.ts; what happens on load, import and restore is worked out in
@@ -137,6 +139,15 @@ interface StudentDataContextType {
 
 const StudentDataContext = createContext<StudentDataContextType | undefined>(undefined);
 
+
+
+// With licensing on, a device whose stored trial start is missing starts its trial from its earliest student
+// (licensing/trial-data.ts), so the trial is checked again once they have loaded. Nothing while licensing is off.
+function noteTrialStudents(students: Student[]) {
+  if (!licensingEnabled()) return;
+  noteLoadedStudents(students);
+  void refreshEntitlement();
+}
 
 export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, loading: authLoading } = useAuth();
@@ -675,6 +686,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setSessions(localSessions);
       setLoading(false);
       setSessionsLoading(false);
+      noteTrialStudents(nextStudents);
       } catch (error) {
         // prepareLoadedData (or hydration) throwing used to surface only through the route error
         // boundary, with the app unusable. It is logged and toasted here instead, and what could
@@ -696,6 +708,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setSessions(localSessions);
         setLoading(false);
         setSessionsLoading(false);
+        noteTrialStudents(rawStudents);
       }
     };
     load();

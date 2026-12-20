@@ -71,6 +71,8 @@ vi.mock('@/hooks/use-error-log', () => ({ useErrorLog: () => errorLog }));
 
 import { StudentDataProvider, useStudentData } from '@/hooks/use-student-data';
 import { TRIAL_START_KEY } from '@/lib/licensing/client';
+import { localDayKey } from '@/lib/helpers';
+import { resetTrialDataForTests } from '@/lib/licensing/trial-data';
 import { READ_ONLY_MESSAGE, canEditNow, refreshEntitlement, resetEntitlementForTests } from '@/lib/licensing/entitlement-store';
 
 const goal: Goal = { id: 'g1', name: 'Follow directions', type: 'DISCRETE_TRIALS', smartGoal: 'Student will follow 2-step directions.' } as Goal;
@@ -103,6 +105,7 @@ beforeEach(() => {
   flags.enabled = false;
   localStorage.clear();
   resetEntitlementForTests();
+  resetTrialDataForTests();
   stored.clear();
   toast.mockClear();
   writes.length = 0;
@@ -164,8 +167,26 @@ describe('licensing on, trial ended, no license', () => {
     act(() => root.unmount());
   });
 
+  it('doesn\'t start a new trial when only the stored start is removed from a device with data', async () => {
+    flags.enabled = true;
+    // Before the data loads, the trial counts from today but nothing is stored.
+    expect((await refreshEntitlement()).level).toBe('trial');
+    expect(localStorage.getItem(TRIAL_START_KEY)).toBeNull();
+    const root = await mount();
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    // The earliest student was created on 2026-01-01 (UTC), so the trial counts from that local day, and has ended.
+    expect(localStorage.getItem(TRIAL_START_KEY)).toBe(localDayKey(new Date(student.createdAt)));
+    expect(canEditNow()).toBe(false);
+    let ok = true;
+    await act(async () => { ok = await api.updateStudent('s1', { name: 'J.S.' }); });
+    expect(ok).toBe(false);
+    act(() => root.unmount());
+  });
+
   it('allows edits again once the trial is active', async () => {
     flags.enabled = true;
+    // Started today. (With no start stored, the trial would count from the device's earliest student, in January.)
+    localStorage.setItem(TRIAL_START_KEY, localDayKey(new Date()));
     expect((await refreshEntitlement()).level).toBe('trial');
     const root = await mount();
     let ok = false;

@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "5.15.1",
+    date: "2026-12-20",
+    title: "Export and Licensing Fixes",
+    summary: "A de-identified CSV export no longer fails on some imported sessions, and the license server, still switched off, is tightened.",
+    changes: [
+      { category: "fixed", summary: "De-identified Export of Imported Sessions", detail: "A session imported from a CSV with an unusual goal data column (such as \"Goal Data: toString\") made the whole de-identified export fail. It now exports, leaving that column out like any other free text." },
+      { category: "fixed", summary: "License Server Checks", detail: "Licensing is still switched off, so nothing changes in the app. When it is turned on: a failed renewal no longer extends a subscription, a cancelled subscription stays cancelled when Stripe's messages arrive out of order, a key that has ended can't be added to a new device, devices added at the same moment can't pass a key's limit, a checkout's key is shown from its link for a day only, and removing one stored value no longer restarts the free trial." },
+    ],
+  },
+  {
     version: "5.15.0",
     date: "2026-12-19",
     title: "Charts as Tables",

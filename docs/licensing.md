@@ -16,15 +16,19 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   | `site` (district) | $179 per clinician per year | quote and invoice, issued by hand |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
-- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
-- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan. A paused subscription (the customer portal's pause, or Stripe's `paused` status) is not extended: the license runs to the end of the last paid period, and moves on again once the subscription resumes and is paid.
+- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place. The limit is checked in the same database write that adds a device, so devices activating at the same moment can't pass it together.
+- **Ended keys**: a key that has run out, or was cancelled and is past its end, is refused on a new device with "expired" (403), and no device is added. A device already using it still gets a refreshed token, ending when the license ended, so the cancellation reaches it.
+- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan.
+  - Only an `active` or `trialing` subscription extends its license to the new period end. A failed renewal (`past_due`), `incomplete` or any other status leaves the license as it is: Stripe moves the period end on before the renewal is paid, and the app's 30-day grace period covers the payment retries.
+  - A paused subscription (the customer portal's pause, or Stripe's `paused` status) is not extended: the license runs to the end of the last paid period, and moves on again once the subscription resumes and is paid.
+  - A cancelled license stays cancelled. Stripe doesn't deliver events in order, so any later event for it except another deletion is ignored, and a deletion can only shorten it. Buying again is a new checkout and a new license.
 - **On the device**: the app activates a key and keeps a token signed by the server (ECDSA P-256). The app checks the token with the public key built into it, so licensing works offline.
   - **Subscriptions**: the token runs to the end of the paid period.
   - **Lifetime, site and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
   - **Grace period**: a license keeps working for 30 days after its token expires.
   - **Refresh**: the app asks for a fresh token when online once its token is a week old.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
-- **Free trial**: 30 days, no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. Clearing the browser's storage starts a new one: it is a courtesy, not a lock.
+- **Free trial**: 30 days, no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. If that stored day is missing but the device already has students, the trial counts from the day the earliest was created (`src/lib/licensing/trial-data.ts`), so removing that one value doesn't start a new trial. Clearing all of the browser's storage, data included, does: it is a courtesy, not a lock.
 - **Entitlement**: `src/lib/licensing/entitlement.ts` is the single place enforcement is decided. While licensing is off it always gives full access.
   - An active license gives full access, and a license in its grace period gives full access with a reminder.
   - Without one, the trial gives full access with a "days left" notice.
@@ -118,10 +122,16 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 
 **Clinicians buy for themselves.**
 1. They see the plans in Settings → License, which links to Stripe's checkout.
-2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar.
+2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt.
 3. Subscribers cancel or change cards through the "Manage subscription" link, which goes to Stripe's customer portal.
 
-If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the same route: `POST /api/license/checkout-key` with `{"sessionId":"cs_…"}`. The key is worked out from the checkout, so it can always be recovered, even though it isn't stored.
+If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the admin route, which has no time limit:
+```bash
+curl -X POST https://<app address>/api/license/admin/checkout-key \
+  -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"sessionId":"cs_…"}'
+```
+The key is worked out from the checkout, so it can always be recovered, even though it isn't stored.
 
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.

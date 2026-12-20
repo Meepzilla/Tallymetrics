@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleLicenseRequest, OFFLINE_TOKEN_LIFETIME_MS } from '../licensing/api';
+import { CHECKOUT_KEY_WINDOW_MS, handleLicenseRequest, OFFLINE_TOKEN_LIFETIME_MS } from '../licensing/api';
 import { hmacSha256Hex } from '../licensing/crypto';
 import { importPublicKey, verifyLicenseToken } from '../../src/lib/licensing/token';
 import { testServer } from './test-server';
@@ -72,6 +72,52 @@ describe('activation', () => {
     expect((await s.call('activate', { key, deviceId: 'device-0003' })).json.error).toBe('device_limit');
     expect((await s.call('deactivate', { key, deviceId: 'device-0002' })).status).toBe(200);
     expect((await s.call('activate', { key, deviceId: 'device-0003' })).status).toBe(200);
+  });
+
+  it('refuses a new device on a key that has ended, and still refreshes a device already counted', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 10 * DAY;
+    const { json: issued } = await s.issue({ plan: 'yearly', expiresAt: end });
+    expect((await s.call('activate', { key: issued.key, deviceId: 'device-known' })).status).toBe(200);
+    s.clock.now = end + DAY;
+    const refused = await s.call('activate', { key: issued.key, deviceId: 'device-new1' });
+    expect(refused).toMatchObject({ status: 403, json: { error: 'expired' } });
+    const [license] = [...s.store.licenses.values()];
+    expect(await s.store.activations(license.id)).toEqual(['device-known']);
+    const known = await s.call('activate', { key: issued.key, deviceId: 'device-known' });
+    expect(known.status).toBe(200);
+    const payload = await verifyLicenseToken(known.json.token as string, await importPublicKey(s.publicJwk));
+    expect(payload?.exp).toBe(end);
+  });
+
+  it('refuses a new device on a cancelled license past its end', async () => {
+    const s = await testServer();
+    const { json: issued } = await s.issue({ plan: 'yearly', expiresAt: s.clock.now + 300 * DAY });
+    const [license] = [...s.store.licenses.values()];
+    await s.store.update(license.id, { status: 'cancelled', expires_at: s.clock.now - 1 }, s.clock.now);
+    expect((await s.call('activate', { key: issued.key, deviceId: 'device-new1' })).json.error).toBe('expired');
+  });
+
+  it('never passes the device limit with activations sent at the same time', async () => {
+    const s = await testServer();
+    const { json: issued } = await s.issue({ plan: 'lifetime', maxDevices: 2 });
+    // Hold every request at the license lookup until all six have reached it, so they reach the limit check together.
+    const lookup = s.store.findByKeyHash.bind(s.store);
+    let waiting = 0;
+    let release!: () => void;
+    const allArrived = new Promise<void>(resolve => { release = resolve; });
+    s.store.findByKeyHash = async (hash: string) => {
+      if (++waiting === 6) release();
+      await allArrived;
+      return lookup(hash);
+    };
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => s.call('activate', { key: issued.key, deviceId: `device-par${i}` })),
+    );
+    expect(results.filter(r => r.status === 200)).toHaveLength(2);
+    expect(results.filter(r => r.json.error === 'device_limit')).toHaveLength(4);
+    const [license] = [...s.store.licenses.values()];
+    expect(await s.store.activations(license.id)).toHaveLength(2);
   });
 
   it('answers deactivate the same way for keys that don\'t exist', async () => {
@@ -154,6 +200,21 @@ describe('Stripe webhook', () => {
     expect((await s.call('activate', { key: json.key, deviceId: DEVICE })).status).toBe(200);
   });
 
+  it('gives the checkout\'s key for a day only, then only through the admin route', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('win', 'yearly', { subscription: 'sub_w' }));
+    const created = s.clock.now;
+    s.clock.now = created + CHECKOUT_KEY_WINDOW_MS;
+    const within = await s.call('checkout-key', { sessionId: 'cs_win' });
+    expect(within.status).toBe(200);
+    s.clock.now = created + CHECKOUT_KEY_WINDOW_MS + 1;
+    expect(await s.call('checkout-key', { sessionId: 'cs_win' })).toEqual({ status: 410, json: { error: 'expired' } });
+    const admin = { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` };
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_win' }, admin)).json).toEqual({ key: within.json.key });
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_win' })).status).toBe(404);
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_none' }, admin)).status).toBe(404);
+  });
+
   it('never sells lifetime or district through checkout', async () => {
     const s = await testServer();
     for (const plan of ['lifetime', 'school', 'site', 'developer']) await stripeCall(s, checkout(`x${plan}`, plan));
@@ -211,6 +272,57 @@ describe('Stripe webhook', () => {
     r = await stripeCall(s, sub('evt_p4', { pause_collection: null, current_period_end: resumedEnd }));
     expect(r.json.note).toBe('period updated');
     expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: resumedEnd * 1000 });
+  });
+
+  it('does not extend a subscription whose renewal failed (past_due), and extends it once paid', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('pd', 'yearly', { subscription: 'sub_pd' }));
+    const [license] = [...s.store.licenses.values()];
+    const paidEnd = Math.floor((s.clock.now + 10 * DAY) / 1000);
+    const sub = (id: string, status: string, end: number) =>
+      ({ id, type: 'customer.subscription.updated', data: { object: { id: 'sub_pd', status, current_period_end: end } } });
+    await stripeCall(s, sub('evt_pd0', 'active', paidEnd));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+
+    // The renewal charge failed: Stripe has already moved the period on a year.
+    const nextEnd = paidEnd + 365 * 86400;
+    const r = await stripeCall(s, sub('evt_pd1', 'past_due', nextEnd));
+    expect(r.json.handled).toBe(true);
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: paidEnd * 1000 });
+    await stripeCall(s, sub('evt_pd2', 'incomplete', nextEnd));
+    await stripeCall(s, sub('evt_pd3', 'some_future_status', nextEnd));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+
+    // The retry succeeded: the same period now counts.
+    expect((await stripeCall(s, sub('evt_pd4', 'active', nextEnd))).json.note).toBe('period updated');
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(nextEnd * 1000);
+    // A trialing subscription extends too.
+    await stripeCall(s, sub('evt_pd5', 'trialing', nextEnd + 86400));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe((nextEnd + 86400) * 1000);
+  });
+
+  it('does not revive a cancelled license when an older event arrives after the deletion', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('oo', 'yearly', { subscription: 'sub_oo' }));
+    const [license] = [...s.store.licenses.values()];
+    const endedAt = Math.floor(Date.UTC(2027, 0, 1) / 1000);
+    const deleted = (id: string, ended: number) =>
+      ({ id, type: 'customer.subscription.deleted', data: { object: { id: 'sub_oo', status: 'canceled', ended_at: ended } } });
+    await stripeCall(s, deleted('evt_oo1', endedAt));
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'cancelled', expires_at: endedAt * 1000 });
+
+    const late = await stripeCall(s, {
+      id: 'evt_oo0', type: 'customer.subscription.updated',
+      data: { object: { id: 'sub_oo', status: 'active', current_period_end: Math.floor(Date.UTC(2028, 0, 1) / 1000) } },
+    });
+    expect(late.json).toMatchObject({ handled: true, note: 'license is cancelled' });
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'cancelled', expires_at: endedAt * 1000 });
+
+    // A second deletion can shorten it, never lengthen it.
+    await stripeCall(s, deleted('evt_oo2', endedAt + 30 * 86400));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(endedAt * 1000);
+    await stripeCall(s, deleted('evt_oo3', endedAt - 86400));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe((endedAt - 86400) * 1000);
   });
 
   it('revokes a bought license by its Stripe subscription or checkout ID, for a refund', async () => {
