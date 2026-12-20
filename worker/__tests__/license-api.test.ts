@@ -87,9 +87,9 @@ describe('activation', () => {
 });
 
 describe('admin routes', () => {
-  it('issue school and district site licenses with their seats as the device cap, and default to 5 devices', async () => {
+  it('issue district site licenses with their seats as the device cap, default to 5 devices, and refuse a school plan', async () => {
     const s = await testServer();
-    expect((await s.issue({ plan: 'school', maxDevices: 12, note: 'Example Elementary' })).json).toMatchObject({ plan: 'school', maxDevices: 12 });
+    expect((await s.issue({ plan: 'school', maxDevices: 12 })).json).toMatchObject({ error: 'bad_plan' });
     expect((await s.issue({ plan: 'site', maxDevices: 140 })).json).toMatchObject({ plan: 'site', maxDevices: 140 });
     expect((await s.issue({ plan: 'lifetime' })).json).toMatchObject({ plan: 'lifetime', maxDevices: 5 });
   });
@@ -154,7 +154,7 @@ describe('Stripe webhook', () => {
     expect((await s.call('activate', { key: json.key, deviceId: DEVICE })).status).toBe(200);
   });
 
-  it('never sells lifetime, school or district through checkout', async () => {
+  it('never sells lifetime or district through checkout', async () => {
     const s = await testServer();
     for (const plan of ['lifetime', 'school', 'site', 'developer']) await stripeCall(s, checkout(`x${plan}`, plan));
     expect(s.store.licenses.size).toBe(0);
