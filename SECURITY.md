@@ -20,6 +20,8 @@ The web app and the Android app are in scope, including the passcode and PIN pro
 
 The app runs entirely on the device. There is no account and no server, and student data is never sent anywhere. A vulnerability report never needs to include student data, and one that does will be deleted.
 
+**Licensing (built, not yet turned on).** Paid licensing is built into the code but switched off (`LICENSING_ENABLED` in `src/lib/licensing/config.ts`). Once it is on, the app also contacts a license server on its own address (`/api/license/`, a Cloudflare Worker with a D1 database), sending only the license key, a random device ID and the app version, never student data. Keys are stored only as SHA-256 hashes; the device keeps an ECDSA P-256 signed token checked offline against a public key built into the app; Stripe webhooks are verified by signature; the admin routes need a separate token. The license server, the Stripe webhook and the admin routes are in scope. See `docs/licensing.md`.
+
 ## Security practices
 
 - Passcode protection encrypts student data, goal templates, groups, behavior and communication function lists and custom goal types with AES-256-GCM. A random data key is wrapped by a key derived from the passcode (PBKDF2-SHA-256, 600,000 rounds) and by a one-time 160-bit recovery key; neither the passcode nor the recovery key is stored.

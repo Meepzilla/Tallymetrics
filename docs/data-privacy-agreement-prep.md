@@ -7,7 +7,7 @@ Tallymetrics may need little or no data privacy agreement, because no student da
 ## What to ask IT first
 
 - **Which agreement do you use?** Many Oregon districts use the Student Data Privacy Consortium (SDPC) National Data Privacy Agreement (NDPA) with the Oregon exhibit, through the Oregon Student Privacy Alliance. Others use their own form. Some don't require a DPA for a tool that stores nothing off the device.
-- **Who signs as the "Provider"?** Tallymetrics is built and run by a staff member, not a company, and there is no vendor. Ask whether IT wants you to sign as Provider, or wants the district to adopt the app as a district tool instead (see moving hosting to a district account).
+- **Who signs as the "Provider"?** Tallymetrics is built and run by a staff member. Once it is sold, the Provider is the business that sells it; until then there is no vendor. Ask whether IT wants you to sign as Provider, or wants the district to adopt the app as a district tool instead (see moving hosting to a district account).
 - **Does a self-hosted, on-device app need a DPA at all?** Under FERPA, a DPA governs a third party that receives student records. Tallymetrics's host (Cloudflare) serves only the app's code and never receives student data.
 
 The sections below follow the NDPA's exhibits. The facts come from the app's source code as of the date above.
@@ -54,6 +54,17 @@ The teacher enters every item below, and all of it stays on the device. The app 
 | Oregon OSPIPA (ORS 336.184) | No targeted advertising, no profile building beyond the school purpose, no sale, and no disclosure. The data is used only for the school purpose of tracking IEP progress. |
 | FERPA | The data is part of the education record kept by district staff on district devices. No third party receives it, so the school-official exception isn't needed for a vendor. |
 | COPPA | Students never use the app and no data is collected from children. Staff enter it. |
+
+## When licensing is turned on
+
+Tallymetrics is becoming a paid product. The licensing code is built but switched off, so the answers above describe the app as it runs today. When it is switched on, change these answers:
+
+- **Exhibit A:** add: "To check a license, the app contacts the Provider's license server at the app's own address. It sends only the license key, a random device ID created by the app, and the app version. No student data is sent. Individual purchases are processed by Stripe."
+- **Exhibit B, Application technology metadata:** "Yes, for licensing only: a random device ID and the app version, sent with the license key. Not linked to any student. No IP addresses are recorded by the Provider; the host sees them in order to answer requests."
+- **Exhibit B, Staff data:** "For a purchase by card, the buyer's name and email are held by Stripe, not by the Provider's license server. District purchases are invoiced to the district."
+- **Subprocessors:** add Cloudflare D1 (license records only: key hash, plan, dates, device IDs) and Stripe (payments for individual purchases only). Neither receives student data.
+- **Data ownership and return or deletion:** unchanged for student data. License records are kept while the license is active and then for tax and accounting periods.
+- **Exhibit E:** worth signing once districts other than the first adopt the app.
 
 ## Exhibits D, E and F
 

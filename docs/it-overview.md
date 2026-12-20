@@ -137,6 +137,17 @@ Suggested district guidance for staff:
 - Treat CSV exports as plain-text student records: approved storage only, no unencrypted email, deleted when no longer needed.
 - At the end of each year, delete students who have left, after any records the district must keep are saved.
 
+## Licensing (planned)
+
+Tallymetrics is becoming a paid product: individual clinicians by subscription, schools and districts by quote and invoice. The licensing code is built but **switched off**; everything above describes the app as it runs today. When it is switched on:
+
+- The app contacts a license server at its own address (`/api/license/`, a Cloudflare Worker with a Cloudflare D1 database) to activate a key and, about once a week when online, to refresh it. Each request carries only the license key, a random device ID made by the app and the app version. **No student data is ever sent**, and an automated test checks the request body.
+- The license server holds a hash of each key, its plan, status and end date, a seat limit, the random IDs of the devices using it (with app version and first and last seen times), and Stripe reference numbers. No names, emails or card numbers.
+- Individual purchases are paid through Stripe, which holds the buyer's name, email and card under its own privacy policy. District purchases are invoiced; the key is issued by hand.
+- The app works offline with a signed license that it checks on the device. After a 30-day free trial or a license's 30-day grace period ends, the app becomes read-only; viewing, printing, export, backup, restore and deletion always work, so student records are never locked away.
+- The Content Security Policy doesn't change: the license server is on the app's own address.
+- The Privacy Notice gains a Licenses and payments section at the same moment.
+
 ## Open items and questions for IT
 
 The app is ready for review; these decisions belong to the district.
@@ -148,3 +159,4 @@ The app is ready for review; these decisions belong to the district.
 - [ ] Android: create the release signing key and add its four GitHub secrets (steps in the README) if Android devices will be used; until then no APK is published.
 - [ ] Device policy: confirm managed-iPad settings, device backups and remote wipe for devices running the app.
 - [ ] Approval checklist: share the district's software review checklist so any remaining items can be addressed.
+- [ ] Licensing: review the planned license server (above) before it is switched on, and say whether the district would buy by purchase order.

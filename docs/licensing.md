@@ -45,7 +45,8 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
-- **Privacy documents**: before launch, update the Privacy Notice, `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md`. They currently say the app contacts no server.
+- **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
+- **Revocation and refunds on the device**: a revoked or refunded license keeps working on a device until its token runs out, plus the grace period. A refresh that the server refuses as revoked or ended should replace the token.
 
 ## Turning it on
 
@@ -126,6 +127,12 @@ If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dash
 3. Once it's paid, issue a license (below) with `"plan":"school"` for one school or `"plan":"site"` for a district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
+
+## Refunds
+
+The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; schools and districts follow their order.
+
+To process one: refund the payment in Stripe **and cancel the subscription immediately** (not at period end). The webhook ends the license on `customer.subscription.deleted`; it no longer listens for refunds. For a hand-issued key, call `admin/revoke`.
 
 ## Issuing developer codes
 
