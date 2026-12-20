@@ -1,12 +1,23 @@
--- The license database (Cloudflare D1). Apply with:
+-- The license database (Cloudflare D1). For a NEW database, apply with:
 --   npx wrangler d1 execute tallymetrics-licenses --remote --file worker/licensing/schema.sql
--- It holds licenses and the devices they are active on. It never holds student data, and it holds no names, email
--- addresses or card details either: the payment provider keeps those, linked here only by its own IDs.
+-- For a database that already exists, apply the files in worker/licensing/migrations/ instead (see its README):
+-- every statement here is CREATE ... IF NOT EXISTS, so running this file on an existing database changes nothing.
+--
+-- This file is the schema of the live production database (tallymetrics-licenses), with the plan list settled.
+-- It holds licenses and the devices they are active on. It never holds student data or card details.
+--
+-- It does hold, in columns the license server in this repository does not yet write (they stay NULL until the
+-- Worker that fills them ships; see docs/licensing.md):
+--   * the buyer's checkout email (licenses.email), for license administration;
+--   * an encrypted, recoverable copy of each key (key_ciphertext, key_nonce), which only the private admin app can
+--     decrypt, with a secret the license server never holds.
+-- Keys are otherwise looked up by SHA-256 hash.
 
 CREATE TABLE IF NOT EXISTS licenses (
   id TEXT PRIMARY KEY,
-  -- SHA-256 of the key in standard form (TM-XXXX-XXXX-XXXX-XXXX). The key itself is never stored.
+  -- SHA-256 of the key in standard form (TM-XXXX-XXXX-XXXX-XXXX). The key itself is never stored in this column.
   key_hash TEXT NOT NULL UNIQUE,
+  -- Exactly the app's LICENSE_PLANS (src/lib/licensing/token.ts): a plan outside it would give a token the app rejects.
   plan TEXT NOT NULL CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled', 'revoked')),
   -- When the license stops (ms since 1970): the end of the paid period for a subscription, an end date for a
@@ -19,7 +30,19 @@ CREATE TABLE IF NOT EXISTS licenses (
   stripe_subscription_id TEXT UNIQUE,
   stripe_checkout_session_id TEXT UNIQUE,
   created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL,
+  -- The buyer's purchase email from the Stripe checkout, for license administration. NULL when the checkout had
+  -- none, and on licenses issued by hand without one.
+  email TEXT,
+  -- Stripe's client_reference_id from the checkout: the random device ID of the app install that clicked Buy (set on
+  -- the payment link). NULL when the checkout had none, and on licenses issued by hand.
+  client_reference_id TEXT,
+  -- Key vault: the key encrypted so the admin app can reveal it (AES-GCM, base64), its last 4 characters and the
+  -- vault secret's version (2 is the Stripe checkout copy). All NULL on a hash-only license.
+  key_ciphertext TEXT,
+  key_nonce TEXT,
+  key_last4 TEXT,
+  key_vault_version INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS activations (

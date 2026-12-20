@@ -1,0 +1,143 @@
+// The license database schema: worker/licensing/schema.sql and the migrations, run in memory (node:sqlite) and checked
+// against the app's plan list and the statements the license server runs. Catches the repo schema and the code (or the
+// live database) drifting apart.
+import { describe, expect, it } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { LICENSE_PLANS } from '../../src/lib/licensing/token';
+
+const dir = path.resolve(import.meta.dirname, '../licensing');
+const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
+const fresh = () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  db.exec(read('schema.sql'));
+  return db;
+};
+
+// The schema before 0001-plan-list.sql: the live production database as it is today.
+const OLD_PLAN_LIST = read('schema.sql').replace(
+  "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer'))",
+  "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'school', 'site', 'developer'))",
+);
+
+const COLUMNS = [
+  'id', 'key_hash', 'plan', 'status', 'expires_at', 'max_devices', 'note', 'stripe_customer_id', 'stripe_subscription_id',
+  'stripe_checkout_session_id', 'created_at', 'updated_at', 'email', 'client_reference_id', 'key_ciphertext', 'key_nonce',
+  'key_last4', 'key_vault_version',
+];
+const columns = (db: DatabaseSync) => (db.prepare("SELECT name FROM pragma_table_info('licenses')").all() as { name: string }[]).map(r => r.name);
+const insertLicense = (db: DatabaseSync, id: string, plan: string, extra: Record<string, unknown> = {}) => {
+  const row = {
+    id, key_hash: `hash-${id}`, plan, status: 'active', expires_at: null, max_devices: 5, note: null, stripe_customer_id: null,
+    stripe_subscription_id: null, stripe_checkout_session_id: null, created_at: 1, updated_at: 1, ...extra,
+  };
+  const names = Object.keys(row);
+  db.prepare(`INSERT INTO licenses (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`).run(...(Object.values(row) as never[]));
+};
+
+describe('schema.sql', () => {
+  it('has the columns of the live production database', () => {
+    expect(columns(fresh())).toEqual(COLUMNS);
+  });
+
+  it('accepts exactly the app\'s plans', () => {
+    const db = fresh();
+    for (const plan of LICENSE_PLANS) insertLicense(db, `ok-${plan}`, plan, plan === 'monthly' || plan === 'yearly' ? { expires_at: 5 } : {});
+    for (const plan of ['school', 'district_member', 'free', '']) {
+      expect(() => insertLicense(db, `bad-${plan}`, plan)).toThrow(/CHECK constraint failed/);
+    }
+  });
+
+  it('is safe to run again on a database that already has it', () => {
+    const db = fresh();
+    insertLicense(db, 'a', 'lifetime');
+    db.exec(read('schema.sql'));
+    expect(db.prepare('SELECT COUNT(*) AS n FROM licenses').get()).toEqual({ n: 1 });
+  });
+
+  it('runs every statement the license server uses', () => {
+    const db = fresh();
+    insertLicense(db, 'a', 'developer');
+    // store.ts: the lookups, the insert, the update and the activation claim.
+    db.prepare('SELECT * FROM licenses WHERE key_hash = ?').get('hash-a');
+    for (const field of ['stripe_customer_id', 'stripe_subscription_id', 'stripe_checkout_session_id']) {
+      db.prepare(`SELECT * FROM licenses WHERE ${field} = ?`).get('x');
+    }
+    db.prepare('UPDATE licenses SET status = ?, expires_at = ?, max_devices = ?, note = ?, updated_at = ? WHERE id = ?').run('revoked', 9, 3, 'n', 2, 'a');
+    const claim = db.prepare(
+      `INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen)
+       SELECT ?, ?, ?, ?, ?
+       WHERE EXISTS (SELECT 1 FROM activations WHERE license_id = ? AND device_id = ?)
+          OR (SELECT COUNT(*) FROM activations WHERE license_id = ?) < ?
+       ON CONFLICT (license_id, device_id) DO UPDATE SET app_version = excluded.app_version, last_seen = excluded.last_seen`,
+    );
+    expect(claim.run('a', 'dev-1', '6.0.0', 1, 1, 'a', 'dev-1', 'a', 1).changes).toBe(1);
+    expect(claim.run('a', 'dev-2', '6.0.0', 1, 1, 'a', 'dev-2', 'a', 1).changes).toBe(0);
+    db.prepare('SELECT device_id FROM activations WHERE license_id = ?').all('a');
+    db.prepare('DELETE FROM activations WHERE license_id = ? AND device_id = ?').run('a', 'dev-1');
+    db.prepare('INSERT OR IGNORE INTO stripe_events (id, type, received_at) VALUES (?, ?, ?)').run('evt_1', 't', 1);
+    db.prepare('SELECT id FROM stripe_events WHERE id = ?').get('evt_1');
+  });
+
+  it('deletes a license\'s devices with it', () => {
+    const db = fresh();
+    insertLicense(db, 'a', 'developer');
+    db.prepare('INSERT INTO activations (license_id, device_id, first_seen, last_seen) VALUES (?, ?, 1, 1)').run('a', 'dev-1');
+    db.prepare('DELETE FROM licenses WHERE id = ?').run('a');
+    expect(db.prepare('SELECT COUNT(*) AS n FROM activations').get()).toEqual({ n: 0 });
+  });
+});
+
+describe('migrations/0001-plan-list.sql', () => {
+  const oldDb = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    db.exec(OLD_PLAN_LIST);
+    return db;
+  };
+
+  it('starts from a schema that accepts school, and ends with the same columns as schema.sql and no school', () => {
+    const db = oldDb();
+    insertLicense(db, 'school-row', 'school');
+    db.prepare('DELETE FROM licenses').run();
+    db.exec(read('migrations/0001-plan-list.sql'));
+    expect(columns(db)).toEqual(columns(fresh()));
+    expect(() => insertLicense(db, 'again', 'school')).toThrow(/CHECK constraint failed/);
+    insertLicense(db, 'fine', 'site');
+  });
+
+  it('keeps every license, its vault columns and its devices', () => {
+    const db = oldDb();
+    insertLicense(db, 'a', 'yearly', {
+      expires_at: 99, email: 'buyer@example.com', client_reference_id: 'install-1', key_ciphertext: 'ct', key_nonce: 'nn', key_last4: 'ABCD',
+      key_vault_version: 2, stripe_subscription_id: 'sub_1',
+    });
+    insertLicense(db, 'b', 'lifetime');
+    const act = db.prepare('INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen) VALUES (?, ?, ?, ?, ?)');
+    act.run('a', 'dev-1', '6.0.0', 10, 20);
+    act.run('a', 'dev-2', null, 11, 21);
+    act.run('b', 'dev-3', '6.0.0', 12, 22);
+    const before = db.prepare('SELECT * FROM licenses ORDER BY id').all();
+    const devicesBefore = db.prepare('SELECT * FROM activations ORDER BY license_id, device_id').all();
+
+    db.exec(read('migrations/0001-plan-list.sql'));
+
+    expect(db.prepare('SELECT * FROM licenses ORDER BY id').all()).toEqual(before);
+    expect(db.prepare('SELECT * FROM activations ORDER BY license_id, device_id').all()).toEqual(devicesBefore);
+    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'activations_backup'").all()).toEqual([]);
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    // The foreign key still works after the rebuild.
+    db.prepare('DELETE FROM licenses WHERE id = ?').run('a');
+    expect(db.prepare('SELECT COUNT(*) AS n FROM activations').get()).toEqual({ n: 1 });
+  });
+
+  it('fails, changing nothing, when a license is on a plan the app does not accept', () => {
+    const db = oldDb();
+    insertLicense(db, 'school-row', 'school');
+    expect(() => db.exec(`BEGIN; ${read('migrations/0001-plan-list.sql')}`)).toThrow(/CHECK constraint failed/);
+    db.exec('ROLLBACK');
+    expect(db.prepare('SELECT plan FROM licenses').all()).toEqual([{ plan: 'school' }]);
+  });
+});

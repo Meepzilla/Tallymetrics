@@ -1,0 +1,15 @@
+# License database migrations
+
+`../schema.sql` creates a new database. It cannot change one that exists (every statement is `IF NOT EXISTS`), so a
+change to a live database is a numbered file here, applied once, in order, with `wrangler d1 execute <db> --remote
+--file …`. Take a backup first (`wrangler d1 export`). Each file's header says what to check before running it.
+
+| File | What it does | State |
+| --- | --- | --- |
+| `0001-plan-list.sql` | Rebuilds `licenses` so the plan CHECK is the app's five plans (drops the unused `school`). | Not applied anywhere. Production has no licenses yet, so it is lossless there. Do not run on staging (see its header). |
+
+The live databases were made before this folder existed. Production already has the email and key-vault columns that
+`schema.sql` now lists; staging also has the admin app's organization tables and a `district_member` plan, which live
+in the admin repository (`tallymetrics-admin`, `migrations/`) and are not part of this schema yet.
+
+`worker/__tests__/schema.test.ts` runs `schema.sql` and these files in memory and checks them against the code.
