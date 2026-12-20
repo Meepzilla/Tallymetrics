@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Tallymetrics - Student Goal Tracker',
+    name: 'Tallymetrics - Data Collection for School SLPs',
     short_name: 'Tallymetrics',
     start_url: '/',
     scope: '/',

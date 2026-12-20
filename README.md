@@ -1,6 +1,8 @@
-<p align="center"><img src="docs/banner.png" alt="Tallymetrics: your central hub for student goal management and progress tracking" width="100%"></p>
+<p align="center"><img src="docs/banner.png" alt="Tallymetrics: data collection for school SLPs" width="100%"></p>
 
 # Tallymetrics
+
+**Data collection for school SLPs.**
 
 Tallymetrics is a data collection and progress reporting app for speech-language pathologists, special educators and related service providers. It records session data on IEP goals, tracks service minutes and attendance, and turns the data into charts, written narratives and printable progress reports.
 
