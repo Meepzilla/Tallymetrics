@@ -179,6 +179,15 @@ describe('communication functions narrative', () => {
     expect(text).not.toContain('emerging');
   });
 
+  it('says "1 time", not "1 times"', () => {
+    const text = buildNarrative({
+      student,
+      goals: [cf],
+      sessions: [cfSession('2026-10-01T09:00:00Z', { requestingItemsSpontaneous: 1, greetingEmerging: 1, commentingPrompted: 1 })],
+    });
+    expect(text).toContain('Ava used communicative functions 1 time spontaneously, 1 time in an emerging form without a prompt, and 1 time with a prompt.');
+  });
+
   it('reports emerging forms without counting them toward the goal', () => {
     const text = buildNarrative({
       student,

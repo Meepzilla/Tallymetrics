@@ -2,7 +2,10 @@
 'use client';
 
 import { barrierLabel, cleanBarriers, studentModes } from '@/lib/communication-trials';
-import { commSessionNote } from '@/lib/session-note';
+import { firstName, goalSessionLine, wholeSessionNote } from '@/lib/session-result';
+import type { Goal } from '@/lib/types';
+import { CopySessionNoteButton, GoalNoteLines, WholeSessionNoteView } from '@/components/sessions/SessionNoteView';
+import SoapNoteForm from '@/components/sessions/SoapNoteForm';
 import { useStudentData } from '@/hooks/use-student-data';
 import React from 'react';
 import GenericModal from './generic-modal';
@@ -47,7 +50,11 @@ function shownField(key: string, capture: string, data: Record<string, unknown>)
 export default function ViewSessionDetailsModal({ session, isOpen, onClose }: ViewSessionDetailsModalProps) {
   const { students } = useStudentData();
   if (!session) return null;
-  const modes = studentModes(students.find(s => s.id === session.studentId));
+  const student = students.find(s => s.id === session.studentId);
+  const modes = studentModes(student);
+  // The whole-session note, written from the data on view (never stored).
+  const note = wholeSessionNote(session, { name: session.studentName, commModes: student?.commModes }, student?.goals ?? []);
+  const lineContext = { name: firstName(session.studentName), modes };
 
   return (
     <GenericModal
@@ -60,6 +67,20 @@ export default function ViewSessionDetailsModal({ session, isOpen, onClose }: Vi
       <div>
         {/* The outer ScrollArea was removed. The GenericModal itself provides scrolling for its content. */}
         <div className="space-y-6">
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-xl flex items-center gap-2"><FileText className="h-6 w-6 text-primary"/>Session Note</CardTitle>
+                <CopySessionNoteButton note={note} studentName={session.studentName} />
+              </div>
+              <CardDescription>Written from the data recorded in this session. Typed notes are quoted as entered.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex flex-wrap justify-end gap-2"><SoapNoteForm note={note} studentName={session.studentName} /></div>
+              <WholeSessionNoteView note={note} />
+            </CardContent>
+          </Card>
+
           <Card className="bg-muted/30">
             <CardHeader>
               <CardTitle className="text-xl flex items-center gap-2"><Activity className="h-6 w-6 text-primary"/>Session Overview</CardTitle>
@@ -125,19 +146,12 @@ export default function ViewSessionDetailsModal({ session, isOpen, onClose }: Vi
                       </CardHeader>
                       <CardContent className="p-3 text-sm space-y-1">
                         {(() => {
-                          if ((originalGoal?.dataCaptureType || originalGoal?.type || goalData.goalType) !== 'COMMUNICATION_TRIALS') return null;
-                          const lines = commSessionNote({ name: goalData.goalName, plan: originalGoal?.plan }, goalData.data, modes);
-                          if (!lines) return <p className="text-xs text-muted-foreground">No opportunities recorded.</p>;
-                          return (
-                            <dl className="space-y-1" data-testid="session-note-details">
-                              {lines.map(l => (
-                                <div key={l.part} className="grid grid-cols-[9rem_1fr] gap-2">
-                                  <dt className="text-muted-foreground">{l.label}</dt>
-                                  <dd className="font-medium text-foreground">{l.text}</dd>
-                                </div>
-                              ))}
-                            </dl>
-                          );
+                          // The goal as recorded (its header saved with the session), else the student's goal, else its saved name.
+                          const recordedAs = originalGoal ?? student?.goals?.find(g => g.id === goalData.goalId)
+                            ?? ({ id: goalData.goalId, name: goalData.goalName, type: goalData.goalType, smartGoal: '' } as Goal);
+                          const lines = goalSessionLine(recordedAs, goalData.data, lineContext);
+                          if (!lines) return <p className="text-xs text-muted-foreground">Nothing recorded for this goal.</p>;
+                          return <GoalNoteLines lines={lines} testId="session-note-details" />;
                         })()}
                         {/* "recorded" (the goal was worked on) and the count-to-trials markers are internal, not data points. */}
                         {Object.entries(goalData.data || {}).filter(([key]) => shownField(key, originalGoal?.dataCaptureType || originalGoal?.type || goalData.goalType, goalData.data || {})).map(([key, value]) => (

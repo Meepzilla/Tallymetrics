@@ -27,6 +27,8 @@ interface StudentCardsListProps {
   removeStudentSlot: (indexToRemove: number) => void;
   handleInputChange: (studentId: string, field: 'activity' | 'notes', value: string) => void;
   sessionDuration: number | null;
+  /** The shared start and end times, for the whole-session note preview. */
+  sessionTimes?: { time: string; endTime: string };
   handleServiceMinutesChange: (studentId: string, next: Partial<Record<ServiceType, number>> | undefined) => void;
   handleAccessBarriersChange: (studentId: string, next: AccessBarrier[] | undefined) => void;
   handleGoalDataChange: (studentId: string, goalId: string, field: string, value: GoalDataUpdater) => void;
@@ -54,6 +56,7 @@ const StudentCardsList: React.FC<StudentCardsListProps> = ({
   removeStudentSlot,
   handleInputChange,
   sessionDuration,
+  sessionTimes,
   handleServiceMinutesChange,
   handleAccessBarriersChange,
   handleGoalDataChange,
@@ -94,6 +97,7 @@ const StudentCardsList: React.FC<StudentCardsListProps> = ({
             removeStudentSlot={removeStudentSlot}
             handleInputChange={handleInputChange}
             sessionDuration={sessionDuration}
+            sessionTimes={sessionTimes}
             handleServiceMinutesChange={handleServiceMinutesChange}
             handleAccessBarriersChange={handleAccessBarriersChange}
             handleGoalDataChange={handleGoalDataChange}
