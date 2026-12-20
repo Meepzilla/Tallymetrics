@@ -1,8 +1,9 @@
 -- 0001-plan-list.sql: rebuild `licenses` so its plan CHECK is exactly the app's plans
 -- ('monthly', 'yearly', 'lifetime', 'site', 'developer'), dropping the unused 'school'.
 --
--- NOT APPLIED to any database yet. Apply once, to a database whose licenses table was made from the old schema
--- (production tallymetrics-licenses today), with:
+-- STATE (2026-12-20): APPLIED to production (tallymetrics-licenses), which was empty; verified identical to schema.sql
+-- afterwards. NOT applied to staging, and it must not be (see below). To apply it to another database whose licenses
+-- table was made from the old schema, once, with:
 --   npx wrangler d1 export tallymetrics-licenses --remote --output backup-before-0001.sql     (always, first)
 --   npx wrangler d1 execute tallymetrics-licenses --remote --file worker/licensing/migrations/0001-plan-list.sql
 --

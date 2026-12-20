@@ -6,7 +6,7 @@ change to a live database is a numbered file here, applied once, in order, with 
 
 | File | What it does | State |
 | --- | --- | --- |
-| `0001-plan-list.sql` | Rebuilds `licenses` so the plan CHECK is the app's five plans (drops the unused `school`). | Not applied anywhere. Production has no licenses yet, so it is lossless there. Do not run on staging (see its header). |
+| `0001-plan-list.sql` | Rebuilds `licenses` so the plan CHECK is the app's five plans (drops the unused `school`). | **Applied to production 2026-12-20** (it had no licenses, so nothing was copied); the result was checked against `schema.sql`. Do not run on staging (see its header). |
 
 The live databases were made before this folder existed. Production already has the email and key-vault columns that
 `schema.sql` now lists; staging also has the admin app's organization tables and a `district_member` plan, which live
