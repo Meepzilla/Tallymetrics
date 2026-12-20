@@ -2,7 +2,7 @@
 
 Last updated: December 20, 2026 · Tallymetrics 5.14.0
 
-This is a draft. The plan is now to sell Tallymetrics to clinicians, schools and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
+This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
 **Owners** are roles, not names; put a person against each role when one is decided.
 
@@ -40,20 +40,19 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 
 ### Licensing and subscriptions
 
-Sell Tallymetrics to individual clinicians by subscription, and to schools and districts by quote and invoice, without ever sending student data anywhere.
+Sell Tallymetrics to individual clinicians by subscription, and to districts by quote and invoice, without ever sending student data anywhere.
 
 Status: built and tested, **not turned on** (`LICENSING_ENABLED` is `false`; the shipped app is unchanged). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Decide the model:** done. $20/month or $199/year by card; school $179 and district $149 per clinician per year by quote and invoice; a 30-day no-card trial; 5 devices per key; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
+| **Decide the model:** done. $20/month or $199/year by card; districts $179 per clinician per year by quote and invoice (no separate school tier); a 30-day no-card trial; 5 devices per key; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
 | **License server, database and Stripe webhook:** done, behind the switch. Monthly and yearly checkouts, renewals and cancellations; a paused subscription is not extended. | Developer | L, done |
 | **Key activation, trial and enforcement in the app:** done, behind the switch. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. | Developer | L, done |
-| **School, district and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable. | Developer | M, done |
+| **District and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable by key or Stripe ID; a revoked key leaves devices at their next weekly check, with no grace period. | Developer | M, done |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done; the staging database is reported created. Left: its binding, the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
 | **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md); the in-app Privacy Notice gains a Licenses and payments section automatically when licensing is turned on. Left: lawyer review and the placeholders (business name, support email). | Developer | M |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
-| **Revocation and refunds reach the device sooner:** today a revoked or refunded license keeps working on a device until its token runs out, plus the grace period (up to a year for a yearly plan). Have a refresh that is refused as revoked or ended replace the token. | Developer | S |
 | **Production launch:** production keys, database and secrets; live Stripe products, links, portal and webhook; a reviewed pull request that turns licensing on; the owner's lifetime key. | Developer | M |
 
 ### Launch readiness (business)
@@ -65,7 +64,7 @@ Not code, but each blocks taking money.
 | **Employer clearance:** written confirmation from the employer that the developer owns Tallymetrics and may sell it, and how conflict-of-interest rules apply, above all to districts the employer serves. Do this first. | Developer | S |
 | **Business setup:** a legal entity (or a sole proprietorship with an EIN), a business bank account in the live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
 | **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
-| **Support:** a support email, and the school and district quote contact in `plans.ts`. | Developer | S |
+| **Support:** a support email, and the district quote contact in `plans.ts`. | Developer | S |
 | **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
 | **Marketing:** a landing page (screenshots, pricing, the privacy pitch, a free-trial link), a short demo video, and a paid pilot with SLPs outside the employer's districts for testimonials. | Developer, SLP lead | L |
 
@@ -113,7 +112,7 @@ Not code, but each blocks taking money.
 
 ## Open questions
 
-1. **Who is it for?** Decided: sold to individual clinicians, schools and districts. A Lane ESD rollout is now one possible customer, subject to the employer clearance above.
-2. **Who buys it?** Decided: individual clinicians by card; schools and districts by quote and invoice. Before selling at all, confirm ownership and conflict-of-interest rules with your employer.
+1. **Who is it for?** Decided: sold to individual clinicians and districts. A Lane ESD rollout is now one possible customer, subject to the employer clearance above.
+2. **Who buys it?** Decided: individual clinicians by card; districts by quote and invoice. Before selling at all, confirm ownership and conflict-of-interest rules with your employer.
 3. **Do users ask for sync or multi-device use?** This decides whether Later holds an optional sync feature or stays focused on a single device.
 4. **Is Android a real target or a side channel?** This sets how much the signing and filesystem work is worth, and whether Google Play billing rules apply.

@@ -9,7 +9,8 @@
 //   POST /api/license/checkout-key   { sessionId }                   → { key }   (after a Stripe checkout)
 //   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
 //   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
-//   POST /api/license/admin/revoke   { key },                                  Authorization: Bearer ADMIN_TOKEN → { ok }
+//   POST /api/license/admin/revoke   { key } or { subscriptionId } or { checkoutSessionId },
+//                                                                              Authorization: Bearer ADMIN_TOKEN → { ok }
 //
 // Requests carry only a license key, the app's random device ID and its version. Nothing about students.
 
@@ -171,10 +172,23 @@ async function adminIssue(body: Record<string, unknown>, server: LicenseServer):
   return json({ id, key, plan, expiresAt, maxDevices });
 }
 
+/**
+ * Revokes a license, found by its key, or (for a refund, where only Stripe's records are at hand) by its Stripe
+ * subscription or checkout ID. A device using it loses it at its next refresh, with no grace period.
+ */
 async function adminRevoke(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
-  const key = typeof body.key === 'string' ? normalizeLicenseKey(body.key) : null;
-  if (!key) return fail('bad_format', 400);
-  const license = await server.store.findByKeyHash(await sha256Hex(key));
+  const stripeId = (field: string, prefix: string) =>
+    typeof body[field] === 'string' && new RegExp(`^${prefix}_[A-Za-z0-9_]{1,200}$`).test(body[field] as string) ? body[field] as string : null;
+  const subscriptionId = stripeId('subscriptionId', 'sub');
+  const checkoutSessionId = stripeId('checkoutSessionId', 'cs');
+  let license: LicenseRecord | null;
+  if (subscriptionId) license = await server.store.findByStripe('stripe_subscription_id', subscriptionId);
+  else if (checkoutSessionId) license = await server.store.findByStripe('stripe_checkout_session_id', checkoutSessionId);
+  else {
+    const key = typeof body.key === 'string' ? normalizeLicenseKey(body.key) : null;
+    if (!key) return fail('bad_format', 400);
+    license = await server.store.findByKeyHash(await sha256Hex(key));
+  }
   if (!license) return fail('unknown_key', 404);
   await server.store.update(license.id, { status: 'revoked' }, server.now());
   return json({ ok: true, id: license.id });

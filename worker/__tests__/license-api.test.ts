@@ -87,9 +87,9 @@ describe('activation', () => {
 });
 
 describe('admin routes', () => {
-  it('issue school and district site licenses with their seats as the device cap, and default to 5 devices', async () => {
+  it('issue district site licenses with their seats as the device cap, default to 5 devices, and refuse a school plan', async () => {
     const s = await testServer();
-    expect((await s.issue({ plan: 'school', maxDevices: 12, note: 'Example Elementary' })).json).toMatchObject({ plan: 'school', maxDevices: 12 });
+    expect((await s.issue({ plan: 'school', maxDevices: 12 })).json).toMatchObject({ error: 'bad_plan' });
     expect((await s.issue({ plan: 'site', maxDevices: 140 })).json).toMatchObject({ plan: 'site', maxDevices: 140 });
     expect((await s.issue({ plan: 'lifetime' })).json).toMatchObject({ plan: 'lifetime', maxDevices: 5 });
   });
@@ -154,7 +154,7 @@ describe('Stripe webhook', () => {
     expect((await s.call('activate', { key: json.key, deviceId: DEVICE })).status).toBe(200);
   });
 
-  it('never sells lifetime, school or district through checkout', async () => {
+  it('never sells lifetime or district through checkout', async () => {
     const s = await testServer();
     for (const plan of ['lifetime', 'school', 'site', 'developer']) await stripeCall(s, checkout(`x${plan}`, plan));
     expect(s.store.licenses.size).toBe(0);
@@ -211,6 +211,20 @@ describe('Stripe webhook', () => {
     r = await stripeCall(s, sub('evt_p4', { pause_collection: null, current_period_end: resumedEnd }));
     expect(r.json.note).toBe('period updated');
     expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: resumedEnd * 1000 });
+  });
+
+  it('revokes a bought license by its Stripe subscription or checkout ID, for a refund', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('r1', 'yearly', { subscription: 'sub_r1' }));
+    await stripeCall(s, checkout('r2', 'monthly', { subscription: 'sub_r2' }));
+    const admin = { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` };
+    expect((await s.call('admin/revoke', { subscriptionId: 'sub_r1' }, admin)).json).toMatchObject({ ok: true });
+    expect((await s.call('admin/revoke', { checkoutSessionId: 'cs_r2' }, admin)).json).toMatchObject({ ok: true });
+    expect([...s.store.licenses.values()].map(l => l.status)).toEqual(['revoked', 'revoked']);
+    expect((await s.call('admin/revoke', { subscriptionId: 'sub_nope' }, admin)).status).toBe(404);
+    expect((await s.call('admin/revoke', { subscriptionId: 'not an id' }, admin)).status).toBe(400);
+    // Not without the admin token.
+    expect((await s.call('admin/revoke', { subscriptionId: 'sub_r1' })).status).toBe(404);
   });
 
   it('applies a retried event only once', async () => {

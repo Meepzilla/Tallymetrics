@@ -139,7 +139,7 @@ Suggested district guidance for staff:
 
 ## Licensing (planned)
 
-Tallymetrics is becoming a paid product: individual clinicians by subscription, schools and districts by quote and invoice. The licensing code is built but **switched off**; everything above describes the app as it runs today. When it is switched on:
+Tallymetrics is becoming a paid product: individual clinicians by subscription, districts by quote and invoice. The licensing code is built but **switched off**; everything above describes the app as it runs today. When it is switched on:
 
 - The app contacts a license server at its own address (`/api/license/`, a Cloudflare Worker with a Cloudflare D1 database) to activate a key and, about once a week when online, to refresh it. Each request carries only the license key, a random device ID made by the app and the app version. **No student data is ever sent**, and an automated test checks the request body.
 - The license server holds a hash of each key, its plan, status and end date, a seat limit, the random IDs of the devices using it (with app version and first and last seen times), and Stripe reference numbers. No names, emails or card numbers.

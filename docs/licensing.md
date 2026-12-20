@@ -35,7 +35,11 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - Every action in the data provider (`use-student-data.tsx`) that adds or changes data is refused while read-only, with a notice: recording and editing sessions, adding and editing students and goals, templates, imports and merges. Deletes, backup restore and export are not checked.
   - So are student groups, custom goal types, ABC lists and communication functions. Restoring a backup still writes all of them.
   - While licensing is off, `canEditNow()` is always true and none of this reads or stores anything.
-- **Revoking**: a revoked key can't be activated or refreshed, but a token already on a device keeps working until it runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days.
+- **Cancelling and revoking**: a device asks for a fresh token once its token is a week old, whenever it is online.
+  - A **cancelled** license's new token ends when the license ended, then the 30-day grace period runs.
+  - A **revoked** key is refused, and the device drops it at once, with no grace period. Use it for refunds and for keys shared beyond their plan.
+  - A key the server doesn't recognize at all is kept until its token runs out, so a fault on the server's side can't lock every device.
+  - A device that stays offline keeps its token until it runs out, plus the grace period: offline checks can't learn of a cancellation.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Not built yet
@@ -45,7 +49,6 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
 - **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
-- **Revocation and refunds on the device**: a revoked or refunded license keeps working on a device until its token runs out, plus the grace period. A refresh that the server refuses as revoked or ended should replace the token.
 
 ## Turning it on
 
@@ -107,7 +110,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 - [ ] **Activate elsewhere**: the same key on four more browsers works; a sixth is refused with the device limit. Removing it from one frees a place.
 - [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.
 - [ ] **Lapse**: cancel in the customer portal and advance the test clock past the period end. With the date moved past that end, the device shows the grace reminder; more than 30 days past it, read-only.
-- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; the device keeps working until its token runs out (see Revoking above).
+- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active". Set the device's date a week ahead and reload: the license is gone and the app is read-only (or back on its trial).
 - [ ] **Export while lapsed**: with the device read-only, CSV export, printed reports, a backup and restoring that backup all work.
 - [ ] **Offline**: with the network off, a licensed device keeps full access.
 
@@ -129,9 +132,18 @@ Districts usually also ask for a data privacy agreement, a W-9 and an accessibil
 
 ## Refunds
 
-The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; schools and districts follow their order.
+The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; districts follow their order.
 
-To process one: refund the payment in Stripe **and cancel the subscription immediately** (not at period end). The webhook ends the license on `customer.subscription.deleted`; it no longer listens for refunds. For a hand-issued key, call `admin/revoke`.
+To process one:
+1. Refund the payment in Stripe.
+2. Cancel the subscription **immediately** (not at period end), so it isn't charged again.
+3. Revoke the license by its subscription ID (`sub_…`, on the payment's page in Stripe), so the buyer's devices drop it at their next weekly check instead of running a grace period:
+   ```bash
+   curl -X POST https://<app address>/api/license/admin/revoke \
+     -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+     -d '{"subscriptionId":"sub_…"}'
+   ```
+   For a hand-issued district key, revoke it with `{"key":"TM-…"}`.
 
 ## Issuing developer codes
 
@@ -144,4 +156,4 @@ curl -X POST https://<app address>/api/license/admin/issue \
 - The key is shown once, in the reply. Only its hash is kept.
 - Leave out `expiresAt` for a code with no end date.
 - The same route issues `site` keys for districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
-- To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`.
+- To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`, or, for a bought license, `{"subscriptionId":"sub_…"}` or `{"checkoutSessionId":"cs_…"}`. Devices drop it at their next weekly check.
