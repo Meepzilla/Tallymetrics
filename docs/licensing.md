@@ -13,12 +13,11 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   |---|---|---|
   | `monthly` | $20 a month | Stripe checkout |
   | `yearly` | $199 a year | Stripe checkout |
-  | `school` | $179 per clinician per year | quote and invoice, issued by hand |
-  | `site` (district) | $149 per clinician per year | quote and invoice, issued by hand |
+  | `site` (district) | $179 per clinician per year | quote and invoice, issued by hand |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
-- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (school and district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
-- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan.
+- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
+- **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan. A paused subscription (the customer portal's pause, or Stripe's `paused` status) is not extended: the license runs to the end of the last paid period, and moves on again once the subscription resumes and is paid.
 - **On the device**: the app activates a key and keeps a token signed by the server (ECDSA P-256). The app checks the token with the public key built into it, so licensing works offline.
   - **Subscriptions**: the token runs to the end of the paid period.
   - **Lifetime, site and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
@@ -36,7 +35,11 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - Every action in the data provider (`use-student-data.tsx`) that adds or changes data is refused while read-only, with a notice: recording and editing sessions, adding and editing students and goals, templates, imports and merges. Deletes, backup restore and export are not checked.
   - So are student groups, custom goal types, ABC lists and communication functions. Restoring a backup still writes all of them.
   - While licensing is off, `canEditNow()` is always true and none of this reads or stores anything.
-- **Revoking**: a revoked key can't be activated or refreshed, but a token already on a device keeps working until it runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days.
+- **Cancelling and revoking**: a device asks for a fresh token once its token is a week old, whenever it is online.
+  - A **cancelled** license's new token ends when the license ended, then the 30-day grace period runs.
+  - A **revoked** key is refused, and the device drops it at once, with no grace period. Use it for refunds and for keys shared beyond their plan.
+  - A key the server doesn't recognize at all is kept until its token runs out, so a fault on the server's side can't lock every device.
+  - A device that stays offline keeps its token until it runs out, plus the grace period: offline checks can't learn of a cancellation.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Not built yet
@@ -45,7 +48,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
-- **Privacy documents**: before launch, update the Privacy Notice, `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md`. They currently say the app contacts no server.
+- **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
 
 ## Turning it on
 
@@ -75,7 +78,7 @@ Do these in order. Each step is safe on its own: licensing stays off until the l
    - Make the two products ($20 a month, $199 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
    - Turn on the customer portal (Settings → Billing → Customer portal) and copy its login link.
-   - Put the Payment Links, the portal link and a school and district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.
+   - Put the Payment Links, the portal link and a district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.
    - Add a webhook endpoint at `https://<app address>/api/license/stripe-webhook` for these events:
      - `checkout.session.completed`
      - `checkout.session.async_payment_succeeded`
@@ -107,7 +110,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 - [ ] **Activate elsewhere**: the same key on four more browsers works; a sixth is refused with the device limit. Removing it from one frees a place.
 - [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.
 - [ ] **Lapse**: cancel in the customer portal and advance the test clock past the period end. With the date moved past that end, the device shows the grace reminder; more than 30 days past it, read-only.
-- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; the device keeps working until its token runs out (see Revoking above).
+- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active". Set the device's date a week ahead and reload: the license is gone and the app is read-only (or back on its trial).
 - [ ] **Export while lapsed**: with the device read-only, CSV export, printed reports, a backup and restoring that backup all work.
 - [ ] **Offline**: with the network off, a licensed device keeps full access.
 
@@ -123,9 +126,24 @@ If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dash
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
-3. Once it's paid, issue a license (below) with `"plan":"school"` for one school or `"plan":"site"` for a district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
+3. Once it's paid, issue a license (below) with `"plan":"site"` for the district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
+
+## Refunds
+
+The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; districts follow their order.
+
+To process one:
+1. Refund the payment in Stripe.
+2. Cancel the subscription **immediately** (not at period end), so it isn't charged again.
+3. Revoke the license by its subscription ID (`sub_…`, on the payment's page in Stripe), so the buyer's devices drop it at their next weekly check instead of running a grace period:
+   ```bash
+   curl -X POST https://<app address>/api/license/admin/revoke \
+     -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+     -d '{"subscriptionId":"sub_…"}'
+   ```
+   For a hand-issued district key, revoke it with `{"key":"TM-…"}`.
 
 ## Issuing developer codes
 
@@ -137,5 +155,5 @@ curl -X POST https://<app address>/api/license/admin/issue \
 
 - The key is shown once, in the reply. Only its hash is kept.
 - Leave out `expiresAt` for a code with no end date.
-- The same route issues `school` and `site` keys for schools and districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
-- To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`.
+- The same route issues `site` keys for districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
+- To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`, or, for a bought license, `{"subscriptionId":"sub_…"}` or `{"checkoutSessionId":"cs_…"}`. Devices drop it at their next weekly check.

@@ -101,6 +101,49 @@ describe('license client', () => {
     expect(storage.getItem(client.LICENSE_TOKEN_KEY)).not.toBe(first);
   });
 
+  it('drops a revoked key at the next refresh, with no grace period', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'yearly', expiresAt: s.clock.now + 365 * 24 * 60 * 60 * 1000 });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    storage.setItem(client.TRIAL_START_KEY, '2020-01-01'); // a trial long over
+    await client.activateLicense(json.key as string, options);
+    await s.call('admin/revoke', { key: json.key }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+
+    // Not due yet: the token on the device still stands.
+    expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
+    // Due (a week on): the server refuses it as revoked, and the device lets it go at once.
+    s.clock.now += 8 * 24 * 60 * 60 * 1000;
+    expect((await client.refreshLicenseIfDue(options)).state).toBe('none');
+    expect(client.storedLicenseKey()).toBeNull();
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
+  });
+
+  it('keeps the token when the server doesn\'t recognize the key, so a server fault can\'t lock devices', async () => {
+    const s = await testServer();
+    const { json } = await s.issue({ plan: 'lifetime' });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    await client.activateLicense(json.key as string, options);
+    const token = storage.getItem(client.LICENSE_TOKEN_KEY);
+    s.store.licenses.clear();
+    s.clock.now += 8 * 24 * 60 * 60 * 1000;
+    expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+  });
+
+  it('carries a cancellation to the device at the next refresh, then the grace period runs', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 300 * 24 * 60 * 60 * 1000;
+    const { json } = await s.issue({ plan: 'yearly', expiresAt: end });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    await client.activateLicense(json.key as string, options);
+    const [license] = [...s.store.licenses.values()];
+    // Cancelled today, as when a refund is given and the subscription is cancelled at once.
+    s.clock.now += 8 * 24 * 60 * 60 * 1000;
+    await s.store.update(license.id, { status: 'cancelled', expires_at: s.clock.now - 1 }, s.clock.now);
+    expect((await client.refreshLicenseIfDue(options)).state).toBe('grace');
+  });
+
   it('gives full access with a valid license, and read-only access once it has run out', async () => {
     const s = await testServer();
     const end = s.clock.now + 24 * 60 * 60 * 1000;

@@ -3,9 +3,12 @@ import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { APP_NAME } from '@/lib/appConstants';
+import { licensingEnabled } from '@/lib/licensing/config';
 
 // The privacy notice: what the app stores, where, who can see it, and how to delete it. Written for staff and for
 // district reviewers (FERPA, Oregon's Student Information Protection Act). Keep it in step with what the app does.
+// The License section, and the wording about servers, depend on LICENSING_ENABLED (lib/licensing/config.ts): while
+// licensing is off the app contacts no server, and the notice says so.
 
 export const metadata = { title: `Privacy Notice | ${APP_NAME}` };
 
@@ -22,7 +25,47 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+function LicenseSection() {
+  return (
+    <Section title="Licenses and payments">
+      <p>
+        To check a license, the app contacts {APP_NAME}&apos;s license server, which runs on Cloudflare at the app&apos;s
+        own address. <strong>It never receives student data.</strong> Each request carries only:
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>the license key you entered;</li>
+        <li>a random ID the app made for this device (not a hardware or advertising ID);</li>
+        <li>the app&apos;s version number;</li>
+        <li>just after buying online, Stripe&apos;s reference for that checkout, to fetch your new key.</li>
+      </ul>
+      <p>
+        The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,
+        its plan, status and end date, the devices it is active on (their random IDs, the app version, and when each was
+        first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers. It keeps
+        no names, email addresses or card details. Like any website, Cloudflare sees the network (IP) address of each
+        request in order to answer it; the license server does not record it.
+      </p>
+      <p>
+        <strong>Payments</strong> are handled by Stripe, which collects your name, email address and card details under{' '}
+        <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">its own privacy policy</a>.
+        {' '}The app and the license server never see your card number.
+      </p>
+      <p>
+        <strong>On this device</strong> the app also keeps the license key, the signed license it was given, the
+        device&apos;s random ID and the day the free trial started. Removing the license in Settings → License deletes the
+        key and the signed license from this device and frees its place on the license.
+      </p>
+      <p>
+        License records are kept while the license is active and afterwards for as long as tax and accounting rules
+        require. To ask what is held about a license, or to have a device&apos;s record removed, contact the address on
+        your receipt.
+      </p>
+    </Section>
+  );
+}
+
 export default function PrivacyPage() {
+  const licensing = licensingEnabled();
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <Card className="shadow-lg">
@@ -37,8 +80,10 @@ export default function PrivacyPage() {
         </CardHeader>
         <CardContent className="text-sm leading-relaxed">
           <p>
-            <strong>In short:</strong> {APP_NAME} keeps student information only on the device where you enter it. Nothing
-            is sent to a server, the developer, or anyone else. There are no accounts, analytics, advertising or tracking.
+            <strong>In short:</strong> {APP_NAME} keeps student information only on the device where you enter it.{' '}
+            {licensing
+              ? 'Student data is never sent to a server, the developer, or anyone else; the only thing sent is your license key, to check it (see Licenses and payments). There are no accounts, analytics, advertising or tracking.'
+              : 'Nothing is sent to a server, the developer, or anyone else. There are no accounts, analytics, advertising or tracking.'}
           </p>
         </CardContent>
       </Card>
@@ -80,6 +125,8 @@ export default function PrivacyPage() {
           inside the app, from the app&apos;s own files.
         </p>
       </Section>
+
+      {licensing && <LicenseSection />}
 
       <Section title="Who can see it">
         <ul className="list-disc space-y-1 pl-5">
