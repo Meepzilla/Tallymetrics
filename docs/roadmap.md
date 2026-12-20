@@ -49,11 +49,10 @@ Status: built and tested, **not turned on** (`LICENSING_ENABLED` is `false`; the
 | **Decide the model:** done. $20/month or $199/year by card; school $179 and district $149 per clinician per year by quote and invoice; a 30-day no-card trial; 5 devices per key; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
 | **License server, database and Stripe webhook:** done, behind the switch. Monthly and yearly checkouts, renewals and cancellations; a paused subscription is not extended. | Developer | L, done |
 | **Key activation, trial and enforcement in the app:** done, behind the switch. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. | Developer | L, done |
-| **School, district and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable. | Developer | M, done |
+| **School, district and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable by key or Stripe ID; a revoked key leaves devices at their next weekly check, with no grace period. | Developer | M, done |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done; the staging database is reported created. Left: its binding, the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
 | **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md); the in-app Privacy Notice gains a Licenses and payments section automatically when licensing is turned on. Left: lawyer review and the placeholders (business name, support email). | Developer | M |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
-| **Revocation and refunds reach the device sooner:** today a revoked or refunded license keeps working on a device until its token runs out, plus the grace period (up to a year for a yearly plan). Have a refresh that is refused as revoked or ended replace the token. | Developer | S |
 | **Production launch:** production keys, database and secrets; live Stripe products, links, portal and webhook; a reviewed pull request that turns licensing on; the owner's lifetime key. | Developer | M |
 
 ### Launch readiness (business)

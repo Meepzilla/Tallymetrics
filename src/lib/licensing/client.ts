@@ -137,16 +137,24 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
 }
 
 /**
- * Gets a fresh token for the stored key when the current one is due for it (see shouldRefresh), so a renewal,
- * cancellation or refund reaches the device. Offline or on a server error the token on the device is kept as it is.
- * A key the server no longer recognizes or has revoked is kept too, so its token simply runs out.
+ * Gets a fresh token for the stored key when the current one is due for it (see shouldRefresh), so a renewal or
+ * cancellation reaches the device (a cancelled license's new token ends when it ended, then the grace period runs).
+ * A key the server has revoked is removed from the device at once, with no grace period: revoking is deliberate (a
+ * refund, or a key shared beyond its plan). Offline, on a server error, or for a key the server doesn't recognize
+ * (which could be a fault on the server's side) the token on the device is kept as it is.
  */
 export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
   if (!isEnabled(options)) return { state: 'none' };
   const key = storedLicenseKey();
   const token = readLocal(LICENSE_TOKEN_KEY);
   const now = (options.now ?? Date.now)();
-  if (key && token && shouldRefresh(decodeLicenseToken(token), now)) await activateLicense(key, options);
+  if (key && token && shouldRefresh(decodeLicenseToken(token), now)) {
+    const result = await activateLicense(key, options);
+    if (!result.ok && result.error === 'revoked') {
+      removeLocal(LICENSE_KEY_KEY);
+      removeLocal(LICENSE_TOKEN_KEY);
+    }
+  }
   return currentLicenseStatus(options);
 }
 

@@ -31,5 +31,6 @@ To ask for a refund, write to [SUPPORT EMAIL] from the email on the receipt, or 
 
 *(Internal note; remove before publishing.)*
 1. In Stripe, refund the payment.
-2. **Also cancel the subscription immediately** (not at period end). The webhook then ends the license (`customer.subscription.deleted`). A refund alone does not end it: the license server no longer listens for refunds.
-3. For a hand-issued school or district key, call `admin/revoke` with the key.
+2. **Cancel the subscription immediately** (not at period end), so it isn't charged again.
+3. **Revoke the license** with `admin/revoke` and `{"subscriptionId":"sub_…"}` (see docs/licensing.md → Refunds). Devices drop it at their next weekly check. Without this step a cancelled license still gets its 30-day grace period.
+4. For a hand-issued school or district key, revoke it with `{"key":"TM-…"}`.

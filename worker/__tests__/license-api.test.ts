@@ -213,6 +213,20 @@ describe('Stripe webhook', () => {
     expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: resumedEnd * 1000 });
   });
 
+  it('revokes a bought license by its Stripe subscription or checkout ID, for a refund', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('r1', 'yearly', { subscription: 'sub_r1' }));
+    await stripeCall(s, checkout('r2', 'monthly', { subscription: 'sub_r2' }));
+    const admin = { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` };
+    expect((await s.call('admin/revoke', { subscriptionId: 'sub_r1' }, admin)).json).toMatchObject({ ok: true });
+    expect((await s.call('admin/revoke', { checkoutSessionId: 'cs_r2' }, admin)).json).toMatchObject({ ok: true });
+    expect([...s.store.licenses.values()].map(l => l.status)).toEqual(['revoked', 'revoked']);
+    expect((await s.call('admin/revoke', { subscriptionId: 'sub_nope' }, admin)).status).toBe(404);
+    expect((await s.call('admin/revoke', { subscriptionId: 'not an id' }, admin)).status).toBe(400);
+    // Not without the admin token.
+    expect((await s.call('admin/revoke', { subscriptionId: 'sub_r1' })).status).toBe(404);
+  });
+
   it('applies a retried event only once', async () => {
     const s = await testServer();
     await stripeCall(s, checkout('sub', 'yearly', { subscription: 'sub_2' }));
