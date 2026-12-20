@@ -26,6 +26,9 @@ import { SUPPORT_CODES } from '@/lib/communication-trials';
 import { toolTypeOf } from '@/lib/goal-constants';
 import { usesPromptCounters } from '@/lib/goal-measures';
 import { applyFieldChange, clearTrials, cycleTrial, goalAccuracyText, scoreNextTrial, undoLastTrial } from '@/lib/goal-input-logic';
+import { NEXT_STEP_MAX } from '@/lib/session-note';
+import { firstName, goalSessionLine } from '@/lib/session-result';
+import { GoalNoteLines } from '@/components/sessions/SessionNoteView';
 import GoalTextPopover from './GoalTextPopover';
 import type { GoalInputContext } from './goal-inputs/shared';
 import PromptLevelCounters from './goal-inputs/prompt-counters';
@@ -417,7 +420,40 @@ export default function GoalDataInputComponent({
         {showPromptCounters && (
           <PromptLevelCounters captureType={captureType as GoalType} data={data} onChange={onChange} isArchived={isArchived} interact={handleInteraction} />
         )}
+        {/* Communication Trials shows its own session note inside its inputs. */}
+        {captureType !== 'COMMUNICATION_TRIALS' && (
+          <GoalSessionNote goal={goal} data={data} onChange={onChange} disabled={!!isArchived || isLocked} studentName={studentName ?? ''} />
+        )}
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * The session note for this goal, written from the data entered so far, with an optional typed next step (the only
+ * free text it stores). The same lines appear in Session Details and the whole-session note.
+ */
+function GoalSessionNote({ goal, data, onChange, disabled, studentName }: {
+  goal: Goal; data: SessionGoalData['data']; onChange: GoalDataInputComponentProps['onChange']; disabled: boolean; studentName: string;
+}) {
+  const lines = goalSessionLine(goal, data, { name: firstName(studentName), modes: [] });
+  const shown = (lines ?? []).filter(l => l.part !== 'next');
+  const setNext = (value: string) => onChange('nextStep', current => {
+    const { nextStep: _old, ...rest } = current ?? {};
+    return value.trim() ? { ...rest, nextStep: value.slice(0, NEXT_STEP_MAX) } : rest;
+  });
+  return (
+    <details className="rounded-md border px-2 py-1" data-testid="goal-session-note">
+      <summary className="min-h-9 cursor-pointer py-1.5 text-xs text-muted-foreground">Session note</summary>
+      {shown.length
+        ? <div className="pb-1.5"><GoalNoteLines lines={shown} compact /></div>
+        : <p className="pb-1.5 text-xs text-muted-foreground">Nothing recorded for this goal yet.</p>}
+      <label className="block space-y-0.5 pb-1.5 text-xs">
+        <span className="font-medium">Next step (optional)</span>
+        <input className="flex h-10 w-full rounded-md border border-input bg-background px-2 text-sm" disabled={disabled}
+          maxLength={NEXT_STEP_MAX} placeholder="e.g. Fade the verbal prompt"
+          value={typeof data?.nextStep === 'string' ? data.nextStep : ''} onChange={e => setNext(e.target.value)} />
+      </label>
+    </details>
   );
 }
