@@ -46,7 +46,7 @@ describe('goal lines, family B: counts', () => {
     const data = { requestingItemsSpontaneous: 3, commentingPrompted: 1, greetingEmerging: 2, unknownSpontaneous: 1 };
     const [result, target] = text(goalSessionLine(g, data, ctx));
     expect(result).toContain('Functions used spontaneously: 1.');
-    expect(result).toContain('3 times spontaneously, 2 times in an emerging form without a prompt, and 1 times with a prompt');
+    expect(result).toContain('3 times spontaneously, 2 times in an emerging form without a prompt, and 1 time with a prompt');
     expect(result).toContain("Ava also communicated 1 time where the function couldn't be determined (1 spontaneous); these were recorded but not counted toward the goal.");
     expect(target).toBe('Target: 1 short of the session target (2 functions).');
   });

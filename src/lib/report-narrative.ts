@@ -518,9 +518,9 @@ export function commFunctionsSentences(name: string, goal: Goal, data: Record<st
     .map(f => ({ label: f.label.toLowerCase(), u: total(`${f.key}Spontaneous`) + (countsEmerging ? total(`${f.key}Emerging`) : 0) }))
     .filter(f => f.u > 0).sort((x, y) => y.u - x.u);
   if (emerging > 0) {
-    lines.push(`${name} used communicative functions ${spontaneous} times spontaneously, ${emerging} times in an emerging form without a prompt, and ${prompted} times with a prompt.`);
+    lines.push(`${name} used communicative functions ${plural(spontaneous, 'time')} spontaneously, ${plural(emerging, 'time')} in an emerging form without a prompt, and ${plural(prompted, 'time')} with a prompt.`);
   } else {
-    lines.push(`${name} used communicative functions ${spontaneous} times spontaneously and ${prompted} times with a prompt.`);
+    lines.push(`${name} used communicative functions ${plural(spontaneous, 'time')} spontaneously and ${plural(prompted, 'time')} with a prompt.`);
   }
   if (bySpontaneous.length) lines.push(`The functions used most often ${countsEmerging ? 'without a prompt' : 'spontaneously'} were ${bySpontaneous.slice(0, 3).map(f => `${f.label} (${f.u})`).join(', ')}.`);
   const emergingByFunction = realFunctions

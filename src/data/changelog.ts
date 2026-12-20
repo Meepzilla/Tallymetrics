@@ -11,10 +11,11 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
   {
     version: "5.16.1",
     date: "2026-12-20",
-    title: "Missed Session Note Wording",
-    summary: "The session note for a missed session now names the reason plainly.",
+    title: "Session Note Wording",
+    summary: "A missed session's note names the reason plainly, and a count of one use reads \"1 time\".",
     changes: [
       { category: "improved", summary: "Missed Session Line", detail: "A missed session's note reads \"Missed: Student absent\" (or the reason given) in place of \"0 held · 1 missed (Student absent 1)\"." },
+      { category: "fixed", summary: "\"1 times\" in Communication Functions", detail: "Session notes and progress reports said a student used communicative functions \"1 times\". A count of one now reads \"1 time\"." },
     ],
   },
   {
