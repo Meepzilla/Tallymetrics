@@ -19,11 +19,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('license client with licensing off (the shipped app)', () => {
+describe('license client with licensing off', () => {
   it('makes no requests, stores nothing and gives full access, even with a license stored on the device', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, enabled: false };
     expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'disabled' });
     storage.setItem(client.LICENSE_KEY_KEY, json.key as string);
     storage.setItem(client.LICENSE_TOKEN_KEY, 'not-a-token');
@@ -344,7 +344,7 @@ describe('buying a license', () => {
 
   it('asks for nothing while licensing is off', async () => {
     const s = await testServer();
-    expect(await client.fetchCheckoutKey('cs_test_1', { fetchImpl: s.fetchImpl })).toEqual({ ok: false, error: 'disabled' });
+    expect(await client.fetchCheckoutKey('cs_test_1', { fetchImpl: s.fetchImpl, enabled: false })).toEqual({ ok: false, error: 'disabled' });
     expect(s.requests).toEqual([]);
   });
 

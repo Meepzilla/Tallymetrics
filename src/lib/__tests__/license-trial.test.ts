@@ -105,8 +105,8 @@ describe('trial on the device', () => {
   });
 
   it('neither starts nor reads a trial while licensing is off', async () => {
-    expect(await client.currentEntitlement({ now: at('2027-01-01') })).toMatchObject({ level: 'unrestricted' });
-    expect(client.currentTrial()).toBeNull();
+    expect(await client.currentEntitlement({ now: at('2027-01-01'), enabled: false })).toMatchObject({ level: 'unrestricted' });
+    expect(client.currentTrial({ enabled: false })).toBeNull();
     expect(storage.getItem(client.TRIAL_START_KEY)).toBeNull();
   });
 });

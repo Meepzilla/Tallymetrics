@@ -1,7 +1,8 @@
 // What Tallymetrics costs and where to buy it. Licensing is off (config.ts), so nothing here is shown yet.
 //
-// The prices are settled. The links are empty until the Stripe Payment Links, customer portal and quote contact exist
-// (docs/licensing.md); a plan with no link shows as "not available yet" rather than a broken button.
+// The prices are settled and the Stripe Payment Links and customer portal below are the live ones. The district
+// quote contact stays empty by decision (2026-12-20): districts are held until the product ships fully, so no quote
+// path is shown yet. A plan with no link shows as "not available yet" rather than a broken button.
 //
 // Solo clinicians subscribe monthly or yearly by card. Districts buy site licenses by quote and invoice
 // (purchase orders accepted), and their key is issued by hand (admin/issue with plan "site", and seats
@@ -26,8 +27,8 @@ export interface SoloPlan {
 }
 
 export const SOLO_PLANS: readonly SoloPlan[] = [
-  { plan: 'monthly', name: 'Solo monthly', price: '$20', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: null },
-  { plan: 'yearly', name: 'Solo yearly', price: '$199', per: 'per year', summary: 'One clinician. $41 less than paying monthly.', paymentLink: null },
+  { plan: 'monthly', name: 'Solo monthly', price: '$20', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: 'https://buy.stripe.com/14A28r2B090Sbcd5Uv2Nq00' },
+  { plan: 'yearly', name: 'Solo yearly', price: '$199', per: 'per year', summary: 'One clinician. $41 less than paying monthly.', paymentLink: 'https://buy.stripe.com/5kQ3cvfnM4KC0xzaaL2Nq01' },
 ];
 
 export interface SiteOffer {
@@ -47,7 +48,7 @@ export const SITE_OFFERS: readonly SiteOffer[] = [
 export const SITE_QUOTE_CONTACT: string | null = null;
 
 /** Stripe's customer portal login link (https://billing.stripe.com/p/login/…), where subscribers cancel or change cards. */
-export const CUSTOMER_PORTAL_URL: string | null = null;
+export const CUSTOMER_PORTAL_URL: string | null = 'https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00';
 
 const STRIPE_HOSTS = ['buy.stripe.com', 'billing.stripe.com', 'checkout.stripe.com'];
 
