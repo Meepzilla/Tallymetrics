@@ -4,10 +4,10 @@
 // requests, nothing stored. THIS BRANCH IS NEVER MERGED.
 //
 // There is deliberately no other way to turn licensing on or off: no environment variable, URL parameter,
-// localStorage value, special key or \"developer mode\". The app's code is public, so any such override would work for
+// localStorage value, special key or "developer mode". The app's code is public, so any such override would work for
 // anyone. Turning licensing on is a code change to this constant (and a public key below), reviewed like any other;
 // license-entitlement.test.ts fails if it is flipped without updating that test, so it can't happen by accident.
-// Developers and testers get access the same way as everyone else: with a license key (a \"developer\" code issued by
+// Developers and testers get access the same way as everyone else: with a license key (a "developer" code issued by
 // the license server, which is an ordinary license that can expire and be revoked).
 //
 // Tests exercise licensing with it on by passing `enabled: true` to the functions that take it.
