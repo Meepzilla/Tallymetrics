@@ -3,8 +3,8 @@
 // The prices are settled. The links are empty until the Stripe Payment Links, customer portal and quote contact exist
 // (docs/licensing.md); a plan with no link shows as "not available yet" rather than a broken button.
 //
-// Solo clinicians subscribe monthly or yearly by card. Schools and districts buy site licenses by quote and invoice
-// (purchase orders accepted), and their key is issued by hand (admin/issue with plan "school" or "site", and seats
+// Solo clinicians subscribe monthly or yearly by card. Districts buy site licenses by quote and invoice
+// (purchase orders accepted), and their key is issued by hand (admin/issue with plan "site", and seats
 // as maxDevices). Lifetime is not sold: it is issued by hand for the owner's own account.
 
 import type { LicensePlan } from './token';
@@ -31,7 +31,7 @@ export const SOLO_PLANS: readonly SoloPlan[] = [
 ];
 
 export interface SiteOffer {
-  plan: Extract<LicensePlan, 'school' | 'site'>;
+  plan: Extract<LicensePlan, 'site'>;
   name: string;
   /** Display price per clinician. */
   price: string;
@@ -40,8 +40,7 @@ export interface SiteOffer {
 }
 
 export const SITE_OFFERS: readonly SiteOffer[] = [
-  { plan: 'school', name: 'School', price: '$179', per: 'per clinician per year', summary: 'One key for a school\'s clinicians.' },
-  { plan: 'site', name: 'District', price: '$149', per: 'per clinician per year', summary: 'One key for a district\'s clinicians.' },
+  { plan: 'site', name: 'District', price: '$179', per: 'per clinician per year', summary: 'One key for a district\'s clinicians.' },
 ];
 
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */
