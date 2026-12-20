@@ -10,8 +10,7 @@ describe('license plans', () => {
       ['yearly', '$199', 'per year'],
     ]);
     expect(SITE_OFFERS.map(o => [o.plan, o.price, o.per])).toEqual([
-      ['school', '$179', 'per clinician per year'],
-      ['site', '$149', 'per clinician per year'],
+      ['site', '$179', 'per clinician per year'],
     ]);
   });
 

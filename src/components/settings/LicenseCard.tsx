@@ -52,7 +52,7 @@ function BuyPlans() {
         ))}
       </ul>
       <div className="space-y-2 rounded-lg border p-4 text-sm">
-        <p className="font-medium">Schools and districts</p>
+        <p className="font-medium">Districts</p>
         <ul className="space-y-1">
           {SITE_OFFERS.map(o => (
             <li key={o.plan}><span className="font-medium">{o.name}:</span> {o.price} {o.per}. <span className="text-muted-foreground">{o.summary}</span></li>

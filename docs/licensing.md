@@ -13,11 +13,10 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   |---|---|---|
   | `monthly` | $20 a month | Stripe checkout |
   | `yearly` | $199 a year | Stripe checkout |
-  | `school` | $179 per clinician per year | quote and invoice, issued by hand |
-  | `site` (district) | $149 per clinician per year | quote and invoice, issued by hand |
+  | `site` (district) | $179 per clinician per year | quote and invoice, issued by hand |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
-- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (school and district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
+- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place.
 - **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan. A paused subscription (the customer portal's pause, or Stripe's `paused` status) is not extended: the license runs to the end of the last paid period, and moves on again once the subscription resumes and is paid.
 - **On the device**: the app activates a key and keeps a token signed by the server (ECDSA P-256). The app checks the token with the public key built into it, so licensing works offline.
   - **Subscriptions**: the token runs to the end of the paid period.
@@ -79,7 +78,7 @@ Do these in order. Each step is safe on its own: licensing stays off until the l
    - Make the two products ($20 a month, $199 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
    - Turn on the customer portal (Settings → Billing → Customer portal) and copy its login link.
-   - Put the Payment Links, the portal link and a school and district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.
+   - Put the Payment Links, the portal link and a district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.
    - Add a webhook endpoint at `https://<app address>/api/license/stripe-webhook` for these events:
      - `checkout.session.completed`
      - `checkout.session.async_payment_succeeded`
@@ -127,13 +126,13 @@ If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dash
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
-3. Once it's paid, issue a license (below) with `"plan":"school"` for one school or `"plan":"site"` for a district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
+3. Once it's paid, issue a license (below) with `"plan":"site"` for the district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
 
 ## Refunds
 
-The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; schools and districts follow their order.
+The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; districts follow their order.
 
 To process one:
 1. Refund the payment in Stripe.
@@ -144,7 +143,7 @@ To process one:
      -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
      -d '{"subscriptionId":"sub_…"}'
    ```
-   For a hand-issued school or district key, revoke it with `{"key":"TM-…"}`.
+   For a hand-issued district key, revoke it with `{"key":"TM-…"}`.
 
 ## Issuing developer codes
 
@@ -156,5 +155,5 @@ curl -X POST https://<app address>/api/license/admin/issue \
 
 - The key is shown once, in the reply. Only its hash is kept.
 - Leave out `expiresAt` for a code with no end date.
-- The same route issues `school` and `site` keys for schools and districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
+- The same route issues `site` keys for districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
 - To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`, or, for a bought license, `{"subscriptionId":"sub_…"}` or `{"checkoutSessionId":"cs_…"}`. Devices drop it at their next weekly check.
