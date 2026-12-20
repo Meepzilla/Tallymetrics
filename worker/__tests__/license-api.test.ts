@@ -188,6 +188,31 @@ describe('Stripe webhook', () => {
     expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'cancelled', expires_at: endedAt * 1000 });
   });
 
+  it('does not extend a paused subscription, and extends it again once resumed', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('pz', 'monthly', { subscription: 'sub_p' }));
+    const [license] = [...s.store.licenses.values()];
+    const paidEnd = Math.floor((s.clock.now + 30 * DAY) / 1000);
+    const sub = (id: string, extra: Record<string, unknown>) =>
+      ({ id, type: 'customer.subscription.updated', data: { object: { id: 'sub_p', status: 'active', ...extra } } });
+
+    // Paused in the customer portal: the status stays "active" and Stripe moves the period on without charging.
+    let r = await stripeCall(s, sub('evt_p1', { pause_collection: { behavior: 'void' }, current_period_end: paidEnd }));
+    expect(r.json.note).toBe('paused');
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+    await stripeCall(s, sub('evt_p2', { pause_collection: { behavior: 'void' }, current_period_end: paidEnd + 30 * 86400 }));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+    // Stripe's own "paused" status (a trial that ended without a card) is not extended either.
+    await stripeCall(s, sub('evt_p3', { status: 'paused', current_period_end: paidEnd + 60 * 86400 }));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+
+    // Resumed and paid: the new period counts again.
+    const resumedEnd = paidEnd + 90 * 86400;
+    r = await stripeCall(s, sub('evt_p4', { pause_collection: null, current_period_end: resumedEnd }));
+    expect(r.json.note).toBe('period updated');
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: resumedEnd * 1000 });
+  });
+
   it('applies a retried event only once', async () => {
     const s = await testServer();
     await stripeCall(s, checkout('sub', 'yearly', { subscription: 'sub_2' }));
