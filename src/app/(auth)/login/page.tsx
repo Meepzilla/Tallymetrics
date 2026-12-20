@@ -28,7 +28,7 @@ export default function LoginPage() {
         <CardHeader className="text-center">
           <LogIn className="mx-auto h-12 w-12 text-primary mb-4" />
           <CardTitle className="text-3xl font-bold">{APP_NAME}</CardTitle>
-          <CardDescription>Data is stored locally in this browser.</CardDescription>
+          <CardDescription>Data collection for school SLPs. Data is stored locally in this browser.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button className="w-full" onClick={signInAsGuest}>

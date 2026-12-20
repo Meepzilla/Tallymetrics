@@ -40,6 +40,7 @@ export default function HomePage() {
         <LogoMark className="h-12 w-12 mx-auto animate-pulse" />
         {/* Application name */}
         <h1 className="text-2xl"><Wordmark /></h1>
+        <p className="text-muted-foreground">Data collection for school SLPs</p>
         {/* Loading message for accessibility and user feedback */}
         <p data-testid="loading-message" className="text-muted-foreground">Loading application, please wait...</p>
         {/* Skeleton loaders to indicate content is coming */}

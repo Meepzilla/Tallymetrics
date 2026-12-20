@@ -1972,7 +1972,10 @@ export function eraseProtectedData() {
   } catch {
     /* nothing stored */
   }
-  void deleteAllListData().catch(() => {});
+  void deleteAllListData().catch(error => {
+    // The erase marker above already makes the next load ignore these rows; this only says the delete didn't finish.
+    console.warn(`Erasing the stored lists didn't finish: ${error instanceof Error ? error.name : 'unknown error'}`);
+  });
   key = null;
   legacyKey = null;
   sealedThisSession = false;

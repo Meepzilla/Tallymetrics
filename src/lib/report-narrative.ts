@@ -444,7 +444,7 @@ function accessBarrierSentence(goal: Goal, sessions: SessionData[]): string | nu
 }
 
 /** Communication Duration: the supports noted as present, by how many sessions had each. */
-function commDurationSupportsSentence(data: Record<string, any>[]): string | null {
+export function commDurationSupportsSentence(data: Record<string, any>[]): string | null {
   const sessions = data.map(d => cleanSupportsPresent(d.supportsPresent));
   const noted = sessions.filter(s => s.length > 0).length;
   if (!noted) return null;
@@ -455,99 +455,193 @@ function commDurationSupportsSentence(data: Record<string, any>[]): string | nul
   return `Supports present while engaged: ${joinWithAnd(parts)}.`;
 }
 
+// The type-specific sentences below are exported one by one so a single session's note (session-result.ts) can
+// say the same thing about the same data as the report does: each takes the data of the sessions to describe
+// (one session's data for a session note).
+
+/** Trial-based goals: correct, incorrect and approximate responses out of the opportunities. */
+export function responsesSentence(name: string, goal: Goal, data: Record<string, any>[]): string | null {
+  // Intelligibility counts words or utterances understood, said in its own sentences, not responses.
+  if (captureTypeOf(goal) === 'INTELLIGIBILITY') return null;
+  const responses = data.map(d => goalResponses(goal, d)).filter((r): r is NonNullable<typeof r> => !!r);
+  if (!responses.length) return null;
+  const c = sum(responses.map(r => r.correct));
+  const i = sum(responses.map(r => r.incorrect));
+  const a = sum(responses.map(r => r.approximate));
+  const parts = [plural(c, 'correct response'), plural(i, 'incorrect response'), ...(a ? [plural(a, 'approximation')] : [])];
+  const list = parts.length === 3 ? `${parts[0]}, ${parts[1]} and ${parts[2]}` : parts.join(' and ');
+  return `Across all trials, ${name} gave ${list} out of ${c + i + a} opportunities.`;
+}
+
+/** Fluency: syllables sampled, stuttered syllables and the most frequent dysfluency type. */
+export function fluencySentence(data: Record<string, any>[]): string {
+  const total = (field: string) => sum(data.map(d => Number(d[field]) || 0));
+  const syllables = total('totalSyllables');
+  const types = [['blocks', total('blocks')], ['repetitions', total('repetitions')], ['prolongations', total('prolongations')], ['interjections', total('interjections')]] as [string, number][];
+  const top = types.filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1]);
+  return `${plural(syllables, 'syllable')} were sampled, with ${plural(total('stutteredSyllables'), 'stuttered syllable')}.${top.length ? ` The most frequent dysfluency type was ${top[0][0]} (${top[0][1]}).` : ''}`;
+}
+
+/** Story elements: the parts included consistently, the parts often missing, and the linking words used. */
+export function storySentences(name: string, data: Record<string, any>[]): string[] {
+  const lines: string[] = [];
+  const total = (field: string) => sum(data.map(d => Number(d[field]) || 0));
+  // Each part's average over the sessions where it was assessed; parts never assessed are left out.
+  const parts = STORY_PARTS.flatMap(p => {
+    const score = averageStoryPart(data, p.key);
+    return score === null ? [] : [{ label: p.label as string, score }];
+  });
+  const strong = parts.filter(p => p.score >= 1.5).map(p => p.label.toLowerCase());
+  const weak = parts.filter(p => p.score < 1).map(p => p.label.toLowerCase());
+  if (strong.length) lines.push(`Story parts ${name} included most consistently: ${strong.join(', ')}.`);
+  if (weak.length) lines.push(`Story parts that were often missing or partial: ${weak.join(', ')}.`);
+  const words = STORY_LINKING_WORDS.map(w => [w, total(linkingWordField(w))] as [string, number]).filter(([, n]) => n > 0);
+  if (words.length) lines.push(`${name} used ${plural(sum(words.map(([, n]) => n)), 'linking word')} (${words.map(([w, n]) => `"${w}" ${n}`).join(', ')}).`);
+  return lines;
+}
+
+/**
+ * Communication functions: uses spontaneous, emerging and prompted, kept apart; the functions used most; and uses
+ * whose function couldn't be told, named as such and never counted.
+ */
+export function commFunctionsSentences(name: string, goal: Goal, data: Record<string, any>[]): string[] {
+  const lines: string[] = [];
+  const total = (field: string) => sum(data.map(d => Number(d[field]) || 0));
+  const summary = data.map(d => summarizeCommunicationFunctions(d));
+  const spontaneous = sum(summary.map(s => s.spontaneous));
+  const emerging = sum(summary.map(s => s.emerging));
+  const prompted = sum(summary.map(s => s.prompted));
+  const countsEmerging = countsCommEmerging(goal);
+  // Unknown (function couldn't be told) isn't a function the student used: it has its own sentence below.
+  const realFunctions = commFunctionsFor(data).filter(f => !isUnknownCommFunction(f.key));
+  const bySpontaneous = realFunctions
+    .map(f => ({ label: f.label.toLowerCase(), u: total(`${f.key}Spontaneous`) + (countsEmerging ? total(`${f.key}Emerging`) : 0) }))
+    .filter(f => f.u > 0).sort((x, y) => y.u - x.u);
+  if (emerging > 0) {
+    lines.push(`${name} used communicative functions ${plural(spontaneous, 'time')} spontaneously, ${plural(emerging, 'time')} in an emerging form without a prompt, and ${plural(prompted, 'time')} with a prompt.`);
+  } else {
+    lines.push(`${name} used communicative functions ${plural(spontaneous, 'time')} spontaneously and ${plural(prompted, 'time')} with a prompt.`);
+  }
+  if (bySpontaneous.length) lines.push(`The functions used most often ${countsEmerging ? 'without a prompt' : 'spontaneously'} were ${bySpontaneous.slice(0, 3).map(f => `${f.label} (${f.u})`).join(', ')}.`);
+  const emergingByFunction = realFunctions
+    .map(f => ({ label: f.label.toLowerCase(), e: total(`${f.key}Emerging`) }))
+    .filter(f => f.e > 0).sort((x, y) => y.e - x.e);
+  if (emergingByFunction.length) {
+    lines.push(`Functions used in an emerging form without a prompt (${countsEmerging ? 'counted toward the goal' : 'recorded, but not counted toward the goal'}) included ${emergingByFunction.slice(0, 3).map(f => `${f.label} (${f.e})`).join(', ')}.`);
+  }
+  const unknownTotal = sum(summary.map(s => s.unknown.total));
+  if (unknownTotal > 0) {
+    const parts = ([['spontaneous', 'spontaneous'], ['emerging', 'in an emerging form'], ['prompted', 'with a prompt']] as const)
+      .map(([k, words]) => [sum(summary.map(s => s.unknown[k])), words] as const)
+      .filter(([n]) => n > 0)
+      .map(([n, words]) => `${n} ${words}`);
+    lines.push(`${name} also communicated ${plural(unknownTotal, 'time')} where the function couldn't be determined (${parts.join(', ')}); these were recorded but not counted toward the goal.`);
+  }
+  return lines;
+}
+
+/** Frequency (and Communication Count): the rate per hour over the observed minutes. */
+export function frequencyRateSentence(data: Record<string, any>[]): string | null {
+  // Only sessions with an observation time count toward the rate, on both sides of the division (as for duration).
+  const observedSessions = data.map(d => summarizeFrequency(d)).filter(s => s.minutes > 0);
+  const minutes = sum(observedSessions.map(s => s.minutes));
+  const count = sum(observedSessions.map(s => s.count));
+  const scope = observedSessions.length < data.length ? ` (in the ${plural(observedSessions.length, 'session')} with an observation time)` : '';
+  return minutes > 0 ? `Over ${round(minutes)} observed minutes${scope}, this is a rate of ${round((count / minutes) * 60)} per hour.` : null;
+}
+
+/** Duration (and Communication Duration): the episodes timed and the share of the observed minutes. */
+export function durationSentences(goal: Goal, data: Record<string, any>[]): string[] {
+  const type = captureTypeOf(goal);
+  const communication = toolTypeOf(type) !== type;
+  const episodeWord = communication ? 'period' : 'episode';
+  const lines: string[] = [];
+  const durations = data.map(d => summarizeDuration(d));
+  const episodes = sum(durations.map(d => d.episodeCount));
+  const totalMinutes = sum(durations.map(d => d.totalMinutes));
+  const longest = Math.max(0, ...durations.map(d => d.longestSeconds));
+  const allHaveEpisodes = durations.every(d => d.episodeCount === 0 || d.episodes.length > 0 || d.running);
+  if (episodes === 1) {
+    lines.push(`1 ${episodeWord} was timed, lasting ${round(totalMinutes)} min.`);
+  } else if (episodes > 1) {
+    const longestSuffix = allHaveEpisodes && longest > 0 ? ` (longest ${round(longest / 60)} min)` : '';
+    lines.push(`${plural(episodes, episodeWord)} were timed, averaging ${round(totalMinutes / episodes)} min each${longestSuffix}.`);
+  }
+  // Only sessions with an observation time count toward the percentage, on both sides of the division.
+  const observedSessions = data.map((d, i) => ({ minutes: Number(d.observationMinutes) || 0, behavior: durations[i].totalMinutes })).filter(s => s.minutes > 0);
+  const observed = sum(observedSessions.map(s => s.minutes));
+  if (observed > 0) {
+    const behavior = sum(observedSessions.map(s => s.behavior));
+    const scope = observedSessions.length < data.length ? ` (in the ${plural(observedSessions.length, 'session')} with an observation time)` : '';
+    lines.push(`${communication ? 'This' : 'The behavior'} took up ${pct(Math.min(100, (behavior / observed) * 100))} of ${round(observed)} observed minutes${scope}.`);
+  }
+  return lines;
+}
+
+/** Interval recording: the intervals the behavior was scored in, by method. */
+export function intervalSentence(data: Record<string, any>[]): string | null {
+  const intervals = data.map(d => summarizeIntervals(d));
+  const occurred = sum(intervals.map(i => i.occurred));
+  const scored = sum(intervals.map(i => i.scored));
+  const methods = [...new Set(intervals.map(i => INTERVAL_METHODS.find(m => m.value === i.method)?.label.toLowerCase()).filter(Boolean))];
+  return scored > 0 ? `Using ${methods.join(' and ') || 'interval recording'}, the behavior was scored in ${occurred} of ${plural(scored, 'interval')} (${pct((occurred / scored) * 100)}).` : null;
+}
+
+/** Latency (and Response Time): the trials responded in, median and fastest. */
+export function latencySentence(name: string, data: Record<string, any>[]): string | null {
+  const latencies = data.map(d => summarizeLatency(d));
+  const trials = sum(latencies.map(l => l.trialCount));
+  const responded = sum(latencies.map(l => l.respondedCount));
+  const noResponse = sum(latencies.map(l => l.noResponseCount));
+  const times = latencies.flatMap(l => l.latencies.filter((v): v is number => v !== null)).sort((a, b) => a - b);
+  if (trials === 0) return null;
+  const middle = median(times);
+  if (times.length === 0 && responded === 0) return `${name} did not respond in any of the ${plural(trials, 'trial')}.`;
+  if (times.length > 0 && times.length === responded) {
+    return `${name} responded in ${responded} of ${plural(trials, 'trial')} (median ${plural(round(middle!), 'second')}, fastest ${plural(round(times[0]), 'second')})${noResponse ? ` and did not respond in ${noResponse}` : ''}.`;
+  }
+  if (responded > 0) return `${name} responded in ${responded} of ${plural(trials, 'trial')}${noResponse ? ` and did not respond in ${noResponse}` : ''}.`;
+  return null;
+}
+
+/** Goals with the prompt level counters: the share of responses that were independent, and the most frequent prompt. */
+export function promptsSentence(goal: Goal, data: Record<string, any>[]): string | null {
+  if (!usesPromptCounters(goal)) return null;
+  const totals = promptTotals();
+  data.forEach(d => Object.entries(promptTotals(d)).forEach(([k, v]) => { totals[k] += v; }));
+  const all = sum(Object.values(totals));
+  if (all <= 0) return null;
+  const prompts = Object.entries(totals).filter(([k, n]) => k !== 'Independent' && n > 0).sort((x, y) => y[1] - x[1]);
+  return `${pct((totals.Independent / all) * 100)} of recorded responses were independent${prompts.length ? `; the most frequent prompt was ${PROMPT_NAMES[prompts[0][0]] ?? prompts[0][0]} (${prompts[0][1]})` : ''}.`;
+}
+
+/** ABC: the incidents recorded, with problem behavior and with the replacement skill. */
+export function abcIncidentsSentence(name: string, data: Record<string, any>[]): string {
+  const perSession = data.map(d => summarizeAbc(d));
+  const incidentCount = sum(perSession.map(a => a.incidentCount));
+  const problemCount = sum(perSession.map(a => a.problemCount));
+  const replacementCount = sum(perSession.map(a => a.replacementCount));
+  return `${plural(incidentCount, 'incident')} ${incidentCount === 1 ? 'was' : 'were'} recorded: ${problemCount} with problem behavior and ${replacementCount} where ${name} used the replacement skill.`;
+}
+
 /** Extra sentences that fit the goal's type, over the sessions with data. */
 function detailSentences(name: string, goal: Goal, data: Record<string, any>[], excludedSampleCount = 0, items?: ItemHistory[], modes: CommMode[] = studentModes()): string[] {
   const type = captureTypeOf(goal);
   // Communication goals recorded with a behavior tool get the tool's figures, in their own words.
   const tool = toolTypeOf(type);
-  const communication = tool !== type;
-  const episodeWord = communication ? 'period' : 'episode';
   const lines: string[] = [];
-  const total = (field: string) => sum(data.map(d => Number(d[field]) || 0));
+  const push = (line: string | null) => { if (line) lines.push(line); };
 
-  if (type === 'TASK_ANALYSIS') {
-    const line = taskAnalysisSentence(name, data);
-    if (line) lines.push(line);
-  }
-  if (isSampleGoal(goal)) {
-    const line = languageSampleSentence(name, goal, data, excludedSampleCount);
-    if (line) lines.push(line);
-  }
-  if (isItemMasteryGoal(goal)) {
-    const line = itemMasterySentence(name, goal, data, items);
-    if (line) lines.push(line);
-  }
-  if (type === 'VOCABULARY_GROWTH') {
-    const line = vocabularyGrowthSentence(name, goal, data);
-    if (line) lines.push(line);
-  }
+  if (type === 'TASK_ANALYSIS') push(taskAnalysisSentence(name, data));
+  if (isSampleGoal(goal)) push(languageSampleSentence(name, goal, data, excludedSampleCount));
+  if (isItemMasteryGoal(goal)) push(itemMasterySentence(name, goal, data, items));
+  if (type === 'VOCABULARY_GROWTH') push(vocabularyGrowthSentence(name, goal, data));
   if (type === 'COMMUNICATION_TRIALS') lines.push(...commTrialsSentences(name, goal, data, modes));
   if (type === 'INTELLIGIBILITY') lines.push(...intelligibilitySentences(name, goal, data));
-
-  // Intelligibility counts words or utterances understood, said in its own sentences above, not responses.
-  const responses = type === 'INTELLIGIBILITY' ? [] : data.map(d => goalResponses(goal, d)).filter((r): r is NonNullable<typeof r> => !!r);
-  if (responses.length) {
-    const c = sum(responses.map(r => r.correct));
-    const i = sum(responses.map(r => r.incorrect));
-    const a = sum(responses.map(r => r.approximate));
-    const parts = [plural(c, 'correct response'), plural(i, 'incorrect response'), ...(a ? [plural(a, 'approximation')] : [])];
-    const list = parts.length === 3 ? `${parts[0]}, ${parts[1]} and ${parts[2]}` : parts.join(' and ');
-    lines.push(`Across all trials, ${name} gave ${list} out of ${c + i + a} opportunities.`);
-  }
-
-  if (type === 'FLUENCY_SYLLABLE_STUTTER') {
-    const syllables = total('totalSyllables');
-    const types = [['blocks', total('blocks')], ['repetitions', total('repetitions')], ['prolongations', total('prolongations')], ['interjections', total('interjections')]] as [string, number][];
-    const top = types.filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1]);
-    lines.push(`${plural(syllables, 'syllable')} were sampled, with ${plural(total('stutteredSyllables'), 'stuttered syllable')}.${top.length ? ` The most frequent dysfluency type was ${top[0][0]} (${top[0][1]}).` : ''}`);
-  }
-
-  if (type === 'STORY_ELEMENTS') {
-    // Each part's average over the sessions where it was assessed; parts never assessed are left out.
-    const parts = STORY_PARTS.flatMap(p => {
-      const score = averageStoryPart(data, p.key);
-      return score === null ? [] : [{ label: p.label as string, score }];
-    });
-    const strong = parts.filter(p => p.score >= 1.5).map(p => p.label.toLowerCase());
-    const weak = parts.filter(p => p.score < 1).map(p => p.label.toLowerCase());
-    if (strong.length) lines.push(`Story parts ${name} included most consistently: ${strong.join(', ')}.`);
-    if (weak.length) lines.push(`Story parts that were often missing or partial: ${weak.join(', ')}.`);
-    const words = STORY_LINKING_WORDS.map(w => [w, total(linkingWordField(w))] as [string, number]).filter(([, n]) => n > 0);
-    if (words.length) lines.push(`${name} used ${plural(sum(words.map(([, n]) => n)), 'linking word')} (${words.map(([w, n]) => `"${w}" ${n}`).join(', ')}).`);
-  }
-
-  if (type === 'COMMUNICATION_FUNCTIONS') {
-    const summary = data.map(d => summarizeCommunicationFunctions(d));
-    const spontaneous = sum(summary.map(s => s.spontaneous));
-    const emerging = sum(summary.map(s => s.emerging));
-    const prompted = sum(summary.map(s => s.prompted));
-    const countsEmerging = countsCommEmerging(goal);
-    // Unknown (function couldn't be told) isn't a function the student used: it has its own sentence below.
-    const realFunctions = commFunctionsFor(data).filter(f => !isUnknownCommFunction(f.key));
-    const bySpontaneous = realFunctions
-      .map(f => ({ label: f.label.toLowerCase(), u: total(`${f.key}Spontaneous`) + (countsEmerging ? total(`${f.key}Emerging`) : 0) }))
-      .filter(f => f.u > 0).sort((x, y) => y.u - x.u);
-    if (emerging > 0) {
-      lines.push(`${name} used communicative functions ${spontaneous} times spontaneously, ${emerging} times in an emerging form without a prompt, and ${prompted} times with a prompt.`);
-    } else {
-      lines.push(`${name} used communicative functions ${spontaneous} times spontaneously and ${prompted} times with a prompt.`);
-    }
-    if (bySpontaneous.length) lines.push(`The functions used most often ${countsEmerging ? 'without a prompt' : 'spontaneously'} were ${bySpontaneous.slice(0, 3).map(f => `${f.label} (${f.u})`).join(', ')}.`);
-    const emergingByFunction = realFunctions
-      .map(f => ({ label: f.label.toLowerCase(), e: total(`${f.key}Emerging`) }))
-      .filter(f => f.e > 0).sort((x, y) => y.e - x.e);
-    if (emergingByFunction.length) {
-      lines.push(`Functions used in an emerging form without a prompt (${countsEmerging ? 'counted toward the goal' : 'recorded, but not counted toward the goal'}) included ${emergingByFunction.slice(0, 3).map(f => `${f.label} (${f.e})`).join(', ')}.`);
-    }
-    const unknownTotal = sum(summary.map(s => s.unknown.total));
-    if (unknownTotal > 0) {
-      const parts = ([['spontaneous', 'spontaneous'], ['emerging', 'in an emerging form'], ['prompted', 'with a prompt']] as const)
-        .map(([k, words]) => [sum(summary.map(s => s.unknown[k])), words] as const)
-        .filter(([n]) => n > 0)
-        .map(([n, words]) => `${n} ${words}`);
-      lines.push(`${name} also communicated ${plural(unknownTotal, 'time')} where the function couldn't be determined (${parts.join(', ')}); these were recorded but not counted toward the goal.`);
-    }
-  }
+  push(responsesSentence(name, goal, data));
+  if (type === 'FLUENCY_SYLLABLE_STUTTER') push(fluencySentence(data));
+  if (type === 'STORY_ELEMENTS') lines.push(...storySentences(name, data));
+  if (type === 'COMMUNICATION_FUNCTIONS') lines.push(...commFunctionsSentences(name, goal, data));
 
   if (type === 'GOAL_ATTAINMENT_SCALE') {
     // The T-score is a per-student composite over all GAS goals, so it is not computed here; the
@@ -561,22 +655,11 @@ function detailSentences(name: string, goal: Goal, data: Record<string, any>[], 
     }
   }
 
-  if (tool === 'BEHAVIOR_FREQUENCY') {
-    // Only sessions with an observation time count toward the rate, on both sides of the division (as for duration).
-    const observedSessions = data.map(d => summarizeFrequency(d)).filter(s => s.minutes > 0);
-    const minutes = sum(observedSessions.map(s => s.minutes));
-    const count = sum(observedSessions.map(s => s.count));
-    const scope = observedSessions.length < data.length ? ` (in the ${plural(observedSessions.length, 'session')} with an observation time)` : '';
-    if (minutes > 0) lines.push(`Over ${round(minutes)} observed minutes${scope}, this is a rate of ${round((count / minutes) * 60)} per hour.`);
-  }
+  if (tool === 'BEHAVIOR_FREQUENCY') push(frequencyRateSentence(data));
 
   if (type === 'BEHAVIOR_ABC') {
-    const perSession = data.map(d => summarizeAbc(d));
     const abc = summarizeAbc({ incidents: data.flatMap(d => (Array.isArray(d.incidents) ? d.incidents : []) as AbcIncident[]) });
-    const incidentCount = sum(perSession.map(a => a.incidentCount));
-    const problemCount = sum(perSession.map(a => a.problemCount));
-    const replacementCount = sum(perSession.map(a => a.replacementCount));
-    lines.push(`${plural(incidentCount, 'incident')} ${incidentCount === 1 ? 'was' : 'were'} recorded: ${problemCount} with problem behavior and ${replacementCount} where ${name} used the replacement skill.`);
+    lines.push(abcIncidentsSentence(name, data));
     // Every choice tied for the most, since an incident can have several of each.
     const most = (tally: [string, number][], one: string, many: string, format = (v: string) => `"${v}"`) => {
       const top = topTied(tally);
@@ -587,67 +670,11 @@ function detailSentences(name: string, goal: Goal, data: Record<string, any>[], 
     if (abc.functions.length) lines.push(most(abc.functions, 'Consequences most often suggested a function of', 'Consequences most often suggested functions of', v => v.toLowerCase()));
   }
 
-  if (tool === 'BEHAVIOR_DURATION') {
-    const durations = data.map(d => summarizeDuration(d));
-    const episodes = sum(durations.map(d => d.episodeCount));
-    const totalMinutes = sum(durations.map(d => d.totalMinutes));
-    const longest = Math.max(0, ...durations.map(d => d.longestSeconds));
-    const allHaveEpisodes = durations.every(d => d.episodeCount === 0 || d.episodes.length > 0 || d.running);
-    if (episodes === 1) {
-      lines.push(`1 ${episodeWord} was timed, lasting ${round(totalMinutes)} min.`);
-    } else if (episodes > 1) {
-      const longestSuffix = allHaveEpisodes && longest > 0 ? ` (longest ${round(longest / 60)} min)` : '';
-      lines.push(`${plural(episodes, episodeWord)} were timed, averaging ${round(totalMinutes / episodes)} min each${longestSuffix}.`);
-    }
-    // Only sessions with an observation time count toward the percentage, on both sides of the division.
-    const observedSessions = data.map((d, i) => ({ minutes: Number(d.observationMinutes) || 0, behavior: durations[i].totalMinutes })).filter(s => s.minutes > 0);
-    const observed = sum(observedSessions.map(s => s.minutes));
-    if (observed > 0) {
-      const behavior = sum(observedSessions.map(s => s.behavior));
-      const scope = observedSessions.length < data.length ? ` (in the ${plural(observedSessions.length, 'session')} with an observation time)` : '';
-      lines.push(`${communication ? 'This' : 'The behavior'} took up ${pct(Math.min(100, (behavior / observed) * 100))} of ${round(observed)} observed minutes${scope}.`);
-    }
-  }
-  if (type === 'COMMUNICATION_DURATION') {
-    const line = commDurationSupportsSentence(data);
-    if (line) lines.push(line);
-  }
-
-  if (type === 'BEHAVIOR_INTERVAL') {
-    const intervals = data.map(d => summarizeIntervals(d));
-    const occurred = sum(intervals.map(i => i.occurred));
-    const scored = sum(intervals.map(i => i.scored));
-    const methods = [...new Set(intervals.map(i => INTERVAL_METHODS.find(m => m.value === i.method)?.label.toLowerCase()).filter(Boolean))];
-    if (scored > 0) lines.push(`Using ${methods.join(' and ') || 'interval recording'}, the behavior was scored in ${occurred} of ${plural(scored, 'interval')} (${pct((occurred / scored) * 100)}).`);
-  }
-
-  if (isLatencyGoal(goal)) {
-    const latencies = data.map(d => summarizeLatency(d));
-    const trials = sum(latencies.map(l => l.trialCount));
-    const responded = sum(latencies.map(l => l.respondedCount));
-    const noResponse = sum(latencies.map(l => l.noResponseCount));
-    const times = latencies.flatMap(l => l.latencies.filter((v): v is number => v !== null)).sort((a, b) => a - b);
-    if (trials > 0) {
-      const middle = median(times);
-      if (times.length === 0 && responded === 0) {
-        lines.push(`${name} did not respond in any of the ${plural(trials, 'trial')}.`);
-      } else if (times.length > 0 && times.length === responded) {
-        lines.push(`${name} responded in ${responded} of ${plural(trials, 'trial')} (median ${plural(round(middle!), 'second')}, fastest ${plural(round(times[0]), 'second')})${noResponse ? ` and did not respond in ${noResponse}` : ''}.`);
-      } else if (responded > 0) {
-        lines.push(`${name} responded in ${responded} of ${plural(trials, 'trial')}${noResponse ? ` and did not respond in ${noResponse}` : ''}.`);
-      }
-    }
-  }
-
-  if (usesPromptCounters(goal)) {
-    const totals = promptTotals();
-    data.forEach(d => Object.entries(promptTotals(d)).forEach(([k, v]) => { totals[k] += v; }));
-    const all = sum(Object.values(totals));
-    if (all > 0) {
-      const prompts = Object.entries(totals).filter(([k, n]) => k !== 'Independent' && n > 0).sort((x, y) => y[1] - x[1]);
-      lines.push(`${pct((totals.Independent / all) * 100)} of recorded responses were independent${prompts.length ? `; the most frequent prompt was ${PROMPT_NAMES[prompts[0][0]] ?? prompts[0][0]} (${prompts[0][1]})` : ''}.`);
-    }
-  }
+  if (tool === 'BEHAVIOR_DURATION') lines.push(...durationSentences(goal, data));
+  if (type === 'COMMUNICATION_DURATION') push(commDurationSupportsSentence(data));
+  if (type === 'BEHAVIOR_INTERVAL') push(intervalSentence(data));
+  if (isLatencyGoal(goal)) push(latencySentence(name, data));
+  push(promptsSentence(goal, data));
   return lines;
 }
 

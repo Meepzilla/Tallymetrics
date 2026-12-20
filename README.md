@@ -1,6 +1,8 @@
-<p align="center"><img src="docs/banner.png" alt="Tallymetrics: your central hub for student goal management and progress tracking" width="100%"></p>
+<p align="center"><img src="docs/banner.png" alt="Tallymetrics: data collection for school SLPs" width="100%"></p>
 
 # Tallymetrics
+
+**Data collection for school SLPs.**
 
 Tallymetrics is a data collection and progress reporting app for speech-language pathologists, special educators and related service providers. It records session data on IEP goals, tracks service minutes and attendance, and turns the data into charts, written narratives and printable progress reports.
 
@@ -114,7 +116,7 @@ To try the production build locally: `npm run build:static && npx serve out`.
 | `src/components/` | UI, by area (data-entry, forms, charts, reports, settings…) and shadcn components in `ui/` |
 | `src/hooks/use-student-data.tsx` | All student, goal and session data, and saving to storage |
 | `src/lib/` | Logic without UI: goal types and measures (`goal-constants/`, with the built-in goal statements in `built-in-statements.ts`; custom goal types in `custom-goal-types.ts` and `goal-types/`), goal text (`goal-blanks.ts`), the dashboard's figures (`dashboard.ts`), report narratives, aim lines, service minutes, attendance, session merging, task analysis, encryption (`secure-store.ts`, with the crypto primitives and backup encryption in `secure-crypto.ts`), the names data is stored under (`storage-names.ts`; the app always uses the `tallymetrics_…` names; a device still holding data under the pre-5.9.4 `ascended_…` names moves it in `storage-name-migration.ts`, held on a Finishing the update screen by `StorageNamesGate.tsx` until no other tab is open), backups, importing students from a spreadsheet or PDF (`student-import.ts`, with the .xlsx reader in `xlsx-read.ts` and the PDF text reader, using pdf.js, in `pdf-text.ts`) |
-| `worker/` | The Cloudflare Worker: the HTTPS redirect (`index.js`) and the license server (`licensing/`, built but not turned on; see `docs/licensing.md`) |
+| `worker/` | The Cloudflare Worker: the HTTPS redirect (`index.js`) and the license server (`licensing/`, on in production; see `docs/licensing.md`) |
 | `docs/` | Goal bank review CSV, the original blueprint, the roadmap and the licensing setup |
 
 Every pull request runs the type check, lint, the unit tests and the static build (`.github/workflows/checks.yml`). Add or update tests in `src/lib/__tests__/` when you change logic in `src/lib/`.

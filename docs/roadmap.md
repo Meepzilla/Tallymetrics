@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 20, 2026 · Tallymetrics 5.14.0
+Last updated: December 20, 2026 · Tallymetrics 5.15.1
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
@@ -31,10 +31,10 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 | **Hosting:** move the live site from a personal Cloudflare account to a district account, or document why it stays. | District IT, Developer | M |
 | **Data privacy agreement:** finish the answers in `data-privacy-agreement-prep.md` and decide who signs as "Provider". | District IT | S |
 | **iPad accessibility check:** confirm pinch zoom and VoiceOver on a district iPad, including the goal type builder. | Accessibility reviewer | S |
-| **Reports chart accessibility:** fix the partial support on the Reports charts. | Developer | L |
+| **Reports chart accessibility:** done in 5.15.0. Every Reports chart has a name that says what it shows and a "Show data as table" button that swaps it for a table of the same figures. | Developer | L, done |
 | **Accessibility scan of newer features:** Notes tab, IEP dates on Reports, Unknown communication function, One Tab at a Time notice, re-entering a session in a new goal type. Update the VPAT to match. | Developer, Accessibility reviewer | M |
 | **Android release key:** generate the release signing key and store it in the repository's secrets and a password manager. | Developer | S |
-| **Docs drift:** bring `it-overview.md` and `data-privacy-agreement-prep.md` up to 5.14.0, fix the goal type count (28 vs 29), and add a test or release-checklist step so they track `package.json`. | Developer | S |
+| **Docs drift:** bring `it-overview.md` and `data-privacy-agreement-prep.md` up to 5.15.1, fix the goal type count (28 vs 29), and add a test or release-checklist step so they track `package.json`. | Developer | S |
 
 ## Next (1–3 months)
 
@@ -42,14 +42,14 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 
 Sell Tallymetrics to individual clinicians by subscription, and to districts by quote and invoice, without ever sending student data anywhere.
 
-Status: built and tested, **not turned on** (`LICENSING_ENABLED` is `false`; the shipped app is unchanged). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
+Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
 | **Decide the model:** done. $20/month or $199/year by card; districts $179 per clinician per year by quote and invoice (no separate school tier); a 30-day no-card trial; 5 devices per key; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
-| **License server, database and Stripe webhook:** done, behind the switch. Monthly and yearly checkouts, renewals and cancellations; a paused subscription is not extended. | Developer | L, done |
-| **Key activation, trial and enforcement in the app:** done, behind the switch. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. | Developer | L, done |
-| **District and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable by key or Stripe ID; a revoked key leaves devices at their next weekly check, with no grace period. | Developer | M, done |
+| **License server, database and Stripe webhook:** done, behind the switch. Monthly and yearly checkouts, renewals and cancellations; a paused or past-due subscription is not extended, and a cancelled one stays cancelled when Stripe's events arrive out of order. Hardened in 5.15.1 after code review: an ended key takes no new device, the device limit holds under parallel activations, and a checkout's key is shown from its link for 24 hours only (admin recovery after that). | Developer | L, done |
+| **Key activation, trial and enforcement in the app:** done, behind the switch. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. Since 5.15.1, removing the stored trial start on a device with students doesn't restart the trial. | Developer | L, done |
+| **District and complimentary keys:** done. Issued by hand through `admin/issue` with a seat count and end date, and revocable by key or Stripe ID; a revoked key leaves devices at their next online check, with no grace period. | Developer | M, done |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done; the staging database is reported created. Left: its binding, the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
 | **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md); the in-app Privacy Notice gains a Licenses and payments section automatically when licensing is turned on. Left: lawyer review and the placeholders (business name, support email). | Developer | M |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |

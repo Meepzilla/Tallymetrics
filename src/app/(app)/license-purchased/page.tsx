@@ -46,6 +46,10 @@ export default function LicensePurchasedPage() {
         setView({ kind: 'key', key: result.key, activated: false });
       } else if (result.error === 'pending') {
         setView({ kind: 'error', message: 'Your payment hasn\'t reached the license server yet. Wait a minute, then reload this page. If it still doesn\'t appear, contact support with your receipt: your key can be recovered from it.' });
+      } else if (result.error === 'expired') {
+        // The checkout ID only shows the key for a day after buying (it lingers in history); support can still recover it.
+        forgetSessionId();
+        setView({ kind: 'error', message: 'This page only shows the key for a day after buying. Contact support with your receipt: your key can be recovered from it.' });
       }
       else setView({ kind: 'error', message: result.error === 'offline' ? LICENSE_ERROR_MESSAGES.offline : LICENSE_ERROR_MESSAGES.server_error });
     });

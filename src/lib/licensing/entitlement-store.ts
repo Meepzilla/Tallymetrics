@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 import { licensingEnabled } from './config';
 import { UNRESTRICTED, type Entitlement } from './entitlement';
-import { currentEntitlement, refreshLicenseIfDue, type LicenseClientOptions } from './client';
+import { currentEntitlement, refreshLicense, type LicenseClientOptions } from './client';
 
 /** Shown when a change is refused because the app is read-only. */
 export const READ_ONLY_MESSAGE =
@@ -29,14 +29,28 @@ function setEntitlement(next: Entitlement) {
   for (const listener of listeners) listener();
 }
 
-/** Re-reads the license and trial (refreshing the license with the server when due). Does nothing while licensing is off. */
-export async function refreshEntitlement(options: LicenseClientOptions & { enabled?: boolean } = {}): Promise<Entitlement> {
+/** The check in progress, so checks fired together (launch, focus and visibility at once) share one request. */
+let inFlight: Promise<Entitlement> | null = null;
+
+/**
+ * Re-reads the license and trial, asking the license server about the stored key every time (no token-age gate), so a
+ * revoked or deleted key reaches the device at its next check. A call made while a check is running gets that check's
+ * result instead of starting another. Does nothing while licensing is off.
+ */
+export function refreshEntitlement(options: LicenseClientOptions & { enabled?: boolean } = {}): Promise<Entitlement> {
   const enabled = options.enabled ?? licensingEnabled();
-  if (!enabled) return UNRESTRICTED;
-  await refreshLicenseIfDue(options);
-  const next = await currentEntitlement(options);
-  setEntitlement(next);
-  return next;
+  if (!enabled) return Promise.resolve(UNRESTRICTED);
+  if (inFlight) return inFlight;
+  const run = (async () => {
+    await refreshLicense(options);
+    const next = await currentEntitlement(options);
+    setEntitlement(next);
+    return next;
+  })();
+  inFlight = run;
+  const clear = () => { if (inFlight === run) inFlight = null; };
+  run.then(clear, clear);
+  return run;
 }
 
 /** Whether changes may be saved now. Always true while licensing is off. */
@@ -52,6 +66,7 @@ export function assertCanEdit(enabled: boolean = licensingEnabled()): void {
 /** For tests only: puts the store back to its starting state. */
 export function resetEntitlementForTests() {
   current = UNRESTRICTED;
+  inFlight = null;
   listeners.clear();
 }
 

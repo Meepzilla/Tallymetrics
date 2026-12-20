@@ -55,8 +55,12 @@ export interface LicenseStore {
   update(id: string, changes: LicenseUpdate, now: number): Promise<void>;
   /** The device IDs the license is active on. */
   activations(licenseId: string): Promise<string[]>;
-  /** Adds the device, or updates when it was last seen. */
-  touchActivation(licenseId: string, deviceId: string, appVersion: string, now: number): Promise<void>;
+  /**
+   * Updates when the device was last seen if it is already counted, or adds it if the license is active on fewer than
+   * `limit` devices (0 refreshes only a device already counted). The check and the write are one step, so parallel
+   * requests can't pass the limit together. Whether the device is (now) counted.
+   */
+  claimActivation(licenseId: string, deviceId: string, appVersion: string, now: number, limit: number): Promise<boolean>;
   removeActivation(licenseId: string, deviceId: string): Promise<void>;
   /** Whether this Stripe event was already handled. */
   hasEvent(id: string): Promise<boolean>;
@@ -69,7 +73,7 @@ export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<D1Result<T>>;
-  run(): Promise<unknown>;
+  run(): Promise<{ meta?: { changes?: number } }>;
 }
 export interface D1Database {
   prepare(sql: string): D1PreparedStatement;
@@ -135,11 +139,18 @@ export class D1LicenseStore implements LicenseStore {
     return results.map(r => r.device_id);
   }
 
-  async touchActivation(licenseId: string, deviceId: string, appVersion: string, now: number) {
-    await this.db.prepare(
-      `INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen) VALUES (?, ?, ?, ?, ?)
+  async claimActivation(licenseId: string, deviceId: string, appVersion: string, now: number, limit: number) {
+    // One statement, so D1 runs the count and the insert together. The SELECT gives a row (and the insert or update
+    // happens) only when the device is already counted or there is room; the primary key (license_id, device_id)
+    // serves both lookups.
+    const result = await this.db.prepare(
+      `INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen)
+       SELECT ?, ?, ?, ?, ?
+       WHERE EXISTS (SELECT 1 FROM activations WHERE license_id = ? AND device_id = ?)
+          OR (SELECT COUNT(*) FROM activations WHERE license_id = ?) < ?
        ON CONFLICT (license_id, device_id) DO UPDATE SET app_version = excluded.app_version, last_seen = excluded.last_seen`,
-    ).bind(licenseId, deviceId, appVersion, now, now).run();
+    ).bind(licenseId, deviceId, appVersion, now, now, licenseId, deviceId, licenseId, limit).run();
+    return (result.meta?.changes ?? 0) > 0;
   }
 
   async removeActivation(licenseId: string, deviceId: string) {

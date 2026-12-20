@@ -60,7 +60,6 @@ export const PLAN_LABELS: Record<LicensePlan, string> = {
   monthly: 'Monthly',
   yearly: 'Yearly',
   lifetime: 'Lifetime',
-  school: 'School site license',
   site: 'District site license',
   developer: 'Developer',
   district_member: 'District license',

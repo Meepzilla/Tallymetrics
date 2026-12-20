@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { freshGoalData } from '@/lib/data-entry-session';
+import SessionNotePreview from '@/components/sessions/SessionNotePreview';
 import MissedSessionDialog from '@/components/data-entry/MissedSessionDialog';
 import ServiceMinutesField from '@/components/ServiceMinutesField';
 import type { MissedReason } from '@/lib/attendance';
@@ -39,6 +40,8 @@ interface StudentDataCardProps {
   handleInputChange: (studentId: string, field: 'activity' | 'notes', value: string) => void;
   /** The session's length from the shared start and end times; null while either is unset. */
   sessionDuration: number | null;
+  /** The shared start and end times, for the whole-session note preview. */
+  sessionTimes?: { time: string; endTime: string };
   handleServiceMinutesChange: (studentId: string, next: Partial<Record<ServiceType, number>> | undefined) => void;
   handleAccessBarriersChange: (studentId: string, next: AccessBarrier[] | undefined) => void;
   setDataEntryShowArchivedByStudentId: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
@@ -66,6 +69,7 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
   removeStudentSlot,
   handleInputChange,
   sessionDuration,
+  sessionTimes,
   handleServiceMinutesChange,
   handleAccessBarriersChange,
   setDataEntryShowArchivedByStudentId,
@@ -243,6 +247,7 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
               disabled={isStudentAccessLocked}
             />
           </div>
+          <SessionNotePreview student={student} state={state} sessionTimes={sessionTimes} />
           <div>
             <Label>Service Minutes</Label>
             <ServiceMinutesField

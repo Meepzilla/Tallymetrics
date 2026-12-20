@@ -13,6 +13,7 @@ import { generateUUID } from '../helpers';
 import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
 import { UNRESTRICTED, entitlementFor, type Entitlement } from './entitlement';
 import { isTrialDay, trialStatus, type TrialStatus } from './trial';
+import { earliestRecordAt } from './trial-data';
 import { localDayKey } from '../helpers';
 import { normalizeLicenseKey } from './key-format';
 import { licenseStatus, shouldRefresh, type LicenseStatus } from './status';
@@ -43,7 +44,7 @@ export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   bad_format: 'That doesn\'t look like a license key. Keys start with TM- and have four groups of four letters and numbers.',
   unknown_key: 'That license key wasn\'t found. Check it against your receipt.',
   revoked: 'That license key is no longer active. Contact support if you think this is a mistake.',
-  expired: 'This district license has reached the end of its term. Ask your district administrator.',
+  expired: 'That license key has ended, so it can\'t be added to another device. Renew it, or contact support (district members: ask your district administrator) if you think this is a mistake.',
   device_limit: 'That license key is already in use on as many devices as it allows. Remove it from a device you no longer use, then try again.',
   offline: 'The license server couldn\'t be reached. Check the connection and try again.',
   server_error: 'The license server had a problem. Try again in a few minutes.',
@@ -62,6 +63,8 @@ export interface LicenseClientOptions {
   publicKey?: JsonWebKey | null;
   /** Whether licensing is on; defaults to the app's switch (off). Tests pass true. */
   enabled?: boolean;
+  /** When the earliest student on this device was created (trial-data.ts); tests pass their own. */
+  earliestRecordAt?: () => number | null | undefined;
 }
 
 const isEnabled = (options: LicenseClientOptions) => options.enabled ?? licensingEnabled();
@@ -83,12 +86,15 @@ export function getDeviceId(): string {
 export function withClientReference<T extends string | null>(paymentLink: T, deviceId: string): T {
   if (!paymentLink) return paymentLink;
   try {
-    const url = new URL(paymentLink);
-    url.searchParams.set('client_reference_id', deviceId);
-    return url.toString() as T;
+    new URL(paymentLink);
   } catch {
     return paymentLink;
   }
+  const stamped = `client_reference_id=${encodeURIComponent(deviceId)}`;
+  if (/[?&]client_reference_id=/.test(paymentLink)) {
+    return paymentLink.replace(/([?&])client_reference_id=[^&]*/, `$1${stamped}`) as T;
+  }
+  return `${paymentLink}${paymentLink.includes('?') ? '&' : '?'}${stamped}` as T;
 }
 
 export function storedLicenseKey(): string | null {
@@ -162,8 +168,8 @@ const KEY_GONE_ERRORS: readonly LicenseError[] = ['revoked', 'unknown_key', 'exp
 
 /**
  * Gets a fresh token for the stored key when the current one is due for it (see shouldRefresh), so a renewal,
- * cancellation or refund reaches the device. When the server explicitly refuses the key as revoked or unknown
- * (deleted), the key and token are removed from the device, so it drops to unlicensed (read-only once any trial is
+ * cancellation or refund reaches the device. When the server explicitly refuses the key as revoked, unknown
+ * (deleted) or, for a district member, past its district's term (expired), the key and token are removed from the device, so it drops to unlicensed (read-only once any trial is
  * over) at once. Offline, or on any other error (server_error, device_limit, bad_token, bad_format), the key and token
  * on the device are kept as they are.
  */
@@ -205,16 +211,24 @@ export async function removeLicense(options: LicenseClientOptions = {}): Promise
 }
 
 /**
- * This device's trial, starting it today if it hasn't started. A stored value that isn't a day counts as a trial that
- * has ended, rather than starting a new one.
+ * This device's trial, starting it if it hasn't started. A stored value that isn't a day counts as a trial that has
+ * ended, rather than starting a new one.
+ *
+ * With no start stored, a device that already has students starts its trial on the day the earliest of them was
+ * created, not today: removing the stored day alone doesn't give a new trial. Until the data has loaded
+ * (earliestRecordAt undefined) the trial counts from today but nothing is stored, so the start is fixed only once the
+ * data can be checked.
  */
 export function currentTrial(options: LicenseClientOptions = {}): TrialStatus | null {
   if (!isEnabled(options)) return null;
   const today = localDayKey(new Date((options.now ?? Date.now)()));
   let started = readLocal(TRIAL_START_KEY);
   if (started === null) {
-    writeLocal(TRIAL_START_KEY, today);
-    started = today;
+    const earliest = (options.earliestRecordAt ?? earliestRecordAt)();
+    if (earliest === undefined) return trialStatus(today, today);
+    const firstDay = earliest === null ? today : localDayKey(new Date(earliest));
+    started = firstDay < today ? firstDay : today;
+    writeLocal(TRIAL_START_KEY, started);
   }
   if (!isTrialDay(started)) return { state: 'ended', startedOn: today, endsOn: today, daysLeft: 0 };
   return trialStatus(started, today);
@@ -231,14 +245,20 @@ export function parseCheckoutSessionId(value: string | null): string | null {
   return value && /^cs_[A-Za-z0-9_]{1,200}$/.test(value) ? value : null;
 }
 
-export type CheckoutKeyResult = { ok: true; key: string } | { ok: false; error: 'pending' | 'offline' | 'server_error' | 'disabled' };
+export type CheckoutKeyResult =
+  | { ok: true; key: string }
+  | { ok: false; error: 'pending' | 'expired' | 'offline' | 'server_error' | 'disabled' };
 
-/** Asks the license server once for the key bought in this checkout. 'pending' means the payment isn't recorded yet. */
+/**
+ * Asks the license server once for the key bought in this checkout. 'pending' means the payment isn't recorded yet;
+ * 'expired' means the checkout is more than a day old, so the key is only given through support.
+ */
 export async function fetchCheckoutKey(sessionId: string, options: LicenseClientOptions = {}): Promise<CheckoutKeyResult> {
   if (!isEnabled(options)) return { ok: false, error: 'disabled' };
   const reply = await post('checkout-key', { sessionId }, options.fetchImpl ?? fetch);
   if (!reply) return { ok: false, error: 'offline' };
   if (reply.status === 404 && reply.json.error === 'pending') return { ok: false, error: 'pending' };
+  if (reply.status === 410 && reply.json.error === 'expired') return { ok: false, error: 'expired' };
   const key = typeof reply.json.key === 'string' ? normalizeLicenseKey(reply.json.key) : null;
   return reply.status === 200 && key ? { ok: true, key } : { ok: false, error: 'server_error' };
 }

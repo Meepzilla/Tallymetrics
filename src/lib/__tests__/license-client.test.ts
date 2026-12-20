@@ -19,11 +19,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('license client with licensing off (the shipped app)', () => {
+describe('license client with licensing off', () => {
   it('makes no requests, stores nothing and gives full access, even with a license stored on the device', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
-    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk };
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, enabled: false };
     expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'disabled' });
     storage.setItem(client.LICENSE_KEY_KEY, json.key as string);
     storage.setItem(client.LICENSE_TOKEN_KEY, 'not-a-token');
@@ -303,6 +303,20 @@ describe('license client', () => {
     });
   });
 
+
+  it('carries a cancellation to the device at the next refresh, then the grace period runs', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 300 * 24 * 60 * 60 * 1000;
+    const { json } = await s.issue({ plan: 'yearly', expiresAt: end });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    await client.activateLicense(json.key as string, options);
+    const [license] = [...s.store.licenses.values()];
+    // Cancelled today, as when a refund is given and the subscription is cancelled at once.
+    s.clock.now += 8 * 24 * 60 * 60 * 1000;
+    await s.store.update(license.id, { status: 'cancelled', expires_at: s.clock.now - 1 }, s.clock.now);
+    expect((await client.refreshLicenseIfDue(options)).state).toBe('grace');
+  });
+
   it('gives full access with a valid license, and read-only access once it has run out', async () => {
     const s = await testServer();
     const end = s.clock.now + 24 * 60 * 60 * 1000;
@@ -316,6 +330,18 @@ describe('license client', () => {
     expect(await client.currentEntitlement(options)).toMatchObject({ level: 'grace', canEdit: true, showReminder: true });
     s.clock.now = end + 31 * 24 * 60 * 60 * 1000;
     expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
+  });
+
+  it('tells a new device that an ended key has ended, and stores nothing', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 24 * 60 * 60 * 1000;
+    const { json } = await s.issue({ plan: 'developer', expiresAt: end });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    s.clock.now = end + 1;
+    expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'expired' });
+    expect(client.storedLicenseKey()).toBeNull();
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    expect(client.LICENSE_ERROR_MESSAGES.expired).toMatch(/ended/);
   });
 
   it('removes the license from the device and frees its slot on the server', async () => {
@@ -344,7 +370,7 @@ describe('buying a license', () => {
 
   it('asks for nothing while licensing is off', async () => {
     const s = await testServer();
-    expect(await client.fetchCheckoutKey('cs_test_1', { fetchImpl: s.fetchImpl })).toEqual({ ok: false, error: 'disabled' });
+    expect(await client.fetchCheckoutKey('cs_test_1', { fetchImpl: s.fetchImpl, enabled: false })).toEqual({ ok: false, error: 'disabled' });
     expect(s.requests).toEqual([]);
   });
 
@@ -362,6 +388,16 @@ describe('buying a license', () => {
     expect(sleeps).toBe(2);
     if (!result.ok) return;
     expect(await client.activateLicense(result.key, options)).toMatchObject({ ok: true, status: { state: 'active', plan: 'yearly' } });
+  });
+
+  it('stops with expired once the checkout is more than a day old', async () => {
+    const s = await testServer();
+    await s.stripe(paidCheckout('cs_test_old'));
+    s.clock.now += 2 * 24 * 60 * 60 * 1000;
+    let sleeps = 0;
+    const result = await client.waitForCheckoutKey('cs_test_old', { fetchImpl: s.fetchImpl, enabled: true, sleep: async () => { sleeps++; } });
+    expect(result).toEqual({ ok: false, error: 'expired' });
+    expect(sleeps).toBe(0);
   });
 
   it('gives up as pending when the payment never arrives', async () => {

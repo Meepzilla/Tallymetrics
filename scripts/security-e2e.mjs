@@ -10,6 +10,8 @@
 //    the app stores it with passcode protection turned off. Every page is visited (report tabs, session details
 //    and edit windows too) and must render the payloads as text: no payload may run, no element may carry an
 //    on* attribute or a javascript: link, and the page may not ask for anything from another site.
+//    The one exception is the app's own outbound anchor links to Stripe (see isIntentionalLink in
+//    inspectDom): an href a person must click, never a load, a request or a payload's link.
 //    This runs twice: with the real policy (which must report no violations at all), and with the policy
 //    switched off, so a payload that only the policy stops is still found (the policy is the second line of
 //    defence, not the only one).
@@ -210,6 +212,19 @@ function pageProbe() {
 function inspectDom(mark) {
   const issues = [];
   const appOrigin = location.origin;
+  // The app's own intentional outbound links, and nothing else, may point off site: the Stripe payment
+  // and portal links the settings page renders only after isStripeLink checks them in plans.ts (https,
+  // Stripe hosts), and the privacy page's link to Stripe's own privacy policy. An anchor href sends
+  // nothing until a person clicks it; loading attributes (src, action, ...) get no exception.
+  const STRIPE_LINK_HOSTS = ['buy.stripe.com', 'billing.stripe.com', 'checkout.stripe.com'];
+  const isIntentionalLink = (el, name, raw) => {
+    if (el.tagName !== 'A' || name !== 'href') return false;
+    try {
+      const u = new URL(raw, location.href);
+      if (u.protocol !== 'https:') return false;
+      return STRIPE_LINK_HOSTS.includes(u.hostname) || (u.hostname === 'stripe.com' && u.pathname === '/privacy');
+    } catch { return false; }
+  };
   const describe = (el) => `<${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}>`;
   const roots = [document];
   for (let i = 0; i < roots.length; i++) {
@@ -223,7 +238,7 @@ function inspectDom(mark) {
           if (/^(javascript|vbscript):/.test(value)) issues.push(`${describe(el)} has ${name}="${attr.value.slice(0, 80)}"`);
           if (value.startsWith('data:') && !(el.tagName === 'IMG' && /^data:image\/(png|jpe?g|gif|webp)/.test(value))) issues.push(`${describe(el)} has ${name}=data:${attr.value.slice(5, 60)}`);
           if (/^(https?:)?\/\//.test(value)) {
-            try { if (new URL(attr.value, location.href).origin !== appOrigin) issues.push(`${describe(el)} points ${name} at another site: ${attr.value.slice(0, 80)}`); } catch { /* not a URL */ }
+            try { if (new URL(attr.value, location.href).origin !== appOrigin && !isIntentionalLink(el, name, attr.value)) issues.push(`${describe(el)} points ${name} at another site: ${attr.value.slice(0, 80)}`); } catch { /* not a URL */ }
           }
         }
         if (name === 'srcdoc') issues.push(`${describe(el)} has srcdoc`);

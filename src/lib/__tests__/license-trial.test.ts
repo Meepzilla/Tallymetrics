@@ -62,10 +62,40 @@ describe('trial on the device', () => {
   const at = (day: string) => () => new Date(`${day}T12:00:00`).getTime();
 
   it('starts the first time it is checked, then runs out to read-only', async () => {
-    expect(await client.currentEntitlement({ enabled: true, publicKey: null, now: at('2027-01-01') })).toMatchObject({ level: 'trial', canEdit: true });
+    // A new device: its data has loaded, and there is none.
+    const noData = { enabled: true, publicKey: null, earliestRecordAt: () => null };
+    expect(await client.currentEntitlement({ ...noData, now: at('2027-01-01') })).toMatchObject({ level: 'trial', canEdit: true });
     expect(storage.getItem(client.TRIAL_START_KEY)).toBe('2027-01-01');
-    expect(await client.currentEntitlement({ enabled: true, publicKey: null, now: at('2027-01-30') })).toMatchObject({ level: 'trial' });
-    expect(await client.currentEntitlement({ enabled: true, publicKey: null, now: at('2027-01-31') })).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
+    expect(await client.currentEntitlement({ ...noData, now: at('2027-01-30') })).toMatchObject({ level: 'trial' });
+    expect(await client.currentEntitlement({ ...noData, now: at('2027-01-31') })).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
+  });
+
+  it('starts a missing trial from the earliest student, not today, when the device has data', async () => {
+    const { earliestCreatedAt } = await import('../licensing/trial-data');
+    const earliest = earliestCreatedAt([
+      { createdAt: '2027-01-05T10:00:00' }, { createdAt: 'not a date' }, { createdAt: new Date('2026-12-20T09:00:00') }, {},
+    ]);
+    expect(earliest).toBe(new Date('2026-12-20T09:00:00').getTime());
+    // The trial started, data was added, then only the stored start was removed.
+    const options = { enabled: true, publicKey: null, earliestRecordAt: () => earliest };
+    expect(await client.currentEntitlement({ ...options, now: at('2027-02-01') })).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
+    expect(storage.getItem(client.TRIAL_START_KEY)).toBe('2026-12-20');
+  });
+
+  it('starts today on a device with no data, and stores nothing until the data has loaded', async () => {
+    const now = at('2027-03-01');
+    expect(client.currentTrial({ enabled: true, now, earliestRecordAt: () => undefined })).toMatchObject({ state: 'active', daysLeft: 30 });
+    expect(storage.getItem(client.TRIAL_START_KEY)).toBeNull();
+    expect(client.currentTrial({ enabled: true, now, earliestRecordAt: () => null })).toMatchObject({ state: 'active', startedOn: '2027-03-01' });
+    expect(storage.getItem(client.TRIAL_START_KEY)).toBe('2027-03-01');
+  });
+
+  it('uses the students the data provider reported, and keeps nothing while licensing is off', async () => {
+    const trialData = await import('../licensing/trial-data');
+    trialData.noteLoadedStudents([{ createdAt: '2026-01-01T12:00:00' }], false);
+    expect(trialData.earliestRecordAt()).toBeUndefined();
+    trialData.noteLoadedStudents([{ createdAt: '2026-01-01T12:00:00' }], true);
+    expect(client.currentTrial({ enabled: true, now: at('2027-01-01') })).toMatchObject({ state: 'ended', startedOn: '2026-01-01' });
   });
 
   it('treats an edited start value as an ended trial, not a new one', async () => {
@@ -75,8 +105,8 @@ describe('trial on the device', () => {
   });
 
   it('neither starts nor reads a trial while licensing is off', async () => {
-    expect(await client.currentEntitlement({ now: at('2027-01-01') })).toMatchObject({ level: 'unrestricted' });
-    expect(client.currentTrial()).toBeNull();
+    expect(await client.currentEntitlement({ now: at('2027-01-01'), enabled: false })).toMatchObject({ level: 'unrestricted' });
+    expect(client.currentTrial({ enabled: false })).toBeNull();
     expect(storage.getItem(client.TRIAL_START_KEY)).toBeNull();
   });
 });

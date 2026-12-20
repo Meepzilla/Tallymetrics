@@ -7,12 +7,14 @@
 // Events handled (choose these when adding the webhook endpoint in Stripe):
 // - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license.
 // - customer.subscription.created, customer.subscription.updated: the license runs to the end of the paid period
-//   (this event also arrives on each renewal); a subscription that has ended or stopped being paid is cancelled.
-// - customer.subscription.deleted: the license is cancelled, ending when the subscription ended.
+//   (this event also arrives on each renewal) while the subscription is active or trialing; a past_due or other
+//   unpaid status leaves it as it is; a subscription that has ended or stopped being paid is cancelled.
+// - customer.subscription.deleted: the license is cancelled, ending when the subscription ended. A cancelled license
+//   ignores any later event but another deletion, which can only shorten it.
 // A refund ends a license only by cancelling its subscription (refund and cancel in Stripe), or by admin/revoke.
 
-import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual } from './crypto';
-import type { LicenseStore } from './store';
+import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual, vaultEncrypt } from './crypto';
+import type { LicenseRecord, LicenseStore } from './store';
 import type { LicensePlan } from '../../src/lib/licensing/token';
 
 /** How old a signed delivery may be (Stripe's own libraries use 5 minutes). */
@@ -56,6 +58,12 @@ export function subscriptionPeriodEnd(sub: StripeObject): number | null {
 }
 
 const ENDED_SUBSCRIPTION = new Set(['canceled', 'incomplete_expired', 'unpaid']);
+/**
+ * The statuses in which the subscription has been paid for its current period, so its period end may extend the
+ * license. Any other status (past_due after a failed renewal, incomplete, or one Stripe adds later) leaves the license
+ * as it is: Stripe moves the period end on before the renewal is paid, and the app's grace period covers retries.
+ */
+const PAID_SUBSCRIPTION = new Set(['active', 'trialing']);
 
 /**
  * Whether the subscription is paused: by the customer portal's pause (pause_collection set; Stripe keeps the status
@@ -66,7 +74,27 @@ export function subscriptionPaused(sub: StripeObject): boolean {
   return sub.status === 'paused' || (!!sub.pause_collection && typeof sub.pause_collection === 'object');
 }
 
-export interface WebhookContext { store: LicenseStore; keySecret: string; now: number }
+/** The key vault version of the copy a checkout stores (version 1 belongs to the admin app). */
+export const STRIPE_KEY_VAULT_VERSION = 2;
+
+/**
+ * keySecret works out each buyer's key. vaultSecretV2 (KEY_VAULT_SECRET_V2), when set, also stores an encrypted copy
+ * of the key that the admin app can reveal; without it the license is hash-only.
+ */
+export interface WebhookContext { store: LicenseStore; keySecret: string; vaultSecretV2?: string; now: number }
+
+type VaultFields = Pick<LicenseRecord, 'key_ciphertext' | 'key_nonce' | 'key_last4' | 'key_vault_version'>;
+
+/** The key vault columns for this key, or null when there is no vault secret or encrypting fails. */
+async function vaultFields(key: string, secret: string | undefined): Promise<VaultFields | null> {
+  if (!secret) return null;
+  try {
+    const { ciphertextB64, nonceB64 } = await vaultEncrypt(secret, key);
+    return { key_ciphertext: ciphertextB64, key_nonce: nonceB64, key_last4: key.slice(-4), key_vault_version: STRIPE_KEY_VAULT_VERSION };
+  } catch {
+    return null;
+  }
+}
 export type WebhookOutcome = { handled: boolean; note: string };
 
 async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
@@ -81,7 +109,10 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
 
   const key = await checkoutLicenseKey(ctx.keySecret, sessionId);
   const subscription = idOf(session.subscription);
-  await ctx.store.insert({
+  // The buyer's purchase email: the one entered at checkout, else the one the session was created with.
+  const details = session.customer_details as StripeObject | null | undefined;
+  const email = str(details?.email) ?? str(session.customer_email);
+  const record: LicenseRecord = {
     id: randomId(),
     key_hash: await sha256Hex(key),
     plan: plan as LicensePlan,
@@ -94,7 +125,21 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
     stripe_checkout_session_id: sessionId,
     created_at: ctx.now,
     updated_at: ctx.now,
-  });
+    email,
+    // The app install that clicked Buy (its device ID, set on the payment link), or null when the link had none.
+    client_reference_id: str(session.client_reference_id),
+  };
+  const vault = await vaultFields(key, ctx.vaultSecretV2);
+  if (vault) {
+    try {
+      await ctx.store.insert({ ...record, ...vault });
+      return { handled: true, note: `created ${plan} license` };
+    } catch {
+      // A vault problem (such as a database without the vault columns) never fails the purchase: store it hash-only.
+      // Any other failure happens again below and is reported as before.
+    }
+  }
+  await ctx.store.insert(record);
   return { handled: true, note: `created ${plan} license` };
 }
 
@@ -105,6 +150,10 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
   // next renewal sends this event again.
   if (!license) return { handled: false, note: 'no license for this subscription yet' };
   if (license.status === 'revoked') return { handled: true, note: 'license is revoked' };
+  // A cancelled Stripe subscription never comes back (buying again is a new checkout and a new license), and Stripe
+  // doesn't deliver events in order: an older "updated" event arriving after the deletion must not revive it. Only a
+  // deletion is applied, and only ever to shorten it.
+  if (license.status === 'cancelled' && !deleted) return { handled: true, note: 'license is cancelled' };
   if (deleted || ENDED_SUBSCRIPTION.has(String(sub.status))) {
     const endedAt = typeof sub.ended_at === 'number' ? sub.ended_at * 1000 : ctx.now;
     await ctx.store.update(license.id, { status: 'cancelled', expires_at: Math.min(endedAt, license.expires_at ?? endedAt) }, ctx.now);
@@ -120,6 +169,7 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
     }
     return { handled: true, note: 'paused' };
   }
+  if (!PAID_SUBSCRIPTION.has(String(sub.status))) return { handled: true, note: 'not paid: left as it is' };
   await ctx.store.update(license.id, { status: 'active', ...(periodEnd !== null ? { expires_at: periodEnd } : {}) }, ctx.now);
   return { handled: true, note: 'period updated' };
 }
