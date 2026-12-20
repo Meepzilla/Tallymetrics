@@ -8,9 +8,10 @@
 --
 -- Refuses nothing by itself, so CHECK FIRST, on the same database:
 --   SELECT COUNT(*) FROM licenses WHERE plan NOT IN ('monthly','yearly','lifetime','site','developer');
--- It must be 0: a row on any other plan (for example 'school') would make the copy below fail on the new CHECK, and
--- D1 applies the file as one batch, so nothing changes. Decide what to do with such a row (change its plan, or
--- delete it) before running this.
+-- It must be 0: a row on any other plan (for example 'school') makes the copy below fail on the new CHECK. The old
+-- tables are not touched before that point, but the two working tables made first may be left behind; the first two
+-- statements below drop them, so the file can simply be run again once the row is dealt with (change its plan, or
+-- delete it).
 --
 -- DO NOT run it on a database that has the admin hierarchy (migrations/0001-admin-hierarchy.sql in the admin repo:
 -- licenses.org_id, plan 'district_member'): this rebuild would drop org_id and reject member licenses. Staging is in
@@ -18,6 +19,9 @@
 --
 -- Rows are kept. Dropping the old table would delete its activations through ON DELETE CASCADE, so they are copied
 -- aside first and put back after.
+
+DROP TABLE IF EXISTS activations_backup;
+DROP TABLE IF EXISTS licenses_new;
 
 CREATE TABLE activations_backup AS SELECT * FROM activations;
 

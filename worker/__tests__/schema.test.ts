@@ -38,12 +38,15 @@ const insertLicense = (db: DatabaseSync, id: string, plan: string, extra: Record
 };
 
 describe('schema.sql', () => {
-  it('has the columns of the live production database', () => {
+  it('has the expected columns (the production schema, kept in step by hand: see migrations/README.md)', () => {
     expect(columns(fresh())).toEqual(COLUMNS);
   });
 
   it('accepts exactly the app\'s plans', () => {
     const db = fresh();
+    const ddl = (db.prepare("SELECT sql FROM sqlite_master WHERE name = 'licenses'").get() as { sql: string }).sql;
+    const inCheck = [...ddl.match(/plan TEXT NOT NULL CHECK \(plan IN \(([^)]*)\)/)![1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+    expect([...inCheck].sort()).toEqual([...LICENSE_PLANS].sort());
     for (const plan of LICENSE_PLANS) insertLicense(db, `ok-${plan}`, plan, plan === 'monthly' || plan === 'yearly' ? { expires_at: 5 } : {});
     for (const plan of ['school', 'district_member', 'free', '']) {
       expect(() => insertLicense(db, `bad-${plan}`, plan)).toThrow(/CHECK constraint failed/);
@@ -90,6 +93,11 @@ describe('schema.sql', () => {
   });
 });
 
+// A table's definition with comments, quoting and whitespace removed, so a rebuilt table can be compared with schema.sql's.
+const normalizedDdl = (db: DatabaseSync, table: string) =>
+  (db.prepare("SELECT sql FROM sqlite_master WHERE name = ?").get(table) as { sql: string }).sql
+    .replace(/--[^\n]*/g, '').replace(/"/g, '').replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').replace(/ ,/g, ',').trim();
+
 describe('migrations/0001-plan-list.sql', () => {
   const oldDb = () => {
     const db = new DatabaseSync(':memory:');
@@ -104,6 +112,16 @@ describe('migrations/0001-plan-list.sql', () => {
     db.prepare('DELETE FROM licenses').run();
     db.exec(read('migrations/0001-plan-list.sql'));
     expect(columns(db)).toEqual(columns(fresh()));
+    // The same definition, not just the same column names: constraints, UNIQUEs and defaults survive the rebuild.
+    for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(fresh(), table));
+    insertLicense(db, 'dup', 'site', { stripe_subscription_id: 'sub_1', stripe_checkout_session_id: 'cs_1' });
+    expect(() => insertLicense(db, 'dup2', 'site', { key_hash: 'hash-dup' })).toThrow(/UNIQUE/);
+    expect(() => insertLicense(db, 'dup3', 'site', { stripe_subscription_id: 'sub_1' })).toThrow(/UNIQUE/);
+    expect(() => insertLicense(db, 'dup4', 'site', { stripe_checkout_session_id: 'cs_1' })).toThrow(/UNIQUE/);
+    expect(() => insertLicense(db, 'badstatus', 'site', { status: 'paused' })).toThrow(/CHECK constraint failed/);
+    db.prepare("INSERT INTO licenses (id, key_hash, plan, created_at, updated_at) VALUES ('d', 'hd', 'site', 1, 1)").run();
+    expect(db.prepare("SELECT max_devices, status FROM licenses WHERE id = 'd'").get()).toEqual({ max_devices: 5, status: 'active' });
+    db.prepare('DELETE FROM licenses').run();
     expect(() => insertLicense(db, 'again', 'school')).toThrow(/CHECK constraint failed/);
     insertLicense(db, 'fine', 'site');
   });
@@ -131,6 +149,15 @@ describe('migrations/0001-plan-list.sql', () => {
     // The foreign key still works after the rebuild.
     db.prepare('DELETE FROM licenses WHERE id = ?').run('a');
     expect(db.prepare('SELECT COUNT(*) AS n FROM activations').get()).toEqual({ n: 1 });
+  });
+
+  it('can be run again after a failed first run', () => {
+    const db = oldDb();
+    insertLicense(db, 'school-row', 'school');
+    expect(() => db.exec(read('migrations/0001-plan-list.sql'))).toThrow(/CHECK constraint failed/);
+    db.prepare('UPDATE licenses SET plan = ?').run('site');
+    db.exec(read('migrations/0001-plan-list.sql'));
+    expect(db.prepare('SELECT plan FROM licenses').all()).toEqual([{ plan: 'site' }]);
   });
 
   it('fails, changing nothing, when a license is on a plan the app does not accept', () => {
