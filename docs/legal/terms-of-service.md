@@ -40,7 +40,7 @@ When a license ends or is cancelled, the App keeps working for a 30-day grace pe
 
 ## 7. Your data and privacy
 
-The [Privacy Notice](https://[APP ADDRESS]/privacy/) explains what the App stores and what the license server receives. In short: the license server receives only your license key, a random device ID and the App version. It never receives student data. For districts, the App's handling of student data is described in our data privacy documentation, and we will sign a reasonable data privacy agreement on request.
+The [Privacy Notice](https://[APP ADDRESS]/privacy/) explains what the App stores and what the license server receives. In short: the license server receives only your license key, a random device ID and the App version, and, for a license bought online, the email address given at checkout so your key can be delivered and resent. It never receives student data. For districts, the App's handling of student data is described in our data privacy documentation, and we will sign a reasonable data privacy agreement on request.
 
 ## 8. Acceptable use
 
