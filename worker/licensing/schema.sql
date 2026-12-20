@@ -4,13 +4,13 @@
 -- every statement here is CREATE ... IF NOT EXISTS, so running this file on an existing database changes nothing.
 --
 -- This file is the schema of the live production database (tallymetrics-licenses), with the plan list settled.
--- It holds licenses and the devices they are active on. It never holds student data or card details.
+-- It holds licenses and the devices they are active on. It never holds student data, and it holds no names or card
+-- details: the payment provider keeps those, linked here only by its own IDs.
 --
--- It does hold, in columns the license server in this repository does not yet write (they stay NULL until the
--- Worker that fills them ships; see docs/licensing.md):
+-- It does hold, written by the license server's Stripe webhook:
 --   * the buyer's checkout email (licenses.email), for license administration;
---   * an encrypted, recoverable copy of each key (key_ciphertext, key_nonce), which only the private admin app can
---     decrypt, with a secret the license server never holds.
+--   * an encrypted, recoverable copy of each purchase key (key_ciphertext, key_nonce, key_last4, key_vault_version),
+--     which only the private admin app can decrypt, with a secret this database never holds.
 -- Keys are otherwise looked up by SHA-256 hash.
 
 CREATE TABLE IF NOT EXISTS licenses (

@@ -105,7 +105,8 @@ describe('license status', () => {
     expect(licenseStatus(null, { ...opts, now: NOW }).state).toBe('none');
   });
 
-  it('asks for a refresh after a week, or once expired', () => {
+  it('asks for a refresh after an hour, or once expired', () => {
+    expect(REFRESH_AFTER_MS).toBe(60 * 60 * 1000);
     const longLived = { ...payload, exp: NOW + 10 * REFRESH_AFTER_MS };
     expect(shouldRefresh(longLived, NOW + REFRESH_AFTER_MS - 1)).toBe(false);
     expect(shouldRefresh(longLived, NOW + REFRESH_AFTER_MS)).toBe(true);

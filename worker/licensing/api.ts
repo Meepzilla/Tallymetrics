@@ -31,6 +31,11 @@ export interface LicenseEnv {
   LICENSE_SIGNING_KEY?: string;
   /** Secret: works out each Stripe buyer's key from their checkout (any long random string; never change it). */
   LICENSE_KEY_SECRET?: string;
+  /**
+   * Secret, optional: the key vault's version 2 secret (base64 of 32 bytes, shared with the admin app). When set, each
+   * Stripe checkout's license also stores an encrypted copy of its key that the admin app can reveal.
+   */
+  KEY_VAULT_SECRET_V2?: string;
   /** Secret: the Stripe webhook endpoint's signing secret (whsec_…). */
   STRIPE_WEBHOOK_SECRET?: string;
   /** Secret: the bearer token for the admin routes that issue and revoke keys. */
@@ -147,7 +152,7 @@ async function stripeWebhook(request: Request, rawBody: string, server: LicenseS
   if (!(await verifyStripeSignature(rawBody, request.headers.get('Stripe-Signature'), secret, now))) return fail('bad_signature', 400);
   const event = parseJson(rawBody) as StripeEvent | null;
   if (!event || typeof event.id !== 'string' || typeof event.type !== 'string') return fail('bad_request', 400);
-  const outcome = await handleStripeEvent(event, { store: server.store, keySecret, now });
+  const outcome = await handleStripeEvent(event, { store: server.store, keySecret, vaultSecretV2: server.env.KEY_VAULT_SECRET_V2, now });
   return json({ received: true, ...outcome });
 }
 

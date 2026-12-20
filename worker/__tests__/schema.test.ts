@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LICENSE_PLANS } from '../../src/lib/licensing/token';
+import { D1LicenseStore, type LicenseRecord } from '../licensing/store';
 
 const dir = path.resolve(import.meta.dirname, '../licensing');
 const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
@@ -166,5 +167,39 @@ describe('migrations/0001-plan-list.sql', () => {
     expect(() => db.exec(`BEGIN; ${read('migrations/0001-plan-list.sql')}`)).toThrow(/CHECK constraint failed/);
     db.exec('ROLLBACK');
     expect(db.prepare('SELECT plan FROM licenses').all()).toEqual([{ plan: 'school' }]);
+  });
+});
+
+// The real D1LicenseStore, run against the schema through a minimal D1 shim over node:sqlite.
+describe('D1LicenseStore on schema.sql', () => {
+  const shim = (db: DatabaseSync) => ({
+    prepare: (sql: string) => ({
+      bind: (...args: unknown[]) => ({
+        first: async () => (db.prepare(sql).get(...(args as never[])) as unknown) ?? null,
+        run: async () => { db.prepare(sql).run(...(args as never[])); },
+      }),
+    }),
+  }) as never;
+  const record = (extra: Partial<LicenseRecord> = {}): LicenseRecord => ({
+    id: 'lic-1', key_hash: 'h1', plan: 'monthly', status: 'active', expires_at: null, max_devices: 5, note: null,
+    stripe_customer_id: 'cus_1', stripe_subscription_id: 'sub_1', stripe_checkout_session_id: 'cs_1', created_at: 1, updated_at: 1, ...extra,
+  });
+
+  it('stores and reads back the buyer email, client reference and vault copy', async () => {
+    const db = fresh();
+    const store = new D1LicenseStore(shim(db));
+    await store.insert(record({
+      email: 'b@example.com', client_reference_id: 'dev-1', key_ciphertext: 'ct', key_nonce: 'nn', key_last4: 'ABCD', key_vault_version: 2,
+    }));
+    expect(await store.findByStripe('stripe_subscription_id', 'sub_1')).toMatchObject({
+      email: 'b@example.com', client_reference_id: 'dev-1', key_ciphertext: 'ct', key_nonce: 'nn', key_last4: 'ABCD', key_vault_version: 2,
+    });
+  });
+
+  it('stores a hash-only license with the vault columns NULL', async () => {
+    const db = fresh();
+    const store = new D1LicenseStore(shim(db));
+    await store.insert(record({ email: 'b@example.com' }));
+    expect(await store.findByKeyHash('h1')).toMatchObject({ email: 'b@example.com', key_ciphertext: null, key_vault_version: null });
   });
 });

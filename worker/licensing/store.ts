@@ -18,6 +18,18 @@ export interface LicenseRecord {
   stripe_checkout_session_id: string | null;
   created_at: number;
   updated_at: number;
+  /** The buyer's purchase email from the Stripe checkout, for license administration. Null when unknown or issued by hand. */
+  email?: string | null;
+  /** Stripe's client_reference_id from the checkout: the device ID of the app install that clicked Buy. Null when absent. */
+  client_reference_id?: string | null;
+  /**
+   * Key vault: the key encrypted so the admin app can reveal it (AES-GCM, base64), its last 4 characters and the
+   * vault secret's version. Absent or null on a hash-only license. Version 2 is the Stripe checkout copy.
+   */
+  key_ciphertext?: string | null;
+  key_nonce?: string | null;
+  key_last4?: string | null;
+  key_vault_version?: number | null;
 }
 
 export type StripeLookup = 'stripe_subscription_id' | 'stripe_checkout_session_id';
@@ -72,13 +84,28 @@ export class D1LicenseStore implements LicenseStore {
   }
 
   async insert(r: LicenseRecord) {
+    if (r.key_ciphertext) {
+      // With a key vault copy (the columns come from a migration, so a hash-only insert never names them).
+      await this.db.prepare(
+        `INSERT INTO licenses (id, key_hash, plan, status, expires_at, max_devices, note, stripe_customer_id,
+          stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at, email,
+          client_reference_id, key_ciphertext, key_nonce, key_last4, key_vault_version)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        r.id, r.key_hash, r.plan, r.status, r.expires_at, r.max_devices, r.note, r.stripe_customer_id,
+        r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at, r.email ?? null,
+        r.client_reference_id ?? null, r.key_ciphertext, r.key_nonce ?? null, r.key_last4 ?? null, r.key_vault_version ?? null,
+      ).run();
+      return;
+    }
     await this.db.prepare(
       `INSERT INTO licenses (id, key_hash, plan, status, expires_at, max_devices, note, stripe_customer_id,
-        stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at, email, client_reference_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
       r.id, r.key_hash, r.plan, r.status, r.expires_at, r.max_devices, r.note, r.stripe_customer_id,
-      r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at,
+      r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at, r.email ?? null,
+      r.client_reference_id ?? null,
     ).run();
   }
 
