@@ -6,11 +6,13 @@
 //
 //   POST /api/license/activate       { key, deviceId, appVersion }   → { token }
 //   POST /api/license/deactivate     { key, deviceId }               → { ok }
-//   POST /api/license/checkout-key   { sessionId }                   → { key }   (after a Stripe checkout)
+//   POST /api/license/checkout-key   { sessionId }                   → { key }   (within 24 hours of a Stripe checkout)
 //   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
 //   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
 //   POST /api/license/admin/revoke   { key } or { subscriptionId } or { checkoutSessionId },
 //                                                                              Authorization: Bearer ADMIN_TOKEN → { ok }
+//   POST /api/license/admin/checkout-key { sessionId },             Authorization: Bearer ADMIN_TOKEN → { key }
+//                                                                   (a buyer's lost key, at any time)
 //
 // Requests carry only a license key, the app's random device ID and its version. Nothing about students.
 
@@ -39,6 +41,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A token for a license that isn't a subscription must be refreshed online within this long. */
 export const OFFLINE_TOKEN_LIFETIME_MS = 180 * DAY_MS;
 const MAX_BODY_BYTES = 64 * 1024;
+/**
+ * How long after a checkout its key can be fetched with the checkout ID alone. The ID is in the success page's
+ * address, so it can linger in browser history, sync or a screenshot; after this, only admin/checkout-key gives it.
+ */
+export const CHECKOUT_KEY_WINDOW_MS = DAY_MS;
 const SUBSCRIPTION_PLANS: readonly LicensePlan[] = ['monthly', 'yearly'];
 
 function json(body: unknown, status = 200): Response {
@@ -91,11 +98,14 @@ async function activate(body: Record<string, unknown>, server: LicenseServer): P
   if (!license) return fail('unknown_key', 404);
   if (license.status === 'revoked') return fail('revoked', 403);
 
-  const devices = await server.store.activations(license.id);
-  if (!devices.includes(body.deviceId) && devices.length >= license.max_devices) return fail('device_limit', 409);
-
   const now = server.now();
-  await server.store.touchActivation(license.id, body.deviceId, appVersion, now);
+  // A license that has ended (run out, or cancelled and past its end) takes no new devices: a token for it would have
+  // already expired, and the app would still give it the grace period. A device already counted gets its refreshed
+  // token, which is how a cancellation shortens the token it holds.
+  const ended = license.expires_at !== null && license.expires_at <= now;
+  // The device limit is checked in the same write that adds the device, so parallel requests can't pass it together.
+  const added = await server.store.claimActivation(license.id, body.deviceId, appVersion, now, ended ? 0 : license.max_devices);
+  if (!added) return ended ? fail('expired', 403) : fail('device_limit', 409);
   const privateKey = await importPrivateKey(JSON.parse(server.env.LICENSE_SIGNING_KEY!));
   const token = await signLicenseToken(
     { v: TOKEN_VERSION, lid: license.id, plan: license.plan, dev: body.deviceId, iat: now, exp: tokenExpiry(license, now) },
@@ -113,14 +123,16 @@ async function deactivate(body: Record<string, unknown>, server: LicenseServer):
   return json({ ok: true });
 }
 
-async function checkoutKey(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+/** The key bought in a checkout. Without `admin`, only within CHECKOUT_KEY_WINDOW_MS of the license being created. */
+async function checkoutKey(body: Record<string, unknown>, server: LicenseServer, admin = false): Promise<Response> {
   const secret = server.env.LICENSE_KEY_SECRET;
   if (!secret) return fail('not_enabled', 404);
   const sessionId = typeof body.sessionId === 'string' && /^cs_[A-Za-z0-9_]{1,200}$/.test(body.sessionId) ? body.sessionId : null;
   if (!sessionId) return fail('bad_request', 400);
   const license = await server.store.findByStripe('stripe_checkout_session_id', sessionId);
   // Not there yet: Stripe's webhook can arrive a few seconds after the buyer returns, so the page asks again.
-  if (!license) return fail('pending', 404);
+  if (!license) return fail(admin ? 'unknown_key' : 'pending', 404);
+  if (!admin && server.now() - license.created_at > CHECKOUT_KEY_WINDOW_MS) return fail('expired', 410);
   return json({ key: await checkoutLicenseKey(secret, sessionId) });
 }
 
@@ -215,8 +227,10 @@ export async function handleLicenseRoute(request: Request, server: LicenseServer
     case 'checkout-key': return checkoutKey(body, server);
     case 'admin/issue':
     case 'admin/revoke':
+    case 'admin/checkout-key':
       if (!(await isAdmin(request, server.env))) return fail('not_found', 404);
-      return path === 'admin/issue' ? adminIssue(body, server) : adminRevoke(body, server);
+      if (path === 'admin/issue') return adminIssue(body, server);
+      return path === 'admin/revoke' ? adminRevoke(body, server) : checkoutKey(body, server, true);
     default:
       return fail('not_found', 404);
   }

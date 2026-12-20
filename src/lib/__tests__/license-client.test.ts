@@ -159,6 +159,18 @@ describe('license client', () => {
     expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, canExport: true });
   });
 
+  it('tells a new device that an ended key has ended, and stores nothing', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 24 * 60 * 60 * 1000;
+    const { json } = await s.issue({ plan: 'developer', expiresAt: end });
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    s.clock.now = end + 1;
+    expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'expired' });
+    expect(client.storedLicenseKey()).toBeNull();
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    expect(client.LICENSE_ERROR_MESSAGES.expired).toMatch(/ended/);
+  });
+
   it('removes the license from the device and frees its slot on the server', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer', maxDevices: 1 });
@@ -203,6 +215,16 @@ describe('buying a license', () => {
     expect(sleeps).toBe(2);
     if (!result.ok) return;
     expect(await client.activateLicense(result.key, options)).toMatchObject({ ok: true, status: { state: 'active', plan: 'yearly' } });
+  });
+
+  it('stops with expired once the checkout is more than a day old', async () => {
+    const s = await testServer();
+    await s.stripe(paidCheckout('cs_test_old'));
+    s.clock.now += 2 * 24 * 60 * 60 * 1000;
+    let sleeps = 0;
+    const result = await client.waitForCheckoutKey('cs_test_old', { fetchImpl: s.fetchImpl, enabled: true, sleep: async () => { sleeps++; } });
+    expect(result).toEqual({ ok: false, error: 'expired' });
+    expect(sleeps).toBe(0);
   });
 
   it('gives up as pending when the payment never arrives', async () => {
