@@ -31,7 +31,7 @@ The product is feature-rich and mature: 29 goal types, 900+ goal templates, repo
 | **Hosting:** move the live site from a personal Cloudflare account to a district account, or document why it stays. | District IT, Developer | M |
 | **Data privacy agreement:** finish the answers in `data-privacy-agreement-prep.md` and decide who signs as "Provider". | District IT | S |
 | **iPad accessibility check:** confirm pinch zoom and VoiceOver on a district iPad, including the goal type builder. | Accessibility reviewer | S |
-| **Reports chart accessibility:** fix the partial support on the Reports charts. | Developer | L |
+| **Reports chart accessibility:** done in 5.15.0. Every Reports chart has a name that says what it shows and a "Show data as table" button that swaps it for a table of the same figures. | Developer | L, done |
 | **Accessibility scan of newer features:** Notes tab, IEP dates on Reports, Unknown communication function, One Tab at a Time notice, re-entering a session in a new goal type. Update the VPAT to match. | Developer, Accessibility reviewer | M |
 | **Android release key:** generate the release signing key and store it in the repository's secrets and a password manager. | Developer | S |
 | **Docs drift:** bring `it-overview.md` and `data-privacy-agreement-prep.md` up to 5.15.1, fix the goal type count (28 vs 29), and add a test or release-checklist step so they track `package.json`. | Developer | S |
