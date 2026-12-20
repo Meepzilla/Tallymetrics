@@ -7,8 +7,11 @@ import type { LicensePlan, LicenseTokenPayload } from './token';
 
 /** How long a license keeps working past its token's expiry, so a missed renewal or a week offline isn't a lockout. */
 export const GRACE_PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
-/** Refresh the token when online once it is this old, so renewals, cancellations and refunds reach the device. */
-export const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * The token age after which refreshLicenseIfDue asks the server again (an hour). The app's launch, focus, visibility
+ * and 5-minute checks (LicenseBanner → refreshEntitlement → refreshLicense) ask every time and do not use this gate.
+ */
+export const REFRESH_AFTER_MS = 60 * 60 * 1000;
 
 export type LicenseState =
   /** No license on this device. */
