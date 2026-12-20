@@ -7,7 +7,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 ## How it works
 
 - **License server**: `worker/licensing/` runs on the app's existing Cloudflare Worker, under `/api/license/`. It is on the app's own address, so the Content Security Policy (`connect-src 'self'`) is unchanged.
-- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`) holds licenses and the devices they are active on. It holds no student data, names or card details. Keys are stored as SHA-256 hashes on master. The staging branch adds the buyer's checkout email on the license record and an encrypted, recoverable copy of each Stripe-issued key (approved Dec 20, 2026, staging-proven); the Privacy Notice, Terms and DPA prep wording already describe that end state, so they must not ship ahead of that code reaching production.
+- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`, which is the production schema) holds licenses and the devices they are active on. It holds no student data or card details. Keys are looked up by SHA-256 hash. The schema also has columns for the buyer's checkout email, Stripe's client reference ID and an encrypted, recoverable copy of each key (approved Dec 20, 2026, staging-proven). The production database already has those columns and is empty. The license server writes them on a purchase (email and client reference from the checkout, and, when the `KEY_VAULT_SECRET_V2` secret is set, the encrypted vault copy of the key). Licensing is switched on (`LICENSING_ENABLED` true), so a purchase writes them. Changes to an existing database are numbered files in `worker/licensing/migrations/` (see its README); `schema.sql` only creates a new one. `worker/__tests__/schema.test.ts` checks the schema against the code and the app's plan list.
 - **Plans and prices** (`src/lib/licensing/plans.ts`):
   | Plan | Price | Sold by |
   |---|---|---|
@@ -39,7 +39,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - Every action in the data provider (`use-student-data.tsx`) that adds or changes data is refused while read-only, with a notice: recording and editing sessions, adding and editing students and goals, templates, imports and merges. Deletes, backup restore and export are not checked.
   - So are student groups, custom goal types, ABC lists and communication functions. Restoring a backup still writes all of them.
   - While licensing is off, `canEditNow()` is always true and none of this reads or stores anything.
-- **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch (and when the app comes back into focus or on its hourly check), at most once an hour. A revoked or deleted license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
+- **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch, when the app comes back into focus or the tab becomes visible, and every 5 minutes while it is open. A revoked or deleted license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Not built yet
@@ -144,7 +144,7 @@ The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans
 To process one:
 1. Refund the payment in Stripe.
 2. Cancel the subscription **immediately** (not at period end), so it isn't charged again.
-3. Revoke the license by its subscription ID (`sub_…`, on the payment's page in Stripe), so the buyer's devices drop it at their next weekly check instead of running a grace period:
+3. Revoke the license by its subscription ID (`sub_…`, on the payment's page in Stripe), so the buyer's devices drop it at their next online check (within minutes if the app is open) instead of running a grace period:
    ```bash
    curl -X POST https://<app address>/api/license/admin/revoke \
      -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
@@ -163,4 +163,4 @@ curl -X POST https://<app address>/api/license/admin/issue \
 - The key is shown once, in the reply. Only its hash is kept.
 - Leave out `expiresAt` for a code with no end date.
 - The same route issues `site` keys for districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
-- To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`, or, for a bought license, `{"subscriptionId":"sub_…"}` or `{"checkoutSessionId":"cs_…"}`. Devices drop it at their next weekly check.
+- To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`, or, for a bought license, `{"subscriptionId":"sub_…"}` or `{"checkoutSessionId":"cs_…"}`. Devices drop it at their next online check (within minutes if the app is open).

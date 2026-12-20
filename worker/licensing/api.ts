@@ -102,6 +102,9 @@ async function activate(body: Record<string, unknown>, server: LicenseServer): P
   const license = await server.store.findByKeyHash(await sha256Hex(key));
   if (!license) return fail('unknown_key', 404);
   if (license.status === 'revoked') return fail('revoked', 403);
+  // A plan the app doesn't know (a database row from before the plan list was settled, or one a later release adds) would
+  // be signed into a token the app discards, leaving the buyer with a key that activates but never works.
+  if (!(LICENSE_PLANS as readonly string[]).includes(license.plan)) return fail('bad_plan', 403);
 
   const now = server.now();
   // A license that has ended (run out, or cancelled and past its end) takes no new devices: a token for it would have

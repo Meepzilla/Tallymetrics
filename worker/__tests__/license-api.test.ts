@@ -55,6 +55,15 @@ describe('activation', () => {
     expect(revoked).toMatchObject({ status: 403, json: { error: 'revoked' } });
   });
 
+  it('refuses a license on a plan the app doesn\'t know, instead of signing a token the app would discard', async () => {
+    const s = await testServer();
+    const { json: issued } = await s.issue({ plan: 'lifetime' });
+    const record = [...s.store.licenses.values()][0];
+    s.store.licenses.set(record.id, { ...record, plan: 'school' as never });
+    expect(await s.call('activate', { key: issued.key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'bad_plan' } });
+    expect(await s.store.activations(record.id)).toEqual([]);
+  });
+
   it('refuses a device ID that isn\'t one', async () => {
     const s = await testServer();
     const { json: issued } = await s.issue({ plan: 'lifetime' });
