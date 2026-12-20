@@ -55,13 +55,13 @@ The teacher enters every item below, and all of it stays on the device. The app 
 | FERPA | The data is part of the education record kept by district staff on district devices. No third party receives it, so the school-official exception isn't needed for a vendor. |
 | COPPA | Students never use the app and no data is collected from children. Staff enter it. |
 
-## When licensing is turned on
+## Licensing (now on)
 
-Tallymetrics is becoming a paid product. The licensing code is built but switched off, so the answers above describe the app as it runs today. When it is switched on, change these answers:
+Tallymetrics is a paid product and licensing is on in production, so these answers are needed in addition to the ones above:
 
 - **Exhibit A:** add: "To check a license, the app contacts the Provider's license server at the app's own address. It sends only the license key, a random device ID created by the app, and the app version. No student data is sent. Individual purchases are processed by Stripe."
 - **Exhibit B, Application technology metadata:** "Yes, for licensing only: a random device ID and the app version, sent with the license key. Not linked to any student. No IP addresses are recorded by the Provider; the host sees them in order to answer requests."
-- **Exhibit B, Staff data:** "For a purchase by card, the buyer's name and card details are held by Stripe. The Provider's license server keeps the buyer's email address from checkout, so the key can be delivered and resent, and, for online purchases, an encrypted copy of the key so a lost key can be reissued. District purchases are invoiced to the district." (Email capture and the encrypted key copy are built and proven on the staging branch, Dec 20, 2026; this wording is accurate once that code ships with the licensing switch-on.)
+- **Exhibit B, Staff data:** "For a purchase by card, the buyer's name and card details are held by Stripe. The Provider's license server keeps the buyer's email address from checkout, so the key can be delivered and resent, and, for online purchases, an encrypted copy of the key so a lost key can be reissued. District purchases are invoiced to the district." (Email capture and the encrypted key copy are in the license server on master; the key copy is stored only where the vault secret is set.)
 - **Subprocessors:** add Cloudflare D1 (license records only: key hash, plan, dates, device IDs, buyer email, encrypted key copy) and Stripe (payments for individual purchases only). Neither receives student data.
 - **Breach notification:** add: "For license and purchase information held by the Provider, affected buyers are told by email within 72 hours of the Provider learning of a breach, with what was affected, when it happened, and what was done. Student data cannot be affected by a server breach, because it never reaches a server. If the Provider is ever legally compelled to disclose license records, it will tell the buyer first unless a court order forbids it."
 - **Data ownership and return or deletion:** unchanged for student data. License records are kept while the license is active and then for tax and accounting periods.
