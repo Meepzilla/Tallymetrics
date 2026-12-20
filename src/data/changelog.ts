@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "5.16.1",
+    date: "2026-12-20",
+    title: "Missed Session Note Wording",
+    summary: "The session note for a missed session now names the reason plainly.",
+    changes: [
+      { category: "improved", summary: "Missed Session Line", detail: "A missed session's note reads \"Missed: Student absent\" (or the reason given) in place of \"0 held · 1 missed (Student absent 1)\"." },
+    ],
+  },
+  {
     version: "5.16.0",
     date: "2026-12-20",
     title: "Session Notes for Every Goal",

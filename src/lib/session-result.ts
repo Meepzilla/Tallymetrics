@@ -35,7 +35,7 @@ import { formatSampleLength, languageSampleSummary, sessionSampleUnit } from './
 import { gasLevelText, isGasLevel } from './gas';
 import { compareSessionsOldestFirst, formatDate, formatGoalTarget, plural } from './helpers';
 import { fillNameBlanks } from './goal-blanks';
-import { attendanceSummary, attendanceText } from './attendance';
+import { MISSED_REASONS, MISSED_REASON_SHORT } from './attendance';
 import { collectSessionNotes, formatSessionTime, notesAsText, type NotesFilter, type SessionNotesEntry } from './report-notes';
 
 /** The parts of a goal's lines: the Communication Trials note's parts, plus the target and the goal's typed notes. */
@@ -285,7 +285,7 @@ export interface WholeSessionNote {
   goals: GoalNoteBlock[];
   /** The session's General Notes, as typed. */
   general: string;
-  /** A missed session's attendance line (no goal blocks). */
+  /** A missed session's line, e.g. "Missed: Student absent" (no goal blocks). */
   attendance?: string;
 }
 
@@ -310,8 +310,8 @@ export function wholeSessionNote(session: NoteSession, student: Pick<Student, 'n
       header,
       goals: [],
       general: String(session.missed.note ?? '').trim(),
-      // The attendance line Reports use, for this one session.
-      attendance: attendanceText(attendanceSummary([session])),
+      // The reason's short label, as Reports name it; an unknown reason reads as Other, as attendance counts it.
+      attendance: `Missed: ${MISSED_REASON_SHORT[(MISSED_REASONS as readonly string[]).includes(session.missed.reason) ? session.missed.reason : 'other']}`,
     };
   }
   const activity = String(session.activity ?? '').trim();
@@ -334,7 +334,7 @@ export const NO_SESSION_NOTE = 'No note can be written from this session yet.';
 /** The note as plain text: no markup, one line per part, a blank line between blocks. */
 export function wholeSessionNoteText(note: WholeSessionNote): string {
   const sections = [note.header.join('\n')];
-  if (note.attendance) sections.push(`Attendance: ${note.attendance}`);
+  if (note.attendance) sections.push(note.attendance);
   for (const block of note.goals) sections.push([block.goalName, ...block.lines.map(l => `${l.label}: ${l.text}`)].join('\n'));
   if (note.general) sections.push(`${note.attendance ? 'Note' : 'General notes'}: ${note.general}`);
   return sections.join('\n\n');

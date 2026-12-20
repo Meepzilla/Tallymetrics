@@ -210,11 +210,11 @@ describe('the whole session', () => {
     expect(wholeSessionNoteText(withBarriers!)).not.toMatch(/fatigue/i);
   });
 
-  it('a missed session has the attendance line only, and its note', () => {
+  it('a missed session has the missed line only, and its note', () => {
     const note = wholeSessionNote(session({ missed: { reason: 'student-absent', note: 'Field trip' }, goals: [] }), { name: 'Ava' })!;
     expect(note.goals).toEqual([]);
-    expect(note.attendance).toBe('0 held · 1 missed (Student absent 1)');
-    expect(wholeSessionNoteText(note).split('\n\n').slice(1)).toEqual(['Attendance: 0 held · 1 missed (Student absent 1)', 'Note: Field trip']);
+    expect(note.attendance).toBe('Missed: Student absent');
+    expect(wholeSessionNoteText(note).split('\n\n').slice(1)).toEqual(['Missed: Student absent', 'Note: Field trip']);
   });
 });
 
