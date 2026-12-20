@@ -486,6 +486,7 @@ const AnalysisCharts: React.FC<AnalysisChartsProps> = ({
               sessions={allRangeSessions}
               goals={selectedStudent?.goals || []}
               studentName={selectedStudent?.name}
+              commModes={selectedStudent?.commModes}
               filter={notesFilter}
               onFilterChange={setNotesFilter}
             />

@@ -999,6 +999,7 @@ export default function DataEntryContent() {
                   removeStudentSlot={removeStudentSlot}
                   handleInputChange={handleInputChange}
                   sessionDuration={sessionMinutes({ time: sessionTime, endTime: sessionEndTime })}
+                  sessionTimes={{ time: sessionTime, endTime: sessionEndTime }}
                   handleServiceMinutesChange={handleServiceMinutesChange}
                   handleAccessBarriersChange={handleAccessBarriersChange}
                   handleGoalDataChange={localHandleGoalDataChange}

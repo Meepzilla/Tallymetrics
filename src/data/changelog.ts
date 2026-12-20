@@ -9,6 +9,17 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "5.16.0",
+    date: "2026-12-20",
+    title: "Session Notes for Every Goal",
+    summary: "Every session now has a note written from its data, for every goal type, with the General Notes at the end.",
+    changes: [
+      { category: "added", summary: "Whole-Session Note", detail: "Session Details opens with a note for the whole session: the date and activity, then a block for each goal worked on, in session order, with the result, the support recorded, whether the session met the goal's target (in the goal's own target wording) and any notes typed for the goal, then the session's General Notes. Copy puts it on the clipboard as plain text. The note is written from the data each time it is shown, so it always matches the data and is never stored. Before, only Communication Trials goals had a note." },
+      { category: "added", summary: "Session Note on Every Goal Card", detail: "Every goal card in Data Entry has a Session note you can open to see that goal's lines for the session so far, with an optional Next step to type. Below the goal cards, Session note preview shows the whole note for the student as it will read in Session Details after saving." },
+      { category: "added", summary: "Generated Notes in the Notes Tab", detail: "The Notes tab in Reports lists the generated session notes beside the typed notes, marked Generated. A new choice shows generated and typed notes (the default), generated only, or typed only, and Copy notes copies what is shown." },
+    ],
+  },
+  {
     version: "5.15.1",
     date: "2026-12-20",
     title: "Export and Licensing Fixes",
