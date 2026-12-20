@@ -48,3 +48,20 @@ describe('Session Details note', () => {
     expect([...document.querySelectorAll('button')].some(b => b.textContent?.includes('Copy'))).toBe(true);
   });
 });
+
+describe('Copy as SOAP', () => {
+  it('opens a form with Objective from the data and Plan from the next steps, and stores nothing', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => { root!.render(<ViewSessionDetailsModal session={session} isOpen onClose={() => {}} />); });
+    const open = [...document.querySelectorAll('button')].find(b => b.textContent?.includes('Copy as SOAP'))!;
+    await act(async () => { open.click(); });
+    const form = document.querySelector('[data-testid="soap-form"]')!;
+    expect(form.querySelector('[data-testid="soap-objective"]')!.textContent).toContain('Accuracy: 80%.');
+    expect(form.querySelector('[data-testid="soap-objective"]')!.textContent).not.toContain('Add a peer');
+    const plan = [...form.querySelectorAll('textarea')].find(t => t.id.endsWith('-plan'))!;
+    expect(plan.value).toBe('Social rating: Add a peer');
+    expect(session.goals.every(g => !('soap' in g.data))).toBe(true);
+  });
+});

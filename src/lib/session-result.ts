@@ -405,3 +405,50 @@ export function notesTabAsText(entries: NotesTabEntry[]): string {
     return [typed, ...generated].join('\n');
   }).join('\n\n');
 }
+
+// ---- SOAP form (Copy as SOAP) ----
+
+/**
+ * The SOAP form of a whole-session note: the generated note goes under Objective; Subjective, Assessment and Plan
+ * are the clinician's, typed when copying and never stored. Plan starts from the goals' typed next steps, as
+ * written, until the clinician changes it. The next steps are not repeated under Objective.
+ */
+export const SOAP_SECTIONS = [
+  { key: 'subjective', label: 'Subjective' },
+  { key: 'objective', label: 'Objective' },
+  { key: 'assessment', label: 'Assessment' },
+  { key: 'plan', label: 'Plan' },
+] as const;
+
+export interface SoapTyped { subjective: string; assessment: string; plan: string }
+
+/** The Plan's starting text: each goal's typed next step, one per line, under the goal's name. */
+export function soapPlanStart(note: WholeSessionNote | null): string {
+  if (!note) return '';
+  return note.goals
+    .flatMap(b => b.lines.filter(l => l.part === 'next').map(l => `${b.goalName}: ${l.text}`))
+    .join('\n');
+}
+
+/** The Objective section: the generated note without its header (shown above the sections) and next steps (in Plan). */
+export function soapObjectiveText(note: WholeSessionNote): string {
+  const sections: string[] = [];
+  if (note.attendance) sections.push(note.attendance);
+  for (const block of note.goals) {
+    const lines = block.lines.filter(l => l.part !== 'next');
+    if (lines.length) sections.push([block.goalName, ...lines.map(l => `${l.label}: ${l.text}`)].join('\n'));
+  }
+  if (note.general) sections.push(`${note.attendance ? 'Note' : 'General notes'}: ${note.general}`);
+  return sections.join('\n\n');
+}
+
+/** The note as plain-text SOAP: the session header, then the four headed sections; a section left blank keeps its heading. */
+export function soapNoteText(note: WholeSessionNote, typed: SoapTyped): string {
+  const body: Record<(typeof SOAP_SECTIONS)[number]['key'], string> = {
+    subjective: typed.subjective.trim(),
+    objective: soapObjectiveText(note),
+    assessment: typed.assessment.trim(),
+    plan: typed.plan.trim(),
+  };
+  return [note.header.join('\n'), ...SOAP_SECTIONS.map(s => `${s.label}:\n${body[s.key]}`)].join('\n\n');
+}

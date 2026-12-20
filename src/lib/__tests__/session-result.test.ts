@@ -298,3 +298,45 @@ describe('Data Entry preview matches Session Details', () => {
     expect(preview.split('\n\n')).toHaveLength(5);
   });
 });
+
+describe('SOAP form', () => {
+  const g1 = goal({ id: 'a', name: 'Produce /s/', type: 'ARTICULATION' });
+  const g2 = goal({ id: 'b', name: 'Raise hand', type: 'BEHAVIOR_FREQUENCY' });
+  const s = session({
+    date: '2026-12-15T17:00:00.000Z', time: '09:00', endTime: '09:30', activity: 'Board game', notes: 'Tired after recess',
+    goals: [
+      { goalId: 'a', goalName: 'Produce /s/', goalType: 'ARTICULATION', data: { correct: 3, incorrect: 1, nextStep: 'Move to phrases' } },
+      { goalId: 'b', goalName: 'Raise hand', goalType: 'BEHAVIOR_FREQUENCY', data: { count: 2 } },
+    ],
+    originalGoalHeaders: [g1, g2],
+  });
+
+  it('starts the Plan from the goals\' next steps, as typed', async () => {
+    const { soapPlanStart } = await import('../session-result');
+    expect(soapPlanStart(wholeSessionNote(s, { name: 'Ava' }))).toBe('Produce /s/: Move to phrases');
+    expect(soapPlanStart(null)).toBe('');
+  });
+
+  it('puts the generated note under Objective, without next steps, and keeps blank sections headed', async () => {
+    const { soapNoteText } = await import('../session-result');
+    const note = wholeSessionNote(s, { name: 'Ava' })!;
+    const out = soapNoteText(note, { subjective: '', assessment: '  ', plan: 'Produce /s/: Move to phrases' });
+    expect(out).toBe([
+      note.header.join('\n'),
+      'Subjective:\n',
+      'Objective:\nProduce /s/\nResult: Accuracy: 75%. Across all trials, Ava gave 3 correct responses and 1 incorrect response out of 4 opportunities.\n\nRaise hand\nResult: Occurrences: 2.\n\nGeneral notes: Tired after recess',
+      'Assessment:\n',
+      'Plan:\nProduce /s/: Move to phrases',
+    ].join('\n\n'));
+    expect(out.match(/Move to phrases/g)).toHaveLength(1);
+  });
+
+  it('uses what the clinician typed', async () => {
+    const { soapNoteText } = await import('../session-result');
+    const out = soapNoteText(wholeSessionNote(s, { name: 'Ava' })!, { subjective: 'Reported a headache', assessment: 'Steady accuracy', plan: 'Phrases next week' });
+    expect(out).toContain('Subjective:\nReported a headache');
+    expect(out).toContain('Assessment:\nSteady accuracy');
+    expect(out).toContain('Plan:\nPhrases next week');
+    expect(out).not.toMatch(/[<>*#`]/);
+  });
+});

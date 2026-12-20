@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.0.0",
+    date: "2026-12-20",
+    title: "SOAP Notes",
+    summary: "Any session's note can be copied as a SOAP note, with Objective written from the session data.",
+    changes: [
+      { category: "added", summary: "Copy Session Notes as SOAP", detail: "Session Details and the Session note preview in Data Entry have a Copy as SOAP button. It opens a form with the session note under Objective and Subjective, Assessment and Plan for you to write. Plan starts with each goal's next step, as you typed it, until you change it. Copy SOAP note puts all four headed sections on the clipboard as plain text; a section left blank keeps its heading. What you type in the form is only for the copy and is never saved." },
+    ],
+  },
+  {
     version: "5.16.1",
     date: "2026-12-20",
     title: "Session Note Wording",

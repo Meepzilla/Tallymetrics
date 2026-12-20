@@ -5,6 +5,7 @@ import { barrierLabel, cleanBarriers, studentModes } from '@/lib/communication-t
 import { firstName, goalSessionLine, wholeSessionNote } from '@/lib/session-result';
 import type { Goal } from '@/lib/types';
 import { CopySessionNoteButton, GoalNoteLines, WholeSessionNoteView } from '@/components/sessions/SessionNoteView';
+import SoapNoteForm from '@/components/sessions/SoapNoteForm';
 import { useStudentData } from '@/hooks/use-student-data';
 import React from 'react';
 import GenericModal from './generic-modal';
@@ -74,7 +75,8 @@ export default function ViewSessionDetailsModal({ session, isOpen, onClose }: Vi
               </div>
               <CardDescription>Written from the data recorded in this session. Typed notes are quoted as entered.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-3">
+              <div className="flex flex-wrap justify-end gap-2"><SoapNoteForm note={note} studentName={session.studentName} /></div>
               <WholeSessionNoteView note={note} />
             </CardContent>
           </Card>
