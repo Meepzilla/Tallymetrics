@@ -7,7 +7,7 @@
 // A request carries only the license key, this device's random ID and the app version. No student data, and nothing
 // typed about students, is ever sent; license-client.test.ts checks the request bodies.
 
-import { readLocal, removeLocal, writeLocal } from '../safe-storage';
+import { readLocal, removeLocal, restoreLocal, writeLocal } from '../safe-storage';
 import { storageKey } from '../storage-names';
 import { generateUUID } from '../helpers';
 import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
@@ -167,12 +167,6 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
     return { ok: false, error: 'storage' };
   }
   return { ok: true, status: await currentLicenseStatus(options) };
-}
-
-/** Puts a stored value back as it was before a failed write: removed if there was none. */
-function restoreLocal(key: string, previous: string | null) {
-  if (previous === null) removeLocal(key);
-  else writeLocal(key, previous);
 }
 
 /** Server refusals that mean the key itself is gone: revoked, or deleted so the server no longer knows it. */

@@ -50,3 +50,16 @@ export function removeLocal(key: string) {
     // Nothing to remove.
   }
 }
+
+/**
+ * Puts a value back as it was before a failed write (removed when previous is null), without touching the recorded
+ * storage failure: undoing half of a failed save must not clear the warning that the save failed.
+ */
+export function restoreLocal(key: string, previous: string | null) {
+  try {
+    if (previous === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, previous);
+  } catch {
+    // Nothing more can be done; the failure is already recorded.
+  }
+}

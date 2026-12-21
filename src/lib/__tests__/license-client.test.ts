@@ -373,6 +373,30 @@ describe('license client', () => {
       expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
       expect((await client.currentLicenseStatus(options)).state).toBe('active');
     });
+
+    it('keeps the "could not be saved" warning when putting the old license back works', async () => {
+      const s = await testServer();
+      const first = (await s.issue({ plan: 'developer' })).json.key as string;
+      const second = (await s.issue({ plan: 'developer' })).json.key as string;
+      const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+      await client.activateLicense(first, options);
+      const token = storage.getItem(client.LICENSE_TOKEN_KEY);
+      // Only the new token's write fails; writing the old values back succeeds.
+      const setItem = storage.setItem;
+      let refused = false;
+      storage.setItem = (k: string, v: string) => {
+        if (k === client.LICENSE_TOKEN_KEY && !refused) {
+          refused = true;
+          throw new DOMException('Storage is full', 'QuotaExceededError');
+        }
+        setItem(k, v);
+      };
+      const { getStorageFailure } = await import('../storage-failure');
+      expect(await client.activateLicense(second, options)).toEqual({ ok: false, error: 'storage' });
+      expect(client.storedLicenseKey()).toBe(first);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+      expect(getStorageFailure('safe-storage')).not.toBeNull();
+    });
   });
 
   describe('refreshing when the stored token is missing or damaged', () => {
