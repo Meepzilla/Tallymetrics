@@ -37,14 +37,8 @@ vi.mock('@/components/data-entry/DataEntrySaveBar', () => ({
   },
 }));
 vi.mock('@/components/data-entry/DataEntryHeaderCard', () => ({ default: () => null }));
-type CardsListProps = {
-  dataEntryStudentSessionStates: Record<string, { activity: string; notes: string; goalData: Record<string, Record<string, unknown>> }>;
-  handleInputChange: (studentId: string, field: 'activity' | 'notes', value: string) => void;
-  handleGoalDataChange: (studentId: string, goalId: string, field: string, updater: Record<string, unknown>) => void;
-};
-let cardsList: CardsListProps | null = null;
 vi.mock('@/components/data-entry/StudentCardsList', () => ({
-  default: (props: CardsListProps) => { cardsList = props; return null; },
+  default: () => null,
 }));
 vi.mock('@/components/data-entry/GoalFocusManager', () => ({ default: () => null }));
 vi.mock('@/components/data-entry/AccessLockDialog', () => ({ default: () => null }));
