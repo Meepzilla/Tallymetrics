@@ -9,6 +9,20 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.0.1",
+    date: "2026-12-21",
+    title: "Safety Fixes",
+    summary: "Fixes found in a code review of how the app protects data, handles licenses and takes over a second tab.",
+    changes: [
+      { category: "fixed", summary: "Failed Saves Roll Back Completely", detail: "If the app could not take a safety copy of a list before a multi-step save, a later failure could leave that list half-changed. The save now stops before changing anything." },
+      { category: "fixed", summary: "Passcode Setup and Changes", detail: "Turning on a passcode no longer encrypts data that is already encrypted when its settings have gone missing, and refuses over damaged settings. Changing the passcode or making a recovery key in one tab no longer undoes a change made in another. Resetting with a recovery key leaves the app locked if a step fails. Wrong guesses made at the same moment now count one after another, and Delete All Data also clears the passcode lockout." },
+      { category: "fixed", summary: "One Tab at a Time", detail: "A tab that comes back from the browser's back-forward cache, or whose lock request fails, now takes the lock again instead of staying open without it, and two tabs racing for the lock no longer remove the winner's claim." },
+      { category: "fixed", summary: "Storage and Trial Fixes", detail: "A full-storage refusal before a save now shows the storage banner. A failed read of the student list no longer starts a new 30-day free trial. Moving data after a rename keeps a copy of any value it could not restore." },
+      { category: "fixed", summary: "License Fixes", detail: "Activating a license that cannot be saved on the device now says so instead of reporting success, and the License page and the purchase page update the banner at once. A license check with a damaged stored token now refreshes it, a double press of Enter no longer submits twice, and a revoked checkout no longer gives out its key. On the license server, a cancellation that arrives before its purchase is retried rather than lost, and a repeated purchase message is accepted instead of failing." },
+      { category: "improved", summary: "Stronger Web Server Checks", detail: "The HTTP-to-HTTPS redirect keeps a form submission as a POST, and the license server's replies carry the same security headers as the app. The build's security check now also catches weaker script policies, later header overrides and a policy placed after a script." },
+    ],
+  },
+  {
     version: "6.0.0",
     date: "2026-12-20",
     title: "SOAP Notes",
