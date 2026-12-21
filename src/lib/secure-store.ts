@@ -39,7 +39,7 @@
 // the data key (not the old passcode key): a tab still running an earlier version may write them until it reloads,
 // and without the data key nobody else can make one. They are rewritten bound on the next save or unlock.
 
-import { getLockoutRemainingMs, isLockedOut, recordAttempt } from './attempt-lockout';
+import { clearAttempts, getLockoutRemainingMs, isLockedOut, recordAttempt, serializeAttempts } from './attempt-lockout';
 import * as idb from './indexed-db-store';
 import { activateWaitingUpdateBeforeReload } from './service-worker-update';
 import { isQuotaError } from './storage-failure';
@@ -498,6 +498,27 @@ function readConfig(): PasscodeConfig | null {
     return parsed as PasscodeConfig;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Whether passcode settings are stored but are not settings at all (not JSON, or JSON that isn't an object, such as
+ * "null"). readConfig reads these as no settings, like settings that were removed, so the app treats protection as
+ * off and the data they protected as orphaned (see isOrphanedCiphertext); this tells the two apart where it matters.
+ */
+function storedConfigDamaged(): boolean {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(CONFIG_KEY);
+  } catch {
+    return false;
+  }
+  if (!raw) return false;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return !parsed || typeof parsed !== 'object';
+  } catch {
+    return true;
   }
 }
 
@@ -1525,23 +1546,32 @@ async function ensureWrappedKey(currentPasscode: string): Promise<void> {
 export async function unlock(passcode: string): Promise<boolean> {
   const config = readConfig();
   if (!config) return true;
-  // Locked out after repeated wrong passcodes: fail immediately, without recording another failure
-  // (a locked-out attempt must not extend the lockout) and without deriving a key.
-  if (isLockedOut('passcode')) return false;
-  assertValidConfig(config);
-  if (config.v === 1) {
+  // One guess at a time (see serializeAttempts): guesses sent together would all pass the lockout check before the
+  // first of them recorded its failure.
+  const opened = await serializeAttempts('passcode', async (): Promise<{ kek: CryptoKey; dek: CryptoKey | null } | null> => {
+    // Locked out after repeated wrong passcodes: fail immediately, without recording another failure
+    // (a locked-out attempt must not extend the lockout) and without deriving a key.
+    if (isLockedOut('passcode')) return null;
+    assertValidConfig(config);
     const kek = await deriveKey(passcode, unb64(config.salt), config.iterations);
+    let dek: CryptoKey | null = null;
     let ok = false;
     try {
-      ok = (await decryptWith(kek, config.check)) === CHECK_TEXT;
+      if (config.v === 1) {
+        ok = (await decryptWith(kek, config.check)) === CHECK_TEXT;
+      } else {
+        dek = await unwrapDek(config.wrappedDek, kek);
+        ok = (await openCheck(dek, config.check)) === CHECK_TEXT;
+      }
     } catch {
       ok = false;
     }
-    if (!ok) {
-      recordAttempt('passcode', false);
-      return false;
-    }
-    recordAttempt('passcode', true);
+    recordAttempt('passcode', ok);
+    return ok ? { kek, dek } : null;
+  });
+  if (!opened) return false;
+  const { kek } = opened;
+  if (config.v === 1) {
     // Migrate to the wrapped-key scheme on this unlock: the data is re-encrypted under the
     // new data key, and a recovery key can be set up from Settings once migrated.
     const dek = await migrateV1ToWrappedKey(kek, config);
@@ -1551,19 +1581,7 @@ export async function unlock(passcode: string): Promise<boolean> {
     await upgradeStoredData();
     return true;
   }
-  const kek = await deriveKey(passcode, unb64(config.salt), config.iterations);
-  let dek: CryptoKey | null = null;
-  try {
-    dek = await unwrapDek(config.wrappedDek, kek);
-    if ((await openCheck(dek, config.check)) !== CHECK_TEXT) dek = null;
-  } catch {
-    dek = null;
-  }
-  if (!dek) {
-    recordAttempt('passcode', false);
-    return false;
-  }
-  recordAttempt('passcode', true);
+  const dek = opened.dek!;
   key = dek;
   legacyKey = kek;
   await loadAndMigrateValues(kek, dek, true, JSON.stringify(config));
@@ -1797,6 +1815,17 @@ async function upgradeStoredData() {
 export async function enablePasscode(passcode: string, autoLockMinutes = 15, recoveryKey?: string) {
   if (passcode.length < MIN_PASSCODE_LENGTH) throw new Error(`Use at least ${MIN_PASSCODE_LENGTH} characters.`);
   if (isPasscodeEnabled()) throw new Error('Passcode protection is already on.');
+  // Settings stored but damaged hold the only (wrapped) copy of the key to whatever they protected: new settings
+  // written over them would lose it for good.
+  if (storedConfigDamaged()) {
+    throw new Error('The passcode settings on this device are damaged, so a new passcode can\'t be set over them. Back up, delete all data on this device in Settings and restore the backup, then turn protection on.');
+  }
+  // Encrypted values left without their settings (see isOrphanedCiphertext) would be encrypted again under the new
+  // data key, as if they were plain text: buried under two keys, one of them gone, so even the old settings put back
+  // could no longer open them.
+  if (sensitiveKeysInStorage().some(storageKey => isEncryptedValue(localStorage.getItem(storageKey) ?? ''))) {
+    throw new Error('Some data on this device is encrypted, but the passcode settings that open it are missing, so a new passcode can\'t be set over it. Restore a backup, or delete all data on this device in Settings, then turn protection on.');
+  }
   const { dek, kek, wrappedDek, salt, recovery } = await newWrappedKey(passcode, recoveryKey);
   const config: PasscodeConfigV2 = {
     v: 2, salt, iterations: ITERATIONS, check: await encryptWith(dek, CHECK_TEXT), wrappedDek, autoLockMinutes,
@@ -1837,16 +1866,33 @@ async function confirmPasscode(current: string, wrong: string) {
   if (!key) {
     if (!(await unlock(current))) throw new Error(wrong);
   } else {
-    if (isLockedOut('passcode')) {
-      const remaining = Math.max(1, Math.ceil(getLockoutRemainingMs('passcode') / 1000));
-      throw new Error(`Too many wrong attempts. Try again in ${remaining} seconds.`);
-    }
-    const ok = !!(await keyFor(current, config));
-    recordAttempt('passcode', ok);
+    // One guess at a time, as in unlock.
+    const ok = await serializeAttempts('passcode', async () => {
+      if (isLockedOut('passcode')) {
+        const remaining = Math.max(1, Math.ceil(getLockoutRemainingMs('passcode') / 1000));
+        throw new Error(`Too many wrong attempts. Try again in ${remaining} seconds.`);
+      }
+      const opened = !!(await keyFor(current, config));
+      recordAttempt('passcode', opened);
+      return opened;
+    });
     if (!ok) throw new Error(wrong);
   }
 }
 
+/**
+ * The stored settings as they are now, read just before changed settings are written back: another tab may have
+ * changed them during the awaits before (set up a recovery key, sealed the device, changed auto-lock, turned
+ * protection off), and writing back a copy read earlier would undo that. Throws when they no longer belong to `dek`,
+ * this tab's data key. Callers write without awaiting anything after this, so nothing can change in between.
+ */
+async function latestConfigFor(dek: CryptoKey): Promise<PasscodeConfigV2> {
+  const changed = 'Passcode protection was changed in another tab. Reload the page, then try again.';
+  if (key !== dek || !(await keyStillCurrent())) throw new Error(changed);
+  const latest = readConfig();
+  if (!latest || latest.v !== 2 || key !== dek || latest.check !== verifiedCheck) throw new Error(changed);
+  return latest;
+}
 
 /**
  * Changes the passcode. The data itself is not re-encrypted: the data key is re-wrapped under
@@ -1863,10 +1909,11 @@ export async function changePasscode(current: string, next: string): Promise<{ q
   await reencryptLegacyValues();
   const config = readConfig();
   if (!config || config.v !== 2 || !key) throw new Error('Passcode protection is off.');
+  const dek = key;
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const newKek = await deriveKey(next, salt, ITERATIONS);
-  const wrappedDek = await wrapDek(key, newKek);
-  const nextConfig: PasscodeConfigV2 = { ...config, salt: b64(salt), iterations: ITERATIONS, wrappedDek };
+  const wrappedDek = await wrapDek(dek, newKek);
+  const nextConfig: PasscodeConfigV2 = { ...(await latestConfigFor(dek)), salt: b64(salt), iterations: ITERATIONS, wrappedDek };
   localStorage.setItem(CONFIG_KEY, JSON.stringify(nextConfig));
   legacyKey = newKek;
   return { quarantined: getQuarantinedLists() };
@@ -1965,6 +2012,13 @@ export async function disablePasscode(current: string): Promise<{ quarantined: Q
 export function eraseProtectedData() {
   sensitiveKeysInStorage().forEach(storageKey => localStorage.removeItem(storageKey));
   localStorage.removeItem(CONFIG_KEY);
+  // Guesses counted against the passcode and recovery key just erased: a passcode set up after starting over must not
+  // open locked out. The access PIN and its count are kept: the PIN is the teacher's, not student data, and erasing
+  // is open to anyone at the lock screen, so it must not reset the PIN's guesses.
+  clearAttempts('passcode');
+  clearAttempts('recovery-key');
+  // Stored copies of preferences naming a student who was just erased (see STUDENT_LINKED_PREF_KEYS).
+  removeStoredStudentLinkedPrefs();
   // The IndexedDB rows are cleared in the background; the marker makes the next load ignore them even
   // if the reload lands first (see hydrateLists in data-store.ts).
   try {
@@ -1984,6 +2038,8 @@ export function eraseProtectedData() {
   clearDekIdbFlag();
   cache.clear();
   knownRows.clear();
+  undecryptable.clear();
+  readFailed.clear();
 }
 
 /** Whether a recovery key is set up for this device. */
@@ -2013,8 +2069,9 @@ export async function createRecoveryKey(): Promise<string> {
   const normalized = normalizeRecoveryKey(recoveryKey)!;
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const rkek = await deriveKey(normalized, salt, ITERATIONS);
+  const wrappedDekRecovery = await wrapDek(dek, rkek);
   const nextConfig: PasscodeConfigV2 = {
-    ...config, recoverySalt: b64(salt), recoveryIterations: ITERATIONS, wrappedDekRecovery: await wrapDek(dek, rkek),
+    ...(await latestConfigFor(dek)), recoverySalt: b64(salt), recoveryIterations: ITERATIONS, wrappedDekRecovery,
   };
   localStorage.setItem(CONFIG_KEY, JSON.stringify(nextConfig));
   return recoveryKey;
@@ -2032,14 +2089,15 @@ export async function unlockWithRecoveryKey(input: string): Promise<boolean> {
   const config = readConfig();
   if (!config) return true;
   if (config.v !== 2 || !config.wrappedDekRecovery || !config.recoverySalt) return false;
-  // Locked out after repeated wrong recovery keys: fail immediately, without recording another failure.
-  if (isLockedOut('recovery-key')) return false;
-  const dek = await dekFromRecoveryKey(input, config);
-  if (!dek) {
-    recordAttempt('recovery-key', false);
-    return false;
-  }
-  recordAttempt('recovery-key', true);
+  // One guess at a time, as in unlock.
+  const dek = await serializeAttempts('recovery-key', async () => {
+    // Locked out after repeated wrong recovery keys: fail immediately, without recording another failure.
+    if (isLockedOut('recovery-key')) return null;
+    const opened = await dekFromRecoveryKey(input, config);
+    recordAttempt('recovery-key', !!opened);
+    return opened;
+  });
+  if (!dek) return false;
   recordAttempt('passcode', true);
   key = dek;
   legacyKey = null;
@@ -2061,42 +2119,54 @@ export async function resetPasscodeWithRecoveryKey(recoveryKey: string, next: st
   const config = readConfig();
   if (!config) throw new Error('Passcode protection is off.');
   if (config.v !== 2 || !config.wrappedDekRecovery || !config.recoverySalt) throw new Error('No recovery key is set up for this device.');
-  if (isLockedOut('recovery-key')) {
-    const minutes = Math.ceil(getLockoutRemainingMs('recovery-key') / 60_000);
-    throw new Error(`Too many wrong recovery keys. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
-  }
-  const dek = await dekFromRecoveryKey(recoveryKey, config);
-  if (!dek) {
-    recordAttempt('recovery-key', false);
-    throw new Error('That recovery key is not right.');
-  }
-  recordAttempt('recovery-key', true);
+  // One guess at a time, as in unlock.
+  const dek = await serializeAttempts('recovery-key', async () => {
+    if (isLockedOut('recovery-key')) {
+      const minutes = Math.ceil(getLockoutRemainingMs('recovery-key') / 60_000);
+      throw new Error(`Too many wrong recovery keys. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
+    }
+    const opened = await dekFromRecoveryKey(recoveryKey, config);
+    recordAttempt('recovery-key', !!opened);
+    return opened;
+  });
+  if (!dek) throw new Error('That recovery key is not right.');
   recordAttempt('passcode', true);
-  // Unlock with the recovered data key when locked, so the app opens and the data is readable.
-  if (!key) {
+  // If any step below fails (storage full, say), the new passcode is not stored, so this tab is put back as it was:
+  // a lock screen left with the data key in memory would open the app on the next settings change or storage event.
+  const wasLocked = !key;
+  const previousKey = key;
+  const previousLegacyKey = legacyKey;
+  let newKek: CryptoKey;
+  try {
+    // Unlock with the recovered data key when locked, so the app opens and the data is readable.
     key = dek;
     legacyKey = null;
-    await loadAndMigrateValues(null, dek, true, JSON.stringify(config));
-  } else {
-    key = dek;
-    legacyKey = null;
+    if (wasLocked) await loadAndMigrateValues(null, dek, true, JSON.stringify(config));
+    // Values still stored under the forgotten passcode key cannot be read without it: they stay
+    // as stored (marked unreadable) and are reported, never written over.
+    await reencryptLegacyValues();
+    // reencryptLegacyValues covers values keyed under the old passcode; rows an earlier version
+    // left as plaintext in IndexedDB are not keyed at all, so seal them under the data key too,
+    // as a passcode unlock does.
+    await upgradeStoredData();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    newKek = await deriveKey(next, salt, ITERATIONS);
+    const wrappedDek = await wrapDek(dek, newKek);
+    // Read again: upgradeStoredData may have just sealed the device, and writing back the settings read at the start
+    // would take the seal off again.
+    const nextConfig: PasscodeConfigV2 = { ...(await latestConfigFor(dek)), salt: b64(salt), iterations: ITERATIONS, wrappedDek };
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(nextConfig));
+  } catch (error) {
+    key = previousKey;
+    legacyKey = previousLegacyKey;
+    if (wasLocked) {
+      cache.clear();
+      knownRows.clear();
+      undecryptable.clear();
+      legacyKeys.clear();
+    }
+    throw error;
   }
-  // Values still stored under the forgotten passcode key cannot be read without it: they stay
-  // as stored (marked unreadable) and are reported, never written over.
-  await reencryptLegacyValues();
-  // reencryptLegacyValues covers values keyed under the old passcode; rows an earlier version
-  // left as plaintext in IndexedDB are not keyed at all, so seal them under the data key too,
-  // as a passcode unlock does.
-  await upgradeStoredData();
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const newKek = await deriveKey(next, salt, ITERATIONS);
-  const wrappedDek = await wrapDek(dek, newKek);
-  // Read again: upgradeStoredData may have just sealed the device, and writing back the settings read at the start
-  // would take the seal off again.
-  const latest = readConfig();
-  if (!latest || latest.v !== 2) throw new Error('Passcode protection is off.');
-  const nextConfig: PasscodeConfigV2 = { ...latest, salt: b64(salt), iterations: ITERATIONS, wrappedDek };
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(nextConfig));
   legacyKey = newKek;
   return { quarantined: getQuarantinedLists() };
 }
