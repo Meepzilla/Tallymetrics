@@ -174,6 +174,10 @@ export function acquireSingleTabLock(
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let trying = false;
+  // Set when navigator.locks exists but refuses requests (e.g. a sandboxed frame), so this tab
+  // uses the localStorage lease instead of running with no lock at all.
+  let webLocksFailed = false;
+  const usingWebLocks = () => !webLocksFailed && hasWebLocks();
 
   const setStatus = (next: SingleTabStatus) => {
     if (disposed || status === next) return;
@@ -193,6 +197,14 @@ export function acquireSingleTabLock(
       clearTimeout(retryTimer);
       retryTimer = null;
     }
+  };
+
+  const scheduleRetry = (delayMs: number) => {
+    if (retryTimer !== null) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (!disposed && status !== 'active') tryAcquire();
+    }, delayMs);
   };
 
   const notifyReleased = () => {
@@ -223,7 +235,7 @@ export function acquireSingleTabLock(
     if (disposed || owned || trying) return;
     trying = true;
 
-    if (hasWebLocks()) {
+    if (usingWebLocks()) {
       void navigator.locks.request(lockName, { ifAvailable: true }, (lock) => {
         trying = false;
         if (disposed) return;
@@ -234,11 +246,16 @@ export function acquireSingleTabLock(
         return new Promise<void>((resolve) => {
           owned = true;
           releaseWebLock = resolve;
+          // Only cancel a pending retry once the lock is really ours.
+          stopRetry();
           setStatus('active');
         });
       }).catch(() => {
         trying = false;
-        if (!disposed) setStatus('active');
+        if (disposed || owned) return;
+        // Web Locks refused the request: use the localStorage lease rather than going active unprotected.
+        webLocksFailed = true;
+        tryAcquire();
       });
       return;
     }
@@ -253,6 +270,7 @@ export function acquireSingleTabLock(
     }
     owned = true;
     writeLease(scope, tabId, now);
+    stopRetry();
     setStatus('active');
     stopHeartbeat();
     heartbeatTimer = setInterval(() => {
@@ -277,18 +295,23 @@ export function acquireSingleTabLock(
 
     if (msg.type === 'released' && msg.tabId !== tabId) {
       if (status === 'blocked') {
-        stopRetry();
         tryAcquire();
+        // The other tab's Web Lock may still be releasing when this message arrives, so the attempt
+        // above can find it busy. Keep a short retry queued; it is cancelled once we acquire.
+        scheduleRetry(150);
       }
       return;
     }
 
     if (msg.type === 'claim' && msg.tabId !== tabId && owned) {
+      // In lease mode the racing tab has just overwritten our lease. Write it back before replying,
+      // so when that tab loses the tie-break the lease is ours and is not left empty for a third tab.
+      if (!usingWebLocks()) writeLease(scope, tabId, Date.now());
       try { ch?.postMessage({ type: 'held', scope, ownerId: tabId } satisfies TabMessage); } catch { /* ignore */ }
       return;
     }
 
-    if (msg.type === 'held' && msg.ownerId !== tabId && owned && !hasWebLocks() && msg.ownerId < tabId) {
+    if (msg.type === 'held' && msg.ownerId !== tabId && owned && !usingWebLocks() && msg.ownerId < tabId) {
       // Deterministic tie-break in fallback mode if two tabs raced on the same tick.
       releaseOwned(false);
       setStatus('blocked');
@@ -300,6 +323,11 @@ export function acquireSingleTabLock(
   const onPageHide = () => {
     releaseOwned(true);
   };
+  // A page restored from the back/forward cache released its lock on pagehide but still shows
+  // 'active', so claim the lock again (or switch to 'blocked' if another tab took it meanwhile).
+  const onPageShow = (e: PageTransitionEvent) => {
+    if (e.persisted) tryAcquire();
+  };
   const onVisibilityChange = () => {
     if (document.visibilityState === 'visible' && status === 'blocked') {
       tryAcquire();
@@ -307,6 +335,7 @@ export function acquireSingleTabLock(
   };
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', onVisibilityChange);
@@ -321,10 +350,7 @@ export function acquireSingleTabLock(
       // Retry shortly in case the previous tab already closed without sending a 'released' message
       // (or in fallback mode where a lease just expired).
       stopRetry();
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        if (!disposed && status !== 'active') tryAcquire();
-      }, 150);
+      scheduleRetry(150);
     },
     dispose: () => {
       if (disposed) return;
@@ -333,6 +359,7 @@ export function acquireSingleTabLock(
       ch?.removeEventListener('message', onMessage);
       if (typeof window !== 'undefined') {
         window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
       }
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibilityChange);

@@ -184,9 +184,124 @@ describe('acquireSingleTabLock (Web Locks mode)', () => {
     h1.dispose();
     h2.dispose();
   });
+
+  it('keeps retrying after takeOver() when the old Web Lock is still being released (S1-M4)', async () => {
+    // Real browsers release a Web Lock asynchronously, so the 'released' message can arrive
+    // before the lock is actually free. Simulate a release that takes ~40ms to finish.
+    const held = new Set<string>();
+    setWebLocks({
+      request: async <T,>(
+        name: string,
+        options: { ifAvailable?: boolean },
+        callback: (lock: { name: string } | null) => T | Promise<T>,
+      ): Promise<T> => {
+        if (options.ifAvailable && held.has(name)) return callback(null);
+        held.add(name);
+        try {
+          return await callback({ name });
+        } finally {
+          setTimeout(() => held.delete(name), 40);
+        }
+      },
+    });
+
+    const s1: SingleTabStatus[] = [];
+    const s2: SingleTabStatus[] = [];
+    const h1 = acquireSingleTabLock('data-entry', s => s1.push(s));
+    await flushMicrotasks();
+    const h2 = acquireSingleTabLock('data-entry', s => s2.push(s));
+    await flushMicrotasks();
+    expect(s2).toEqual(['blocked']);
+
+    h2.takeOver();
+    await new Promise(resolve => setTimeout(resolve, 400));
+
+    expect(s1).toEqual(['active', 'blocked']);
+    expect(s2).toEqual(['blocked', 'active']);
+
+    h1.dispose();
+    h2.dispose();
+  });
+
+  it('re-acquires the lock when the page is restored from the back/forward cache (S1-M5)', async () => {
+    const s1: SingleTabStatus[] = [];
+    const s2: SingleTabStatus[] = [];
+    const h1 = acquireSingleTabLock('data-entry', s => s1.push(s));
+    await flushMicrotasks();
+    expect(s1).toEqual(['active']);
+
+    // Navigating away puts the page in the bfcache; coming back restores it with persisted = true.
+    window.dispatchEvent(new Event('pagehide'));
+    await flushMicrotasks();
+    const pageshow = new Event('pageshow');
+    Object.defineProperty(pageshow, 'persisted', { value: true });
+    window.dispatchEvent(pageshow);
+    await flushMicrotasks();
+
+    // The restored tab must hold the lock again, so a new tab is blocked.
+    const h2 = acquireSingleTabLock('data-entry', s => s2.push(s));
+    await flushMicrotasks();
+    expect(s1).toEqual(['active']);
+    expect(s2).toEqual(['blocked']);
+
+    h1.dispose();
+    h2.dispose();
+  });
+
+  it('falls back to the localStorage lease when navigator.locks.request() rejects (S1-M7)', async () => {
+    setWebLocks({ request: () => Promise.reject(new DOMException('Not allowed', 'SecurityError')) });
+
+    const s1: SingleTabStatus[] = [];
+    const s2: SingleTabStatus[] = [];
+    const h1 = acquireSingleTabLock('data-entry', s => s1.push(s));
+    await flushMicrotasks();
+    const h2 = acquireSingleTabLock('data-entry', s => s2.push(s));
+    await flushMicrotasks();
+
+    expect(s1).toEqual(['active']);
+    expect(s2).toEqual(['blocked']);
+
+    h1.dispose();
+    h2.dispose();
+  });
 });
 
 describe('acquireSingleTabLock (localStorage lease fallback when Web Locks is unavailable)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("keeps the winning tab's lease after a same-tick race so a third tab stays blocked (S1-M8)", async () => {
+    // Fixed IDs so the tie-break is deterministic: tab A's ID sorts first, so tab A wins.
+    vi.spyOn(crypto, 'randomUUID')
+      .mockReturnValueOnce('00000000-0000-4000-8000-00000000000a')
+      .mockReturnValueOnce('00000000-0000-4000-8000-00000000000b')
+      .mockReturnValueOnce('00000000-0000-4000-8000-00000000000c');
+
+    const sA: SingleTabStatus[] = [];
+    const sB: SingleTabStatus[] = [];
+    const sC: SingleTabStatus[] = [];
+    const hA = acquireSingleTabLock('data-entry', s => sA.push(s));
+    // Tab B read the lease before tab A wrote it (same-tick race), so it also writes its own lease.
+    const leaseKey = Object.keys(localStorage).find(k => k.includes('single_tab_lease_data-entry'))!;
+    const leaseA = localStorage.getItem(leaseKey)!;
+    localStorage.removeItem(leaseKey);
+    const hB = acquireSingleTabLock('data-entry', s => sB.push(s));
+    await flushMicrotasks();
+
+    expect(sA).toEqual(['active']);
+    expect(sB).toEqual(['active', 'blocked']);
+    expect(JSON.parse(localStorage.getItem(leaseKey) ?? 'null')?.tabId).toBe(JSON.parse(leaseA).tabId);
+
+    const hC = acquireSingleTabLock('data-entry', s => sC.push(s));
+    await flushMicrotasks();
+    expect(sC).toEqual(['blocked']);
+
+    hA.dispose();
+    hB.dispose();
+    hC.dispose();
+  });
+
   it('blocks a second tab, promotes it on dispose, and supports takeOver()', async () => {
     const s1: SingleTabStatus[] = [];
     const s2: SingleTabStatus[] = [];
