@@ -1,8 +1,8 @@
 // What Tallymetrics costs and where to buy it. Licensing is off (config.ts), so nothing here is shown yet.
 //
-// The prices were re-settled 2026-12-21 ($29/mo, $249/yr, district $219). The Stripe Payment Links and customer
-// portal below are still the OLD-price live links: new $29/$249 Payment Links do not exist yet, and these URLs
-// must be swapped before this change merges. The district
+// The prices were re-settled 2026-12-21 ($29/mo, $249/yr, district $219). The Stripe Payment Links below are
+// the new $29/$249 live links, created and verified 2026-12-21. The old $20/$199 links stay active until this
+// change deploys, then they get deactivated. The customer portal link is shared across prices. The district
 // quote contact stays empty by decision (2026-12-20): districts are held until the product ships fully, so no quote
 // path is shown yet. A plan with no link shows as "not available yet" rather than a broken button.
 //
@@ -29,8 +29,8 @@ export interface SoloPlan {
 }
 
 export const SOLO_PLANS: readonly SoloPlan[] = [
-  { plan: 'monthly', name: 'Solo monthly', price: '$29', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: 'https://buy.stripe.com/14A28r2B090Sbcd5Uv2Nq00' },
-  { plan: 'yearly', name: 'Solo yearly', price: '$249', per: 'per year', summary: 'One clinician. $99 less than paying monthly.', paymentLink: 'https://buy.stripe.com/5kQ3cvfnM4KC0xzaaL2Nq01' },
+  { plan: 'monthly', name: 'Solo monthly', price: '$29', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: 'https://buy.stripe.com/7sYcN5grQ4KC6VX5Uv2Nq02' },
+  { plan: 'yearly', name: 'Solo yearly', price: '$249', per: 'per year', summary: 'One clinician. $99 less than paying monthly.', paymentLink: 'https://buy.stripe.com/7sY00j0sSb900xz82D2Nq03' },
 ];
 
 export interface SiteOffer {
