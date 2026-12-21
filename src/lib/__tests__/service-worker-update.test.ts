@@ -137,7 +137,7 @@ function loadServiceWorker(opts: {
     const req = new Request(`${ORIGIN}${urlPath}`);
     Object.defineProperty(req, 'mode', { value: mode });
     for (const fn of listeners.get('fetch') ?? []) {
-      fn({ request: req, respondWith: (p: Promise<Response>) => { responsePromise = p; } });
+      fn({ request: req, respondWith: (p: Promise<Response>) => { responsePromise = p; }, waitUntil: () => {} });
     }
     if (!responsePromise) throw new Error(`fetch not handled for ${urlPath}`);
     return responsePromise;
@@ -527,6 +527,33 @@ describe('activateWaitingUpdate and activateWaitingUpdateBeforeReload', () => {
     const promise = activateWaitingUpdateBeforeReload(500);
     await new Promise((r) => setTimeout(r, 10));
     expect(waiting.messages[0].data).toEqual({ type: SW_SKIP_WAITING_IF_ALONE_MESSAGE });
+    container.dispatchControllerChange();
+    expect(await promise).toBe(true);
+  });
+
+  it('retries with the worker waiting now, not the one that was waiting at the first attempt', async () => {
+    const active = createMockWorker('activated');
+    const first = createMockWorker('installed');
+    const second = createMockWorker('installed');
+    const container = createMockContainer(active);
+    let reg = createMockRegistration({ waiting: first });
+    container.getRegistration = async () => reg;
+
+    vi.stubGlobal('navigator', { serviceWorker: container });
+    vi.stubGlobal('document', { visibilityState: 'visible' });
+
+    const promise = activateWaitingUpdateBeforeReload(500);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(first.messages).toHaveLength(1);
+    // While the first attempt is under way the first worker is replaced, and the page's registration lookup now
+    // answers with a different registration object (e.g. the worker was registered again) whose waiting worker
+    // is the newer one; the registration read at the start still names the old worker.
+    reg = createMockRegistration({ waiting: second });
+    first.setState('redundant');
+    // The retry follows the re-check pause (250 ms).
+    await new Promise((r) => setTimeout(r, 400));
+    expect(first.messages.length).toBe(1);
+    expect(second.messages.length).toBe(1);
     container.dispatchControllerChange();
     expect(await promise).toBe(true);
   });

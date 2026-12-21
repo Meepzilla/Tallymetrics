@@ -127,4 +127,12 @@ describe('access PIN', () => {
     expect(pin.hasAccessPin(UID)).toBe(false);
     expect(await pin.checkAccessPin(UID, PIN)).toBe(false);
   }, 20000);
+
+  it('checks made at the same time count one after another, so a burst cannot get past the lockout', async () => {
+    await pin.setAccessPin(UID, PIN);
+    // Five wrong PINs lock it; the right one, sent in the same burst, must not get through.
+    const results = await Promise.all([...['9991', '9992', '9993', '9994', '9995'].map(p => pin.checkAccessPin(UID, p)), pin.checkAccessPin(UID, PIN)]);
+    expect(results).toEqual([false, false, false, false, false, false]);
+    expect(JSON.parse(storage.getItem('tallymetrics_attempt_lockout_v1_access-pin')!).failures).toBe(5);
+  }, 30000);
 });

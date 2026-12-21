@@ -7,7 +7,7 @@
 // A request carries only the license key, this device's random ID and the app version. No student data, and nothing
 // typed about students, is ever sent; license-client.test.ts checks the request bodies.
 
-import { readLocal, removeLocal, writeLocal } from '../safe-storage';
+import { readLocal, removeLocal, restoreLocal, writeLocal } from '../safe-storage';
 import { storageKey } from '../storage-names';
 import { generateUUID } from '../helpers';
 import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
@@ -38,6 +38,7 @@ export type LicenseError =
   | 'offline'
   | 'server_error'
   | 'bad_token'
+  | 'storage'
   | 'disabled';
 
 export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
@@ -49,6 +50,7 @@ export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   offline: 'The license server couldn\'t be reached. Check the connection and try again.',
   server_error: 'The license server had a problem. Try again in a few minutes.',
   bad_token: 'The license server sent a reply this app couldn\'t check. Try again, or contact support.',
+  storage: 'The license couldn\'t be saved on this device, which may be out of storage space. Free some space, then try again.',
   disabled: 'Licensing isn\'t turned on in this version of the app.',
 };
 
@@ -155,8 +157,15 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
   const jwk = options.publicKey === undefined ? LICENSE_PUBLIC_KEY : options.publicKey;
   const payload = await verify(token, jwk);
   if (!payload || payload.dev !== deviceId) return { ok: false, error: 'bad_token' };
-  writeLocal(LICENSE_KEY_KEY, key);
-  writeLocal(LICENSE_TOKEN_KEY, token);
+  // A key saved without its token (or a new token beside the old key) would leave the device half-licensed while the
+  // card said it worked, so if either write fails (storage full or blocked) put back what was there and say so.
+  const previousKey = readLocal(LICENSE_KEY_KEY);
+  const previousToken = readLocal(LICENSE_TOKEN_KEY);
+  if (!writeLocal(LICENSE_KEY_KEY, key) || !writeLocal(LICENSE_TOKEN_KEY, token)) {
+    restoreLocal(LICENSE_KEY_KEY, previousKey);
+    restoreLocal(LICENSE_TOKEN_KEY, previousToken);
+    return { ok: false, error: 'storage' };
+  }
   return { ok: true, status: await currentLicenseStatus(options) };
 }
 
@@ -191,7 +200,10 @@ async function checkLicense(options: LicenseClientOptions, onlyIfDue: boolean): 
   const key = storedLicenseKey();
   const token = readLocal(LICENSE_TOKEN_KEY);
   const now = (options.now ?? Date.now)();
-  if (key && token && (!onlyIfDue || shouldRefresh(decodeLicenseToken(token), now))) {
+  // A key whose token is missing or can't be read is always due: shouldRefresh can't tell the token's age, and without
+  // asking again the device would stay unlicensed (or 'invalid') with a working key until the user re-entered it.
+  const payload = token ? decodeLicenseToken(token) : null;
+  if (key && (!onlyIfDue || !payload || shouldRefresh(payload, now))) {
     const result = await activateLicense(key, options);
     if (!result.ok && KEY_GONE_ERRORS.includes(result.error)) {
       removeLocal(LICENSE_KEY_KEY);
@@ -247,11 +259,12 @@ export function parseCheckoutSessionId(value: string | null): string | null {
 
 export type CheckoutKeyResult =
   | { ok: true; key: string }
-  | { ok: false; error: 'pending' | 'expired' | 'offline' | 'server_error' | 'disabled' };
+  | { ok: false; error: 'pending' | 'expired' | 'revoked' | 'offline' | 'server_error' | 'disabled' };
 
 /**
  * Asks the license server once for the key bought in this checkout. 'pending' means the payment isn't recorded yet;
- * 'expired' means the checkout is more than a day old, so the key is only given through support.
+ * 'expired' means the checkout is more than a day old, so the key is only given through support; 'revoked' means the
+ * license was ended (refunded, or for misuse), so the key isn't given out again.
  */
 export async function fetchCheckoutKey(sessionId: string, options: LicenseClientOptions = {}): Promise<CheckoutKeyResult> {
   if (!isEnabled(options)) return { ok: false, error: 'disabled' };
@@ -259,6 +272,7 @@ export async function fetchCheckoutKey(sessionId: string, options: LicenseClient
   if (!reply) return { ok: false, error: 'offline' };
   if (reply.status === 404 && reply.json.error === 'pending') return { ok: false, error: 'pending' };
   if (reply.status === 410 && reply.json.error === 'expired') return { ok: false, error: 'expired' };
+  if (reply.status === 410 && reply.json.error === 'revoked') return { ok: false, error: 'revoked' };
   const key = typeof reply.json.key === 'string' ? normalizeLicenseKey(reply.json.key) : null;
   return reply.status === 200 && key ? { ok: true, key } : { ok: false, error: 'server_error' };
 }

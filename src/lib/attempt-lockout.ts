@@ -4,7 +4,7 @@
 // 7th 15 minutes, 8th and later 60 minutes. The count is only cleared by a success, not by expiry,
 // so a failure after a lockout has expired escalates from where the count left off.
 
-import { KEY_PREFIX as APP_KEY_PREFIX } from './storage-names';
+import { CROSS_TAB_PREFIX, KEY_PREFIX as APP_KEY_PREFIX } from './storage-names';
 
 const KEY_PREFIX = `${APP_KEY_PREFIX}attempt_lockout_v1_`;
 
@@ -93,4 +93,23 @@ export function isLockedOut(namespace: string, now: number = Date.now()): boolea
 
 export function clearAttempts(namespace: string): void {
   writeRecord(namespace, null);
+}
+
+/** The last attempt queued in this tab for each namespace (see serializeAttempts). */
+const attemptTails = new Map<string, Promise<unknown>>();
+
+/**
+ * Runs one attempt for `namespace` at a time: `fn` should check the lockout, verify, and record the result. The
+ * check and the record sit either side of a slow key derivation, so attempts started together would all pass the
+ * check before any recorded its failure, and a burst of guesses would get past the lockout. Attempts wait for the
+ * one before them across tabs too (Web Locks); without Web Locks, within this tab only. Not reentrant: `fn` must not
+ * start another attempt for the same namespace.
+ */
+export function serializeAttempts<T>(namespace: string, fn: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+  if (locks?.request) return locks.request(`${CROSS_TAB_PREFIX}-attempt-${namespace}`, () => fn()) as Promise<T>;
+  const run = (attemptTails.get(namespace) ?? Promise.resolve()).then(() => fn());
+  // A failed attempt must not hold up the next one.
+  attemptTails.set(namespace, run.catch(() => {}));
+  return run;
 }

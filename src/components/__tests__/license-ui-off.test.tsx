@@ -32,6 +32,7 @@ describe('licensing screens while licensing is off', () => {
     const html = renderToStaticMarkup(<PrivacyPage />);
     expect(html).toContain('Nothing is sent to a server');
     expect(html).not.toContain('Licenses and payments');
+    expect(html).toMatch(/grades, device\s+identifiers/);
   });
 
   it('no page shows a trial, grace or read-only notice', () => {

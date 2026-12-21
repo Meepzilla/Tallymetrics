@@ -348,6 +348,76 @@ describe('Stripe webhook', () => {
     expect((await s.call('admin/revoke', { subscriptionId: 'sub_r1' })).status).toBe(404);
   });
 
+  it('has Stripe retry a subscription event that arrives before its checkout, so a cancellation is not lost', async () => {
+    const s = await testServer();
+    const endedAt = Math.floor((s.clock.now + 60_000) / 1000);
+    const deleted = {
+      id: 'evt_early_del', type: 'customer.subscription.deleted', created: Math.floor(s.clock.now / 1000),
+      data: { object: { id: 'sub_early', status: 'canceled', ended_at: endedAt } },
+    };
+    // Before the checkout: not acknowledged (Stripe redelivers anything but a 2xx) and not recorded as handled.
+    const early = await stripeCall(s, deleted);
+    expect(early.status).toBeGreaterThanOrEqual(400);
+    expect(early.json).toMatchObject({ handled: false });
+    expect(s.store.events.has('evt_early_del')).toBe(false);
+
+    await stripeCall(s, checkout('early', 'yearly', { subscription: 'sub_early' }));
+    expect([...s.store.licenses.values()][0]).toMatchObject({ status: 'active' });
+    // Stripe's retry, once the checkout has made the license, cancels it.
+    s.clock.now += 60 * 60 * 1000;
+    const retried = await stripeCall(s, deleted);
+    expect(retried).toMatchObject({ status: 200, json: { handled: true, note: 'cancelled' } });
+    expect([...s.store.licenses.values()][0]).toMatchObject({ status: 'cancelled', expires_at: endedAt * 1000 });
+  });
+
+  it('stops asking Stripe to retry a subscription event once no checkout has come for a day', async () => {
+    const s = await testServer();
+    const event = {
+      id: 'evt_stale', type: 'customer.subscription.deleted', created: Math.floor((s.clock.now - 2 * DAY) / 1000),
+      data: { object: { id: 'sub_other', status: 'canceled' } },
+    };
+    const r = await stripeCall(s, event);
+    expect(r).toMatchObject({ status: 200, json: { handled: false } });
+  });
+
+  it('records only the events it applied', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('unpaid', 'yearly', { payment_status: 'unpaid' }));
+    expect(s.store.events.has('evt_unpaid')).toBe(false);
+    await stripeCall(s, checkout('paid', 'yearly'));
+    expect(s.store.events.has('evt_paid')).toBe(true);
+  });
+
+  it('answers a checkout delivered twice at the same moment once with a license, and once as already created', async () => {
+    const s = await testServer();
+    // Hold both deliveries at the checkout lookup until both have reached it, so both find no license yet.
+    const lookup = s.store.findByStripe.bind(s.store);
+    let waiting = 0;
+    let release!: () => void;
+    const bothArrived = new Promise<void>(resolve => { release = resolve; });
+    s.store.findByStripe = async (field, value) => {
+      if (field === 'stripe_checkout_session_id' && waiting < 2) {
+        if (++waiting === 2) release();
+        await bothArrived;
+      }
+      return lookup(field, value);
+    };
+    const event = checkout('twice', 'yearly', { subscription: 'sub_twice' });
+    const results = await Promise.all([stripeCall(s, event), stripeCall(s, { ...event, id: 'evt_twice_2' })]);
+    expect(results.map(r => r.status)).toEqual([200, 200]);
+    expect(results.map(r => r.json.note).sort()).toEqual(['already created', 'created yearly license']);
+    expect(s.store.licenses.size).toBe(1);
+  });
+
+  it('does not give a revoked license\'s key through the checkout ID, but still through the admin route', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('rv', 'yearly', { subscription: 'sub_rv' }));
+    const admin = { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` };
+    await s.call('admin/revoke', { checkoutSessionId: 'cs_rv' }, admin);
+    expect(await s.call('checkout-key', { sessionId: 'cs_rv' })).toEqual({ status: 410, json: { error: 'revoked' } });
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_rv' }, admin)).json.key).toMatch(/^TM-/);
+  });
+
   it('applies a retried event only once', async () => {
     const s = await testServer();
     await stripeCall(s, checkout('sub', 'yearly', { subscription: 'sub_2' }));

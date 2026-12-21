@@ -6,7 +6,7 @@
 //
 //   POST /api/license/activate       { key, deviceId, appVersion }   → { token }
 //   POST /api/license/deactivate     { key, deviceId }               → { ok }
-//   POST /api/license/checkout-key   { sessionId }                   → { key }   (within 24 hours of a Stripe checkout)
+//   POST /api/license/checkout-key   { sessionId }                   → { key }   (within 24 hours of a Stripe checkout; not once revoked)
 //   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
 //   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
 //   POST /api/license/admin/revoke   { key } or { subscriptionId } or { checkoutSessionId },
@@ -61,6 +61,14 @@ function json(body: unknown, status = 200): Response {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
+      // The Worker's own answers don't get the static files' headers (public/_headers), so the same baseline is
+      // sent here: HTTPS only, kept out of search engines and frames, and (being JSON, not a page) allowed to load
+      // nothing and use no browser features.
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+      'X-Robots-Tag': 'noindex',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
     },
   });
 }
@@ -161,6 +169,8 @@ async function checkoutKey(body: Record<string, unknown>, server: LicenseServer,
   // Not there yet: Stripe's webhook can arrive a few seconds after the buyer returns, so the page asks again.
   if (!license) return fail(admin ? 'unknown_key' : 'pending', 404);
   if (!admin && server.now() - license.created_at > CHECKOUT_KEY_WINDOW_MS) return fail('expired', 410);
+  // A revoked license (refunded, or ended for misuse) isn't handed out again from the checkout ID; support still can.
+  if (!admin && license.status === 'revoked') return fail('revoked', 410);
   return json({ key: await checkoutLicenseKey(secret, sessionId) });
 }
 
@@ -173,6 +183,8 @@ async function stripeWebhook(request: Request, rawBody: string, server: LicenseS
   const event = parseJson(rawBody) as StripeEvent | null;
   if (!event || typeof event.id !== 'string' || typeof event.type !== 'string') return fail('bad_request', 400);
   const outcome = await handleStripeEvent(event, { store: server.store, keySecret, vaultSecretV2: server.env.KEY_VAULT_SECRET_V2, now });
+  // Stripe delivers again anything not answered with a 2xx: used for an event that arrived before it can be applied.
+  if (outcome.retry) return json({ received: false, ...outcome }, 409);
   return json({ received: true, ...outcome });
 }
 

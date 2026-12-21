@@ -17,8 +17,11 @@ export class MemoryLicenseStore implements LicenseStore {
     return this.organizations.get(id) ?? null;
   }
   async insert(record: LicenseRecord) {
+    // The same UNIQUE columns as schema.sql. NULL never counts as a duplicate, as in SQLite.
     for (const l of this.licenses.values()) {
-      if (l.key_hash === record.key_hash) throw new Error('UNIQUE constraint failed: licenses.key_hash');
+      for (const column of ['key_hash', 'stripe_subscription_id', 'stripe_checkout_session_id'] as const) {
+        if (record[column] !== null && l[column] === record[column]) throw new Error(`UNIQUE constraint failed: licenses.${column}`);
+      }
     }
     this.licenses.set(record.id, { ...record });
   }

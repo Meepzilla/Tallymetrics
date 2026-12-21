@@ -631,6 +631,10 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       let rawStudents: Student[] = [];
       let rawTemplates: GoalTemplate[] = [];
       let rawSessions: SessionData[] = [];
+      // Whether the students list was actually read. When it wasn't (hydration threw, or the list couldn't be read),
+      // the empty list stands in for data that may exist, so it must not set the trial start (noteTrialStudents):
+      // that would store today and grant a fresh trial to a device that may have years of data.
+      let studentsLoaded = false;
       try {
       // A list that can't be read is kept as it is in storage (never written over) and reported.
       // Hydration runs first: localStorage blobs migrate into IndexedDB (verified) and the cache
@@ -642,6 +646,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       rawStudents = readStored<Student>(studentsKey);
       rawTemplates = readStored<GoalTemplate>(templatesKey);
       rawSessions = readStored<SessionData>(sessionsKey);
+      studentsLoaded = !isUnreadable(studentsKey);
       const anyUnreadable = [studentsKey, templatesKey, sessionsKey].some(isUnreadable);
       // Storage that couldn't be read this time (not damaged): a reload fixes it, and restoring a backup would
       // replace intact data with an older copy, so the advice differs.
@@ -686,7 +691,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setSessions(localSessions);
       setLoading(false);
       setSessionsLoading(false);
-      noteTrialStudents(nextStudents);
+      if (studentsLoaded) noteTrialStudents(nextStudents);
       } catch (error) {
         // prepareLoadedData (or hydration) throwing used to surface only through the route error
         // boundary, with the app unusable. It is logged and toasted here instead, and what could
@@ -708,7 +713,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setSessions(localSessions);
         setLoading(false);
         setSessionsLoading(false);
-        noteTrialStudents(rawStudents);
+        if (studentsLoaded) noteTrialStudents(rawStudents);
       }
     };
     load();

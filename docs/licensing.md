@@ -17,9 +17,10 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
   | `district_member` | seat in a district's pool | issued by hand from the admin app, see District organizations |
-- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count). A sixth device is refused with "device limit"; removing the license from a device frees its place. The limit is checked in the same database write that adds a device, so devices activating at the same moment can't pass it together.
+- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count: one device per clinician, as the Terms of Service say, unless the order states another number of devices). A sixth device is refused with "device limit"; removing the license from a device frees its place. The limit is checked in the same database write that adds a device, so devices activating at the same moment can't pass it together.
 - **Ended keys**: a key that has run out, or was cancelled and is past its end, is refused on a new device with "expired" (403), and no device is added. A device already using it still gets a refreshed token, ending when the license ended, so the cancellation reaches it.
 - **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan.
+  - Stripe doesn't deliver events in order. A subscription event that arrives before its checkout has made the license is answered 409, so Stripe delivers it again (a cancellation then applies to the new license instead of being lost). It stops after a day, for a subscription no checkout of ours will create. Only events that changed something are recorded as handled. Two deliveries of the same checkout at once make one license; the second is answered "already created".
   - Only an `active` or `trialing` subscription extends its license to the new period end. A failed renewal (`past_due`), `incomplete` or any other status leaves the license as it is: Stripe moves the period end on before the renewal is paid, and the app's 30-day grace period covers the payment retries.
   - A paused subscription (the customer portal's pause, or Stripe's `paused` status) is not extended: the license runs to the end of the last paid period, and moves on again once the subscription resumes and is paid.
   - A cancelled license stays cancelled. Stripe doesn't deliver events in order, so any later event for it except another deletion is ignored, and a deletion can only shorten it. Buying again is a new checkout and a new license.
@@ -132,7 +133,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 
 **Clinicians buy for themselves.**
 1. They see the plans in Settings → License, which links to Stripe's checkout.
-2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt.
+2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt. For a revoked license it answers 410 "revoked" at any time; `admin/checkout-key` still gives the key.
 3. Subscribers cancel or change cards through the "Manage subscription" link, which goes to Stripe's customer portal.
 
 If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the admin route, which has no time limit:
@@ -146,7 +147,7 @@ The key is worked out from the checkout, so it can always be recovered, even tho
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
-3. Once it's paid, issue a license (below) with `"plan":"site"` for the district, `maxDevices` set to the number of clinicians, and `expiresAt` at the end of the term. Send the key to their IT contact.
+3. Once it's paid, issue a license (below) with `"plan":"site"` for the district, `maxDevices` set to the number of clinicians (one device each; if the order allows more devices per clinician, the number it states), and `expiresAt` at the end of the term. Send the key to their IT contact.
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
 

@@ -137,7 +137,7 @@ function SetPasscodeForm({ onEnabled }: { onEnabled: () => void }) {
       setBusy(false);
       setError(err instanceof Error && err.name === 'QuotaExceededError'
         ? "There isn't enough storage space to do this. Back up, then delete old sessions to make room."
-        : err instanceof Error && err.message.includes('at least')
+        : err instanceof Error && (err.message.includes('at least') || err.message.includes('a new passcode can\'t be set over'))
           ? err.message
           : "This device couldn't set a passcode. Make sure the app is opened from its https address, then try again.");
       return;

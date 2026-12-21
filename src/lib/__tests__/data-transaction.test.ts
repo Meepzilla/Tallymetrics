@@ -107,6 +107,28 @@ describe('runListTransactionAsync', () => {
     expect(stored.get('students')).toEqual([{ id: 's1' }]);
   });
 
+  it('writes nothing and returns false when a snapshot cannot be taken (no rollback copy to restore)', async () => {
+    const { stored, store } = memoryStore();
+    const writes: MainListKey[] = [];
+    const restores: MainListKey[] = [];
+    const write = store.write;
+    store.write = async (key, value) => {
+      writes.push(key);
+      return write(key, value);
+    };
+    store.restore = async key => void restores.push(key);
+    // e.g. IndexedDB disconnects while copying a damaged list's rows for the snapshot.
+    store.snapshot = key => {
+      if (key === 'sessions') throw new Error('connection to Indexed Database server lost');
+      return stored.get(key);
+    };
+    expect(await runListTransactionAsync({ store, next })).toBe(false);
+    expect(writes).toEqual([]);
+    expect(restores).toEqual([]);
+    expect(stored.get('students')).toEqual([{ id: 's1' }]);
+    expect(stored.get('sessions')).toEqual([{ sessionId: 'x1' }]);
+  });
+
   it('serializes concurrent transactions so a rollback cannot overwrite a concurrent commit', async () => {
     const { stored, store } = memoryStore();
     let callCount = 0;
