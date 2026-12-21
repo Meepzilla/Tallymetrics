@@ -64,6 +64,8 @@ export function useDataStorage(uid: string | undefined) {
       });
       if (!size.fits) {
         addErrorLog({ message: `Saving failed: storage is full (${formatBytes(size.projectedBytes)} needed).`, source: 'storage', type: 'error' });
+        // Recorded like a write that failed on quota, so the persistent warning shows too (a toast goes away).
+        reportStorageFailure('save', new DOMException('Storage is full', 'QuotaExceededError'));
         toast({
           title: "Couldn't save",
           description: "This device's storage is full, so the change was not saved. Back up your data in Settings, then delete old sessions to make room.",
