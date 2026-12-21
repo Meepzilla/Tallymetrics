@@ -28,7 +28,8 @@ type TabMessage =
   | { type: 'released'; scope: SingleTabScope; tabId: string }
   | { type: 'takeover'; scope: SingleTabScope; tabId: string }
   | { type: 'claim'; scope: SingleTabScope; tabId: string }
-  | { type: 'held'; scope: SingleTabScope; ownerId: string };
+  // `webLock` is set when the owner holds a real Web Lock; a lease-mode tab always yields to it.
+  | { type: 'held'; scope: SingleTabScope; ownerId: string; webLock?: boolean };
 
 let nextLocalId = 1;
 const createTabId = (): string => {
@@ -207,6 +208,25 @@ export function acquireSingleTabLock(
     }, delayMs);
   };
 
+  // Keep this tab's lease fresh while it owns the scope. Web Locks owners write it too, so a tab whose
+  // Web Locks requests fail (and so uses the lease) still sees that the scope is taken.
+  const startHeartbeat = () => {
+    stopHeartbeat();
+    heartbeatTimer = setInterval(() => {
+      if (disposed || !owned) return;
+      writeLease(scope, tabId, Date.now());
+    }, LEASE_HEARTBEAT_MS);
+  };
+
+  // Lease-mode tie-break loss: stop owning and leave the winner's lease in storage. Never clear the
+  // key here; this tab's own lease may be the current value, and deleting it would let a third tab in.
+  const yieldTo = (winnerId: string) => {
+    stopHeartbeat();
+    owned = false;
+    writeLease(scope, winnerId, Date.now());
+    setStatus('blocked');
+  };
+
   const notifyReleased = () => {
     const send = () => {
       try { postChannelMessage({ type: 'released', scope, tabId }); } catch { /* ignore */ }
@@ -246,6 +266,8 @@ export function acquireSingleTabLock(
         return new Promise<void>((resolve) => {
           owned = true;
           releaseWebLock = resolve;
+          writeLease(scope, tabId, Date.now());
+          startHeartbeat();
           // Only cancel a pending retry once the lock is really ours.
           stopRetry();
           setStatus('active');
@@ -272,11 +294,7 @@ export function acquireSingleTabLock(
     writeLease(scope, tabId, now);
     stopRetry();
     setStatus('active');
-    stopHeartbeat();
-    heartbeatTimer = setInterval(() => {
-      if (disposed || !owned) return;
-      writeLease(scope, tabId, Date.now());
-    }, LEASE_HEARTBEAT_MS);
+    startHeartbeat();
     try { ch?.postMessage({ type: 'claim', scope, tabId } satisfies TabMessage); } catch { /* ignore */ }
   };
 
@@ -303,18 +321,28 @@ export function acquireSingleTabLock(
       return;
     }
 
+    // Lease-mode races: two tabs can both find the lease free and both go 'active'. Each sends a
+    // 'claim'; the lower tab ID wins, and the lease left in storage is always the winner's, whatever
+    // order the messages arrive in. A Web Lock owner always wins against a lease-mode tab.
     if (msg.type === 'claim' && msg.tabId !== tabId && owned) {
-      // In lease mode the racing tab has just overwritten our lease. Write it back before replying,
-      // so when that tab loses the tie-break the lease is ours and is not left empty for a third tab.
-      if (!usingWebLocks()) writeLease(scope, tabId, Date.now());
-      try { ch?.postMessage({ type: 'held', scope, ownerId: tabId } satisfies TabMessage); } catch { /* ignore */ }
+      const webLock = releaseWebLock !== null;
+      if (!webLock && msg.tabId < tabId) {
+        yieldTo(msg.tabId);
+        return;
+      }
+      // The claiming tab has just overwritten our lease; write it back before replying.
+      writeLease(scope, tabId, Date.now());
+      try { ch?.postMessage({ type: 'held', scope, ownerId: tabId, webLock } satisfies TabMessage); } catch { /* ignore */ }
       return;
     }
 
-    if (msg.type === 'held' && msg.ownerId !== tabId && owned && !usingWebLocks() && msg.ownerId < tabId) {
-      // Deterministic tie-break in fallback mode if two tabs raced on the same tick.
-      releaseOwned(false);
-      setStatus('blocked');
+    if (msg.type === 'held' && msg.ownerId !== tabId && owned && releaseWebLock === null) {
+      if (msg.webLock || msg.ownerId < tabId) {
+        yieldTo(msg.ownerId);
+      } else {
+        // We win; the other tab yields when it handles our 'claim'. Make sure the lease is ours.
+        writeLease(scope, tabId, Date.now());
+      }
     }
   };
 
