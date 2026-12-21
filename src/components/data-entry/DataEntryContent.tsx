@@ -38,6 +38,7 @@ import GoalFocusManager from './GoalFocusManager';
 import AccessLockDialog, { type AccessLockDialogMode } from './AccessLockDialog';
 import DataEntrySaveBar from './DataEntrySaveBar';
 import DataEntryHeaderCard from './DataEntryHeaderCard';
+import { canEditNow, READ_ONLY_MESSAGE } from '@/lib/licensing/entitlement-store';
 import StudentCardsList from './StudentCardsList';
 import SelectionModal from '@/components/modals/selection-modal';
 import { hasAccessPin } from '@/lib/access-pin';
@@ -451,6 +452,12 @@ export default function DataEntryContent() {
     }
     if (selectedStudentIds.length === 0) {
         toast({ title: "Error", description: "No students selected to save sessions for.", variant: "destructive" });
+        return;
+    }
+    // Read-only (trial over, no license): say so once, and keep every entry. Saving each would be refused one by one and
+    // end in a generic "Failed to save N session(s)" that hides the reason.
+    if (!canEditNow()) {
+        toast({ title: "Read-only", description: READ_ONLY_MESSAGE, variant: "destructive" });
         return;
     }
     if (savingRef.current) return;

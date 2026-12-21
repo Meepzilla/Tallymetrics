@@ -107,7 +107,7 @@ function LicenseCardBody() {
       setStatus(result.status);
       setSavedKey(storedLicenseKey());
       setTyped('');
-      void refreshEntitlement();
+      void refreshEntitlement({ afterChange: true });
     } else {
       setError(LICENSE_ERROR_MESSAGES[result.error]);
     }
@@ -121,7 +121,7 @@ function LicenseCardBody() {
     setBusy(false);
     setSavedKey(null);
     setStatus({ state: 'none' });
-    void refreshEntitlement();
+    void refreshEntitlement({ afterChange: true });
   };
 
   return (
