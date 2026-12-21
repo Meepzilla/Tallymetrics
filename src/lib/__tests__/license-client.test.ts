@@ -328,6 +328,71 @@ describe('license client', () => {
     expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
     expect(await s.store.activations([...s.store.licenses.keys()][0])).toEqual([]);
   });
+
+  describe('when this device\'s storage refuses to save the license', () => {
+    /** Makes localStorage throw (as when it is full) for writes to the given keys. */
+    function refuseWrites(...keys: string[]) {
+      const setItem = storage.setItem;
+      storage.setItem = (k: string, v: string) => {
+        if (keys.includes(k)) throw new DOMException('Storage is full', 'QuotaExceededError');
+        setItem(k, v);
+      };
+    }
+
+    it('reports a storage error and keeps no key when the token can\'t be saved', async () => {
+      const s = await testServer();
+      const { json } = await s.issue({ plan: 'developer' });
+      const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+      refuseWrites(client.LICENSE_TOKEN_KEY);
+      expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'storage' });
+      expect(client.storedLicenseKey()).toBeNull();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+      expect(client.LICENSE_ERROR_MESSAGES.storage).toMatch(/couldn't be saved/);
+    });
+
+    it('reports a storage error when the key can\'t be saved', async () => {
+      const s = await testServer();
+      const { json } = await s.issue({ plan: 'developer' });
+      const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+      refuseWrites(client.LICENSE_KEY_KEY);
+      expect(await client.activateLicense(json.key as string, options)).toEqual({ ok: false, error: 'storage' });
+      expect(client.storedLicenseKey()).toBeNull();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+    });
+
+    it('puts back the license already on the device when a new key\'s token can\'t be saved', async () => {
+      const s = await testServer();
+      const first = (await s.issue({ plan: 'developer' })).json.key as string;
+      const second = (await s.issue({ plan: 'developer' })).json.key as string;
+      const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+      await client.activateLicense(first, options);
+      const token = storage.getItem(client.LICENSE_TOKEN_KEY);
+      refuseWrites(client.LICENSE_TOKEN_KEY);
+      expect(await client.activateLicense(second, options)).toEqual({ ok: false, error: 'storage' });
+      expect(client.storedLicenseKey()).toBe(first);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+      expect((await client.currentLicenseStatus(options)).state).toBe('active');
+    });
+  });
+
+  describe('refreshing when the stored token is missing or damaged', () => {
+    for (const [label, damage] of [
+      ['damaged', () => storage.setItem(client.LICENSE_TOKEN_KEY, 'not-a-token')],
+      ['missing', () => storage.removeItem(client.LICENSE_TOKEN_KEY)],
+    ] as const) {
+      it(`asks the server for a fresh token when it is ${label}`, async () => {
+        const s = await testServer();
+        const { json } = await s.issue({ plan: 'developer' });
+        const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+        await client.activateLicense(json.key as string, options);
+        damage();
+        const before = s.requests.length;
+        expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
+        expect(s.requests.length).toBe(before + 1);
+        expect(client.storedLicenseKey()).toBe(json.key);
+      });
+    }
+  });
 });
 
 describe('buying a license', () => {

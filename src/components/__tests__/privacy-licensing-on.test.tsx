@@ -27,6 +27,10 @@ describe('Privacy Notice with licensing on', () => {
     expect(html).toContain('version number');
   });
 
+  it('says which device identifiers it doesn\'t collect, since the license server gets a random device ID', () => {
+    expect(html).toContain('hardware or advertising device identifiers');
+  });
+
   it('names Stripe as the payment processor', () => {
     expect(html).toContain('https://stripe.com/privacy');
   });
