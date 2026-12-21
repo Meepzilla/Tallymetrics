@@ -316,6 +316,45 @@ describe('moving to the current storage names', () => {
     expect(Object.fromEntries(keysStartingWith('ascended_').map(key => [key, storage.getItem(key)]))).toEqual(before);
   }, 30000);
 
+  it('the saved copy includes values a failed rollback left under their current names', async () => {
+    await legacyDevice();
+    const before = new Map(keysStartingWith('ascended_').map(key => [key, storage.getItem(key)!]));
+    const setItem = storage.setItem.bind(storage);
+    let writes = 0;
+    storage.setItem = (key: string, value: string) => {
+      // Full on the first pass's first copy, then on the 3rd value moved one at a time; putting values back under
+      // their old names fails too, so the values already moved stay under their current names.
+      if (key.startsWith('tallymetrics_') && [1, 4].includes(++writes)) throw new DOMException('full', 'QuotaExceededError');
+      if (key.startsWith('ascended_')) throw new DOMException('full', 'QuotaExceededError');
+      setItem(key, value);
+    };
+    expect(await migration.moveToCurrentNames(alone)).toBe('failed');
+    storage.setItem = setItem;
+    const stranded = [...before.keys()].filter(key => storage.getItem(key) === null);
+    expect(stranded.length).toBeGreaterThan(0);
+    const saved = JSON.parse(migration.legacyDataCopy(new Date(2026, 11, 18)).text).localStorage as Record<string, string>;
+    // Every value is in the copy, under whichever name it is stored under now.
+    for (const [key, value] of before) {
+      const target = names.currentStorageName(key);
+      const savedValue = saved[key] ?? saved[target];
+      if (key === 'ascended_idb_migrated_v1') expect(savedValue, key).toBeDefined();
+      else expect(savedValue, key).toBe(value);
+    }
+  }, 30000);
+
+  it('the saved copy skips a value that cannot be read instead of failing', async () => {
+    await legacyDevice();
+    const getItem = storage.getItem.bind(storage);
+    storage.getItem = (key: string) => {
+      if (key === 'ascended_theme') throw new Error('read failed');
+      return getItem(key);
+    };
+    const saved = JSON.parse(migration.legacyDataCopy(new Date(2026, 11, 18)).text).localStorage as Record<string, string>;
+    storage.getItem = getItem;
+    expect(saved.ascended_theme).toBeUndefined();
+    expect(Object.keys(saved).length).toBeGreaterThan(0);
+  }, 30000);
+
   it('Delete All Data removes a leftover old database too, so the next launch never moves its records back', async () => {
     await legacyDevice();
     await migration.moveToCurrentNames(alone);

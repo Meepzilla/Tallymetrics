@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/helpers';
+import { readLocal } from '@/lib/safe-storage';
 import { licensingEnabled } from '@/lib/licensing/config';
 import {
-  LICENSE_ERROR_MESSAGES, activateLicense, getDeviceId, refreshLicenseIfDue, removeLicense, storedLicenseKey,
+  LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY, activateLicense, getDeviceId, refreshLicenseIfDue, removeLicense, storedLicenseKey,
   withClientReference,
 } from '@/lib/licensing/client';
 import { maskLicenseKey } from '@/lib/licensing/key-format';
@@ -82,7 +83,11 @@ function LicenseCardBody() {
 
   useEffect(() => {
     let cancelled = false;
+    const tokenBefore = readLocal(LICENSE_TOKEN_KEY);
     refreshLicenseIfDue().then(next => {
+      // A refresh that got a new token, or removed a revoked key, changes what the app may do; tell the rest of the app
+      // (read-only or not) rather than waiting for its next check. Nothing changed means no second request.
+      if (readLocal(LICENSE_TOKEN_KEY) !== tokenBefore) void refreshEntitlement();
       if (cancelled) return;
       setStatus(next);
       setSavedKey(storedLicenseKey());
@@ -92,6 +97,8 @@ function LicenseCardBody() {
 
   const activate = async (event: React.FormEvent) => {
     event.preventDefault();
+    // Enter can submit the form again before the disabled button stops it; one activation at a time.
+    if (busy) return;
     setBusy(true);
     setError(null);
     const result = await activateLicense(typed);
@@ -108,6 +115,8 @@ function LicenseCardBody() {
 
   const remove = async () => {
     setBusy(true);
+    // An earlier failed activation's message no longer applies once the license is removed.
+    setError(null);
     await removeLicense();
     setBusy(false);
     setSavedKey(null);

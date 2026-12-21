@@ -14,7 +14,7 @@
 // across a reload, so nobody is left locked out). Without Web Crypto, setting a PIN fails instead of
 // storing a weak hash.
 
-import { clearAttempts, isLockedOut, recordAttempt } from './attempt-lockout';
+import { clearAttempts, isLockedOut, recordAttempt, serializeAttempts } from './attempt-lockout';
 import { KEY_PREFIX } from './storage-names';
 
 const PIN_KEY = `${KEY_PREFIX}access_pin_v1_`;
@@ -117,23 +117,26 @@ export async function setAccessPin(uid: string | undefined, pin: string): Promis
   }
 }
 
-export async function checkAccessPin(uid: string | undefined, pin: string): Promise<boolean> {
-  // Locked out: fail immediately, without recording another failure (a locked-out attempt must not
-  // extend the lockout) and without spending a PBKDF2 derivation.
-  if (isLockedOut(LOCKOUT_NAMESPACE)) return false;
-  try {
-    const stored = readStoredPin(uid || 'guest');
-    if (!stored) return false;
-    const ok = await verifyStored(uid || 'guest', pin, stored);
-    if (!ok) {
-      recordAttempt(LOCKOUT_NAMESPACE, false);
+export function checkAccessPin(uid: string | undefined, pin: string): Promise<boolean> {
+  // One check at a time, so checks sent together each see the failures recorded before them.
+  return serializeAttempts(LOCKOUT_NAMESPACE, async () => {
+    // Locked out: fail immediately, without recording another failure (a locked-out attempt must not
+    // extend the lockout) and without spending a PBKDF2 derivation.
+    if (isLockedOut(LOCKOUT_NAMESPACE)) return false;
+    try {
+      const stored = readStoredPin(uid || 'guest');
+      if (!stored) return false;
+      const ok = await verifyStored(uid || 'guest', pin, stored);
+      if (!ok) {
+        recordAttempt(LOCKOUT_NAMESPACE, false);
+        return false;
+      }
+      recordAttempt(LOCKOUT_NAMESPACE, true);
+      return true;
+    } catch {
       return false;
     }
-    recordAttempt(LOCKOUT_NAMESPACE, true);
-    return true;
-  } catch {
-    return false;
-  }
+  });
 }
 
 export function clearAccessPin(uid: string | undefined) {

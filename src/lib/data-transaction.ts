@@ -123,12 +123,16 @@ async function executeListTransactionAsync({ store, next }: ListTransactionInput
     try {
       snapshots.set(key, await store.snapshot(key));
     } catch {
-      snapshots.set(key, undefined);
+      // Without a snapshot a failed write could not be rolled back (restoring "nothing" throws and is
+      // swallowed, leaving that list half updated), so stop before writing anything.
+      return false;
     }
   }
   const written: MainListKey[] = [];
   const rollback = async () => {
     for (const key of [...written].reverse()) {
+      // Every list has a snapshot (see above); skip rather than restore a missing one.
+      if (!snapshots.has(key)) continue;
       try {
         await store.restore(key, snapshots.get(key));
       } catch {

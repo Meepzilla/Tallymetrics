@@ -1,5 +1,5 @@
 // Cloudflare Worker in front of the static app: sends any plain-HTTP request to the same address over HTTPS
-// (301), so the app and its data never load over an unencrypted connection. Everything else is served from the
+// (308), so the app and its data never load over an unencrypted connection. Everything else is served from the
 // static build unchanged. With "run_worker_first" in wrangler.jsonc the Worker sees every request, including ones
 // for files that exist; without it, Cloudflare would serve those over HTTP before the Worker ran.
 //
@@ -13,12 +13,16 @@ export default {
     if (url.protocol === 'http:') {
       url.protocol = 'https:';
       return new Response(null, {
-        status: 301,
+        // 308, not 301: browsers turn a 301 answer to a POST (such as /api/license/activate) into a GET, dropping
+        // its body. 308 keeps the method and body, and is just as permanent for pages and files.
+        status: 308,
         headers: {
           Location: url.toString(),
           // Browsers remember to use HTTPS from the first secure response (HSTS in public/_headers); this covers
           // the very first visit.
           'Cache-Control': 'public, max-age=3600',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer',
         },
       });
     }

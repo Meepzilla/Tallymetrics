@@ -1,0 +1,176 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+
+// Settings → License and the after-purchase page with licensing on (mocked here), with the license client and the
+// entitlement store mocked so each test controls what the server says. They check that activating or refreshing a
+// license also updates what the app enforces (refreshEntitlement), and the card's busy and error handling.
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+vi.mock('next/link', () => ({
+  default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...props}>{children}</a>
+  ),
+}));
+
+vi.mock('@/lib/licensing/config', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/licensing/config')>()),
+  licensingEnabled: () => true,
+}));
+
+const client = vi.hoisted(() => ({
+  activateLicense: vi.fn(),
+  refreshLicenseIfDue: vi.fn(),
+  removeLicense: vi.fn(),
+  storedLicenseKey: vi.fn(),
+  waitForCheckoutKey: vi.fn(),
+  getDeviceId: vi.fn(() => 'device-1'),
+}));
+vi.mock('@/lib/licensing/client', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/licensing/client')>()),
+  ...client,
+}));
+
+const store = vi.hoisted(() => ({ refreshEntitlement: vi.fn() }));
+vi.mock('@/lib/licensing/entitlement-store', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/licensing/entitlement-store')>()),
+  refreshEntitlement: store.refreshEntitlement,
+}));
+
+import LicenseCard from '@/components/settings/LicenseCard';
+import LicensePurchasedPage from '@/app/(app)/license-purchased/page';
+import { LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY } from '@/lib/licensing/client';
+
+const KEY = 'TM-ABCD-EFGH-JKLM-NPQR';
+let root: Root | null = null;
+let container: HTMLDivElement;
+
+async function render(element: React.ReactElement) {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => { root!.render(element); });
+}
+
+const button = (name: RegExp) => [...container.querySelectorAll('button')].find(b => name.test(b.textContent ?? ''))!;
+
+async function click(element: HTMLElement) {
+  await act(async () => { element.click(); });
+}
+
+async function typeKey(value: string) {
+  const input = container.querySelector<HTMLInputElement>('#license-key')!;
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+  await act(async () => {
+    setValue.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+async function submit() {
+  await act(async () => {
+    container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  for (const fn of [...Object.values(client), ...Object.values(store)]) fn.mockReset();
+  client.getDeviceId.mockReturnValue('device-1');
+  client.refreshLicenseIfDue.mockResolvedValue({ state: 'none' });
+  client.removeLicense.mockResolvedValue(undefined);
+  client.storedLicenseKey.mockReturnValue(null);
+  store.refreshEntitlement.mockResolvedValue(undefined);
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  root = null;
+  container.remove();
+  window.history.replaceState(null, '', '/');
+});
+
+describe('Settings → License', () => {
+  it('updates the app\'s entitlement when the check on opening gets a new token', async () => {
+    localStorage.setItem(LICENSE_TOKEN_KEY, 'old-token');
+    client.refreshLicenseIfDue.mockImplementation(async () => {
+      localStorage.setItem(LICENSE_TOKEN_KEY, 'new-token');
+      return { state: 'active', plan: 'yearly', expiresAt: Date.now() + 1000 };
+    });
+    await render(<LicenseCard />);
+    expect(client.refreshLicenseIfDue).toHaveBeenCalledTimes(1);
+    expect(store.refreshEntitlement).toHaveBeenCalledTimes(1);
+  });
+
+  it('updates the app\'s entitlement when the check on opening removes a revoked key', async () => {
+    localStorage.setItem(LICENSE_TOKEN_KEY, 'old-token');
+    client.refreshLicenseIfDue.mockImplementation(async () => {
+      localStorage.removeItem(LICENSE_TOKEN_KEY);
+      return { state: 'none' };
+    });
+    await render(<LicenseCard />);
+    expect(store.refreshEntitlement).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks nothing more when the check on opening changed nothing', async () => {
+    localStorage.setItem(LICENSE_TOKEN_KEY, 'same-token');
+    await render(<LicenseCard />);
+    expect(client.refreshLicenseIfDue).toHaveBeenCalledTimes(1);
+    expect(store.refreshEntitlement).not.toHaveBeenCalled();
+  });
+
+  it('sends one activation when the form is submitted again while the first is running', async () => {
+    let finish: (value: unknown) => void = () => {};
+    client.activateLicense.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    await render(<LicenseCard />);
+    await typeKey(KEY);
+    await submit();
+    await submit();
+    expect(client.activateLicense).toHaveBeenCalledTimes(1);
+    await act(async () => { finish({ ok: false, error: 'offline' }); });
+  });
+
+  it('clears an earlier activation error when the license is removed', async () => {
+    client.storedLicenseKey.mockReturnValue(KEY);
+    client.activateLicense.mockResolvedValue({ ok: false, error: 'device_limit' });
+    await render(<LicenseCard />);
+    await typeKey('TM-0000-0000-0000-0000');
+    await submit();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(LICENSE_ERROR_MESSAGES.device_limit);
+    await click(button(/Remove license/));
+    expect(client.removeLicense).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe('after buying (/license-purchased/)', () => {
+  it('updates the app\'s entitlement once the bought key is activated here', async () => {
+    window.history.replaceState(null, '', '/license-purchased/?session_id=cs_test_123');
+    client.waitForCheckoutKey.mockResolvedValue({ ok: true, key: KEY });
+    client.activateLicense.mockResolvedValue({ ok: true, status: { state: 'active', plan: 'yearly' } });
+    await render(<LicensePurchasedPage />);
+    expect(container.textContent).toContain(KEY);
+    await click(button(/Activate on this device/));
+    expect(client.activateLicense).toHaveBeenCalledWith(KEY);
+    expect(container.textContent).toContain('Activated on this device');
+    expect(store.refreshEntitlement).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not update the entitlement when activating fails', async () => {
+    window.history.replaceState(null, '', '/license-purchased/?session_id=cs_test_123');
+    client.waitForCheckoutKey.mockResolvedValue({ ok: true, key: KEY });
+    client.activateLicense.mockResolvedValue({ ok: false, error: 'offline' });
+    await render(<LicensePurchasedPage />);
+    await click(button(/Activate on this device/));
+    expect(container.textContent).toContain(LICENSE_ERROR_MESSAGES.offline);
+    expect(store.refreshEntitlement).not.toHaveBeenCalled();
+  });
+
+  it('links straight to the License card when there is no checkout to show', async () => {
+    window.history.replaceState(null, '', '/license-purchased/');
+    await render(<LicensePurchasedPage />);
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/settings/#license');
+  });
+});

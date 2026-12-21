@@ -16,7 +16,7 @@
 import * as idb from './indexed-db-store';
 import { isQuotaError } from './storage-failure';
 import {
-  CURRENT_DB_NAME, LEGACY_DB_NAME, LEGACY_KEY_PREFIX, NAMES_FLAG_KEY, currentStorageName, deviceUsesCurrentNames,
+  CURRENT_DB_NAME, CURRENT_KEY_PREFIX, LEGACY_DB_NAME, LEGACY_KEY_PREFIX, NAMES_FLAG_KEY, currentStorageName, deviceUsesCurrentNames,
 } from './storage-names';
 
 /** The one stored value that holds storage keys inside it: which lists have moved to IndexedDB, by key. */
@@ -208,15 +208,30 @@ function moveLeftovers(keys: string[], hasDatabase: boolean): Promise<StorageNam
 }
 
 /**
- * The values under the old names, exactly as stored (encrypted ones stay encrypted), as a file the person can keep
+ * The values under the old names (and any already under the current ones), exactly as stored (encrypted ones stay encrypted), as a file the person can keep
  * when the move can't finish (storage full): a copy of their data off the device before they free space. Nothing is
  * read through the app or written back.
  */
 export function legacyDataCopy(now = new Date()): { fileName: string; text: string } {
   const values: Record<string, string> = {};
-  for (const key of legacyStorageKeys()) {
-    const value = localStorage.getItem(key);
-    if (value !== null) values[key] = value;
+  // Values under the current names too: when moving one value at a time fails and a value can't be put back under
+  // its old name, it is left under its current name (never neither), and it belongs in the copy as much as the rest.
+  const currentKeys: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith(CURRENT_KEY_PREFIX) || key.startsWith(`__${CURRENT_KEY_PREFIX}`))) currentKeys.push(key);
+    }
+  } catch {
+    // Storage unavailable: the old-name values below are still copied if they can be read.
+  }
+  for (const key of [...legacyStorageKeys(), ...currentKeys]) {
+    try {
+      const value = localStorage.getItem(key);
+      if (value !== null) values[key] = value;
+    } catch {
+      // One value that can't be read is left out rather than losing the copy of everything else.
+    }
   }
   const pad = (n: number) => String(n).padStart(2, '0');
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

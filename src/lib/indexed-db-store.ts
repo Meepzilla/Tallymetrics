@@ -137,6 +137,9 @@ async function withStore<T>(name: string, mode: IDBTransactionMode, fn: (store: 
       tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
     });
+    // When fn rejects (a request failed), the transaction then aborts and rejects done after nobody is awaiting it
+    // any more: handled here so it is not reported as an unhandled rejection. fn's own error is what gets thrown.
+    done.catch(() => {});
     const result = await fn(tx.objectStore(name));
     await done;
     return result;
@@ -256,9 +259,10 @@ export async function replaceStoreRecords(storeName: ListStoreName, records: IdR
     for (const record of records) store.set(record.k, record);
     return;
   }
+  // The clear and every put are queued in the same turn: awaiting the clear first let the transaction go inactive
+  // (and auto-commit) in browsers that do not keep it open across promise callbacks. Requests run in the order queued.
   await withStore(storeName, 'readwrite', async store => {
-    await runRequest(store.clear());
-    if (records.length) await Promise.all(records.map(record => runRequest(store.put(record))));
+    await Promise.all([runRequest(store.clear()), ...records.map(record => runRequest(store.put(record)))]);
   });
 }
 
@@ -361,8 +365,18 @@ async function readDatabase(name: string): Promise<DatabaseContents> {
   const db = await openDb(name);
   try {
     const tx = db.transaction(ALL_STORES, 'readonly');
+    const done = new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+    });
+    done.catch(() => {});
+    // Every read is queued in the same turn (awaiting one before sending the next could let the transaction finish
+    // in between), then the transaction's completion is awaited too.
+    const results = await Promise.all(ALL_STORES.map(store => runRequest(tx.objectStore(store).getAll())));
+    await done;
     const out: DatabaseContents = {};
-    for (const store of ALL_STORES) out[store] = await runRequest(tx.objectStore(store).getAll());
+    ALL_STORES.forEach((store, index) => (out[store] = results[index]));
     return out;
   } finally {
     db.close();

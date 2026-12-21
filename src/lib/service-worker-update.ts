@@ -291,11 +291,17 @@ export async function activateWaitingUpdateBeforeReload(timeoutMs = 500): Promis
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration?.waiting) return false;
     const outcome = await activateForLock({
-      attempt: () => activateWaitingUpdateResult(navigator.serviceWorker, registration.waiting!, {
-        onlyIfAlone: true,
-        timeoutMs,
-        confirmedTimeoutMs: LOCK_CONFIRMED_ACTIVATION_TIMEOUT_MS,
-      }),
+      // Each attempt looks up the worker waiting now (the same way stillWaiting does), so a retry after the first
+      // worker was replaced asks the new one instead of the old one again.
+      attempt: async () => {
+        const waiting = (await navigator.serviceWorker.getRegistration())?.waiting;
+        if (!waiting) return 'failed';
+        return activateWaitingUpdateResult(navigator.serviceWorker, waiting, {
+          onlyIfAlone: true,
+          timeoutMs,
+          confirmedTimeoutMs: LOCK_CONFIRMED_ACTIVATION_TIMEOUT_MS,
+        });
+      },
       stillWaiting: async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
       delay: (ms) => new Promise<void>((resolve) => { setTimeout(resolve, ms); }),
     });
