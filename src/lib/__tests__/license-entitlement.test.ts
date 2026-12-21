@@ -9,10 +9,10 @@ const STATES: LicenseState[] = ['none', 'invalid', 'active', 'grace', 'expired']
 
 describe('licensing switch', () => {
   // Turning licensing on is a deliberate change: update this test in the same pull request.
-  it('is off in the shipped app', () => {
-    expect(LICENSING_ENABLED).toBe(false);
-    expect(LICENSE_PUBLIC_KEY).toBeNull();
-    expect(licensingEnabled()).toBe(false);
+  it('is on in the shipped app, with the production public key', () => {
+    expect(LICENSING_ENABLED).toBe(true);
+    expect(LICENSE_PUBLIC_KEY).not.toBeNull();
+    expect(licensingEnabled()).toBe(true);
   });
 
   it('has no other way in: no environment variable, URL parameter or storage override in the licensing code', () => {
@@ -26,7 +26,7 @@ describe('licensing switch', () => {
       expect(source, file).not.toMatch(/location\.|searchParams|URLSearchParams|useSearchParams/);
       // The switch is set in one place only, to a plain constant.
       const assignments = source.match(/LICENSING_ENABLED\b[^=\n;]*=(?!=)[^;\n]*/g) ?? [];
-      expect(assignments, file).toEqual(file.endsWith('config.ts') ? ['LICENSING_ENABLED: boolean = false'] : []);
+      expect(assignments, file).toEqual(file.endsWith('config.ts') ? ['LICENSING_ENABLED: boolean = true'] : []);
     }
   });
 });
@@ -44,8 +44,8 @@ describe('purchase page', () => {
 
 describe('entitlement with licensing off', () => {
   it('is full access whatever the license says', () => {
-    for (const state of STATES) expect(entitlementFor({ state })).toEqual(UNRESTRICTED);
-    expect(entitlementFor(null)).toEqual(UNRESTRICTED);
+    for (const state of STATES) expect(entitlementFor({ state }, false)).toEqual(UNRESTRICTED);
+    expect(entitlementFor(null, false)).toEqual(UNRESTRICTED);
   });
 });
 

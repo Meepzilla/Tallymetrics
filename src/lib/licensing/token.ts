@@ -9,7 +9,8 @@
 
 // monthly and yearly: a solo clinician's subscription. site: a district's license, issued by hand after an invoice is
 // paid. lifetime and developer: never sold; issued by hand (the owner's own account, testers).
-export const LICENSE_PLANS = ['monthly', 'yearly', 'lifetime', 'site', 'developer'] as const;
+// district_member: one teacher's key inside a district organization's seat pool, issued from the admin app.
+export const LICENSE_PLANS = ['monthly', 'yearly', 'lifetime', 'site', 'developer', 'district_member'] as const;
 export type LicensePlan = (typeof LICENSE_PLANS)[number];
 
 export const TOKEN_VERSION = 1;

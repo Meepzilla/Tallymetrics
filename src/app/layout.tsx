@@ -14,7 +14,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 // Metadata for the application, used for SEO and browser tab titles.
 // The <title> is set in <head> below so it is in the exported HTML.
 export const metadata: Metadata = {
-  description: 'Advanced Student Goal Data Capture App by Tallymetrics',
+  description: 'Data collection for school SLPs: session data, IEP goal tracking, service minutes and progress reports.',
 };
 
 export const viewport: Viewport = {
@@ -39,7 +39,7 @@ export default function RootLayout({
       <head>
         {/* Home Screen app tags. Written here rather than in `metadata`, which Next.js streams into the
             page after it loads; Safari reads these when the app is added to the Home Screen. */}
-        <title>Tallymetrics - Student Goal Tracker</title>
+        <title>Tallymetrics - Data Collection for School SLPs</title>
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         {/* The browser tab icon: the Tallymetrics tally mark. */}

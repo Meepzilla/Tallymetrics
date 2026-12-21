@@ -1,6 +1,14 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// Licensing is on in the shipped app; these tests exercise the off state by mocking the switch off, the mirror of
+// privacy-licensing-on.test.tsx mocking it on.
+vi.mock('@/lib/licensing/config', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/lib/licensing/config')>()),
+  licensingEnabled: () => false,
+}));
+
 import LicenseCard from '@/components/settings/LicenseCard';
 import LicensePurchasedPage from '@/app/(app)/license-purchased/page';
 import PrivacyPage from '@/app/(app)/privacy/page';
@@ -8,7 +16,7 @@ import LicenseBanner, { LicenseNotice } from '@/components/LicenseBanner';
 import { UNRESTRICTED, entitlementFor } from '@/lib/licensing/entitlement';
 import { trialStatus } from '@/lib/licensing/trial';
 
-// With licensing off (the shipped app), Settings shows no License card and the purchase page sells and reads nothing.
+// With licensing off (mocked above), Settings shows no License card and the purchase page sells and reads nothing.
 describe('licensing screens while licensing is off', () => {
   it('Settings has no License card', () => {
     expect(renderToStaticMarkup(<LicenseCard />)).toBe('');

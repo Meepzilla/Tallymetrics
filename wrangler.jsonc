@@ -9,6 +9,14 @@
   "compatibility_date": "2026-10-01",
   "main": "worker/index.js",
   "previews": {},
+  "vars": { "LICENSING_ENABLED": "true" },
+  "d1_databases": [
+    {
+      "binding": "LICENSE_DB",
+      "database_name": "tallymetrics-licenses",
+      "database_id": "426a1010-7748-4784-a77a-e869fc5a184f"
+    }
+  ],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",

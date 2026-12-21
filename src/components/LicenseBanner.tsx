@@ -12,28 +12,35 @@ import type { Entitlement } from '@/lib/licensing/entitlement';
 // Keeps the app's entitlement current and says, on every page, when the app is on its free trial, in a license's
 // grace period, or read-only. Renders nothing and runs nothing while licensing is off (lib/licensing/config.ts).
 
-const RECHECK_MS = 60 * 60 * 1000;
+/** How often the license is checked with the server while the app is open. */
+export const RECHECK_MS = 5 * 60 * 1000;
 
 export default function LicenseBanner() {
   if (!licensingEnabled()) return null;
   return <LicenseBannerBody />;
 }
 
+/**
+ * Checks the license with the server at launch, on every window focus, whenever the page becomes visible, and every
+ * RECHECK_MS while open, whatever the token's age (refreshEntitlement shares one request among overlapping checks).
+ * Returns the teardown. Exported for tests.
+ */
+export function startLicenseChecks(check: () => void = () => { void refreshEntitlement(); }): () => void {
+  const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+  check();
+  const timer = setInterval(check, RECHECK_MS);
+  window.addEventListener('focus', check);
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    clearInterval(timer);
+    window.removeEventListener('focus', check);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+}
+
 function LicenseBannerBody() {
   const entitlement = useEntitlement();
-  useEffect(() => {
-    const check = () => { void refreshEntitlement(); };
-    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
-    check();
-    const timer = setInterval(check, RECHECK_MS);
-    window.addEventListener('focus', check);
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('focus', check);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
+  useEffect(() => startLicenseChecks(), []);
   return <LicenseNotice entitlement={entitlement} />;
 }
 

@@ -63,6 +63,16 @@ describe('de-identified session CSV', () => {
     expect(rows.map(r => r['Goal Data: unit'])).toEqual([undefined, 'utterances', 'morphemes', undefined]);
   });
 
+  it('exports goal data whose keys match Object.prototype names (from an imported CSV) without failing', () => {
+    const rows = deidentifiedSessionRows([session({
+      goals: [{ goalId: 'p1', goalName: 'Imported', goalType: 'LANGUAGE_EXPRESSION', data: { toString: 'typed text', valueOf: 'x', hasOwnProperty: 'y', correct: 2 } }],
+    })]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]['Goal Data: correct']).toBe(2);
+    expect(rows[0]).not.toHaveProperty('Goal Data: to String');
+    expect(JSON.stringify(rows)).not.toContain('typed text');
+  });
+
   it('keeps Communication Trials codes and item results, never typed mode names, item names or notes', () => {
     const rows = deidentifiedSessionRows([session({
       sessionId: 's4', studentId: 'st1', studentName: 'Ava Example',

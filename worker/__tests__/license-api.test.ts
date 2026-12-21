@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleLicenseRequest, OFFLINE_TOKEN_LIFETIME_MS } from '../licensing/api';
+import { CHECKOUT_KEY_WINDOW_MS, handleLicenseRequest, OFFLINE_TOKEN_LIFETIME_MS } from '../licensing/api';
 import { hmacSha256Hex } from '../licensing/crypto';
 import { importPublicKey, verifyLicenseToken } from '../../src/lib/licensing/token';
 import { testServer } from './test-server';
@@ -55,6 +55,15 @@ describe('activation', () => {
     expect(revoked).toMatchObject({ status: 403, json: { error: 'revoked' } });
   });
 
+  it('refuses a license on a plan the app doesn\'t know, instead of signing a token the app would discard', async () => {
+    const s = await testServer();
+    const { json: issued } = await s.issue({ plan: 'lifetime' });
+    const record = [...s.store.licenses.values()][0];
+    s.store.licenses.set(record.id, { ...record, plan: 'school' as never });
+    expect(await s.call('activate', { key: issued.key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'bad_plan' } });
+    expect(await s.store.activations(record.id)).toEqual([]);
+  });
+
   it('refuses a device ID that isn\'t one', async () => {
     const s = await testServer();
     const { json: issued } = await s.issue({ plan: 'lifetime' });
@@ -72,6 +81,52 @@ describe('activation', () => {
     expect((await s.call('activate', { key, deviceId: 'device-0003' })).json.error).toBe('device_limit');
     expect((await s.call('deactivate', { key, deviceId: 'device-0002' })).status).toBe(200);
     expect((await s.call('activate', { key, deviceId: 'device-0003' })).status).toBe(200);
+  });
+
+  it('refuses a new device on a key that has ended, and still refreshes a device already counted', async () => {
+    const s = await testServer();
+    const end = s.clock.now + 10 * DAY;
+    const { json: issued } = await s.issue({ plan: 'yearly', expiresAt: end });
+    expect((await s.call('activate', { key: issued.key, deviceId: 'device-known' })).status).toBe(200);
+    s.clock.now = end + DAY;
+    const refused = await s.call('activate', { key: issued.key, deviceId: 'device-new1' });
+    expect(refused).toMatchObject({ status: 403, json: { error: 'expired' } });
+    const [license] = [...s.store.licenses.values()];
+    expect(await s.store.activations(license.id)).toEqual(['device-known']);
+    const known = await s.call('activate', { key: issued.key, deviceId: 'device-known' });
+    expect(known.status).toBe(200);
+    const payload = await verifyLicenseToken(known.json.token as string, await importPublicKey(s.publicJwk));
+    expect(payload?.exp).toBe(end);
+  });
+
+  it('refuses a new device on a cancelled license past its end', async () => {
+    const s = await testServer();
+    const { json: issued } = await s.issue({ plan: 'yearly', expiresAt: s.clock.now + 300 * DAY });
+    const [license] = [...s.store.licenses.values()];
+    await s.store.update(license.id, { status: 'cancelled', expires_at: s.clock.now - 1 }, s.clock.now);
+    expect((await s.call('activate', { key: issued.key, deviceId: 'device-new1' })).json.error).toBe('expired');
+  });
+
+  it('never passes the device limit with activations sent at the same time', async () => {
+    const s = await testServer();
+    const { json: issued } = await s.issue({ plan: 'lifetime', maxDevices: 2 });
+    // Hold every request at the license lookup until all six have reached it, so they reach the limit check together.
+    const lookup = s.store.findByKeyHash.bind(s.store);
+    let waiting = 0;
+    let release!: () => void;
+    const allArrived = new Promise<void>(resolve => { release = resolve; });
+    s.store.findByKeyHash = async (hash: string) => {
+      if (++waiting === 6) release();
+      await allArrived;
+      return lookup(hash);
+    };
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => s.call('activate', { key: issued.key, deviceId: `device-par${i}` })),
+    );
+    expect(results.filter(r => r.status === 200)).toHaveLength(2);
+    expect(results.filter(r => r.json.error === 'device_limit')).toHaveLength(4);
+    const [license] = [...s.store.licenses.values()];
+    expect(await s.store.activations(license.id)).toHaveLength(2);
   });
 
   it('answers deactivate the same way for keys that don\'t exist', async () => {
@@ -154,6 +209,21 @@ describe('Stripe webhook', () => {
     expect((await s.call('activate', { key: json.key, deviceId: DEVICE })).status).toBe(200);
   });
 
+  it('gives the checkout\'s key for a day only, then only through the admin route', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('win', 'yearly', { subscription: 'sub_w' }));
+    const created = s.clock.now;
+    s.clock.now = created + CHECKOUT_KEY_WINDOW_MS;
+    const within = await s.call('checkout-key', { sessionId: 'cs_win' });
+    expect(within.status).toBe(200);
+    s.clock.now = created + CHECKOUT_KEY_WINDOW_MS + 1;
+    expect(await s.call('checkout-key', { sessionId: 'cs_win' })).toEqual({ status: 410, json: { error: 'expired' } });
+    const admin = { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` };
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_win' }, admin)).json).toEqual({ key: within.json.key });
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_win' })).status).toBe(404);
+    expect((await s.call('admin/checkout-key', { sessionId: 'cs_none' }, admin)).status).toBe(404);
+  });
+
   it('never sells lifetime or district through checkout', async () => {
     const s = await testServer();
     for (const plan of ['lifetime', 'school', 'site', 'developer']) await stripeCall(s, checkout(`x${plan}`, plan));
@@ -213,6 +283,57 @@ describe('Stripe webhook', () => {
     expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: resumedEnd * 1000 });
   });
 
+  it('does not extend a subscription whose renewal failed (past_due), and extends it once paid', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('pd', 'yearly', { subscription: 'sub_pd' }));
+    const [license] = [...s.store.licenses.values()];
+    const paidEnd = Math.floor((s.clock.now + 10 * DAY) / 1000);
+    const sub = (id: string, status: string, end: number) =>
+      ({ id, type: 'customer.subscription.updated', data: { object: { id: 'sub_pd', status, current_period_end: end } } });
+    await stripeCall(s, sub('evt_pd0', 'active', paidEnd));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+
+    // The renewal charge failed: Stripe has already moved the period on a year.
+    const nextEnd = paidEnd + 365 * 86400;
+    const r = await stripeCall(s, sub('evt_pd1', 'past_due', nextEnd));
+    expect(r.json.handled).toBe(true);
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'active', expires_at: paidEnd * 1000 });
+    await stripeCall(s, sub('evt_pd2', 'incomplete', nextEnd));
+    await stripeCall(s, sub('evt_pd3', 'some_future_status', nextEnd));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(paidEnd * 1000);
+
+    // The retry succeeded: the same period now counts.
+    expect((await stripeCall(s, sub('evt_pd4', 'active', nextEnd))).json.note).toBe('period updated');
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(nextEnd * 1000);
+    // A trialing subscription extends too.
+    await stripeCall(s, sub('evt_pd5', 'trialing', nextEnd + 86400));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe((nextEnd + 86400) * 1000);
+  });
+
+  it('does not revive a cancelled license when an older event arrives after the deletion', async () => {
+    const s = await testServer();
+    await stripeCall(s, checkout('oo', 'yearly', { subscription: 'sub_oo' }));
+    const [license] = [...s.store.licenses.values()];
+    const endedAt = Math.floor(Date.UTC(2027, 0, 1) / 1000);
+    const deleted = (id: string, ended: number) =>
+      ({ id, type: 'customer.subscription.deleted', data: { object: { id: 'sub_oo', status: 'canceled', ended_at: ended } } });
+    await stripeCall(s, deleted('evt_oo1', endedAt));
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'cancelled', expires_at: endedAt * 1000 });
+
+    const late = await stripeCall(s, {
+      id: 'evt_oo0', type: 'customer.subscription.updated',
+      data: { object: { id: 'sub_oo', status: 'active', current_period_end: Math.floor(Date.UTC(2028, 0, 1) / 1000) } },
+    });
+    expect(late.json).toMatchObject({ handled: true, note: 'license is cancelled' });
+    expect(s.store.licenses.get(license.id)).toMatchObject({ status: 'cancelled', expires_at: endedAt * 1000 });
+
+    // A second deletion can shorten it, never lengthen it.
+    await stripeCall(s, deleted('evt_oo2', endedAt + 30 * 86400));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe(endedAt * 1000);
+    await stripeCall(s, deleted('evt_oo3', endedAt - 86400));
+    expect(s.store.licenses.get(license.id)?.expires_at).toBe((endedAt - 86400) * 1000);
+  });
+
   it('revokes a bought license by its Stripe subscription or checkout ID, for a refund', async () => {
     const s = await testServer();
     await stripeCall(s, checkout('r1', 'yearly', { subscription: 'sub_r1' }));
@@ -236,5 +357,134 @@ describe('Stripe webhook', () => {
     await s.store.update(license.id, { expires_at: 1 }, s.clock.now);
     expect((await stripeCall(s, event)).json.note).toBe('duplicate');
     expect(s.store.licenses.get(license.id)?.expires_at).toBe(1);
+  });
+});
+
+describe('district organizations', () => {
+  const ORG = 'org-test-1';
+  /** Puts a district_member license (as the admin app would issue it) and its organization in the store. */
+  async function member(s: Awaited<ReturnType<typeof testServer>>, org: { status?: 'active' | 'suspended' | 'closed'; term_end?: number | null } = {}, license: Record<string, unknown> = {}) {
+    const { json: issued } = await s.issue({ plan: 'lifetime' });
+    const row = [...s.store.licenses.values()].find(l => l.plan === 'lifetime')!;
+    s.store.licenses.set(row.id, { ...row, plan: 'district_member', max_devices: 3, org_id: ORG, ...license });
+    s.store.organizations.set(ORG, { id: ORG, status: org.status ?? 'active', term_end: org.term_end === undefined ? null : org.term_end });
+    return { key: issued.key as string, id: row.id };
+  }
+  const revokeIndividually = (s: Awaited<ReturnType<typeof testServer>>, id: string) =>
+    s.store.update(id, { status: 'revoked' }, s.clock.now);
+
+  it('issues a token for a member of an active organization, with plan district_member', async () => {
+    const s = await testServer();
+    const { key } = await member(s);
+    const { status, json } = await s.call('activate', { key, deviceId: DEVICE });
+    expect(status).toBe(200);
+    const payload = await verifyLicenseToken(json.token as string, await importPublicKey(s.publicJwk));
+    expect(payload).toMatchObject({ plan: 'district_member', dev: DEVICE });
+  });
+
+  it('refuses the work route for district_member through admin/issue (admin app only)', async () => {
+    const s = await testServer();
+    expect((await s.issue({ plan: 'district_member' })).json.error).toBe('bad_plan');
+  });
+
+  it('suspending or closing the organization fails verify and refresh like a revoked license', async () => {
+    for (const status of ['suspended', 'closed'] as const) {
+      const s = await testServer();
+      const { key } = await member(s);
+      expect((await s.call('activate', { key, deviceId: DEVICE })).status).toBe(200); // verify
+      s.store.organizations.set(ORG, { id: ORG, status, term_end: null });
+      const refresh = await s.call('activate', { key, deviceId: DEVICE }); // refresh is the same route
+      expect(refresh).toMatchObject({ status: 403, json: { error: 'revoked' } });
+      const other = await s.call('activate', { key, deviceId: 'device-bbbb-2222' });
+      expect(other).toMatchObject({ status: 403, json: { error: 'revoked' } });
+    }
+  });
+
+  it('fails the same way when the organization is missing', async () => {
+    const s = await testServer();
+    const { key } = await member(s);
+    s.store.organizations.delete(ORG);
+    expect(await s.call('activate', { key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'revoked' } });
+  });
+
+  it('reactivating the organization restores a member that is not individually revoked', async () => {
+    const s = await testServer();
+    const { key } = await member(s);
+    s.store.organizations.set(ORG, { id: ORG, status: 'suspended', term_end: null });
+    expect((await s.call('activate', { key, deviceId: DEVICE })).status).toBe(403);
+    s.store.organizations.set(ORG, { id: ORG, status: 'active', term_end: null });
+    expect((await s.call('activate', { key, deviceId: DEVICE })).status).toBe(200);
+  });
+
+  it('reactivating the organization does not revive an individually revoked member', async () => {
+    const s = await testServer();
+    const { key, id } = await member(s);
+    await revokeIndividually(s, id);
+    expect(await s.call('activate', { key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'revoked' } });
+    s.store.organizations.set(ORG, { id: ORG, status: 'suspended', term_end: null });
+    s.store.organizations.set(ORG, { id: ORG, status: 'active', term_end: null });
+    expect(await s.call('activate', { key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'revoked' } });
+  });
+
+  it('a term_end earlier than the license expiry cuts access, even for a token already issued', async () => {
+    const s = await testServer();
+    const { key } = await member(s, { term_end: s.clock.now + 30 * DAY }, { expires_at: s.clock.now + 365 * DAY });
+    const first = await s.call('activate', { key, deviceId: DEVICE });
+    expect(first.status).toBe(200);
+    const payload = await verifyLicenseToken(first.json.token as string, await importPublicKey(s.publicJwk));
+    expect(payload?.exp).toBe(s.clock.now + 30 * DAY); // the token never outlives the term
+    s.clock.now += 31 * DAY; // past term_end, long before the license's own expiry
+    expect(await s.call('activate', { key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'expired' } });
+  });
+
+  it('shortening the term below now cuts access at the next check-in', async () => {
+    const s = await testServer();
+    const { key } = await member(s, { term_end: s.clock.now + 200 * DAY }, { expires_at: s.clock.now + 365 * DAY });
+    expect((await s.call('activate', { key, deviceId: DEVICE })).status).toBe(200);
+    s.store.organizations.set(ORG, { id: ORG, status: 'active', term_end: s.clock.now - 1 });
+    expect(await s.call('activate', { key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'expired' } });
+  });
+
+  it('a term_end later than the license expiry leaves access until the license expiry', async () => {
+    const s = await testServer();
+    const licenseEnd = s.clock.now + 30 * DAY;
+    const { key } = await member(s, { term_end: s.clock.now + 365 * DAY }, { expires_at: licenseEnd });
+    const ok = await s.call('activate', { key, deviceId: DEVICE });
+    expect(ok.status).toBe(200);
+    expect((await verifyLicenseToken(ok.json.token as string, await importPublicKey(s.publicJwk)))?.exp).toBe(licenseEnd);
+    s.clock.now += 29 * DAY;
+    expect((await s.call('activate', { key, deviceId: DEVICE })).status).toBe(200);
+    s.clock.now += 2 * DAY; // past the license expiry, still inside the term
+    expect(await s.call('activate', { key, deviceId: DEVICE })).toMatchObject({ status: 403, json: { error: 'expired' } });
+  });
+
+  it('a member with no license expiry follows the organization term_end', async () => {
+    const s = await testServer();
+    const { key } = await member(s, { term_end: s.clock.now + 10 * DAY });
+    const { json } = await s.call('activate', { key, deviceId: DEVICE });
+    expect((await verifyLicenseToken(json.token as string, await importPublicKey(s.publicJwk)))?.exp).toBe(s.clock.now + 10 * DAY);
+  });
+
+  it('leaves a license with org_id NULL exactly as before, whatever organizations exist', async () => {
+    const s = await testServer();
+    s.store.organizations.set(ORG, { id: ORG, status: 'suspended', term_end: 1 });
+    const { json: issued } = await s.issue({ plan: 'lifetime' });
+    const { status, json } = await s.call('activate', { key: issued.key, deviceId: DEVICE });
+    expect(status).toBe(200);
+    expect((await verifyLicenseToken(json.token as string, await importPublicKey(s.publicJwk)))?.exp).toBe(s.clock.now + OFFLINE_TOKEN_LIFETIME_MS);
+  });
+
+  it('enforces the row\'s max_devices: 3 for a district_member row, 5 for a solo row', async () => {
+    const s = await testServer();
+    const { key } = await member(s); // max_devices 3 on the row
+    for (const d of ['device-0001', 'device-0002', 'device-0003']) expect((await s.call('activate', { key, deviceId: d })).status).toBe(200);
+    expect((await s.call('activate', { key, deviceId: 'device-0004' })).json.error).toBe('device_limit');
+    expect((await s.call('activate', { key, deviceId: 'device-0001' })).status).toBe(200); // already counted
+
+    const { json: solo } = await s.issue({ plan: 'yearly', expiresAt: s.clock.now + 365 * DAY }); // default 5
+    for (const d of ['device-1001', 'device-1002', 'device-1003', 'device-1004', 'device-1005']) {
+      expect((await s.call('activate', { key: solo.key, deviceId: d })).status).toBe(200);
+    }
+    expect((await s.call('activate', { key: solo.key, deviceId: 'device-1006' })).json.error).toBe('device_limit');
   });
 });

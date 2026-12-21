@@ -18,6 +18,28 @@ export interface LicenseRecord {
   stripe_checkout_session_id: string | null;
   created_at: number;
   updated_at: number;
+  /** The buyer's purchase email from the Stripe checkout, for license administration. Null when unknown or issued by hand. */
+  email?: string | null;
+  /** Stripe's client_reference_id from the checkout: the device ID of the app install that clicked Buy. Null when absent. */
+  client_reference_id?: string | null;
+  /**
+   * Key vault: the key encrypted so the admin app can reveal it (AES-GCM, base64), its last 4 characters and the
+   * vault secret's version. Absent or null on a hash-only license. Version 2 is the Stripe checkout copy.
+   */
+  key_ciphertext?: string | null;
+  key_nonce?: string | null;
+  key_last4?: string | null;
+  key_vault_version?: number | null;
+  /** The district organization this license belongs to (plan district_member). Null or absent: solo, as before. */
+  org_id?: string | null;
+}
+
+/** The parts of an organization the license check needs. The admin app owns the rest (seat limit, billing, contacts). */
+export interface OrganizationRecord {
+  id: string;
+  status: 'active' | 'suspended' | 'closed';
+  /** End of the district's term (ms since 1970). Null: no end date. */
+  term_end: number | null;
 }
 
 export type StripeLookup = 'stripe_subscription_id' | 'stripe_checkout_session_id';
@@ -27,12 +49,18 @@ export type LicenseUpdate = Partial<Pick<LicenseRecord, 'status' | 'expires_at' 
 export interface LicenseStore {
   findByKeyHash(keyHash: string): Promise<LicenseRecord | null>;
   findByStripe(field: StripeLookup, value: string): Promise<LicenseRecord | null>;
+  /** The organization with this ID, or null when there is none. */
+  findOrganization(id: string): Promise<OrganizationRecord | null>;
   insert(record: LicenseRecord): Promise<void>;
   update(id: string, changes: LicenseUpdate, now: number): Promise<void>;
   /** The device IDs the license is active on. */
   activations(licenseId: string): Promise<string[]>;
-  /** Adds the device, or updates when it was last seen. */
-  touchActivation(licenseId: string, deviceId: string, appVersion: string, now: number): Promise<void>;
+  /**
+   * Updates when the device was last seen if it is already counted, or adds it if the license is active on fewer than
+   * `limit` devices (0 refreshes only a device already counted). The check and the write are one step, so parallel
+   * requests can't pass the limit together. Whether the device is (now) counted.
+   */
+  claimActivation(licenseId: string, deviceId: string, appVersion: string, now: number, limit: number): Promise<boolean>;
   removeActivation(licenseId: string, deviceId: string): Promise<void>;
   /** Whether this Stripe event was already handled. */
   hasEvent(id: string): Promise<boolean>;
@@ -45,7 +73,7 @@ export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<D1Result<T>>;
-  run(): Promise<unknown>;
+  run(): Promise<{ meta?: { changes?: number } }>;
 }
 export interface D1Database {
   prepare(sql: string): D1PreparedStatement;
@@ -67,14 +95,33 @@ export class D1LicenseStore implements LicenseStore {
     return this.db.prepare(`SELECT * FROM licenses WHERE ${field} = ?`).bind(value).first<LicenseRecord>();
   }
 
+  findOrganization(id: string) {
+    return this.db.prepare('SELECT id, status, term_end FROM organizations WHERE id = ?').bind(id).first<OrganizationRecord>();
+  }
+
   async insert(r: LicenseRecord) {
+    if (r.key_ciphertext) {
+      // With a key vault copy (the columns come from a migration, so a hash-only insert never names them).
+      await this.db.prepare(
+        `INSERT INTO licenses (id, key_hash, plan, status, expires_at, max_devices, note, stripe_customer_id,
+          stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at, email,
+          client_reference_id, key_ciphertext, key_nonce, key_last4, key_vault_version)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        r.id, r.key_hash, r.plan, r.status, r.expires_at, r.max_devices, r.note, r.stripe_customer_id,
+        r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at, r.email ?? null,
+        r.client_reference_id ?? null, r.key_ciphertext, r.key_nonce ?? null, r.key_last4 ?? null, r.key_vault_version ?? null,
+      ).run();
+      return;
+    }
     await this.db.prepare(
       `INSERT INTO licenses (id, key_hash, plan, status, expires_at, max_devices, note, stripe_customer_id,
-        stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        stripe_subscription_id, stripe_checkout_session_id, created_at, updated_at, email, client_reference_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
       r.id, r.key_hash, r.plan, r.status, r.expires_at, r.max_devices, r.note, r.stripe_customer_id,
-      r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at,
+      r.stripe_subscription_id, r.stripe_checkout_session_id, r.created_at, r.updated_at, r.email ?? null,
+      r.client_reference_id ?? null,
     ).run();
   }
 
@@ -92,11 +139,18 @@ export class D1LicenseStore implements LicenseStore {
     return results.map(r => r.device_id);
   }
 
-  async touchActivation(licenseId: string, deviceId: string, appVersion: string, now: number) {
-    await this.db.prepare(
-      `INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen) VALUES (?, ?, ?, ?, ?)
+  async claimActivation(licenseId: string, deviceId: string, appVersion: string, now: number, limit: number) {
+    // One statement, so D1 runs the count and the insert together. The SELECT gives a row (and the insert or update
+    // happens) only when the device is already counted or there is room; the primary key (license_id, device_id)
+    // serves both lookups.
+    const result = await this.db.prepare(
+      `INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen)
+       SELECT ?, ?, ?, ?, ?
+       WHERE EXISTS (SELECT 1 FROM activations WHERE license_id = ? AND device_id = ?)
+          OR (SELECT COUNT(*) FROM activations WHERE license_id = ?) < ?
        ON CONFLICT (license_id, device_id) DO UPDATE SET app_version = excluded.app_version, last_seen = excluded.last_seen`,
-    ).bind(licenseId, deviceId, appVersion, now, now).run();
+    ).bind(licenseId, deviceId, appVersion, now, now, licenseId, deviceId, licenseId, limit).run();
+    return (result.meta?.changes ?? 0) > 0;
   }
 
   async removeActivation(licenseId: string, deviceId: string) {
