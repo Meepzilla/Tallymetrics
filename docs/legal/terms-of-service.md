@@ -18,7 +18,7 @@ Each device gets a 30-day free trial with full features and no payment card. Whe
 
 - **Individual plans.** A monthly or yearly subscription for one clinician, bought online.
 - **District plans.** A yearly license for a stated number of clinicians, bought by quote and invoice. The order or quote sets the number of clinicians and the term.
-- **One license key per purchase.** Individual keys may be used on up to 5 devices belonging to the same clinician. District keys may be used by the number of clinicians in the order.
+- **One license key per purchase.** Individual keys may be used on up to 5 devices belonging to the same clinician. A district key may be used by the clinicians in the order, on one device for each clinician (so a key for 20 clinicians works on up to 20 devices), unless the order states a different number of devices.
 - **Don't share keys** outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.
 - **What you get.** We grant you a non-exclusive, non-transferable right to use the App during your license term, subject to these terms. We keep all rights in the App itself.
 
@@ -40,7 +40,7 @@ When a license ends or is cancelled, the App keeps working for a 30-day grace pe
 
 ## 7. Your data and privacy
 
-The [Privacy Notice](https://[APP ADDRESS]/privacy/) explains what the App stores and what the license server receives. In short: the license server receives only your license key, a random device ID and the App version, and, for a license bought online, the email address given at checkout so your key can be delivered and resent. It never receives student data. For districts, the App's handling of student data is described in our data privacy documentation, and we will sign a reasonable data privacy agreement on request.
+The [Privacy Notice](https://[APP ADDRESS]/privacy/) explains what the App stores and what the license server receives. In short: the license server receives only your license key, a random device ID and the App version, and, for a license bought online, the email address given at checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider's checkout ID, which the purchase page sends once to show you your key. It never receives student data. For districts, the App's handling of student data is described in our data privacy documentation, and we will sign a reasonable data privacy agreement on request.
 
 ## 8. Acceptable use
 

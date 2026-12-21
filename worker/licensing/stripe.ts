@@ -11,6 +11,9 @@
 //   unpaid status leaves it as it is; a subscription that has ended or stopped being paid is cancelled.
 // - customer.subscription.deleted: the license is cancelled, ending when the subscription ended. A cancelled license
 //   ignores any later event but another deletion, which can only shorten it.
+// A subscription event that arrives before its checkout has made the license is answered with an error, so Stripe
+// delivers it again once the license exists (otherwise a cancellation would be lost and the checkout's provisional
+// period would stand). It stops asking after SUBSCRIPTION_RETRY_WINDOW_MS, for a subscription no checkout will create.
 // A refund ends a license only by cancelling its subscription (refund and cancel in Stripe), or by admin/revoke.
 
 import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual, vaultEncrypt } from './crypto';
@@ -26,6 +29,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * arrive in any order, so the checkout gives the license a period of its own, a few days longer than the plan's.
  */
 const PROVISIONAL_PERIOD_MS: Record<'monthly' | 'yearly', number> = { monthly: 35 * DAY_MS, yearly: 370 * DAY_MS };
+/**
+ * How long after Stripe created a subscription event it is retried while its license doesn't exist yet. A checkout
+ * arrives within seconds; a subscription sold some other way never gets a license and stops failing after this.
+ */
+export const SUBSCRIPTION_RETRY_WINDOW_MS = DAY_MS;
 /** Devices a license may be active on unless issued with its own number (a school or district license's seats). */
 export const DEFAULT_MAX_DEVICES = 5;
 
@@ -43,7 +51,7 @@ export async function verifyStripeSignature(rawBody: string, header: string | nu
 }
 
 type StripeObject = Record<string, unknown>;
-export interface StripeEvent { id: string; type: string; data: { object: StripeObject } }
+export interface StripeEvent { id: string; type: string; created?: number; data: { object: StripeObject } }
 
 const str = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
 /** A Stripe ID field, which is an ID string, or an object with one when the field was expanded. */
@@ -95,7 +103,8 @@ async function vaultFields(key: string, secret: string | undefined): Promise<Vau
     return null;
   }
 }
-export type WebhookOutcome = { handled: boolean; note: string };
+/** retry: the event can't be applied yet, so the webhook answers with an error and Stripe delivers it again. */
+export type WebhookOutcome = { handled: boolean; note: string; retry?: boolean };
 
 async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
   const sessionId = str(session.id);
@@ -139,16 +148,27 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
       // Any other failure happens again below and is reported as before.
     }
   }
-  await ctx.store.insert(record);
+  try {
+    await ctx.store.insert(record);
+  } catch (error) {
+    // Stripe can deliver the same checkout twice at once (or as both completed and async_payment_succeeded): the
+    // other delivery made the license between the check above and this insert. Anything else is a real failure.
+    if (await ctx.store.findByStripe('stripe_checkout_session_id', sessionId)) return { handled: true, note: 'already created' };
+    throw error;
+  }
   return { handled: true, note: `created ${plan} license` };
 }
 
-async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: WebhookContext): Promise<WebhookOutcome> {
+async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: WebhookContext, createdMs: number | null): Promise<WebhookOutcome> {
   const subId = str(sub.id);
   const license = subId ? await ctx.store.findByStripe('stripe_subscription_id', subId) : null;
-  // A subscription event that arrives before its checkout: the checkout's provisional period covers it, and the
-  // next renewal sends this event again.
-  if (!license) return { handled: false, note: 'no license for this subscription yet' };
+  // A subscription event that arrives before its checkout (Stripe doesn't deliver in order): if it were acknowledged,
+  // a deletion would be lost and the checkout would then give a full provisional period to a subscription that has
+  // ended. So Stripe is asked to deliver it again, until the window has passed.
+  if (!license) {
+    const retry = !!subId && (createdMs === null || ctx.now - createdMs < SUBSCRIPTION_RETRY_WINDOW_MS);
+    return { handled: false, note: 'no license for this subscription yet', ...(retry ? { retry } : {}) };
+  }
   if (license.status === 'revoked') return { handled: true, note: 'license is revoked' };
   // A cancelled Stripe subscription never comes back (buying again is a new checkout and a new license), and Stripe
   // doesn't deliver events in order: an older "updated" event arriving after the deletion must not revive it. Only a
@@ -178,6 +198,7 @@ async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: Webh
 export async function handleStripeEvent(event: StripeEvent, ctx: WebhookContext): Promise<WebhookOutcome> {
   if (await ctx.store.hasEvent(event.id)) return { handled: true, note: 'duplicate' };
   const object = event.data?.object ?? {};
+  const createdMs = typeof event.created === 'number' ? event.created * 1000 : null;
   let outcome: WebhookOutcome;
   switch (event.type) {
     case 'checkout.session.completed':
@@ -186,15 +207,16 @@ export async function handleStripeEvent(event: StripeEvent, ctx: WebhookContext)
       break;
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
-      outcome = await handleSubscription(object, false, ctx);
+      outcome = await handleSubscription(object, false, ctx, createdMs);
       break;
     case 'customer.subscription.deleted':
-      outcome = await handleSubscription(object, true, ctx);
+      outcome = await handleSubscription(object, true, ctx, createdMs);
       break;
     default:
       return { handled: false, note: 'event type not used' };
   }
   // Only recorded once it has been applied, so a delivery that failed part-way is applied in full on Stripe's retry.
-  await ctx.store.recordEvent(event.id, event.type, ctx.now);
+  // An event that changed nothing isn't recorded either: one to be retried must not then be skipped as a duplicate.
+  if (outcome.handled) await ctx.store.recordEvent(event.id, event.type, ctx.now);
   return outcome;
 }

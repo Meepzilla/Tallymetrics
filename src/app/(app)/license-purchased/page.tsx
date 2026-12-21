@@ -51,6 +51,11 @@ export default function LicensePurchasedPage() {
         forgetSessionId();
         setView({ kind: 'error', message: 'This page only shows the key for a day after buying. Contact support with your receipt: your key can be recovered from it.' });
       }
+      else if (result.error === 'revoked') {
+        // Asking again won't change the answer, so the checkout ID comes out of the address bar too.
+        forgetSessionId();
+        setView({ kind: 'error', message: LICENSE_ERROR_MESSAGES.revoked });
+      }
       else setView({ kind: 'error', message: result.error === 'offline' ? LICENSE_ERROR_MESSAGES.offline : LICENSE_ERROR_MESSAGES.server_error });
     });
     return () => { cancelled = true; };
