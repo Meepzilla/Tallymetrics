@@ -26,9 +26,20 @@ async function listHtml(dir) {
 // Inline scripts the browser runs: no src, and no type, or a JavaScript type (JSON data blocks don't run).
 // Any letter case and attributes, and an end tag with spaces or attributes before its ">", as browsers accept.
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
+// The attributes as the browser reads them (a name, then an optional double-quoted, single-quoted or bare value),
+// so text inside another attribute's quoted value (data-note=" src=x") is never taken for src or type. The first
+// copy of a repeated attribute counts, as in browsers. scripts/verify-security.mjs reads them the same way.
+function attributes(attrs) {
+  const found = new Map();
+  for (const [, name, double, single, bare] of attrs.matchAll(/([^\s/>][^\s/>=]*)(?:\s*=\s*(?:"([^"]*)"?|'([^']*)'?|([^\s>]*)))?/g)) {
+    if (!found.has(name.toLowerCase())) found.set(name.toLowerCase(), double ?? single ?? bare ?? '');
+  }
+  return found;
+}
 const runs = (attrs = '') => {
-  if (/\ssrc\s*=/i.test(attrs)) return false;
-  const type = /\stype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs)?.[1]?.toLowerCase();
+  const found = attributes(attrs);
+  if (found.has('src')) return false;
+  const type = found.get('type')?.trim().toLowerCase();
   return !type || type === 'module' || type.includes('javascript');
 };
 

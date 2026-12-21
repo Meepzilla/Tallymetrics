@@ -34,19 +34,25 @@ const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const ORIGIN = 'https://ascended.example';
 
 interface FakeRequest { url: string; method: string; mode: string }
-interface FetchEvent { request: FakeRequest; respondWith: (p: Promise<Response>) => void }
+interface FetchEvent { request: FakeRequest; respondWith: (p: Promise<Response>) => void; waitUntil: (p: Promise<unknown>) => void }
 type Listener = (event: unknown) => void;
 
-function loadServiceWorker(precacheUrls: string[], network: (url: string) => Response) {
+function loadServiceWorker(precacheUrls: string[], network: (url: string) => Response, options: { putFails?: boolean } = {}) {
   const listeners = new Map<string, Listener[]>();
   const puts: string[] = [];
   const added: string[] = [];
   const fetched: string[] = [];
+  /** What fetch events asked to be kept alive for (waitUntil), so a test can see the cache write is waited for. */
+  const waited: Promise<unknown>[] = [];
   const store = new Map<string, Response>();
   const urlOf = (req: string | FakeRequest | Request) => new URL(typeof req === 'string' ? req : req.url, ORIGIN).href;
   const cache = {
     match: async (req: string | FakeRequest) => store.get(urlOf(req).split('?')[0])?.clone(),
-    put: async (req: string | FakeRequest, res: Response) => { puts.push(urlOf(req)); store.set(urlOf(req), res); },
+    put: async (req: string | FakeRequest, res: Response) => {
+      puts.push(urlOf(req));
+      if (options.putFails) throw new DOMException('Storage is full', 'QuotaExceededError');
+      store.set(urlOf(req), res);
+    },
     addAll: async (reqs: (string | Request)[]) => { for (const r of reqs) { added.push(urlOf(r)); store.set(urlOf(r), network(urlOf(r))); } },
     keys: async () => [...store.keys()].map(u => new Request(u)),
     delete: async () => true,
@@ -71,7 +77,7 @@ function loadServiceWorker(precacheUrls: string[], network: (url: string) => Res
   vm.runInNewContext(source, sandbox);
 
   return {
-    puts, added, fetched,
+    puts, added, fetched, waited,
     async install() {
       const waits: Promise<unknown>[] = [];
       for (const fn of listeners.get('install') ?? []) fn({ waitUntil: (p: Promise<unknown>) => waits.push(p) });
@@ -80,11 +86,16 @@ function loadServiceWorker(precacheUrls: string[], network: (url: string) => Res
     /** Dispatches a fetch; resolves to whether the worker answered it (and waits for that answer). */
     async fetch(url: string, method = 'GET', mode = 'cors'): Promise<boolean> {
       let answer: Promise<Response> | undefined;
-      const event: FetchEvent = { request: { url, method, mode }, respondWith: (p) => { answer = p; } };
+      const event: FetchEvent = {
+        request: { url, method, mode },
+        respondWith: (p) => { answer = p; },
+        waitUntil: (p) => { waited.push(p); },
+      };
       for (const fn of listeners.get('fetch') ?? []) fn(event);
       if (!answer) return false;
       await answer.catch(() => undefined);
       await new Promise(r => setTimeout(r, 0));
+      await Promise.all(waited);
       return true;
     },
   };
@@ -135,6 +146,21 @@ describe('service worker cache poisoning', () => {
     await sw.fetch(`${ORIGIN}/injected-page/`, 'GET', 'navigate');
     await sw.fetch(`${ORIGIN}/goal-bank/details.json?x=1`);
     expect(sw.puts).toEqual([`${ORIGIN}/_next/static/chunks/good.js`]);
+  });
+
+  it('stores a static file only from a complete 200 response, not a partial (206) one', async () => {
+    const sw = loadServiceWorker(['/'], () => new Response('part', { status: 206 }));
+    expect(await sw.fetch(`${ORIGIN}/_next/static/chunks/partial.js`)).toBe(true);
+    expect(sw.puts).toEqual([]);
+  });
+
+  it('keeps itself running until the copy is stored, and a failed store doesn\'t become an unhandled error', async () => {
+    const sw = loadServiceWorker(['/'], () => ok('good'), { putFails: true });
+    expect(await sw.fetch(`${ORIGIN}/_next/static/chunks/good.js`)).toBe(true);
+    expect(sw.puts).toEqual([`${ORIGIN}/_next/static/chunks/good.js`]);
+    // The write was handed to waitUntil (so the browser doesn't stop the worker half way), and its failure was caught.
+    expect(sw.waited.length).toBe(1);
+    await expect(sw.waited[0]).resolves.toBeUndefined();
   });
 
   it('installs only this site\'s own files', async () => {
