@@ -32,15 +32,10 @@ function setEntitlement(next: Entitlement) {
 /** The check in progress, so checks fired together (launch, focus and visibility at once) share one request. */
 let inFlight: Promise<Entitlement> | null = null;
 
-/**
- * Re-reads the license and trial, asking the license server about the stored key every time (no token-age gate), so a
- * revoked or deleted key reaches the device at its next check. A call made while a check is running gets that check's
- * result instead of starting another. Does nothing while licensing is off.
- */
-export function refreshEntitlement(options: LicenseClientOptions & { enabled?: boolean } = {}): Promise<Entitlement> {
-  const enabled = options.enabled ?? licensingEnabled();
-  if (!enabled) return Promise.resolve(UNRESTRICTED);
-  if (inFlight) return inFlight;
+/** The check queued behind the running one by an activation or removal (see `afterChange`). */
+let followUp: Promise<Entitlement> | null = null;
+
+function startCheck(options: LicenseClientOptions): Promise<Entitlement> {
   const run = (async () => {
     await refreshLicense(options);
     const next = await currentEntitlement(options);
@@ -51,6 +46,32 @@ export function refreshEntitlement(options: LicenseClientOptions & { enabled?: b
   const clear = () => { if (inFlight === run) inFlight = null; };
   run.then(clear, clear);
   return run;
+}
+
+/**
+ * Re-reads the license and trial, asking the license server about the stored key every time (no token-age gate), so a
+ * revoked or deleted key reaches the device at its next check. A call made while a check is running gets that check's
+ * result instead of starting another. Does nothing while licensing is off.
+ *
+ * `afterChange`: the caller has just activated or removed a license. A check already running began before that and may
+ * have read the old license (the banner would keep saying "trial" until the next check), so wait for it to finish and
+ * run a fresh one. Callers that pass it at the same time share that one fresh check.
+ */
+export function refreshEntitlement(
+  options: LicenseClientOptions & { enabled?: boolean; afterChange?: boolean } = {},
+): Promise<Entitlement> {
+  const enabled = options.enabled ?? licensingEnabled();
+  if (!enabled) return Promise.resolve(UNRESTRICTED);
+  if (!options.afterChange) return inFlight ?? startCheck(options);
+  if (!inFlight) return startCheck(options);
+  if (followUp) return followUp;
+  const settle = () => undefined;
+  const queued: Promise<Entitlement> = inFlight.then(settle, settle).then(() => {
+    if (followUp === queued) followUp = null;
+    return startCheck(options);
+  });
+  followUp = queued;
+  return queued;
 }
 
 /** Whether changes may be saved now. Always true while licensing is off. */
@@ -67,6 +88,7 @@ export function assertCanEdit(enabled: boolean = licensingEnabled()): void {
 export function resetEntitlementForTests() {
   current = UNRESTRICTED;
   inFlight = null;
+  followUp = null;
   listeners.clear();
 }
 

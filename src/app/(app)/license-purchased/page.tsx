@@ -76,7 +76,7 @@ export default function LicensePurchasedPage() {
     const result = await activateLicense(key);
     setBusy(false);
     // As in Settings → License: the new license should lift read-only now, not at the app's next check.
-    if (result.ok) void refreshEntitlement();
+    if (result.ok) void refreshEntitlement({ afterChange: true });
     setView(result.ok
       ? { kind: 'key', key, activated: true }
       : { kind: 'key', key, activated: false, activateError: LICENSE_ERROR_MESSAGES[result.error] });

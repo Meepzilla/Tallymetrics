@@ -242,6 +242,22 @@ describe('license client', () => {
         expect(s.requests.length).toBe(before + 2);
       });
 
+      it('afterChange waits for a check already running and then runs a fresh one, so activation is not missed', async () => {
+        const { s, options } = await licensedDevice();
+        const store = await import('../licensing/entitlement-store');
+        const before = s.requests.length;
+        const passive = store.refreshEntitlement(options); // began before the activation finished
+        const afterActivation = store.refreshEntitlement({ ...options, afterChange: true });
+        const alsoAfter = store.refreshEntitlement({ ...options, afterChange: true });
+        expect(afterActivation).not.toBe(passive);
+        expect(alsoAfter).toBe(afterActivation); // two activation callers share the one fresh check
+        await Promise.all([passive, afterActivation]);
+        expect(s.requests.length).toBe(before + 2);
+        // With nothing running, afterChange is just a normal check.
+        await store.refreshEntitlement({ ...options, afterChange: true });
+        expect(s.requests.length).toBe(before + 3);
+      });
+
       it('still clears the key and token when a focus check finds the key revoked, with a fresh token', async () => {
         const { s, options, key } = await licensedDevice();
         const { win, store, stop, settle } = await startChecks(options);

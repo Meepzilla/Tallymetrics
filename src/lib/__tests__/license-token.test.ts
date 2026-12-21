@@ -68,6 +68,14 @@ describe('license keys', () => {
     expect(normalizeLicenseKey('')).toBeNull();
   });
 
+  it('keeps a body that starts with T and M (about 1 key in 1,000): made, and typed with or without the prefix', () => {
+    const key = licenseKeyFromBytes(Uint8Array.of(0xd5, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+    expect(key).toBe('TM-TM00-0000-0000-0000');
+    expect(normalizeLicenseKey(key)).toBe(key);
+    expect(normalizeLicenseKey('TM00 0000 0000 0000')).toBe(key); // typed without the prefix
+    expect(normalizeLicenseKey('tm-tm00-0000-0000-0000')).toBe(key);
+  });
+
   it('are made from 10 random bytes as 16 characters', () => {
     const key = licenseKeyFromBytes(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
     expect(key).toMatch(/^TM-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);

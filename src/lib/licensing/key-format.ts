@@ -14,7 +14,9 @@ const GROUP_LENGTH = 4;
  */
 export function normalizeLicenseKey(input: string): string | null {
   let text = input.toUpperCase().replace(/[\s-]/g, '');
-  if (text.startsWith('TM')) text = text.slice(2);
+  // The "TM" prefix is dropped only when it is a prefix (18 characters), never from a bare 16-character key that
+  // happens to start with T and M (about 1 key in 1,000).
+  if (text.length === 2 + GROUPS * GROUP_LENGTH && text.startsWith('TM')) text = text.slice(2);
   text = text.replace(/[IL]/g, '1').replace(/O/g, '0');
   if (text.length !== GROUPS * GROUP_LENGTH) return null;
   for (const ch of text) if (!ALPHABET.includes(ch)) return null;
@@ -38,7 +40,8 @@ export function licenseKeyFromBytes(bytes: Uint8Array): string {
     }
     value &= (1 << bits) - 1;
   }
-  return normalizeLicenseKey(out)!;
+  // Not through the normalizer, which would read a leading "TM" in the body as the prefix.
+  return `TM-${out.slice(0, 4)}-${out.slice(4, 8)}-${out.slice(8, 12)}-${out.slice(12, 16)}`;
 }
 
 /** The key with all but its last group hidden, for showing on screen. */
