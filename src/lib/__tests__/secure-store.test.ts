@@ -329,3 +329,158 @@ describe('encrypted data left without its passcode settings', () => {
     expect(storage.getItem(S)).toBe('[]');
   });
 });
+
+describe('turning protection on over data it cannot read', () => {
+  it('refuses while encrypted values are left without their passcode settings, and leaves them as stored', async () => {
+    // Encrypting them again under a new data key would bury them under two keys, one of them gone for good.
+    storage.setItem(S, 'enc2:AAAA');
+    storage.setItem(A, 'enc1:BBBB');
+    storage.setItem(G, '[{"id":"g1","name":"Room 12","studentIds":[]}]');
+    await expect(store.enablePasscode('passcode1')).rejects.toThrow(/encrypted/);
+    expect(storage.getItem(S)).toBe('enc2:AAAA');
+    expect(storage.getItem(A)).toBe('enc1:BBBB');
+    expect(storage.getItem(G)).toBe('[{"id":"g1","name":"Room 12","studentIds":[]}]');
+    expect(store.isPasscodeEnabled()).toBe(false);
+  }, 20000);
+
+  it.each([['text that is not JSON', '{not json'], ['"null"', 'null'], ['a number', '123']])(
+    'refuses while the passcode settings are stored but damaged (%s), and leaves them as stored',
+    async (_name, damaged) => {
+      storage.setItem(store.PASSCODE_CONFIG_KEY, damaged);
+      storage.setItem(G, '[{"id":"g1","name":"Room 12","studentIds":[]}]');
+      expect(store.isPasscodeEnabled()).toBe(false);
+      await expect(store.enablePasscode('passcode1')).rejects.toThrow(/damaged/);
+      expect(storage.getItem(store.PASSCODE_CONFIG_KEY)).toBe(damaged);
+      expect(storage.getItem(G)).toBe('[{"id":"g1","name":"Room 12","studentIds":[]}]');
+    },
+    20000,
+  );
+});
+
+describe('passcode settings changed by another tab while this tab works', () => {
+  const CONFIG = 'tallymetrics_passcode_v1';
+  /** Runs `otherTab` once, while this tab is wrapping the data key (after it has read the settings). */
+  const duringNextWrap = (otherTab: () => void) => {
+    const original = crypto.subtle.wrapKey.bind(crypto.subtle);
+    const spy = vi.spyOn(crypto.subtle, 'wrapKey').mockImplementationOnce((...args: Parameters<SubtleCrypto['wrapKey']>) => {
+      otherTab();
+      return original(...args);
+    });
+    return () => spy.mockRestore();
+  };
+  const setAutoLockElsewhere = () => {
+    storage.setItem(CONFIG, JSON.stringify({ ...JSON.parse(storage.getItem(CONFIG)!), autoLockMinutes: 60 }));
+  };
+
+  it('createRecoveryKey keeps a change made meanwhile', async () => {
+    storage.setItem(S, 'v1');
+    await store.enablePasscode('passcode1');
+    const restore = duringNextWrap(setAutoLockElsewhere);
+    await store.createRecoveryKey();
+    restore();
+    expect(store.getAutoLockMinutes()).toBe(60);
+    expect(store.hasRecoveryKey()).toBe(true);
+  }, 20000);
+
+  it('createRecoveryKey does not turn protection back on after another tab turned it off', async () => {
+    storage.setItem(S, 'v1');
+    await store.enablePasscode('passcode1');
+    const restore = duringNextWrap(() => storage.removeItem(CONFIG));
+    await expect(store.createRecoveryKey()).rejects.toThrow();
+    restore();
+    expect(storage.getItem(CONFIG)).toBeNull();
+  }, 20000);
+
+  it('changePasscode keeps a change made meanwhile, and the new passcode opens the data', async () => {
+    storage.setItem(S, 'v1');
+    await store.enablePasscode('passcode1');
+    const restore = duringNextWrap(setAutoLockElsewhere);
+    await store.changePasscode('passcode1', 'passcode2');
+    restore();
+    expect(store.getAutoLockMinutes()).toBe(60);
+    vi.resetModules();
+    const fresh = await import('../secure-store');
+    expect(await fresh.unlock('passcode2')).toBe(true);
+    expect(fresh.getItem(S)).toBe('v1');
+  }, 30000);
+
+  it('changePasscode does not turn protection back on after another tab turned it off', async () => {
+    storage.setItem(S, 'v1');
+    await store.enablePasscode('passcode1');
+    const restore = duringNextWrap(() => storage.removeItem(CONFIG));
+    await expect(store.changePasscode('passcode1', 'passcode2')).rejects.toThrow();
+    restore();
+    expect(storage.getItem(CONFIG)).toBeNull();
+  }, 30000);
+});
+
+describe('resetting the passcode with the recovery key', () => {
+  it('leaves the app locked, and the old passcode working, when a step fails part way', async () => {
+    storage.setItem(S, '[{"name":"Ava"}]');
+    const recoveryKey = store.generateRecoveryKey();
+    await store.enablePasscode('passcode1', 15, recoveryKey);
+    vi.resetModules();
+    const locked = await import('../secure-store');
+    expect(locked.isUnlocked()).toBe(false);
+    // Storage fills just as the new settings are written.
+    const setItem = storage.setItem;
+    storage.setItem = (k: string, v: string) => {
+      if (k === locked.PASSCODE_CONFIG_KEY) throw new DOMException('Storage is full', 'QuotaExceededError');
+      setItem(k, v);
+    };
+    await expect(locked.resetPasscodeWithRecoveryKey(recoveryKey, 'newpass99')).rejects.toThrow('Storage is full');
+    storage.setItem = setItem;
+    // Still locked: nothing in memory is readable, and the stored passcode is still the old one.
+    expect(locked.isUnlocked()).toBe(false);
+    expect(locked.getItem(S)).toBeNull();
+    expect(await locked.unlock('newpass99')).toBe(false);
+    expect(await locked.unlock('passcode1')).toBe(true);
+    expect(locked.getItem(S)).toBe('[{"name":"Ava"}]');
+  }, 30000);
+});
+
+describe('erasing the protected data', () => {
+  it('also clears the passcode lockouts, the student-linked preferences and the damaged marks, but keeps the access PIN', async () => {
+    storage.setItem(S, '[{"name":"Ava"}]');
+    await store.enablePasscode('passcode1');
+    const lockout = JSON.stringify({ failures: 8, lastFailureAt: Date.now() });
+    storage.setItem('tallymetrics_attempt_lockout_v1_passcode', lockout);
+    storage.setItem('tallymetrics_attempt_lockout_v1_recovery-key', lockout);
+    storage.setItem('tallymetrics_attempt_lockout_v1_access-pin', lockout);
+    storage.setItem('tallymetrics_access_pin_v1_u', 'pbkdf2:v1:100000:AAAA:BBBB');
+    for (const k of store.STUDENT_LINKED_PREF_KEYS) storage.setItem(k, '"s1"');
+    store.markListReadFailed(S);
+    expect(store.isUndecryptable(S)).toBe(true);
+
+    store.eraseProtectedData();
+
+    expect(storage.getItem('tallymetrics_attempt_lockout_v1_passcode')).toBeNull();
+    expect(storage.getItem('tallymetrics_attempt_lockout_v1_recovery-key')).toBeNull();
+    for (const k of store.STUDENT_LINKED_PREF_KEYS) expect(storage.getItem(k), k).toBeNull();
+    expect(store.isUndecryptable(S)).toBe(false);
+    expect(store.isListReadFailed(S)).toBe(false);
+    // The access PIN is the teacher's, not student data, and erasing (open to anyone at the lock screen) must not
+    // reset its guess count.
+    expect(storage.getItem('tallymetrics_access_pin_v1_u')).toBe('pbkdf2:v1:100000:AAAA:BBBB');
+    expect(storage.getItem('tallymetrics_attempt_lockout_v1_access-pin')).toBe(lockout);
+    // A new passcode set up afterwards is not locked out by guesses at the old one.
+    await store.enablePasscode('passcode2');
+    vi.resetModules();
+    const fresh = await import('../secure-store');
+    expect(await fresh.unlock('passcode2')).toBe(true);
+  }, 30000);
+});
+
+describe('guesses made at the same time', () => {
+  it('count one after another, so a burst cannot get past the lockout', async () => {
+    storage.setItem(S, 'v1');
+    await store.enablePasscode('passcode1');
+    vi.resetModules();
+    const locked = await import('../secure-store');
+    // Five wrong passcodes lock the app; the right one, sent in the same burst, must not get through.
+    const results = await Promise.all([...['w1-wrong', 'w2-wrong', 'w3-wrong', 'w4-wrong', 'w5-wrong'].map(p => locked.unlock(p)), locked.unlock('passcode1')]);
+    expect(results).toEqual([false, false, false, false, false, false]);
+    expect(locked.isUnlocked()).toBe(false);
+    expect(JSON.parse(storage.getItem('tallymetrics_attempt_lockout_v1_passcode')!).failures).toBe(5);
+  }, 60000);
+});

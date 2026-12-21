@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage } from './helpers';
-import { clearAttempts, getLockoutRemainingMs, isLockedOut, recordAttempt } from '../attempt-lockout';
+import { clearAttempts, getLockoutRemainingMs, isLockedOut, recordAttempt, serializeAttempts } from '../attempt-lockout';
 
 // Escalating lockout, with an in-memory localStorage and a controllable clock.
 
@@ -118,3 +118,29 @@ describe('lockout when storage is full', () => {
   });
 });
 
+
+describe('attempts made at the same time', () => {
+  it('run one at a time per namespace, so each sees the count the one before it recorded', async () => {
+    const order: string[] = [];
+    let release!: () => void;
+    const first = serializeAttempts('passcode', async () => {
+      order.push('first start');
+      await new Promise<void>(resolve => { release = resolve; });
+      order.push('first end');
+    });
+    const second = serializeAttempts('passcode', async () => { order.push('second'); });
+    // Another namespace is not held up.
+    const other = serializeAttempts('access-pin', async () => { order.push('other'); });
+    await other;
+    await Promise.resolve();
+    expect(order).toEqual(['first start', 'other']);
+    release();
+    await Promise.all([first, second]);
+    expect(order).toEqual(['first start', 'other', 'first end', 'second']);
+  });
+
+  it('a failed attempt does not hold up the next one', async () => {
+    await expect(serializeAttempts('passcode', async () => { throw new Error('boom'); })).rejects.toThrow('boom');
+    await expect(serializeAttempts('passcode', async () => 'ok')).resolves.toBe('ok');
+  });
+});
