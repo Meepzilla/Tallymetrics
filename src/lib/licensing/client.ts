@@ -7,7 +7,7 @@
 // A request carries only the license key, this device's random ID and the app version. No student data, and nothing
 // typed about students, is ever sent; license-client.test.ts checks the request bodies.
 
-import { readLocal, removeLocal, writeLocal } from '../safe-storage';
+import { readLocal, removeLocal, restoreLocal, writeLocal } from '../safe-storage';
 import { storageKey } from '../storage-names';
 import { generateUUID } from '../helpers';
 import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
@@ -38,6 +38,7 @@ export type LicenseError =
   | 'offline'
   | 'server_error'
   | 'bad_token'
+  | 'storage'
   | 'disabled';
 
 export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
@@ -49,6 +50,7 @@ export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   offline: 'The license server couldn\'t be reached. Check the connection and try again.',
   server_error: 'The license server had a problem. Try again in a few minutes.',
   bad_token: 'The license server sent a reply this app couldn\'t check. Try again, or contact support.',
+  storage: 'The license couldn\'t be saved on this device, which may be out of storage space. Free some space, then try again.',
   disabled: 'Licensing isn\'t turned on in this version of the app.',
 };
 
@@ -155,8 +157,15 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
   const jwk = options.publicKey === undefined ? LICENSE_PUBLIC_KEY : options.publicKey;
   const payload = await verify(token, jwk);
   if (!payload || payload.dev !== deviceId) return { ok: false, error: 'bad_token' };
-  writeLocal(LICENSE_KEY_KEY, key);
-  writeLocal(LICENSE_TOKEN_KEY, token);
+  // A key saved without its token (or a new token beside the old key) would leave the device half-licensed while the
+  // card said it worked, so if either write fails (storage full or blocked) put back what was there and say so.
+  const previousKey = readLocal(LICENSE_KEY_KEY);
+  const previousToken = readLocal(LICENSE_TOKEN_KEY);
+  if (!writeLocal(LICENSE_KEY_KEY, key) || !writeLocal(LICENSE_TOKEN_KEY, token)) {
+    restoreLocal(LICENSE_KEY_KEY, previousKey);
+    restoreLocal(LICENSE_TOKEN_KEY, previousToken);
+    return { ok: false, error: 'storage' };
+  }
   return { ok: true, status: await currentLicenseStatus(options) };
 }
 
@@ -188,7 +197,10 @@ async function checkLicense(options: LicenseClientOptions, onlyIfDue: boolean): 
   const key = storedLicenseKey();
   const token = readLocal(LICENSE_TOKEN_KEY);
   const now = (options.now ?? Date.now)();
-  if (key && token && (!onlyIfDue || shouldRefresh(decodeLicenseToken(token), now))) {
+  // A key whose token is missing or can't be read is always due: shouldRefresh can't tell the token's age, and without
+  // asking again the device would stay unlicensed (or 'invalid') with a working key until the user re-entered it.
+  const payload = token ? decodeLicenseToken(token) : null;
+  if (key && (!onlyIfDue || !payload || shouldRefresh(payload, now))) {
     const result = await activateLicense(key, options);
     if (!result.ok && KEY_GONE_ERRORS.includes(result.error)) {
       removeLocal(LICENSE_KEY_KEY);

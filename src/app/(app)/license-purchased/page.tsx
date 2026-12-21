@@ -9,6 +9,7 @@ import { licensingEnabled } from '@/lib/licensing/config';
 import {
   LICENSE_ERROR_MESSAGES, activateLicense, parseCheckoutSessionId, waitForCheckoutKey,
 } from '@/lib/licensing/client';
+import { refreshEntitlement } from '@/lib/licensing/entitlement-store';
 
 // Where Stripe sends a buyer after paying (the Payment Link's success URL,
 // /license-purchased/?session_id={CHECKOUT_SESSION_ID}): shows their license key and offers to activate it here.
@@ -74,6 +75,8 @@ export default function LicensePurchasedPage() {
     setBusy(true);
     const result = await activateLicense(key);
     setBusy(false);
+    // As in Settings → License: the new license should lift read-only now, not at the app's next check.
+    if (result.ok) void refreshEntitlement();
     setView(result.ok
       ? { kind: 'key', key, activated: true }
       : { kind: 'key', key, activated: false, activateError: LICENSE_ERROR_MESSAGES[result.error] });
@@ -92,7 +95,7 @@ export default function LicensePurchasedPage() {
           {view.kind === 'off' && <p>Licenses aren&apos;t available in this version of the app.</p>}
           {view.kind === 'loading' && <p>Getting your license key…</p>}
           {view.kind === 'no-session' && (
-            <p>This page shows your key after a purchase. If you&apos;ve already bought a license, enter its key in <Link className="underline" href="/settings/">Settings → License</Link>.</p>
+            <p>This page shows your key after a purchase. If you&apos;ve already bought a license, enter its key in <Link className="underline" href="/settings/#license">Settings → License</Link>.</p>
           )}
           {view.kind === 'error' && <p role="alert">{view.message}</p>}
           {view.kind === 'key' && (
