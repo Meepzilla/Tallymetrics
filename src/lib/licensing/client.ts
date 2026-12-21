@@ -244,11 +244,12 @@ export function parseCheckoutSessionId(value: string | null): string | null {
 
 export type CheckoutKeyResult =
   | { ok: true; key: string }
-  | { ok: false; error: 'pending' | 'expired' | 'offline' | 'server_error' | 'disabled' };
+  | { ok: false; error: 'pending' | 'expired' | 'revoked' | 'offline' | 'server_error' | 'disabled' };
 
 /**
  * Asks the license server once for the key bought in this checkout. 'pending' means the payment isn't recorded yet;
- * 'expired' means the checkout is more than a day old, so the key is only given through support.
+ * 'expired' means the checkout is more than a day old, so the key is only given through support; 'revoked' means the
+ * license was ended (refunded, or for misuse), so the key isn't given out again.
  */
 export async function fetchCheckoutKey(sessionId: string, options: LicenseClientOptions = {}): Promise<CheckoutKeyResult> {
   if (!isEnabled(options)) return { ok: false, error: 'disabled' };
@@ -256,6 +257,7 @@ export async function fetchCheckoutKey(sessionId: string, options: LicenseClient
   if (!reply) return { ok: false, error: 'offline' };
   if (reply.status === 404 && reply.json.error === 'pending') return { ok: false, error: 'pending' };
   if (reply.status === 410 && reply.json.error === 'expired') return { ok: false, error: 'expired' };
+  if (reply.status === 410 && reply.json.error === 'revoked') return { ok: false, error: 'revoked' };
   const key = typeof reply.json.key === 'string' ? normalizeLicenseKey(reply.json.key) : null;
   return reply.status === 200 && key ? { ok: true, key } : { ok: false, error: 'server_error' };
 }

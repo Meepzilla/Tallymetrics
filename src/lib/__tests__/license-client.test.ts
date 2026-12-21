@@ -374,6 +374,16 @@ describe('buying a license', () => {
     expect(sleeps).toBe(0);
   });
 
+  it('stops with revoked once the checkout\'s license has been revoked', async () => {
+    const s = await testServer();
+    await s.stripe(paidCheckout('cs_test_rv'));
+    await s.call('admin/revoke', { checkoutSessionId: 'cs_test_rv' }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+    let sleeps = 0;
+    const result = await client.waitForCheckoutKey('cs_test_rv', { fetchImpl: s.fetchImpl, enabled: true, sleep: async () => { sleeps++; } });
+    expect(result).toEqual({ ok: false, error: 'revoked' });
+    expect(sleeps).toBe(0);
+  });
+
   it('gives up as pending when the payment never arrives', async () => {
     const s = await testServer();
     const result = await client.waitForCheckoutKey('cs_test_never', { fetchImpl: s.fetchImpl, enabled: true, attempts: 3, sleep: async () => {} });
