@@ -153,13 +153,26 @@ function checkBlocks(label, blocks) {
   checkBlocks('public/_headers', blocks);
 }
 // netlify.toml: each [[headers]] table (up to the next other table), its for = path and every Name = "value" in it,
-// with either kind of quotes and also in an inline values = { ... } table.
+// with either kind of quotes, as a dotted values.Name key, and also in an inline values = { ... } table. Comments are
+// removed first, so a header left only in a comment doesn't count, and table names may have spaces ([[ headers ]]).
+/** One line of TOML without its # comment; a # inside a "..." or '...' string is kept. */
+function stripTomlComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (quote === '"' && char === '\\') i++;
+    else if (quote) { if (char === quote) quote = null; }
+    else if (char === '"' || char === "'") quote = char;
+    else if (char === '#') return line.slice(0, i);
+  }
+  return line;
+}
 {
-  const toml = readFileSync('netlify.toml', 'utf8');
-  const blocks = toml.split(/^\s*\[\[headers\]\]/m).slice(1).map((table) => {
-    const body = table.split(/^\s*\[(?!headers\.values\])/m)[0];
+  const toml = readFileSync('netlify.toml', 'utf8').split('\n').map(stripTomlComment).join('\n');
+  const blocks = toml.split(/^\s*\[\[\s*headers\s*\]\]/m).slice(1).map((table) => {
+    const body = table.split(/^\s*\[(?!\s*headers\s*\.\s*values\s*\])/m)[0];
     const path = /^\s*for\s*=\s*(?:"([^"]*)"|'([^']*)')/m.exec(body);
-    const entries = [...body.matchAll(/(?:^|[\s{,])(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*=\s*(?:"([^"]*)"|'([^']*)')/gm)]
+    const entries = [...body.matchAll(/(?:^|[\s{,])(?:values\s*\.\s*)?(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*=\s*(?:"([^"]*)"|'([^']*)')/gm)]
       .map(([, k1, k2, k3, v1, v2]) => [k1 ?? k2 ?? k3, v1 ?? v2])
       .filter(([name]) => name !== 'for');
     return { path: path?.[1] ?? path?.[2] ?? '(no path)', entries };

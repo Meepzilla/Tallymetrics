@@ -84,6 +84,12 @@ describe('verify-security.mjs', () => {
       ['netlify.toml', 'a later path block that sets X-Frame-Options again', `${toml}\n[[headers]]\n  for = "/app/*"\n  [headers.values]\n    X-Frame-Options = "SAMEORIGIN"\n`],
       ['netlify.toml', 'a later "/*" block with a weaker policy', `${toml}\n[[headers]]\n  for = "/*"\n  [headers.values]\n    Content-Security-Policy = "frame-ancestors *"\n`],
       ['netlify.toml', 'a header in a single-quoted string', `${toml}\n[[headers]]\n  for = '/app/*'\n  [headers.values]\n    X-Frame-Options = 'SAMEORIGIN'\n`],
+      ['netlify.toml', 'a required header only in a comment', toml.replace('    X-Frame-Options = "DENY"', '    # X-Frame-Options = "DENY"')],
+      ['netlify.toml', 'a required header after a comment mark on its line', toml.replace('    X-Frame-Options = "DENY"', '    Cache-Control = "no-store" # X-Frame-Options = "DENY"')],
+      ['netlify.toml', 'a later [[ headers ]] table written with spaces', `${toml}\n[[ headers ]]\n  for = "/app/*"\n  [headers.values]\n    X-Frame-Options = "SAMEORIGIN"\n`],
+      ['netlify.toml', 'a [ headers.values ] table written with spaces', `${toml}\n[[headers]]\n  for = "/app/*"\n  [ headers . values ]\n    X-Frame-Options = "SAMEORIGIN"\n`],
+      ['netlify.toml', 'a dotted values.Name key', `${toml}\n[[headers]]\n  for = "/app/*"\n  values.X-Frame-Options = "SAMEORIGIN"\n`],
+      ['netlify.toml', 'a dotted values."Name" key', `${toml}\n[[headers]]\n  for = "/app/*"\n  values . "X-Frame-Options" = "SAMEORIGIN"\n`],
     ])('fails %s with %s', (file, _, text) => {
       const result = verify(fixture({ ...html, [file]: text }));
       expect(result.ok, result.output).toBe(false);
