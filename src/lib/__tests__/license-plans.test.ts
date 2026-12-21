@@ -6,11 +6,11 @@ import {
 describe('license plans', () => {
   it('have the settled prices', () => {
     expect(SOLO_PLANS.map(p => [p.plan, p.price, p.per])).toEqual([
-      ['monthly', '$20', 'per month'],
-      ['yearly', '$199', 'per year'],
+      ['monthly', '$29', 'per month'],
+      ['yearly', '$249', 'per year'],
     ]);
     expect(SITE_OFFERS.map(o => [o.plan, o.price, o.per])).toEqual([
-      ['site', '$179', 'per clinician per year'],
+      ['site', '$219', 'per clinician per year'],
     ]);
   });
 

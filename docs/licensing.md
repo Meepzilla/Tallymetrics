@@ -11,9 +11,9 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Plans and prices** (`src/lib/licensing/plans.ts`):
   | Plan | Price | Sold by |
   |---|---|---|
-  | `monthly` | $20 a month | Stripe checkout |
-  | `yearly` | $199 a year | Stripe checkout |
-  | `site` (district) | $179 per clinician per year | quote and invoice, issued by hand |
+  | `monthly` | $29 a month | Stripe checkout |
+  | `yearly` | $249 a year | Stripe checkout |
+  | `site` (district) | $219 per clinician per year | quote and invoice, issued by hand |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
 - **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count: one device per clinician, as the Terms of Service say, unless the order states another number of devices). A sixth device is refused with "device limit"; removing the license from a device frees its place. The limit is checked in the same database write that adds a device, so devices activating at the same moment can't pass it together.
@@ -76,7 +76,7 @@ This is how production was turned on, kept as the checklist for a fresh environm
    - `ADMIN_TOKEN`: another long random string, at least 32 characters, for issuing developer codes.
    - `STRIPE_WEBHOOK_SECRET`: from step 4.
 4. **Set up Stripe**:
-   - Make the two products ($20 a month, $199 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
+   - Make the two products ($29 a month, $249 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
    - Turn on the customer portal (Settings → Billing → Customer portal) and copy its login link.
    - Put the Payment Links, the portal link and a district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.

@@ -1,6 +1,8 @@
 // What Tallymetrics costs and where to buy it. Licensing is off (config.ts), so nothing here is shown yet.
 //
-// The prices are settled and the Stripe Payment Links and customer portal below are the live ones. The district
+// The prices were re-settled 2026-12-21 ($29/mo, $249/yr, district $219). The Stripe Payment Links and customer
+// portal below are still the OLD-price live links: new $29/$249 Payment Links do not exist yet, and these URLs
+// must be swapped before this change merges. The district
 // quote contact stays empty by decision (2026-12-20): districts are held until the product ships fully, so no quote
 // path is shown yet. A plan with no link shows as "not available yet" rather than a broken button.
 //
@@ -14,7 +16,7 @@ import type { LicensePlan } from './token';
 export interface SoloPlan {
   plan: Extract<LicensePlan, 'monthly' | 'yearly'>;
   name: string;
-  /** Display price, e.g. "$20". */
+  /** Display price, e.g. "$29". */
   price: string;
   /** What the price is per, e.g. "per month". */
   per: string;
@@ -27,8 +29,8 @@ export interface SoloPlan {
 }
 
 export const SOLO_PLANS: readonly SoloPlan[] = [
-  { plan: 'monthly', name: 'Solo monthly', price: '$20', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: 'https://buy.stripe.com/14A28r2B090Sbcd5Uv2Nq00' },
-  { plan: 'yearly', name: 'Solo yearly', price: '$199', per: 'per year', summary: 'One clinician. $41 less than paying monthly.', paymentLink: 'https://buy.stripe.com/5kQ3cvfnM4KC0xzaaL2Nq01' },
+  { plan: 'monthly', name: 'Solo monthly', price: '$29', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: 'https://buy.stripe.com/14A28r2B090Sbcd5Uv2Nq00' },
+  { plan: 'yearly', name: 'Solo yearly', price: '$249', per: 'per year', summary: 'One clinician. $99 less than paying monthly.', paymentLink: 'https://buy.stripe.com/5kQ3cvfnM4KC0xzaaL2Nq01' },
 ];
 
 export interface SiteOffer {
@@ -41,7 +43,7 @@ export interface SiteOffer {
 }
 
 export const SITE_OFFERS: readonly SiteOffer[] = [
-  { plan: 'site', name: 'District', price: '$179', per: 'per clinician per year', summary: 'One key for a district\'s clinicians.' },
+  { plan: 'site', name: 'District', price: '$219', per: 'per clinician per year', summary: 'One key for a district\'s clinicians.' },
 ];
 
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */
