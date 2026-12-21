@@ -115,7 +115,9 @@ self.addEventListener('fetch', (event) => {
       const cached = await staticCache.match(request, MATCH_OPTIONS);
       if (cached) return cached;
       const response = await fetch(request);
-      if (response.ok) staticCache.put(request, response.clone());
+      // Only a complete response (a 206 partial one can't be stored). waitUntil keeps the worker running until
+      // the copy is written; a failed write (storage full) only means the file is fetched again next time.
+      if (response.status === 200) event.waitUntil(staticCache.put(request, response.clone()).catch(() => {}));
       return response;
     }
 

@@ -61,6 +61,14 @@ function json(body: unknown, status = 200): Response {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
+      // The Worker's own answers don't get the static files' headers (public/_headers), so the same baseline is
+      // sent here: HTTPS only, kept out of search engines and frames, and (being JSON, not a page) allowed to load
+      // nothing and use no browser features.
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+      'X-Robots-Tag': 'noindex',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
     },
   });
 }
