@@ -18,7 +18,7 @@ Each device gets a 30-day free trial with full features and no payment card. Whe
 
 - **Individual plans.** A monthly or yearly subscription for one clinician, bought online.
 - **District plans.** A yearly license for a stated number of clinicians, bought by quote and invoice. The order or quote sets the number of clinicians and the term.
-- **License keys.** An individual purchase comes with one key, for up to 5 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians' keys, up to the number of clinicians in the order.
+- **License keys.** An individual purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians' keys, up to the number of clinicians in the order.
 - **Don't share keys** outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.
 - **What you get.** We grant you a non-exclusive, non-transferable right to use the App during your license term, subject to these terms. We keep all rights in the App itself.
 

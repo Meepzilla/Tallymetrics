@@ -35,7 +35,7 @@ const PROVISIONAL_PERIOD_MS: Record<'monthly' | 'yearly', number> = { monthly: 3
  */
 export const SUBSCRIPTION_RETRY_WINDOW_MS = DAY_MS;
 /** Devices a license may be active on unless issued with its own number (a school or district license's seats). */
-export const DEFAULT_MAX_DEVICES = 5;
+export const DEFAULT_MAX_DEVICES = 3;
 
 /** Whether the Stripe-Signature header is valid for this body and secret, and recent. */
 export async function verifyStripeSignature(rawBody: string, header: string | null, secret: string, nowMs: number): Promise<boolean> {

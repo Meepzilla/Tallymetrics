@@ -142,11 +142,11 @@ describe('activation', () => {
 });
 
 describe('admin routes', () => {
-  it('issue district site licenses with their seats as the device cap, default to 5 devices, and refuse a school plan', async () => {
+  it('issue district site licenses with their seats as the device cap, default to 3 devices, and refuse a school plan', async () => {
     const s = await testServer();
     expect((await s.issue({ plan: 'school', maxDevices: 12 })).json).toMatchObject({ error: 'bad_plan' });
     expect((await s.issue({ plan: 'site', maxDevices: 140 })).json).toMatchObject({ plan: 'site', maxDevices: 140 });
-    expect((await s.issue({ plan: 'lifetime' })).json).toMatchObject({ plan: 'lifetime', maxDevices: 5 });
+    expect((await s.issue({ plan: 'lifetime' })).json).toMatchObject({ plan: 'lifetime', maxDevices: 3 });
   });
 
   it('are hidden (404) without the admin token, or with a short one set', async () => {
@@ -204,7 +204,7 @@ describe('Stripe webhook', () => {
     await stripeCall(s, checkout('year', 'yearly', { subscription: 'sub_y' }));
     await stripeCall(s, checkout('year', 'yearly', { subscription: 'sub_y' }));
     expect(s.store.licenses.size).toBe(1);
-    expect([...s.store.licenses.values()][0]).toMatchObject({ plan: 'yearly', max_devices: 5 });
+    expect([...s.store.licenses.values()][0]).toMatchObject({ plan: 'yearly', max_devices: 3 });
     const { json } = await s.call('checkout-key', { sessionId: 'cs_year' });
     expect((await s.call('activate', { key: json.key, deviceId: DEVICE })).status).toBe(200);
   });

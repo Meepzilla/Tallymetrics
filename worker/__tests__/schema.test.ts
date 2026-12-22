@@ -23,12 +23,15 @@ const withPlans = (check: string) => {
   if (!sql.includes(current)) throw new Error('schema.sql: the plan CHECK changed; update this test');
   return sql.replace(current, check);
 };
+// The historical states below predate 0003-device-default.sql, when the max_devices default was still 5; pin it back.
+const withOldDeviceDefault = (sql: string) =>
+  sql.replace('max_devices INTEGER NOT NULL DEFAULT 3', 'max_devices INTEGER NOT NULL DEFAULT 5');
 // The schema after 0001-plan-list.sql and before 0002-district-member.sql.
-const FIVE_PLANS = withPlans("CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer'))");
+const FIVE_PLANS = withOldDeviceDefault(withPlans("CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer'))"));
 // The schema before 0001-plan-list.sql.
-const OLD_PLAN_LIST = withPlans(
+const OLD_PLAN_LIST = withOldDeviceDefault(withPlans(
   "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'school', 'site', 'developer'))",
-);
+));
 
 const COLUMNS = [
   'id', 'key_hash', 'plan', 'status', 'expires_at', 'max_devices', 'note', 'stripe_customer_id', 'stripe_subscription_id',
@@ -197,6 +200,8 @@ describe('migrations/0002-district-member.sql', () => {
     const db = production();
     expect(() => insertLicense(db, 'm', 'district_member', { org_id: 'o' })).toThrow(/CHECK constraint failed/);
     db.exec(read(file));
+    // 0003 brings the rebuilt table's max_devices default in line with schema.sql (3, was 5).
+    db.exec(read('migrations/0003-device-default.sql'));
     const created = fresh();
     created.exec(ADD_ORG);
     for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(created, table));
