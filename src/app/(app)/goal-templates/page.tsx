@@ -30,6 +30,7 @@ import GoalTemplateFilters, {
   type GoalTemplateTab,
   type GoalViewMode,
 } from '@/components/goal-templates/GoalTemplateFilters';
+import GoalTextPopover from '@/components/forms/GoalTextPopover';
 import { DataLoadWarning } from '@/components/DataLoadWarning';
 
 // Lazy load modals
@@ -482,7 +483,9 @@ export default function GoalTemplatesPage() {
                     return (
                       <TableRow key={template.id} className={cn(template.isArchived && 'opacity-65')}>
                         <TableCell className="max-w-[340px]">
-                          <div className="font-medium text-foreground leading-snug">{template.name}</div>
+                          <div className="font-medium text-foreground leading-snug">
+                            <GoalTextPopover name={template.name} smartGoal={template.generatedSmartGoal} description={template.smartGoalPrompt} className="break-words" />
+                          </div>
                           {preview && (
                             <div className="text-xs text-muted-foreground truncate mt-0.5" title={preview}>
                               {preview}
@@ -590,7 +593,9 @@ export default function GoalTemplatesPage() {
                   >
                     <CardHeader className="pb-2.5 space-y-2">
                       <div className="flex justify-between items-start gap-2">
-                        <CardTitle className="text-base font-semibold leading-snug">{template.name}</CardTitle>
+                        <CardTitle className="min-w-0 text-base font-semibold leading-snug">
+                          <GoalTextPopover name={template.name} smartGoal={template.generatedSmartGoal} description={template.smartGoalPrompt} className="break-words" />
+                        </CardTitle>
                         {template.isArchived ? (
                           <Badge variant="outline" className="shrink-0 border-orange-500/60 text-orange-600 dark:text-orange-400">
                             Archived
