@@ -34,7 +34,7 @@ import { defaultTemplateKey } from './index';
 /**
  * Built-in templates that duplicate another built-in one (the same skill measured the same way, worded
  * differently). They are no longer added, and stored copies are archived once on each device (still
- * restorable with Show Archived; goals already assigned to students are copies and are unaffected).
+ * restorable from the Archived tab; goals already assigned to students are copies and are unaffected).
  */
 export const RETIRED_DEFAULT_TEMPLATES: { name: string; duplicateOf: string }[] = [
   { name: 'Follow the directions (2-step)', duplicateOf: 'Follow 2-step directions' },

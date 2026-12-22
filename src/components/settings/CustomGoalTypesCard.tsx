@@ -220,7 +220,7 @@ export default function CustomGoalTypesCard() {
   };
 
   return (
-    <Card id="custom-goal-types">
+    <Card id="custom-goal-types" className="scroll-mt-20">
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">

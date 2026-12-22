@@ -83,20 +83,51 @@ const CATEGORIES: CategoryDef[] = [
 
 const VALID_TABS = new Set<SettingsTab>(CATEGORIES.map((c) => c.id));
 
+/** Cards that other pages link to by their id (/settings#import-students), and the category each one is in. */
+const CARD_TABS: Record<string, SettingsTab> = {
+  license: 'general',
+  'import-students': 'data',
+  'custom-goal-types': 'goals',
+  'communication-functions': 'goals',
+};
+
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Support deep links like /settings#data or /settings#security
+  // The card a link asked for, scrolled to once its category is showing (a new object each time, so the same link
+  // works twice).
+  const [linkedCard, setLinkedCard] = useState<{ id: string } | null>(null);
+
+  // Links to a category (/settings#data) or to one card (/settings#import-students).
   useEffect(() => {
-    const readHash = () => {
-      const hash = window.location.hash.replace(/^#/, '') as SettingsTab;
-      if (VALID_TABS.has(hash)) setActiveTab(hash);
+    const show = (hash: string) => {
+      const id = hash.replace(/^#/, '');
+      const isCard = Object.hasOwn(CARD_TABS, id);
+      if (!isCard && !VALID_TABS.has(id as SettingsTab)) return;
+      setActiveTab(isCard ? CARD_TABS[id] : (id as SettingsTab));
+      setSearchTerm('');
+      setLinkedCard(isCard ? { id } : null);
+    };
+    const readHash = () => show(window.location.hash);
+    // An in-app link followed while Settings is already open changes the address without a hashchange event.
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest('a') : null;
+      if (link?.hash && link.origin === window.location.origin && /^\/settings\/?$/.test(link.pathname)) show(link.hash);
     };
     readHash();
     window.addEventListener('hashchange', readHash);
-    return () => window.removeEventListener('hashchange', readHash);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('hashchange', readHash);
+      document.removeEventListener('click', onClick, true);
+    };
   }, []);
+
+  useEffect(() => {
+    if (linkedCard) document.getElementById(linkedCard.id)?.scrollIntoView({ block: 'start' });
+  }, [linkedCard]);
 
   const handleSelectTab = (tab: SettingsTab) => {
     setActiveTab(tab);
