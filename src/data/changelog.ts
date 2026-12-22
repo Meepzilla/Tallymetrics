@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.4.0",
+    date: "2026-12-22",
+    title: "Built-in Goals Use Newer Goal Types",
+    summary: "Built-in goals now use the goal type that fits what they measure. Goals already given to students are unchanged.",
+    changes: [
+      { category: "improved", summary: "Built-in Goal Types", detail: "About 320 built-in goals moved to a better-fitting type, mostly from Discrete Trials to Communication Opportunities, which records and scores the same way. Others now use Item Mastery, Communication Count, Vocabulary Growth, Task Analysis, Language Expression or Discrete Trials. For Item Mastery goals, add your items in Edit Goal. Saved copies you haven't retyped update on their own; goals on your students do not change." },
+    ],
+  },
+  {
     version: "6.3.0",
     date: "2026-12-22",
     title: "Ideas for Every Built-in Goal",

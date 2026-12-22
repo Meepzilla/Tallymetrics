@@ -22,14 +22,14 @@ export const LANGUAGE_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId
   { name: 'Name 5 items in common categories', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will name at least 5 items when given a category.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
   { name: "Use possessive /'s/ correctly", type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: "Student will use possessive /'s/ correctly.", isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
   { name: 'Use negation in sentences (not, no, don\'t)', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will use negation correctly in sentences.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Ask "Wh-" questions to gain information', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will ask a "Wh-" question to gain information.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Request for a desired item or activity', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will spontaneously request a desired item or activity.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Make a comment during a shared activity', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will make a spontaneous, relevant comment during an activity.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Ask "Wh-" questions to gain information', type: 'COMMUNICATION_OPPORTUNITIES', smartGoalPrompt: 'Student will ask a "Wh-" question to gain information.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Request for a desired item or activity', type: 'COMMUNICATION_OPPORTUNITIES', smartGoalPrompt: 'Student will spontaneously request a desired item or activity.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Make a comment during a shared activity', type: 'COMMUNICATION_OPPORTUNITIES', smartGoalPrompt: 'Student will make a spontaneous, relevant comment during an activity.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
   { name: 'Describe object using 2-3 attributes', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will describe an object using 2-3 critical attributes (e.g., color, size, shape).', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
   { name: 'Use regular plural -s', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will use regular plural -s in phrases or sentences.', isDefault: true, sessionTargetValue: 85, generatedSmartGoal: '' },
 
   // Emergent & Self-Generated Language Goals
   { name: 'Combine single words into two-word phrases', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will combine two single words into a functional two-word phrase.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Spontaneously use a self-generated phrase', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will spontaneously use a novel (self-generated) phrase to communicate a need or want.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Spontaneously use a self-generated phrase', type: 'COMMUNICATION_OPPORTUNITIES', smartGoalPrompt: 'Student will spontaneously use a novel (self-generated) phrase to communicate a need or want.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
   { name: 'Use grammar in self-generated sentences', type: 'LANGUAGE_EXPRESSION', smartGoalPrompt: 'Student will begin to use grammatical markers (e.g., plurals, verb tenses) in self-generated sentences.', isDefault: true, sessionTargetValue: 70, generatedSmartGoal: '' },
 ];

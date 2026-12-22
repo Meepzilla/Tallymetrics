@@ -40,6 +40,9 @@ export function prepareLoadedData(rawStudents: Student[], rawTemplates: GoalTemp
   const { templates: renamedTemplates, changed: templatesRenamed } = applyDefaultTemplateRenames<GoalTemplate>(
     rawTemplates.map(t => ({ ...t, createdAt: new Date(t.createdAt) })),
   );
+  // Goals assigned before they kept their template's id are matched by name and type, so they are linked before
+  // any template moves to a new type (only the id is added: a student's goal never changes type).
+  const linkedEarlier = linkGoalsToTemplates(students, renamedTemplates);
   const { templates: updatedTypes, changed: typesUpdated } = applyDefaultTemplateUpdates<GoalTemplate>(renamedTemplates);
   const { templates: updatedText, changed: textUpdated } = applyDefaultTemplateTextUpdates<GoalTemplate>(updatedTypes);
   const { templates: retiredTemplates, changed: templatesRetired } = applyDefaultTemplateRetirements<GoalTemplate>(updatedText);
@@ -64,9 +67,9 @@ export function prepareLoadedData(rawStudents: Student[], rawTemplates: GoalTemp
   const templatesChanged = missingDefaultTemplates.length > 0 || templatesRenamed || typesUpdated || textUpdated || templatesRetired || keysAdded || templatesTidied;
 
   // Goals assigned before they kept their template's id get it now (see linkGoalsToTemplates).
-  const { students: linked, changed: goalsLinked } = linkGoalsToTemplates(students, templates);
+  const { students: linked, changed: goalsLinked } = linkGoalsToTemplates(linkedEarlier.students, templates);
   // Goals given a placeholder statement get their template's statement (applyAssignedGoalStatements).
   const { students: withStatements, changed: statementsAdded } = applyAssignedGoalStatements(linked, templates);
 
-  return { students, studentsChanged, templates, templatesChanged, linkedStudents: goalsLinked || statementsAdded ? withStatements : null };
+  return { students, studentsChanged, templates, templatesChanged, linkedStudents: linkedEarlier.changed || goalsLinked || statementsAdded ? withStatements : null };
 }

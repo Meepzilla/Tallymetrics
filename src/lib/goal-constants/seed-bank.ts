@@ -84,8 +84,28 @@ export const DEFAULT_GOAL_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'us
 export const DEFAULT_TEMPLATE_UPDATES: { name: string; fromType: GoalType }[] = [
   { name: 'Use language (including scripted phrases) for a variety of communicative functions', fromType: 'QUALITATIVE_OBSERVATION' },
   { name: 'Retell a short story with 3 key elements', fromType: 'LANGUAGE_EXPRESSION' },
+  // 6.4.0: built-in goals moved to the type that fits what they measure (the bank's are in the JSON below).
+  { name: 'Ask "Wh-" questions to gain information', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'Request for a desired item or activity', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'Make a comment during a shared activity', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'Spontaneously use a self-generated phrase', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'AAC: Use device to make a request', fromType: 'AAC' },
+  { name: 'AAC: Use device to reject or protest', fromType: 'AAC' },
+  { name: 'AAC: Use device for social greetings', fromType: 'AAC' },
+  { name: 'AAC: Use device to make a comment', fromType: 'AAC' },
+  { name: 'AAC: Ask a "Wh-" question to a peer', fromType: 'AAC' },
+  { name: 'AAC: Express an opinion or feeling', fromType: 'AAC' },
+  { name: 'AAC: Use device to gain attention appropriately', fromType: 'AAC' },
+  { name: 'AAC: Use a phrase to indicate "I have something to say"', fromType: 'AAC' },
+  { name: 'AAC: Indicate when a vocabulary word is missing', fromType: 'AAC' },
+  { name: 'AAC: Repair a communication breakdown', fromType: 'AAC' },
+  { name: 'Behavior: Increase requests for a break', fromType: 'BEHAVIOR_FREQUENCY' },
   ...(goalBankTypeUpdates as { name: string; fromType: GoalType }[]),
 ];
+
+// Types whose target is a percentage.
+const PERCENT_TYPES = new Set<GoalType>(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'AAC', 'ARTICULATION', 'LANGUAGE_COMPREHENSION',
+  'LANGUAGE_EXPRESSION', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER', 'PHONOLOGICAL_PROCESSES', 'ITEM_MASTERY', 'TASK_ANALYSIS']);
 
 // Goal bank templates measured by total uses ("at least 3 times per instructional period"). They were measured by
 // the number of different functions before 5.12.2; stored copies still on that default are updated below.
@@ -112,13 +132,18 @@ export function applyDefaultTemplateUpdates<T extends GoalTemplate>(templates: T
     // chosen for it (the new default's target would be read on the user's scale: 80 on a GAS goal, 3% on a trial
     // goal). Only its base type moves on, so the update isn't offered again.
     if ((template.dataCaptureType || template.type) !== update.fromType) return { ...template, type: current.type };
+    const keepTarget = PERCENT_TYPES.has(update.fromType) && PERCENT_TYPES.has(current.type) && template.sessionTargetValue !== undefined;
     return {
       ...template,
       type: current.type,
       dataCaptureType: current.type,
-      smartGoalPrompt: current.smartGoalPrompt,
-      sessionTargetValue: current.sessionTargetValue,
+      // Goal bank descriptions are updated by their earlier wording (applyDefaultTemplateTextUpdates), so one
+      // the user edited is kept.
+      ...(template.bankId ? {} : { smartGoalPrompt: current.smartGoalPrompt }),
+      sessionTargetValue: keepTarget ? template.sessionTargetValue : current.sessionTargetValue,
       targetDirection: current.targetDirection,
+      ...(current.taskSteps && !template.taskSteps?.length ? { taskSteps: [...current.taskSteps] } : {}),
+      ...(current.wordCategory && !template.wordCategory ? { wordCategory: current.wordCategory } : {}),
     };
   });
   return { templates: updated, changed };
@@ -137,6 +162,7 @@ export function textHash(text: string): string {
 const BANK_TEXT_UPDATES = goalBankTextUpdates as Record<string, string[]>;
 // Other built-in templates whose wording changed: the hashes of their earlier description and goal statement.
 const BUILT_IN_TEXT_UPDATES: Record<string, string[]> = {
+  'Spontaneously use a self-generated phrase': ['4fd1022f'],
   'Produce VCV syllable structures': ['c9e08639', 'e1fe1d9c'],
   'Request for a desired item or activity': ['fd1c9442'],
   'Produce /pl/ blend in initial word position': ['cf5aa184'],
