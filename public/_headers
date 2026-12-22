@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers (the same rules as netlify.toml).
+# Cloudflare Pages response headers.
 
 # The browser must always check for a new service worker, or updates would never arrive.
 /sw.js

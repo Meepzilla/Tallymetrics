@@ -233,15 +233,14 @@ describe('hosting header policy, directive by directive', () => {
         expect(/^access-control-/i.test(name), `${pathRule}: ${name}`).toBe(false);
         expect(/^(cross-origin-resource-policy)$/i.test(name) && value === 'cross-origin', `${pathRule}: ${name}`).toBe(false);
         if (pathRule !== '/*' && /^(content-security-policy|x-frame-options|x-content-type-options|referrer-policy)$/i.test(name)) {
-          throw new Error(`${pathRule} sets ${name} again; on Cloudflare both copies are sent, on Netlify one replaces the other`);
+          throw new Error(`${pathRule} sets ${name} again; Cloudflare sends both copies`);
         }
       }
     }
   });
 
-  it('has no Netlify redirect or proxy to another site, and no Cloudflare _redirects', () => {
-    const toml = read('netlify.toml');
-    expect(toml).not.toMatch(/\[\[redirects\]\]/);
+  it('has no redirect rules, and no second host whose headers the build would not check', () => {
+    expect(existsSync(path.join(root, 'netlify.toml'))).toBe(false);
     expect(existsSync(path.join(root, 'public/_redirects'))).toBe(false);
   });
 });

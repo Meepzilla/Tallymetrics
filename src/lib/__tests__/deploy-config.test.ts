@@ -4,8 +4,8 @@ import path from 'node:path';
 import { BUILT_IN_GOAL_TYPE_VALUES } from '../types';
 import { GOAL_TYPE_SCREENSHOTS } from '../goal-type-screenshots';
 
-// The app is hosted on both Netlify (netlify.toml) and Cloudflare (public/_headers), each with its own copy of the
-// response headers. These tests fail when the two copies differ, so a header changed on one host is changed on both.
+// The app is hosted on Cloudflare, which sends the response headers in public/_headers. These tests pin every one of
+// them, so a header can't be changed, added or dropped by accident.
 
 const root = path.resolve(__dirname, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -25,37 +25,34 @@ function parseHeadersFile(text: string): HeaderRules {
   return rules;
 }
 
-/** netlify.toml: each [[headers]] block's `for` path and its [headers.values]. */
-function parseNetlifyHeaders(text: string): HeaderRules {
-  const rules: HeaderRules = {};
-  for (const block of text.split('[[headers]]').slice(1)) {
-    const forPath = /for\s*=\s*"([^"]+)"/.exec(block)?.[1];
-    if (!forPath) continue;
-    const values: Record<string, string> = {};
-    const body = block.split('[headers.values]')[1] ?? '';
-    for (const m of body.matchAll(/^\s*([A-Za-z-]+)\s*=\s*"([^"]*)"/gm)) values[m[1]] = m[2];
-    rules[forPath] = values;
-  }
-  return rules;
-}
-
 describe('hosting configuration', () => {
-  it('Netlify and Cloudflare send the same response headers', () => {
-    const cloudflare = parseHeadersFile(read('public/_headers'));
-    const netlify = parseNetlifyHeaders(read('netlify.toml'));
-    expect(Object.keys(cloudflare).length).toBeGreaterThan(0);
-    expect(cloudflare).toEqual(netlify);
+  it('sends exactly these response headers', () => {
+    expect(parseHeadersFile(read('public/_headers'))).toEqual({
+      '/sw.js': {
+        'Cache-Control': 'no-cache',
+      },
+      '/_next/static/*': {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      },
+      '/*': {
+        'X-Robots-Tag': 'noindex',
+        'Content-Security-Policy': "frame-ancestors 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'",
+        'X-Frame-Options': 'DENY',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
+      },
+    });
   });
 
-  it('both keep the app out of frames and limit where it can send data', () => {
+  it('keeps the app out of frames and limits where it can send data', () => {
     const csp = parseHeadersFile(read('public/_headers'))['/*']['Content-Security-Policy'];
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("connect-src 'self'");
   });
 
-  it('both send HSTS and a Permissions-Policy that disables features the app never uses', () => {
-    // The parity test above pins netlify.toml to the same values, so asserting on the Cloudflare copy
-    // covers both hosts.
+  it('sends HSTS and a Permissions-Policy that disables features the app never uses', () => {
     const rules = parseHeadersFile(read('public/_headers'))['/*'];
     expect(rules['Strict-Transport-Security']).toBe('max-age=31536000; includeSubDomains');
     expect(rules['Permissions-Policy']).toBe(

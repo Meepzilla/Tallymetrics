@@ -13,7 +13,6 @@ const root = path.resolve(__dirname, '../../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
 const COPIED = [
   'public/_headers',
-  'netlify.toml',
   'wrangler.jsonc',
   'worker/index.js',
   'android/app/src/main/AndroidManifest.xml',
@@ -74,22 +73,14 @@ describe('verify-security.mjs', () => {
 
   describe('hosting headers: no later or path-specific block weakens them (S1-M11)', () => {
     const headers = read('public/_headers');
-    const toml = read('netlify.toml');
     const html = { 'out/index.html': page(meta(GOOD_POLICY)) };
     it.each([
       ['public/_headers', 'a path block that sets X-Frame-Options again', `${headers}\n/app/*\n  X-Frame-Options: SAMEORIGIN\n`],
       ['public/_headers', 'a path block that removes the policy header', `${headers}\n/app/*\n  ! Content-Security-Policy\n`],
       ['public/_headers', 'a second "/*" block', `${headers}\n/*\n  Referrer-Policy: unsafe-url\n`],
       ['public/_headers', 'the same header twice in the "/*" block', headers.replace('  X-Frame-Options: DENY', '  X-Frame-Options: DENY\n  X-Frame-Options: ALLOWALL')],
-      ['netlify.toml', 'a later path block that sets X-Frame-Options again', `${toml}\n[[headers]]\n  for = "/app/*"\n  [headers.values]\n    X-Frame-Options = "SAMEORIGIN"\n`],
-      ['netlify.toml', 'a later "/*" block with a weaker policy', `${toml}\n[[headers]]\n  for = "/*"\n  [headers.values]\n    Content-Security-Policy = "frame-ancestors *"\n`],
-      ['netlify.toml', 'a header in a single-quoted string', `${toml}\n[[headers]]\n  for = '/app/*'\n  [headers.values]\n    X-Frame-Options = 'SAMEORIGIN'\n`],
-      ['netlify.toml', 'a required header only in a comment', toml.replace('    X-Frame-Options = "DENY"', '    # X-Frame-Options = "DENY"')],
-      ['netlify.toml', 'a required header after a comment mark on its line', toml.replace('    X-Frame-Options = "DENY"', '    Cache-Control = "no-store" # X-Frame-Options = "DENY"')],
-      ['netlify.toml', 'a later [[ headers ]] table written with spaces', `${toml}\n[[ headers ]]\n  for = "/app/*"\n  [headers.values]\n    X-Frame-Options = "SAMEORIGIN"\n`],
-      ['netlify.toml', 'a [ headers.values ] table written with spaces', `${toml}\n[[headers]]\n  for = "/app/*"\n  [ headers . values ]\n    X-Frame-Options = "SAMEORIGIN"\n`],
-      ['netlify.toml', 'a dotted values.Name key', `${toml}\n[[headers]]\n  for = "/app/*"\n  values.X-Frame-Options = "SAMEORIGIN"\n`],
-      ['netlify.toml', 'a dotted values."Name" key', `${toml}\n[[headers]]\n  for = "/app/*"\n  values . "X-Frame-Options" = "SAMEORIGIN"\n`],
+      ['public/_headers', 'a required header only in a comment', headers.replace('  X-Frame-Options: DENY', '  # X-Frame-Options: DENY')],
+      ['public/_headers', 'a required header removed', headers.replace('  X-Frame-Options: DENY\n', '')],
     ])('fails %s with %s', (file, _, text) => {
       const result = verify(fixture({ ...html, [file]: text }));
       expect(result.ok, result.output).toBe(false);
