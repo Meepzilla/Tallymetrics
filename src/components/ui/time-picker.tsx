@@ -87,7 +87,7 @@ export function TimePicker({ id, value, onChange, className, disabled }: TimePic
             <p className="mb-1 flex h-8 items-center text-xs font-medium text-muted-foreground">Hour</p>
             <div className="grid grid-cols-6 gap-1">
               {HOURS.map(h => (
-                <Button key={h} type="button" size="sm" className="h-9 px-0" variant={h === hour12 ? 'default' : 'outline'} onClick={() => setHour12(h)}>{h}</Button>
+                <Button key={h} type="button" size="sm" className="h-9 coarse:h-11 px-0" variant={h === hour12 ? 'default' : 'outline'} onClick={() => setHour12(h)}>{h}</Button>
               ))}
             </div>
           </div>
@@ -95,14 +95,14 @@ export function TimePicker({ id, value, onChange, className, disabled }: TimePic
             <div className="mb-1 flex items-center justify-between">
               <p className="text-xs font-medium text-muted-foreground">Minute</p>
               <div className="flex items-center gap-1">
-                <Button type="button" size="icon" variant="outline" className="h-8 w-8" onClick={() => stepMinute(-1)} aria-label="One minute earlier"><Minus className="h-4 w-4" /></Button>
+                <Button type="button" size="icon" variant="outline" className="h-8 w-8 coarse:h-11 coarse:w-11" onClick={() => stepMinute(-1)} aria-label="One minute earlier"><Minus className="h-4 w-4" /></Button>
                 <span className="w-8 text-center text-sm tabular-nums">:{pad(time.minute)}</span>
-                <Button type="button" size="icon" variant="outline" className="h-8 w-8" onClick={() => stepMinute(1)} aria-label="One minute later"><Plus className="h-4 w-4" /></Button>
+                <Button type="button" size="icon" variant="outline" className="h-8 w-8 coarse:h-11 coarse:w-11" onClick={() => stepMinute(1)} aria-label="One minute later"><Plus className="h-4 w-4" /></Button>
               </div>
             </div>
             <div className="grid grid-cols-6 gap-1">
               {MINUTES.map(m => (
-                <Button key={m} type="button" size="sm" className="h-9 px-0" variant={m === time.minute ? 'default' : 'outline'} onClick={() => set(time.hour, m)}>:{pad(m)}</Button>
+                <Button key={m} type="button" size="sm" className="h-9 coarse:h-11 px-0" variant={m === time.minute ? 'default' : 'outline'} onClick={() => set(time.hour, m)}>:{pad(m)}</Button>
               ))}
             </div>
           </div>

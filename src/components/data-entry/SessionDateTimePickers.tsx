@@ -6,8 +6,23 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { TimePicker } from '@/components/ui/time-picker';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { RotateCcw, History } from 'lucide-react';
+import { RotateCcw, History, TriangleAlert } from 'lucide-react';
 import { defaultSessionTimes, previousSessionTimes, DEFAULT_SESSION_MINUTES } from '@/lib/session-time';
+import { sessionMinutes } from '@/lib/helpers';
+
+function parseHHMM(t?: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(t ?? '');
+  if (!m) return null;
+  const h = Number(m[1]), min = Number(m[2]);
+  return h <= 23 && min <= 59 ? h * 60 + min : null;
+}
+
+function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
+}
 
 interface SessionDateTimePickersProps {
   dataEntrySessionDate: Date | undefined;
@@ -55,12 +70,18 @@ const SessionDateTimePickers: React.FC<SessionDateTimePickersProps> = ({
     setDataEntrySessionEndTime(end);
   };
 
+  const duration = sessionMinutes({ time: dataEntrySessionTime, endTime: dataEntrySessionEndTime });
+  const startMin = parseHHMM(dataEntrySessionTime);
+  const endMin = parseHHMM(dataEntrySessionEndTime);
+  const invertedTime = startMin !== null && endMin !== null && endMin <= startMin;
+  const tooLong = startMin !== null && endMin !== null && endMin > startMin && duration === null;
+
   return (
     // A disabled fieldset disables every button in it (the pickers open from buttons).
     <fieldset disabled={locked} className="grid grid-cols-2 gap-x-4 gap-y-2 items-center disabled:opacity-60" title={locked ? 'Unlock Student Access to change the date or time' : undefined}>
       <div className="w-full">
         <Label htmlFor="sessionDate" className="block text-sm font-medium mb-1">Session Date</Label>
-        <DatePicker date={dataEntrySessionDate} setDate={setDataEntrySessionDate} />
+        <DatePicker id="sessionDate" date={dataEntrySessionDate} setDate={setDataEntrySessionDate} />
       </div>
       {/* The two resets sit beside the date, so the start and end times share the next row. They share one
           line at every width; on narrow screens each label wraps inside its own button instead. */}
@@ -92,6 +113,25 @@ const SessionDateTimePickers: React.FC<SessionDateTimePickersProps> = ({
         <Label htmlFor="sessionEndTime" className="block text-sm font-medium mb-1">End Time</Label>
         <TimePicker id="sessionEndTime" value={dataEntrySessionEndTime} onChange={setDataEntrySessionEndTime} />
       </div>
+      {(duration !== null || invertedTime || tooLong) && (
+        <div className="col-span-2">
+          {invertedTime ? (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400" role="alert">
+              <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              End time must be after start time for service minutes to count.
+            </p>
+          ) : tooLong ? (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400" role="alert">
+              <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              Session length exceeds 10 hours and won&apos;t count toward service minutes.
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Duration: <span className="font-medium text-foreground">{formatDuration(duration!)}</span>
+            </p>
+          )}
+        </div>
+      )}
     </fieldset>
   );
 };

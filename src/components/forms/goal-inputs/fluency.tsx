@@ -11,7 +11,7 @@ import { FormItem, FormLabel, type GoalInputContext } from './shared';
 
 /** Fluency: syllables and each kind of dysfluency. */
 export function FluencyInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   return (
     <>
       <div className="grid grid-cols-2 gap-1">
@@ -73,8 +73,9 @@ export function FluencyInputs({ ctx }: { ctx: GoalInputContext }) {
           </FormItem>
       </div>
        <FormItem>
-        <FormLabel>Secondary Behaviors (notes)</FormLabel>
+        <FormLabel htmlFor={`fluency-sec-${goal.id}`}>Secondary Behaviors (notes)</FormLabel>
         <NotesTextarea
+          id={`fluency-sec-${goal.id}`}
           value={data.secondaryBehaviors || ''}
           onValueChange={v => handleChange('secondaryBehaviors', v)}
           placeholder="e.g., eye blinking, head nodding"
@@ -84,8 +85,9 @@ export function FluencyInputs({ ctx }: { ctx: GoalInputContext }) {
         />
       </FormItem>
        <FormItem>
-        <FormLabel>Observation Notes (Type of stutter, context, etc.)</FormLabel>
+        <FormLabel htmlFor={`fluency-obs-${goal.id}`}>Observation Notes (Type of stutter, context, etc.)</FormLabel>
         <NotesTextarea
+          id={`fluency-obs-${goal.id}`}
           value={data.observationNotes || ''}
           onValueChange={v => handleChange('observationNotes', v)}
           placeholder="e.g., Repetitions on initial sounds..."

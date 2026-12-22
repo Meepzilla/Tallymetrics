@@ -26,6 +26,7 @@ export interface DataEntryShortcutOptions {
   openEditStudent: (student: Student) => void;
   requestAccessLock: (locked: boolean) => void;
   save: () => void;
+  saveAll?: () => void;
   applyHotkeyToGoal: (studentId: string, goalId: string, key: string) => void;
 }
 
@@ -38,15 +39,15 @@ export function useDataEntryShortcuts(options: DataEntryShortcutOptions) {
       const {
         selectedStudentIds, focusedStudentSlotIndex, studentSessionStates, showArchivedByStudentId, focusedGoalIndexByStudentId,
         activeStudentsInSlots, isStudentAccessLocked, setFocusedStudentSlotIndex, setFocusedGoalIndexByStudentId,
-        setSelectionModalType, addStudentSlot, removeStudentSlot, openEditStudent, requestAccessLock, save, applyHotkeyToGoal,
+        setSelectionModalType, addStudentSlot, removeStudentSlot, openEditStudent, requestAccessLock, save, saveAll, applyHotkeyToGoal,
       } = latest.current;
       const key = hotkeyChar(event);
       const alt = event.altKey;
-      // Ctrl+Enter saves (Cmd+Enter on Apple keyboards), even while typing in a card's field, but not while a dialog
-      // is open: there it belongs to the dialog (a missed-session note, Edit Student), not to the card behind it.
+      // Ctrl+Enter saves the focused student and Ctrl+Shift+Enter saves all (Cmd on Apple keyboards), even while
+      // typing in a card's field, but not while a dialog is open: there it belongs to the dialog.
       if ((event.ctrlKey || event.metaKey) && key === 'ENTER' && !dialogIsOpen()) {
         event.preventDefault();
-        if (!event.repeat) save();
+        if (!event.repeat) (event.shiftKey ? (saveAll ?? save) : save)();
         return;
       }
       // Other Ctrl/Cmd combinations are the browser's (copy, paste...), and typing or an open dialog

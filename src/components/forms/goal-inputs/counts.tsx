@@ -11,13 +11,14 @@ import { FormItem, FormLabel, type GoalInputContext } from './shared';
 
 /** Articulation and AAC: target, word list, and correct / approximate / incorrect counts. */
 export function CorrectIncorrectInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   return (
     <>
       <div className="grid grid-cols-2 gap-1">
         <FormItem>
-          <FormLabel>Target Sound/Word</FormLabel>
+          <FormLabel htmlFor={`target-sound-${goal.id}`}>Target Sound/Word</FormLabel>
           <Input
+            id={`target-sound-${goal.id}`}
             type="text"
             value={data.targetSound || ''}
             onChange={(e) => handleChange('targetSound', e.target.value)}
@@ -27,8 +28,9 @@ export function CorrectIncorrectInputs({ ctx }: { ctx: GoalInputContext }) {
           />
         </FormItem>
         <FormItem>
-          <FormLabel>Word List (optional)</FormLabel>
+          <FormLabel htmlFor={`word-list-${goal.id}`}>Word List (optional)</FormLabel>
           <Input
+            id={`word-list-${goal.id}`}
             type="text"
             value={data.wordList || ''}
             onChange={(e) => handleChange('wordList', e.target.value)}
@@ -76,13 +78,14 @@ export function CorrectIncorrectInputs({ ctx }: { ctx: GoalInputContext }) {
 
 /** Feeding and swallowing: trials accepted and refused. */
 export function FeedingInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   return (
     <>
       <div className="grid grid-cols-2 gap-1">
         <FormItem>
-          <FormLabel>Food/Liquid Name</FormLabel>
+          <FormLabel htmlFor={`food-name-${goal.id}`}>Food/Liquid Name</FormLabel>
           <Input
+            id={`food-name-${goal.id}`}
             type="text"
             value={data.foodOrLiquidName || ''}
             onChange={(e) => handleChange('foodOrLiquidName', e.target.value)}
@@ -92,8 +95,9 @@ export function FeedingInputs({ ctx }: { ctx: GoalInputContext }) {
           />
         </FormItem>
         <FormItem>
-          <FormLabel>Texture/Consistency</FormLabel>
+          <FormLabel htmlFor={`texture-${goal.id}`}>Texture/Consistency</FormLabel>
           <Input
+            id={`texture-${goal.id}`}
             type="text"
             value={data.textureOrConsistency || ''}
             onChange={(e) => handleChange('textureOrConsistency', e.target.value)}
@@ -128,8 +132,9 @@ export function FeedingInputs({ ctx }: { ctx: GoalInputContext }) {
           </div>
       </div>
        <FormItem>
-        <FormLabel>Observation Notes</FormLabel>
+        <FormLabel htmlFor={`feeding-notes-${goal.id}`}>Observation Notes</FormLabel>
         <NotesTextarea
+          id={`feeding-notes-${goal.id}`}
           value={data.notes || ''}
           onValueChange={v => handleChange('notes', v)}
           placeholder="e.g., Coughing, pocketing, time to swallow"
@@ -144,12 +149,13 @@ export function FeedingInputs({ ctx }: { ctx: GoalInputContext }) {
 
 /** Language comprehension: questions answered correctly and incorrectly. */
 export function ComprehensionInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   return (
     <>
        <FormItem>
-        <FormLabel>Details / Target Skill</FormLabel>
+        <FormLabel htmlFor={`comp-details-${goal.id}`}>Details / Target Skill</FormLabel>
         <Input
+          id={`comp-details-${goal.id}`}
           type="text"
           value={data.details || ''}
           onChange={(e) => handleChange('details', e.target.value)}
@@ -196,12 +202,13 @@ export function ComprehensionInputs({ ctx }: { ctx: GoalInputContext }) {
 
 /** Language expression: successful and unsuccessful responses. */
 export function ExpressionInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
    return (
     <>
        <FormItem>
-        <FormLabel>Details / Target Skill</FormLabel>
+        <FormLabel htmlFor={`expr-details-${goal.id}`}>Details / Target Skill</FormLabel>
         <Input
+          id={`expr-details-${goal.id}`}
           type="text"
           value={data.details || ''}
           onChange={(e) => handleChange('details', e.target.value)}
@@ -248,12 +255,13 @@ export function ExpressionInputs({ ctx }: { ctx: GoalInputContext }) {
 
 /** Phonological processes: correct and incorrect productions. */
 export function PhonologicalInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   return (
     <>
        <FormItem>
-        <FormLabel>Target Process</FormLabel>
+        <FormLabel htmlFor={`target-process-${goal.id}`}>Target Process</FormLabel>
         <Input
+          id={`target-process-${goal.id}`}
           type="text"
           value={data.targetProcess || ''}
           onChange={(e) => handleChange('targetProcess', e.target.value)}

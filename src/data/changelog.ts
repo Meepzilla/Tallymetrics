@@ -9,6 +9,19 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.4.2",
+    date: "2026-12-22",
+    title: "Smoother Data Entry",
+    summary: "Data Entry is clearer to scan and safer to use across desktop and touch devices, with better save controls, collapsed summaries and goal-input refinements.",
+    changes: [
+      { category: "improved", summary: "Clearer Save Controls and Shortcuts", detail: "Save now names the highlighted student (for example, Save Maya) in an outlined button while Save All stands out with a count of students that have unsaved work. Save and Reset stay disabled when a card has nothing entered, and collapsing the bottom bar now keeps an unsaved count and a quick Save All button in reach. Ctrl + Enter (Cmd + Enter) now saves the highlighted student, and Ctrl + Shift + Enter saves all students." },
+      { category: "improved", summary: "Session Context When Collapsed", detail: "Collapsing the Data Entry header now keeps the session date, time range and length visible in one line, along with a Locked — Unlock button whenever Student Access Lock is on. Below the time pickers, Data Entry shows the calculated session length and warns if the end time is at or before the start time." },
+      { category: "improved", summary: "Student Card Status and Archived Goals", detail: "Each student card header now shows an Unsaved badge when entries are waiting to be saved and a live Timer running badge whenever a duration, interval or latency timer is active. Show Archived Goals now appears at the bottom of a card only when the student has archived goals, with a count, and moving goals up or down skips hidden archived goals cleanly." },
+      { category: "improved", summary: "Goal Input Ergonomics and Touch Feedback", detail: "Long-pressing a tally or prompt button now gives subtle haptic and visual feedback when it removes a count. Discrete and sequenced trial Reset All asks for a second tap to confirm and stays disabled when no trials are scored. Observation ratings show \"Not rated yet\" with a one-tap Record 3 button until rated, ABC notes mark Behavior as required and remind you when chips haven't been added yet, manual duration and latency entries submit on Enter, Communication Trials scrolls to keep new entries in view, Fluency goals now count a fluent syllable with C, and empty per-goal session note drawers stay hidden until data is recorded." },
+      { category: "fixed", summary: "Accessibility, Touch Targets and Empty States", detail: "Pick Student and Pick Goal no longer shrink to unlabeled icons when the student sidebar is collapsed. The Data Entry empty state no longer shows a duplicate Add Student button when no active students exist. Form labels are properly linked to their fields across Data Entry, and smaller secondary controls enlarge to 44 px targets on touch screens." },
+    ],
+  },
+  {
     version: "6.4.1",
     date: "2026-12-22",
     title: "Better Data Capture and Tags for Built-in Goals",

@@ -438,21 +438,21 @@ function GoalSessionNote({ goal, data, onChange, disabled, studentName }: {
 }) {
   const lines = goalSessionLine(goal, data, { name: firstName(studentName), modes: [] });
   const shown = (lines ?? []).filter(l => l.part !== 'next');
+  const nextStepText = typeof data?.nextStep === 'string' ? data.nextStep : '';
+  if (shown.length === 0 && !nextStepText.trim()) return null;
   const setNext = (value: string) => onChange('nextStep', current => {
     const { nextStep: _old, ...rest } = current ?? {};
     return value.trim() ? { ...rest, nextStep: value.slice(0, NEXT_STEP_MAX) } : rest;
   });
   return (
     <details className="rounded-md border px-2 py-1" data-testid="goal-session-note">
-      <summary className="min-h-9 cursor-pointer py-1.5 text-xs text-muted-foreground">Session note</summary>
-      {shown.length
-        ? <div className="pb-1.5"><GoalNoteLines lines={shown} compact /></div>
-        : <p className="pb-1.5 text-xs text-muted-foreground">Nothing recorded for this goal yet.</p>}
+      <summary className="min-h-9 coarse:min-h-11 cursor-pointer py-1.5 text-xs text-muted-foreground">Goal note preview &amp; next step</summary>
+      {shown.length > 0 && <div className="pb-1.5"><GoalNoteLines lines={shown} compact /></div>}
       <label className="block space-y-0.5 pb-1.5 text-xs">
         <span className="font-medium">Next step (optional)</span>
         <input className="flex h-10 w-full rounded-md border border-input bg-background px-2 text-sm" disabled={disabled}
           maxLength={NEXT_STEP_MAX} placeholder="e.g. Fade the verbal prompt"
-          value={typeof data?.nextStep === 'string' ? data.nextStep : ''} onChange={e => setNext(e.target.value)} />
+          value={nextStepText} onChange={e => setNext(e.target.value)} />
       </label>
     </details>
   );

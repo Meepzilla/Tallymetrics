@@ -7,6 +7,7 @@ import TouchControls from '@/components/forms/touch-controls';
 import LoadGroupMenu from '@/components/student-groups/LoadGroupMenu';
 import type { StudentGroup } from '@/lib/student-groups';
 import { KEY_PREFIX } from '@/lib/storage-names';
+import { firstName } from '@/lib/session-result';
 
 // Data Entry's bar at the bottom of the screen: Student and Goal at the left, Load Group, Remove All and the scroll
 // arrows in the middle (on the Student button's line), and Add Student, Reset and the save buttons at the right.
@@ -36,13 +37,27 @@ interface Props {
   onSaveAll: () => void;
   isSaving: boolean;
   isSavingAll: boolean;
+  focusedStudentName?: string;
+  focusedHasUnsaved?: boolean;
+  unsavedCount?: number;
 }
 
 export default function DataEntrySaveBar({
   barRef, touchControls, onLoadGroup, onRemoveAll, isStudentAccessLocked, cardScroll, onScrollCards,
   canAddStudent, onAddStudent, onReset, onSave, onSaveAll, isSaving, isSavingAll,
+  focusedStudentName, focusedHasUnsaved, unsavedCount,
 }: Props) {
   const busy = isSaving || isSavingAll;
+  const studentSaveDisabled = busy || (!isStudentAccessLocked && focusedHasUnsaved === false);
+  const resetDisabled = busy || (!isStudentAccessLocked && focusedHasUnsaved === false);
+  const saveAllDisabled = busy || (!isStudentAccessLocked && unsavedCount === 0);
+  const focusedFirstName = focusedStudentName ? firstName(focusedStudentName) : '';
+  const saveStudentAriaLabel = focusedStudentName ? `Save ${focusedStudentName}` : 'Save student';
+  const saveAllLabel = isSavingAll
+    ? 'Saving All...'
+    : unsavedCount && unsavedCount > 0
+      ? `Save All (${unsavedCount})`
+      : 'Save All';
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     try { setCollapsed(localStorage.getItem(COLLAPSED_KEY) === '1'); } catch { /* shown */ }
@@ -55,7 +70,16 @@ export default function DataEntrySaveBar({
   return (
     <div ref={barRef} className="data-entry-save-bar sticky bottom-0 left-0 right-0 z-10 bg-background mt-auto">
       {collapsed && (
-        <div className="flex justify-end border-t px-2 py-0.5">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t px-2 py-1">
+          {unsavedCount !== undefined && unsavedCount > 0 && (
+            <span className="mr-auto rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+              {unsavedCount} unsaved
+            </span>
+          )}
+          <Button type="button" size="sm" className="min-h-11 px-3" onClick={onSaveAll} disabled={saveAllDisabled}>
+            <Save className="mr-1.5 h-4 w-4" />
+            {saveAllLabel}
+          </Button>
           <Button type="button" variant="ghost" size="sm" className="min-h-11 px-4 text-muted-foreground" onClick={toggle}
             aria-expanded={false} aria-controls="data-entry-bar-controls" title="Show the Student and Goal selector and the save buttons">
             <ChevronUp className="mr-1.5 h-5 w-5" />
@@ -84,7 +108,8 @@ export default function DataEntrySaveBar({
           <Button type="button" variant="outline" size="sm" className="min-h-11 px-2.5 sm:px-3" onClick={onRemoveAll} disabled={isStudentAccessLocked || busy}
             aria-label="Remove all students" title="Remove every student from Data Entry">
             <XCircle className="mr-1.5 sm:mr-2 h-4 w-4 text-red-500" />
-            <span className="hidden sm:inline short:hidden">Remove&nbsp;</span>All
+            <span className="hidden sm:inline short:hidden">Remove&nbsp;All</span>
+            <span className="sm:hidden short:inline">Clear</span>
           </Button>
           <div className="flex gap-1" role="group" aria-label="Scroll students">
             <Button type="button" variant="outline" size="sm" className="w-11 min-h-11 sm:w-14" onClick={() => onScrollCards(-1)} disabled={!cardScroll.left} aria-label="Scroll students left" title="Scroll students left">
@@ -104,19 +129,30 @@ export default function DataEntrySaveBar({
             Add<span className="hidden sm:inline short:hidden">&nbsp;Student</span>
           </Button>
           {/* "Student" is the highlighted (outlined) card's student; Save All saves every card. */}
-          <Button variant="outline" onClick={onReset} disabled={busy} size="lg" className={SHORT_BUTTON} aria-label="Reset student"
+          <Button variant="outline" onClick={onReset} disabled={resetDisabled} size="lg" className={SHORT_BUTTON} aria-label="Reset student"
             title="Clear what hasn't been saved for the highlighted student (the outlined card)">
             <RotateCcw className="mr-2 h-5 w-5" />
             Reset<span className="hidden sm:inline short:hidden">&nbsp;Student</span>
           </Button>
-          <Button onClick={onSave} disabled={busy} size="lg" className={SHORT_BUTTON} aria-label="Save student"
-            title="Save the highlighted student only (the outlined card). Save All saves every card.">
-            <Save className="mr-2 h-5 w-5" />
-            {isSaving ? 'Saving...' : <>Save<span className="hidden sm:inline short:hidden">&nbsp;Student</span></>}
+          <Button variant="outline" onClick={onSave} disabled={studentSaveDisabled} size="lg"
+            className={`${SHORT_BUTTON} border-primary/50 text-primary hover:bg-primary/10 hover:text-primary`}
+            aria-label={saveStudentAriaLabel}
+            title={focusedStudentName
+              ? `Save ${focusedStudentName} only (Ctrl+Enter). Save All saves every card.`
+              : 'Save the highlighted student only (Ctrl+Enter). Save All saves every card.'}>
+            <Save className="mr-2 h-5 w-5 shrink-0" />
+            {isSaving ? 'Saving...' : focusedFirstName ? (
+              <>
+                Save<span className="hidden sm:inline short:hidden">&nbsp;<span className="inline-block max-w-[10ch] truncate align-bottom">{focusedFirstName}</span></span>
+              </>
+            ) : (
+              <>Save<span className="hidden sm:inline short:hidden">&nbsp;Student</span></>
+            )}
           </Button>
-          <Button onClick={onSaveAll} disabled={busy} size="lg" className={SHORT_BUTTON}>
-            <Save className="mr-2 h-5 w-5" />
-            {isSavingAll ? 'Saving All...' : 'Save All'}
+          <Button onClick={onSaveAll} disabled={saveAllDisabled} size="lg" className={SHORT_BUTTON}
+            title="Save every student with unsaved data (Ctrl+Shift+Enter)">
+            <Save className="mr-2 h-5 w-5 shrink-0" />
+            {saveAllLabel}
           </Button>
         </div>
       </div>

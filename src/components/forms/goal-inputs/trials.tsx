@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -13,24 +13,47 @@ import { FormItem, FormLabel, type GoalInputContext } from './shared';
 
 /** Discrete and sequenced trials: the trial grid. */
 export function TrialInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, captureType, isArchived, isLocked, isFocused, handleChange, calculateAccuracy, handleTrialClick, handleFillNextTrial, handleClearTrials, handleUndoLastTrial } = ctx;
+  const { goal, data, captureType, isArchived, isLocked, isFocused, handleChange, calculateAccuracy, handleTrialClick, handleFillNextTrial, handleClearTrials, handleUndoLastTrial } = ctx;
   const trials = Array.isArray(data.trials) ? data.trials : Array(storedTrialCount(data.numberOfTrials)).fill('untouched');
+  const hasScoredTrials = trials.some(t => t !== 'untouched');
   const focusedTrialIndex = data.focusedTrialIndex ?? trials.findIndex(t => t === 'untouched');
   // The number being typed: the grid changes when it is entered (Enter, or leaving the field), not on each
   // keystroke. Typing "10" over 5 scored trials used to pass through "1" and drop trials 2-5 for good.
   const [typedTrials, setTypedTrials] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    if (!hasScoredTrials) setConfirmReset(false);
+  }, [hasScoredTrials]);
+
+  useEffect(() => {
+    if (!confirmReset) return;
+    const timer = window.setTimeout(() => setConfirmReset(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmReset]);
+
   const applyTypedTrials = () => {
     if (typedTrials === null) return;
     const value = typedTrials.trim();
     setTypedTrials(null);
     if (value !== '' && value !== String(data.numberOfTrials ?? '')) handleChange('numberOfTrials', parseInt(value, 10));
   };
+  const onResetClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    setConfirmReset(false);
+    handleClearTrials(e);
+  };
+  const trialCountId = `num-trials-${goal.id}`;
   return (
     <>
       <FormItem>
-        <FormLabel>Number of Trials</FormLabel>
+        <FormLabel htmlFor={trialCountId}>Number of Trials</FormLabel>
         <div className="flex items-center gap-2">
           <Input
+            id={trialCountId}
             type="number"
             min="1"
             max={MAX_TRIALS}
@@ -46,8 +69,19 @@ export function TrialInputs({ ctx }: { ctx: GoalInputContext }) {
               <Button type="button" size="sm" className="h-7 min-h-11 px-2 text-xs bg-green-700 text-white hover:bg-green-800" onClick={(e) => handleFillNextTrial('correct', e)} disabled={isArchived || isLocked}>Correct</Button>
               <Button type="button" size="sm" className="h-7 min-h-11 px-2 text-xs bg-yellow-400 text-black hover:bg-yellow-500" onClick={(e) => handleFillNextTrial('approximate', e)} disabled={isArchived || isLocked}>Approx.</Button>
               <Button type="button" size="sm" className="h-7 min-h-11 px-2 text-xs bg-red-700 text-white hover:bg-red-800" onClick={(e) => handleFillNextTrial('incorrect', e)} disabled={isArchived || isLocked}>Incorrect</Button>
-              <Button type="button" size="icon" variant="outline" className="h-7 w-7 min-h-11 min-w-11" onClick={(e) => handleUndoLastTrial(e)} disabled={isArchived || isLocked} title="Undo Last" aria-label="Undo Last"><Undo2 className="h-3.5 w-3.5" /></Button>
-              <Button type="button" size="icon" variant="outline" className="h-7 w-7 min-h-11 min-w-11" onClick={(e) => handleClearTrials(e)} disabled={isArchived || isLocked} title="Reset All" aria-label="Reset All"><RotateCcw className="h-3.5 w-3.5" /></Button>
+              <Button type="button" size="icon" variant="outline" className="h-7 w-7 min-h-11 min-w-11" onClick={(e) => handleUndoLastTrial(e)} disabled={isArchived || isLocked || !hasScoredTrials} title="Undo Last" aria-label="Undo Last"><Undo2 className="h-3.5 w-3.5" /></Button>
+              <Button
+                type="button"
+                size={confirmReset ? 'sm' : 'icon'}
+                variant={confirmReset ? 'destructive' : 'outline'}
+                className={cn('min-h-11', confirmReset ? 'px-2 text-xs' : 'h-7 w-7 min-w-11')}
+                onClick={onResetClick}
+                disabled={isArchived || isLocked || !hasScoredTrials}
+                title={confirmReset ? 'Tap again to reset all trials' : 'Reset All'}
+                aria-label={confirmReset ? 'Confirm reset all trials' : 'Reset All'}
+              >
+                {confirmReset ? 'Confirm?' : <RotateCcw className="h-3.5 w-3.5" />}
+              </Button>
           </div>
         </div>
       </FormItem>

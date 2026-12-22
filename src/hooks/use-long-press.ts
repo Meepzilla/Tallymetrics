@@ -33,9 +33,17 @@ export function useLongPress<T extends HTMLElement>(onLongPress: (event: React.S
     firedRef.current = false;
     cancel();
     if (event.pointerType === 'mouse') return; // mice use right-click
+    const targetEl = event.currentTarget;
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       firedRef.current = true;
+      try { navigator.vibrate?.(30); } catch { /* ignore */ }
+      try {
+        targetEl?.animate?.(
+          [{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }],
+          { duration: 180 },
+        );
+      } catch { /* ignore */ }
       onLongPressRef.current(event);
     }, LONG_PRESS_MS);
   }, [cancel]);

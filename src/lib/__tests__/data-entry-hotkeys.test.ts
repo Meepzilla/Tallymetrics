@@ -40,6 +40,12 @@ describe('Data Entry hotkeys', () => {
       expect(next).toMatchObject({ [field]: 1, totalSyllables: 11 });
     }
   });
+  it('C counts a fluent syllable and removeCorrect takes one back for fluency goals', () => {
+    const inc = applyGoalHotkey('FLUENCY_SYLLABLE_STUTTER', 'C', { totalSyllables: 4 });
+    expect(inc).toMatchObject({ totalSyllables: 5 });
+    expect(removeCorrect('FLUENCY_SYLLABLE_STUTTER', inc!)).toMatchObject({ totalSyllables: 4 });
+    expect(removeCorrect('FLUENCY_SYLLABLE_STUTTER', { totalSyllables: 0 })).toMatchObject({ totalSyllables: 0 });
+  });
 
 });
 
