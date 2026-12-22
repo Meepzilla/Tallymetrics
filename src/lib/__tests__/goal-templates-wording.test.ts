@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { prepareLoadedData } from '../data-migrations';
 import { DEFAULT_GOAL_TEMPLATES, textHash } from '../goal-constants/seed-bank';
@@ -144,5 +145,31 @@ describe('migrating legacy GLP templates to evidence-based wording', () => {
     const ava = { id: 's', name: 'Ava', userId: 'u', createdAt: '2026-01-01', goals: [legacyGoal] } as Student;
     const prepared = prepareLoadedData([ava], fresh(), 'u');
     expect(prepared.linkedStudents?.[0].goals[0].smartGoal).toBe(current.generatedSmartGoal);
+  });
+});
+
+describe('goal bank details, affirming wording, and stable IDs', () => {
+  it('uses no GLP or gestalt terminology in goal bank or built-in details', () => {
+    for (const file of ['public/goal-bank/built-in-details.json', 'public/goal-bank/details.json']) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/\bglp\b|gestalt/i);
+    }
+  });
+
+  it('retires bank-0292 and excludes compliance or masking phrasing from active bank goals', () => {
+    const bank = DEFAULT_GOAL_TEMPLATES.filter(t => t.bankId);
+    expect(bank.some(t => t.bankId === 'bank-0292')).toBe(false);
+    const forbidden = /maintain appropriate eye contact|look at the person|\bhands down\b|robotic delivery|caricature voices|restricted area of interest/i;
+    for (const t of bank) {
+      expect(`${t.name} ${t.generatedSmartGoal}`, t.bankId).not.toMatch(forbidden);
+    }
+  });
+
+  it('maps every template in goal-bank.json 1:1 in goal-bank-ids.json', () => {
+    const rawBank = JSON.parse(readFileSync('src/lib/goal-constants/goal-bank.json', 'utf8')) as { name: string; bankId: string }[];
+    const ids = JSON.parse(readFileSync('src/lib/goal-constants/goal-bank-ids.json', 'utf8')) as Record<string, string>;
+    expect(Object.keys(ids)).toHaveLength(rawBank.length);
+    for (const t of rawBank) {
+      expect(ids[t.name], t.bankId).toBe(t.bankId);
+    }
   });
 });

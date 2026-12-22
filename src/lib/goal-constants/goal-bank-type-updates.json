@@ -216,7 +216,7 @@
   "fromType": "LANGUAGE_EXPRESSION"
  },
  {
-  "name": "Safely regulate their body by following the verbal command \"hands down\" (or \"hands to…",
+  "name": "Safely regulate their body by following a safety cue within ___ seconds of the prompt",
   "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
@@ -772,7 +772,7 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Maintain appropriate body orientation, eye contact, and personal space while listening to…",
+  "name": "Show attention to a peer speaker using comfortable body orientation and personal space",
   "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
@@ -862,10 +862,6 @@
  {
   "name": "Recognize a communication breakdown and repeat or rephrase their utterance to ensure…",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Imitate ___ targeted oral-motor movements (e.g., lip rounding, tongue elevation) to…",
-  "fromType": "ARTICULATION"
  },
  {
   "name": "Utilize an AAC device to repair verbal breakdowns, ensuring they are understood by…",
@@ -1004,7 +1000,7 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Maintain appropriate eye contact when speaking to another person with 80% accuracy",
+  "name": "Show attention to their communication partner in a comfortable way",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -1092,7 +1088,7 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, use a clear voice, and ask to volunteer for a specific task or activity",
+  "name": "Use a clear voice or communication method to ask to volunteer for a task or activity",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -1152,11 +1148,11 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, use a kind voice to thank the person (i.e., “Thank you, it’s my…",
+  "name": "Thank someone for a compliment using a kind voice or AAC",
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Acknowledge the greeting by looking at the person and returning the greeting (e.g.…",
+  "name": "Acknowledge and return a greeting from a peer or adult",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -1204,7 +1200,7 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, say “okay”, and not argue",
+  "name": "Acknowledge feedback or criticism calmly",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -2152,11 +2148,11 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Get the person’s attention appropriately, look at the person, use a pleasant tone of…",
+  "name": "Get the person’s attention appropriately, use a pleasant tone of voice, and listen to…",
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, ask if they have time to help, clearly describe what kind of help…",
+  "name": "Ask if someone has time to help and clearly describe what kind of help they need",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -2220,15 +2216,15 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Introduce themselves by looking at the person, use an appropriate greeting (i.e.…",
+  "name": "Introduce themselves using an appropriate greeting and say it was nice meeting the person",
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, use a kind voice, and say “hi” or “hello” following all 3 steps",
+  "name": "Greet a familiar or unfamiliar person using a friendly tone or AAC",
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, use a kind voice, give them a compliment, and give the person time…",
+  "name": "Give a compliment using a kind voice or AAC and give the person time to respond",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -2248,11 +2244,11 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Wait until the other person is finished speaking, look at the person, get their attention…",
+  "name": "Wait until someone finishes speaking, get their attention politely, and wait to continue",
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person, wait for the person to acknowledge them, begin with “Excuse me for…",
+  "name": "Wait for acknowledgment, begin with “Excuse me for interrupting, but…” and make a request",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -2292,7 +2288,7 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Look at the person who won, remain calm, and congratulate the other person",
+  "name": "Remain calm and congratulate the person who won after a loss",
   "fromType": "DISCRETE_TRIALS"
  },
  {
@@ -2698,5 +2694,129 @@
  {
   "name": "Sustain a social exchange across turns that includes both commenting and asking the…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use ___ different adverbs (e.g., quickly, quietly) to describe how an action is being…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use at least ___ adjectives (e.g., big, blue, soft) to request a specific item out of an…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the cancellation method to minimize disfluencies at the word level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the cancellation method to minimize disfluencies at the sentence level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the pull-out method to minimize disfluencies at the word level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the pull-out method to minimize disfluencies at the sentence level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the preparatory set method to minimize disfluencies at the word level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the preparatory set method to minimize disfluencies at the sentence level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the easy onset technique to minimize disfluencies at the word level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the easy onset technique to minimize disfluencies at the sentence level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the light articulatory contact technique to minimize disfluencies at the word level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the light articulatory contact technique to minimize disfluencies at the sentence…",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the slow rate technique to minimize disfluencies at the word level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Use the slow rate technique to minimize disfluencies at the sentence level",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Identify and reduce each of their secondary behaviors (structured activity)",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Identify and reduce each of their secondary behaviors (conversation)",
+  "fromType": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ {
+  "name": "Match identical symbols given a choice of 4 options",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Match symbols to actual objects",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify expected vs. unexpected behaviors across multiple settings",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Sequence the story including problem and solution",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Sequence the story or activity that includes ___ parts",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use sequence words to verbally order a story or activity (e.g., first, next, then, after…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Play with the toy(s) using their appropriate function",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate symbolic play",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate pretend play",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Track the eye gaze of others and predict what they are thinking and modify their…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify expected and unexpected behaviors in themselves and others",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify expected and unexpected behaviors for a conversation (e.g., topic maintenance…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify the size of the problem",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify appropriate reaction size to the problem",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Accept the change without becoming upset",
+  "fromType": "DISCRETE_TRIALS"
  }
 ]

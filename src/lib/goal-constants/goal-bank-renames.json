@@ -317,7 +317,7 @@
  },
  {
   "from": "Look at the person, ask if he or she has time to help, clearly describe what kind of help…",
-  "to": "Look at the person, ask if they have time to help, clearly describe what kind of help…"
+  "to": "Ask if someone has time to help and clearly describe what kind of help they need"
  },
  {
   "from": "Identify HIS/HER thoughts about others’ behaviors",
@@ -341,11 +341,11 @@
  },
  {
   "from": "Introduce HIMSELF/HERSELF by looking at the person, use an appropriate greeting (i.e.…",
-  "to": "Introduce themselves by looking at the person, use an appropriate greeting (i.e.…"
+  "to": "Introduce themselves using an appropriate greeting and say it was nice meeting the person"
  },
  {
   "from": "Look at the person, use a kind voice, give HIM/HER a compliment, and give the person time…",
-  "to": "Look at the person, use a kind voice, give them a compliment, and give the person time…"
+  "to": "Give a compliment using a kind voice or AAC and give the person time to respond"
  },
  {
   "from": "Spontaneously communicate HIS/HER needs or desire (e.g., “I need…”, “I want…”)",
@@ -573,7 +573,7 @@
  },
  {
   "from": "Maintain appropriate eye contact when speaking to another person 80% accuracy",
-  "to": "Maintain appropriate eye contact when speaking to another person with 80% accuracy"
+  "to": "Show attention to their communication partner in a comfortable way"
  },
  {
   "from": "Use 2 words to show action object (e.g., “read book“)",
@@ -649,7 +649,7 @@
  },
  {
   "from": "Look at the person, use a clear voice, ask to volunteer for a specific task or activity",
-  "to": "Look at the person, use a clear voice, and ask to volunteer for a specific task or activity"
+  "to": "Use a clear voice or communication method to ask to volunteer for a task or activity"
  },
  {
   "from": "Track the eye gaze of others and predict what they are thinking and will modify their…",
@@ -686,5 +686,81 @@
  {
   "from": "Use clear slow speech and pausing to gather their thoughts to improve their…",
   "to": "Use clear, slow speech and pausing to gather their thoughts to improve their…"
+ },
+ {
+  "from": "Maintain appropriate body orientation, eye contact, and personal space while listening to…",
+  "to": "Show attention to a peer speaker using comfortable body orientation and personal space"
+ },
+ {
+  "from": "Immediately cease their current action and establish eye contact/look at the speaker when…",
+  "to": "Immediately pause their current action and orient toward the speaker when given “stop” or…"
+ },
+ {
+  "from": "Consistently respond to their name being called by orienting their body, making eye…",
+  "to": "Consistently respond to their name being called by orienting, gesturing, or responding…"
+ },
+ {
+  "from": "Safely regulate their body by following the verbal command \"hands down\" (or \"hands to…",
+  "to": "Safely regulate their body by following a safety cue within ___ seconds of the prompt"
+ },
+ {
+  "from": "Use natural intonation and prosody, reducing the use of scripted/caricature voices during…",
+  "to": "Choose natural intonation and prosody to support listener understanding during peer…"
+ },
+ {
+  "from": "Maintain appropriate eye contact when speaking to another person with 80% accuracy",
+  "to": "Show attention to their communication partner in a comfortable way"
+ },
+ {
+  "from": "Say a complete sentence using “has”/”have” (i.e., “The girl has a book”)",
+  "to": "Say a complete sentence using “has”/“have” (i.e., “The girl has a book”)"
+ },
+ {
+  "from": "Look at the person, use a clear voice, and ask to volunteer for a specific task or activity",
+  "to": "Use a clear voice or communication method to ask to volunteer for a task or activity"
+ },
+ {
+  "from": "Get the person’s attention appropriately, look at the person, use a pleasant tone of…",
+  "to": "Get the person’s attention appropriately, use a pleasant tone of voice, and listen to…"
+ },
+ {
+  "from": "Look at the person, ask if they have time to help, clearly describe what kind of help…",
+  "to": "Ask if someone has time to help and clearly describe what kind of help they need"
+ },
+ {
+  "from": "Introduce themselves by looking at the person, use an appropriate greeting (i.e.…",
+  "to": "Introduce themselves using an appropriate greeting and say it was nice meeting the person"
+ },
+ {
+  "from": "Look at the person, use a kind voice, and say “hi” or “hello” following all 3 steps",
+  "to": "Greet a familiar or unfamiliar person using a friendly tone or AAC"
+ },
+ {
+  "from": "Look at the person, use a kind voice, give them a compliment, and give the person time…",
+  "to": "Give a compliment using a kind voice or AAC and give the person time to respond"
+ },
+ {
+  "from": "Look at the person, use a kind voice to thank the person (i.e., “Thank you, it’s my…",
+  "to": "Thank someone for a compliment using a kind voice or AAC"
+ },
+ {
+  "from": "Acknowledge the greeting by looking at the person and returning the greeting (e.g.…",
+  "to": "Acknowledge and return a greeting from a peer or adult"
+ },
+ {
+  "from": "Wait until the other person is finished speaking, look at the person, get their attention…",
+  "to": "Wait until someone finishes speaking, get their attention politely, and wait to continue"
+ },
+ {
+  "from": "Look at the person, wait for the person to acknowledge them, begin with “Excuse me for…",
+  "to": "Wait for acknowledgment, begin with “Excuse me for interrupting, but…” and make a request"
+ },
+ {
+  "from": "Look at the person, say “okay”, and not argue",
+  "to": "Acknowledge feedback or criticism calmly"
+ },
+ {
+  "from": "Look at the person who won, remain calm, and congratulate the other person",
+  "to": "Remain calm and congratulate the person who won after a loss"
  }
 ]

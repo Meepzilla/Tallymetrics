@@ -38,7 +38,7 @@ import { defaultTemplateKey } from './index';
  * differently). They are no longer added, and stored copies are archived once on each device (still
  * restorable from the Archived tab; goals already assigned to students are copies and are unaffected).
  */
-export const RETIRED_DEFAULT_TEMPLATES: { name: string; duplicateOf: string }[] = [
+export const RETIRED_DEFAULT_TEMPLATES: { name: string; duplicateOf?: string; reason?: string }[] = [
   { name: 'Follow the directions (2-step)', duplicateOf: 'Follow 2-step directions' },
   { name: 'Follow the 2-step directions', duplicateOf: 'Follow 2-step directions' },
   { name: 'Follow the directions (3-step)', duplicateOf: 'Follow 3-step directions' },
@@ -49,6 +49,7 @@ export const RETIRED_DEFAULT_TEMPLATES: { name: string; duplicateOf: string }[] 
   { name: 'Identify the opposite', duplicateOf: 'Identify antonyms' },
   { name: 'Use the appropriate volume based on the setting', duplicateOf: 'Use an appropriate volume based on the social situation they are in' },
   { name: 'Answer “yes or no” if the phrase or sentence uses the tense accurately (present)', duplicateOf: 'Answer “yes or no” if the phrase or sentence uses the verb tense accurately (present)' },
+  { name: 'Imitate ___ targeted oral-motor movements (e.g., lip rounding, tongue elevation) to…', reason: 'Non-speech oral-motor exercises are not supported as evidence-based practice for articulation therapy' },
 ];
 const RETIRED_NAMES = new Set(RETIRED_DEFAULT_TEMPLATES.map(r => r.name));
 
@@ -211,11 +212,13 @@ const BUILT_IN_TEXT_UPDATES: Record<string, string[]> = {
 /**
  * Goal bank templates whose target changed with their wording: the earlier built-in target. bank-0344 and bank-0350
  * said "10/10 therapeutic trials" and had "in 4 out of 5 opportunities" (target 80) added on top; the added criterion
- * was dropped in 5.12.4 and the target became 100 to match the text. A stored copy at the earlier target with the
- * current (or earlier built-in) text gets the new target; one whose target or text the user changed is left alone.
+ * was dropped in 5.12.4 and the target became 100 to match the text. bank-0348 similarly said "10/10 trials" while
+ * keeping target 80, and is now 100. A stored copy at the earlier target with the current (or earlier built-in) text
+ * gets the new target; one whose target or text the user changed is left alone.
  */
 const BANK_TARGET_UPDATES: Record<string, { from: number }> = {
   'bank-0344': { from: 80 },
+  'bank-0348': { from: 80 },
   'bank-0350': { from: 80 },
 };
 

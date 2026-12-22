@@ -49,6 +49,9 @@ export function percentAsFraction(percent: number): [number, number] | null {
 
 type BlankGoal = Partial<Pick<Goal, 'smartGoal' | 'sessionTargetValue' | 'masterySessions' | 'blankFills' | 'type' | 'dataCaptureType' | 'targetDirection' | 'customType' | 'plan' | 'fixedOpportunities'>>;
 
+// Cue-level percentages ("with ___% verbal/visual cues") are not the goal's accuracy target.
+const CUE_PERCENT = /^(?:\s?%|\s+percent\b)\s+(?:cue|verbal|visual|physical|tactile|gestural|assist|support|prompt)/i;
+
 /** What each blank in the text is filled with automatically from the goal's settings (undefined when nothing fits). */
 export function automaticBlankValues(text: string, goal: BlankGoal): (string | undefined)[] {
   const blanks = findBlanks(text);
@@ -57,8 +60,8 @@ export function automaticBlankValues(text: string, goal: BlankGoal): (string | u
   const target = percentTarget(goal) ? goal.sessionTargetValue : undefined;
   const fractionIsTarget = !statesPercent(text, goal);
   blanks.forEach((blank, i) => {
-    const after = text.slice(blank.end, blank.end + 20);
-    if (target !== undefined && /^(?:\s?%|\s+percent\b)/i.test(after)) values[i] = String(target);
+    const after = text.slice(blank.end, blank.end + 40);
+    if (target !== undefined && /^(?:\s?%|\s+percent\b)/i.test(after) && !CUE_PERCENT.test(after)) values[i] = String(target);
     if (/^\s*consecutive\b/i.test(after)) values[i] = String(goal.masterySessions ?? 3); // mastery's default, as in aim-line.ts
     // "___ out of ___": this blank and the next.
     const next = blanks[i + 1];
@@ -89,11 +92,17 @@ export function fillBlanks(text: string, goal: BlankGoal): string {
  * "[target]" counts for goals assigned from a built-in goal written with tags (fixedOpportunities).
  */
 function statesPercent(text: string, goal: BlankGoal): boolean {
-  return (!!goal.fixedOpportunities && /\[\s*target\s*\]/i.test(text)) || /(?<![\d./])\d{1,3}(?:\.\d+)?(?:\s?%|\s+percent\b)|_{3,}(?:\s?%|\s+percent\b)/i.test(text);
+  return (!!goal.fixedOpportunities && /\[\s*target\s*\]/i.test(text)) || /(?<![\d./])\d{1,3}(?:\.\d+)?(?:\s?%|\s+percent\b)|_{3,}(?:\s?%|\s+percent\b)(?!\s+(?:cue|verbal|visual|physical|tactile|gestural|assist|support|prompt))/i.test(text);
 }
 
 const BLANK_SENTINEL = '\u0000';
-const normalize = (s: string) => s.toLowerCase().replace(/_{3,}/g, BLANK_SENTINEL).replace(/\s+/g, ' ').trim();
+const normalize = (s: string) => s
+  .replace(/[“”]/g, '"')
+  .replace(/[‘’]/g, "'")
+  .toLowerCase()
+  .replace(/_{3,}/g, BLANK_SENTINEL)
+  .replace(/\s+/g, ' ')
+  .trim();
 
 /**
  * The goal's name with blanks filled. Goal bank names are often the start of the goal text ("Initiate
@@ -106,7 +115,12 @@ export function fillNameBlanks(goal: BlankGoal & { name: string }): string {
   const core = normalize(name.replace(/(\.\.\.|…)\s*$/, ''));
   const countTag = percentTarget(goal) ? /(?!)/g : /\[\s*target\s*\]/gi;
   const text = normalize(goal.smartGoal.replace(countTag, '___'));
-  const at = text.indexOf(core);
+  let at = text.indexOf(core);
+  if (at === -1) {
+    // Disambiguation suffixes such as "(independently)" or "(with a verbal prompt or model)" aren't at the end of the clause in smartGoal.
+    const stripped = core.replace(/\s*\([^()\u0000]*\)\s*$/, '');
+    if (stripped !== core) at = text.indexOf(stripped);
+  }
   if (at === -1) return name;
   const offset = (text.slice(0, at).match(/\u0000/g) ?? []).length; // text blanks before the name starts
   const filled = blankValues(goal.smartGoal, goal);
