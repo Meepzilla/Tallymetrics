@@ -100,12 +100,40 @@ export const DEFAULT_TEMPLATE_UPDATES: { name: string; fromType: GoalType }[] = 
   { name: 'AAC: Indicate when a vocabulary word is missing', fromType: 'AAC' },
   { name: 'AAC: Repair a communication breakdown', fromType: 'AAC' },
   { name: 'Behavior: Increase requests for a break', fromType: 'BEHAVIOR_FREQUENCY' },
+  // 6.4.1: capture method chosen goal by goal.
+  { name: 'Ask "Wh-" questions to gain information', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'Request for a desired item or activity', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'Spontaneously use a self-generated phrase', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'Tact objects (discrete trial training)', fromType: 'DISCRETE_TRIALS' },
+  { name: 'AAC: Activate single message for cause and effect', fromType: 'AAC' },
+  { name: 'AAC: Make a choice between two options', fromType: 'AAC' },
+  { name: 'AAC: Use device to make a request', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Use device to reject or protest', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Use device for social greetings', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Combine 2 symbols to create a message', fromType: 'AAC' },
+  { name: 'AAC: Combine 3+ symbols to form a sentence', fromType: 'AAC' },
+  { name: 'AAC: Use core words in phrases', fromType: 'AAC' },
+  { name: 'AAC: Use fringe vocabulary for specific topics', fromType: 'AAC' },
+  { name: 'AAC: Use descriptive words (adjectives)', fromType: 'AAC' },
+  { name: 'AAC: Navigate to a desired page/folder', fromType: 'AAC' },
+  { name: 'AAC: Adjust volume for social context', fromType: 'AAC' },
+  { name: 'AAC: Use device to make a comment', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Ask a "Wh-" question to a peer', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Express an opinion or feeling', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Take a turn in a conversation', fromType: 'AAC' },
+  { name: 'AAC: Use device to gain attention appropriately', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Indicate when a vocabulary word is missing', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Repair a communication breakdown', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Pair a gesture with a selected symbol', fromType: 'AAC' },
+  { name: 'AAC: Pair a vocalization/word approximation with device use', fromType: 'AAC' },
+  { name: 'AAC: Use body language to supplement a message', fromType: 'AAC' },
   ...(goalBankTypeUpdates as { name: string; fromType: GoalType }[]),
 ];
 
 // Types whose target is a percentage.
 const PERCENT_TYPES = new Set<GoalType>(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'AAC', 'ARTICULATION', 'LANGUAGE_COMPREHENSION',
-  'LANGUAGE_EXPRESSION', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER', 'PHONOLOGICAL_PROCESSES', 'ITEM_MASTERY', 'TASK_ANALYSIS']);
+  'LANGUAGE_EXPRESSION', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER', 'PHONOLOGICAL_PROCESSES', 'ITEM_MASTERY', 'TASK_ANALYSIS',
+  'COMMUNICATION_TRIALS', 'PROMPTING']);
 
 // Goal bank templates measured by total uses ("at least 3 times per instructional period"). They were measured by
 // the number of different functions before 5.12.2; stored copies still on that default are updated below.
@@ -126,7 +154,8 @@ export function applyDefaultTemplateUpdates<T extends GoalTemplate>(templates: T
     const update = DEFAULT_TEMPLATE_UPDATES.find(u => u.name === defaultTemplateKey(template) && u.fromType === template.type);
     if (!template.isDefault || !update) return template;
     const current = DEFAULT_GOAL_TEMPLATES.find(t => t.name === update.name);
-    if (!current) return template;
+    // A goal moved back to an earlier type has an entry for that type too; a copy already on it stays as it is.
+    if (!current || current.type === template.type) return template;
     changed = true;
     // A copy whose data capture type the user changed keeps it, and with it the target, direction and wording
     // chosen for it (the new default's target would be read on the user's scale: 80 on a GAS goal, 3% on a trial

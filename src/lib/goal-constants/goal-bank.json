@@ -1,7 +1,7 @@
 [
 {
 "name": "Request clarification through the student's preferred communication method",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for clarification when an instruction or comment is confusing helps the student get the information needed to join in.",
@@ -23,7 +23,7 @@
 },
 {
 "name": "Apply a repair strategy, such as restating in different words, adding detail…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Repairing a misunderstood message keeps the student's idea alive when a listener misses it.",
@@ -45,7 +45,7 @@
 },
 {
 "name": "Start communication with a familiar adult to ask a question, share information, ask for…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting communication independently lets the student ask, share, or get help without waiting to be prompted.",
@@ -56,7 +56,7 @@
 },
 {
 "name": "Notice when a communication breakdown has occurred and choose a suitable strategy to make…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Recognizing a communication breakdown and choosing a fix makes the student an active partner.",
@@ -67,7 +67,7 @@
 },
 {
 "name": "Express a boundary or preference to an adult through the student's preferred…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Expressing a boundary or preference to an adult helps the student shape what happens to them.",
@@ -78,7 +78,7 @@
 },
 {
 "name": "Describe how the amount of information, word choice, or communication style may shift…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Describing how talk changes by listener helps the student understand audience and register.",
@@ -100,7 +100,7 @@
 },
 {
 "name": "Add on-topic comments or questions and remain on topic for ___ minutes",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Staying on topic with relevant comments and questions helps the student contribute to class and group talk.",
@@ -166,7 +166,7 @@
 },
 {
 "name": "Request clarification using suitable language",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for clarification during conversation helps the student understand a speaker's meaning.",
@@ -210,7 +210,7 @@
 },
 {
 "name": "Show understanding of social norms and suitable behavior across settings such as the…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Knowing how expectations shift across classroom, playground, and cafeteria helps the student navigate school settings.",
@@ -276,7 +276,7 @@
 },
 {
 "name": "Show awareness of personal space boundaries and respect others' personal space during…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Recognizing personal space helps the student and others feel comfortable and safe.",
@@ -298,7 +298,7 @@
 },
 {
 "name": "Reflect on social interactions, note strengths and areas to improve, and develop…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reflecting on social interactions helps the student recognize what worked and plan what to try next.",
@@ -342,7 +342,7 @@
 },
 {
 "name": "Clarify, restate in different words, or add information to repair the conversation",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Repairing a conversation when a listener looks confused helps the student get their point across.",
@@ -353,7 +353,7 @@
 },
 {
 "name": "Ask a suitable clarification question",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking a clear question when directions or expectations are unclear helps the student complete tasks confidently.",
@@ -364,7 +364,7 @@
 },
 {
 "name": "Identify or explain another person's perspective or feelings",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Explaining another person's perspective or feelings helps the student understand why people react differently.",
@@ -397,7 +397,7 @@
 },
 {
 "name": "Identify a suitable response or solution",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing a suitable response to a social scenario helps the student prepare for everyday problems.",
@@ -419,7 +419,7 @@
 },
 {
 "name": "Use a designated communication system (speech-generating device, communication book, or…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using a communication system to state a want or need gives the student a reliable way to get things.",
@@ -430,7 +430,7 @@
 },
 {
 "name": "Initiate a request for basic physiological needs (such as water, food, restroom, or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting basic needs such as water, food, restroom, or comfort helps the student stay healthy and comfortable.",
@@ -441,7 +441,7 @@
 },
 {
 "name": "Initiate an interaction with a peer or adult using their AAC system",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Initiating interaction with an AAC system during free time lets the student start social moments on their own terms.",
@@ -452,7 +452,7 @@
 },
 {
 "name": "Reject or refuse an undesired item using their communication system rather than…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing an unwanted item with a communication system gives the student a clear, respected way to say no.",
@@ -463,7 +463,7 @@
 },
 {
 "name": "Respond accurately using their communication mode",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering yes/no questions about feelings and preferences lets the student share their state accurately.",
@@ -485,7 +485,7 @@
 },
 {
 "name": "Select a preferred option using their AAC device or communication display",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing an activity with a device or communication display gives the student control over their day.",
@@ -496,7 +496,7 @@
 },
 {
 "name": "Initiate a request for help using their communication system",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting help when stuck or missing an item lets the student keep going.",
@@ -507,7 +507,7 @@
 },
 {
 "name": "Combine two or more symbols (such as action plus object or descriptor plus noun) to…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Combining two or more symbols lets the student send clearer, more specific messages.",
@@ -518,7 +518,7 @@
 },
 {
 "name": "Use a repair strategy (such as repeating the selection, pointing, or navigating to an…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Repairing a message a partner missed helps the student be understood using their communication system.",
@@ -584,7 +584,7 @@
 },
 {
 "name": "Describe its function or purpose using a complete phrase or AAC combination",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Describing what an object is used for helps the student explain and ask for things even without the name.",
@@ -639,7 +639,7 @@
 },
 {
 "name": "Request a documented accommodation (such as extra time, visual model, or reduced work)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting an accommodation during hard tasks helps the student get support that lets them succeed.",
@@ -661,7 +661,7 @@
 },
 {
 "name": "Request a sensory break or quiet space using speech, AAC, or a break card",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting a sensory break or quiet space during overload helps the student regulate safely.",
@@ -672,7 +672,7 @@
 },
 {
 "name": "Express at least two personal preferences, goals, or concerns",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Sharing preferences, goals, and concerns for IEP planning gives the student a voice in their education and future.",
@@ -683,7 +683,7 @@
 },
 {
 "name": "Express disagreement calmly using an appropriate phrase or communication button",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Expressing disagreement calmly helps the student protect their viewpoint while keeping relationships.",
@@ -694,7 +694,7 @@
 },
 {
 "name": "Ask the speaker to repeat or clarify information",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking a speaker to repeat or clarify fast or unclear directions helps the student keep up in class.",
@@ -705,7 +705,7 @@
 },
 {
 "name": "State 'stop' or 'no' using their functional communication method",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "Saying stop or no when boundaries are crossed is a vital safety skill.",
@@ -716,7 +716,7 @@
 },
 {
 "name": "Communicate the need to others using their preferred communication method",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Communicating a need for privacy or space helps the student feel safe and respected.",
@@ -738,7 +738,7 @@
 },
 {
 "name": "Notify an adult",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting broken equipment or assistive technology gets it fixed quickly.",
@@ -749,7 +749,7 @@
 },
 {
 "name": "Request an alternative task location instead of engaging in elopement",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking to move to another work spot when overwhelmed gives the student a safe alternative to leaving unannounced.",
@@ -760,7 +760,7 @@
 },
 {
 "name": "Request a timed pause or delay ('two more minutes') using functional communication",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting a pause or \"two more minutes\" helps the student manage task demands without avoiding them outright.",
@@ -771,7 +771,7 @@
 },
 {
 "name": "Indicate the specific body part and sensation using a visual chart or AAC system",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling where it hurts and how it feels helps adults respond to pain or discomfort.",
@@ -782,7 +782,7 @@
 },
 {
 "name": "Communicate feelings ('frustrated', 'confused') using a designated visual tool or AAC…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Naming feelings like frustrated or confused after a schedule change helps the student get support.",
@@ -793,7 +793,7 @@
 },
 {
 "name": "Use a functional attention-getting behavior (such as tapping a shoulder, raising a hand…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Getting attention in a functional way helps the student be noticed and answered.",
@@ -815,7 +815,7 @@
 },
 {
 "name": "Select a functional alternative from a visual menu rather than displaying protest…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing an alternative from a visual menu when a favorite is unavailable helps the student stay regulated.",
@@ -826,7 +826,7 @@
 },
 {
 "name": "Request noise-canceling headphones or lighting adjustments",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting headphones or lighting changes helps the student manage sensory discomfort and keep learning.",
@@ -837,7 +837,7 @@
 },
 {
 "name": "Communicate the need to access a calming corner or sensory tool before behavioral…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for a calming space or sensory tool when angry helps the student regulate before things escalate.",
@@ -848,7 +848,7 @@
 },
 {
 "name": "Request mediation or assistance from a trusted adult",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Asking a trusted adult for help with a peer conflict helps the student resolve problems safely.",
@@ -903,7 +903,7 @@
 },
 {
 "name": "Ask to join an ongoing peer play activity",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Asking to join play during recess or lunch helps the student connect with peers.",
@@ -936,7 +936,7 @@
 },
 {
 "name": "Request to share or trade materials using polite conventions",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking politely to share or trade materials helps the student cooperate with classmates.",
@@ -958,7 +958,7 @@
 },
 {
 "name": "Explain simple game rules or choices to a partner",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Explaining rules or choices to a partner helps the student lead play and share knowledge.",
@@ -969,7 +969,7 @@
 },
 {
 "name": "Reference a visual schedule and communicate the first step of the daily routine",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using a visual schedule to communicate the first routine step helps the student start the day with confidence.",
@@ -980,7 +980,7 @@
 },
 {
 "name": "Request the missing item from a teacher or classmate",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting missing supplies independently keeps the student working without long waits.",
@@ -991,7 +991,7 @@
 },
 {
 "name": "Raise a hand or activate an attention chime to gain teacher attention",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Getting a teacher's attention by raising a hand or activating a chime lets the student ask and participate during lessons.",
@@ -1002,7 +1002,7 @@
 },
 {
 "name": "Inform staff that the work is complete",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling staff a task is done helps the student move to the next activity.",
@@ -1035,7 +1035,7 @@
 },
 {
 "name": "Ask a peer partner for help before seeking adult assistance",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Asking a peer for help before an adult builds collaboration and independence at stations.",
@@ -1046,7 +1046,7 @@
 },
 {
 "name": "Restate or summarize the steps using speech, visuals, or AAC",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Restating or summarizing multi-step directions confirms the student understood them.",
@@ -1068,7 +1068,7 @@
 },
 {
 "name": "Notify the classroom team",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Telling the classroom team when supplies run low helps the student contribute to the class community.",
@@ -1079,7 +1079,7 @@
 },
 {
 "name": "Follow safety directions and confirm personal presence with the assigned staff member",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "Following safety directions and confirming presence during emergencies helps staff account for the student.",
@@ -1090,7 +1090,7 @@
 },
 {
 "name": "Report symptoms to school health personnel",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting symptoms like nausea or headache helps health staff respond quickly.",
@@ -1101,7 +1101,7 @@
 },
 {
 "name": "Communicate specific food allergies or dietary restrictions to supervisory staff",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling staff about food allergies or diet restrictions protects the student's health.",
@@ -1112,7 +1112,7 @@
 },
 {
 "name": "Request to visit the nurse's office at the appropriate time",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking to visit the nurse at the right time helps the student manage medication or health monitoring.",
@@ -1123,7 +1123,7 @@
 },
 {
 "name": "Alert an adult immediately",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "Alerting an adult to spills, breakage, or hazards helps keep everyone safe.",
@@ -1134,7 +1134,7 @@
 },
 {
 "name": "Identify and approach a designated safe adult",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "Identifying and approaching a safe adult when feeling unsafe is a critical protective skill.",
@@ -1145,7 +1145,7 @@
 },
 {
 "name": "Recite or display personal identification information (full name, emergency phone number)…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Giving a name and emergency phone number to authorities helps the student get home safely if lost or in need.",
@@ -1156,7 +1156,7 @@
 },
 {
 "name": "Identify safety boundaries and seek adult staff assistance",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "Recognizing safety boundaries with unfamiliar adults and seeking school staff helps the student stay safe in the community.",
@@ -1167,7 +1167,7 @@
 },
 {
 "name": "Locate an employee and ask for the location of an item",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Finding an employee and asking where an item is helps the student shop more independently.",
@@ -1178,7 +1178,7 @@
 },
 {
 "name": "Order a meal or beverage independently using speech, an AAC device, or a visual order card",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Ordering a meal or drink independently gives the student choice at restaurants and cafeterias.",
@@ -1189,7 +1189,7 @@
 },
 {
 "name": "Request a check for quality from a supervisor upon task completion",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking a supervisor to check work helps the student meet job standards and accept feedback.",
@@ -1200,7 +1200,7 @@
 },
 {
 "name": "Communicate the target destination or request transit information",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Stating a destination or asking for transit information helps the student travel with greater independence.",
@@ -1211,7 +1211,7 @@
 },
 {
 "name": "Communicate transaction choices (such as receipt preference, cash or card)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Communicating payment choices like cash, card, or receipt helps the student complete purchases independently.",
@@ -1222,7 +1222,7 @@
 },
 {
 "name": "Ask staff for equipment access or assistance with lockers",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Asking staff for equipment or locker help lets the student use recreation facilities with confidence.",
@@ -1233,7 +1233,7 @@
 },
 {
 "name": "Report attendance, breaks, and shift end to a supervisor using appropriate workplace…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting arrival, breaks, and shift end to a supervisor builds workplace communication.",
@@ -1255,7 +1255,7 @@
 },
 {
 "name": "Use a speech-generating device or communication display to comment on an event or…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Commenting on story events or characters with AAC lets the student share reactions during group reading or circle time.",
@@ -1266,7 +1266,7 @@
 },
 {
 "name": "Direct the actions of a peer or adult (such as open, go, turn, or stop) using their…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Directing others with words like open, go, or stop gives the student control during routines.",
@@ -1288,7 +1288,7 @@
 },
 {
 "name": "Use multimodal communication (such as pointing paired with an AAC output or vocalization)…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Drawing another's attention to something interesting helps the student share experiences.",
@@ -1299,7 +1299,7 @@
 },
 {
 "name": "Negotiate terms (such as asking for fewer items or choosing the order of completion)…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Negotiating task terms with AAC helps the student get a workable plan instead of refusing outright.",
@@ -1310,7 +1310,7 @@
 },
 {
 "name": "Identify the specific environmental trigger and request an adjustment",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying a touch or sound trigger and requesting a change helps the student stay comfortable and learn.",
@@ -1321,7 +1321,7 @@
 },
 {
 "name": "State the specific support required (such as physical rest, water, or postural shift)…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Stating which support is needed when tired helps the student keep participating.",
@@ -1332,7 +1332,7 @@
 },
 {
 "name": "Communicate a boundary using verbal speech, a gesture, or an AAC button",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Setting a boundary with peers who offer unwanted items or contact helps the student stay comfortable.",
@@ -1409,7 +1409,7 @@
 },
 {
 "name": "Ask the job coach or supervisor for the initial task assignment",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking a supervisor for the first task on arrival helps the student start work promptly and independently.",
@@ -1420,7 +1420,7 @@
 },
 {
 "name": "Notify the supervisor and specify the exact materials needed",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting empty supplies and naming exactly what is needed helps the student keep a job site running.",
@@ -1442,7 +1442,7 @@
 },
 {
 "name": "Ask for directional guidance if uncertain of the route",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for directions between buildings helps the student reach destinations safely when unsure.",
@@ -1453,7 +1453,7 @@
 },
 {
 "name": "Communicate the completion of work and request an inspection",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Announcing finished work and requesting inspection supports job readiness.",
@@ -1464,7 +1464,7 @@
 },
 {
 "name": "Seek assistance from nearby building staff using their communication modality",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Seeking staff help at a locked door or blocked hallway keeps the student safe and on track.",
@@ -1475,7 +1475,7 @@
 },
 {
 "name": "Answer safety questions regarding emergency exits or designated meeting spots",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering questions about exits and meeting spots shows the student knows emergency plans.",
@@ -1486,7 +1486,7 @@
 },
 {
 "name": "Notify transit personnel of the upcoming stop or destination",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling transit staff the upcoming stop helps the student get off where intended.",
@@ -1497,7 +1497,7 @@
 },
 {
 "name": "Ask an employee for the location of a specific section or department",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Asking an employee where a section is helps the student navigate stores and libraries independently.",
@@ -1508,7 +1508,7 @@
 },
 {
 "name": "Indicate the discrepancy to the service worker",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Pointing out wrong change or a wrong item helps the student protect their money and get what they chose.",
@@ -1519,7 +1519,7 @@
 },
 {
 "name": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting bathroom, help, break, or drink with an AAC system gives the student reliable access to basic needs.",
@@ -1530,7 +1530,7 @@
 },
 {
 "name": "Identify and select appropriate icons on ___ (AAC device/app/system) to…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Selecting the right icons for wants and needs helps the student communicate clearly with their AAC system.",
@@ -1541,7 +1541,7 @@
 },
 {
 "name": "Construct ___-word messages using ___ (AAC device/app/system) to communicate…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Building multi-word messages on AAC helps the student express fuller ideas during classroom activities.",
@@ -1563,7 +1563,7 @@
 },
 {
 "name": "Participate in classroom discussions using ___ (AAC device/app/system) by…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Contributing responses in class discussion with AAC helps the student be an active member of the group.",
@@ -1585,7 +1585,7 @@
 },
 {
 "name": "Navigate communication categories",
-"type": "AAC",
+"type": "PROMPTING",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Navigating categories on AAC to find vocabulary helps the student locate words independently.",
@@ -1596,7 +1596,7 @@
 },
 {
 "name": "Respond to teacher prompts using ___ (AAC device/app/system) during instructional…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Responding to teacher prompts with AAC helps the student participate in instruction on time and in their own voice.",
@@ -1607,7 +1607,7 @@
 },
 {
 "name": "Use ___ (AAC device/app/system) to make choices between ___ options during…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing between options with AAC gives the student a say in classroom activities.",
@@ -1618,7 +1618,7 @@
 },
 {
 "name": "Initiate communication using ___ (AAC device/app/system) to interact with peers or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting communication on an AAC system without prompts helps the student connect with peers and adults by choice.",
@@ -1640,7 +1640,7 @@
 },
 {
 "name": "Clarify or repair the message using ___ (AAC device/app/system)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Clarifying or repairing an AAC message when a partner is confused helps the student be understood.",
@@ -1651,7 +1651,7 @@
 },
 {
 "name": "Navigate between ___ communication pages or folders",
-"type": "AAC",
+"type": "PROMPTING",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Moving between AAC pages or folders lets the student reach the words they need.",
@@ -1662,7 +1662,7 @@
 },
 {
 "name": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Core words such as go, want, help and stop give an AAC user flexible language for almost any activity.",
@@ -1673,7 +1673,7 @@
 },
 {
 "name": "Combine at least ___ core vocabulary words with ___ fringe vocabulary words using…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Combining core words with topic-specific fringe words turns single AAC selections into clearer messages.",
@@ -1695,7 +1695,7 @@
 },
 {
 "name": "Use ___ (AAC device/app/system) to communicate during at least ___ different…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using AAC across different classroom activities shows that communication works everywhere, not only in therapy.",
@@ -1706,7 +1706,7 @@
 },
 {
 "name": "Answer \"yes/no\" questions regarding objective facts (e.g., \"Is this a dog?\") rather than…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering factual yes/no questions lets the student confirm or correct information, not just state preferences.",
@@ -1772,7 +1772,7 @@
 },
 {
 "name": "Signify affirmation (e.g., head nod, saying \"yes\") when offered a preferred item or asked…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Signaling \"yes\" clearly lets the student accept offers and confirm information.",
@@ -1816,7 +1816,7 @@
 },
 {
 "name": "Use words, signs, or AAC to request \"more\" of a desired item or action before the…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting \"more\" lets the student keep a favorite item or activity going.",
@@ -1849,7 +1849,7 @@
 },
 {
 "name": "Rephrase or provide an additional detail when a listener indicates they did not…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Rephrasing or adding detail when a listener is confused helps the student get their message across.",
@@ -1871,7 +1871,7 @@
 },
 {
 "name": "Make a spontaneous, relevant comment about their environment or a shared activity to…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Spontaneous comments about shared surroundings invite others to look, react and connect.",
@@ -1893,7 +1893,7 @@
 },
 {
 "name": "Accept a peer's variation of a game rule or play idea without attempting to completely…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Accepting a peer's twist on a rule or play idea supports flexible, shared play.",
@@ -1915,7 +1915,7 @@
 },
 {
 "name": "Successfully participate in a game requiring hidden information or bluffing (e.g., Guess…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Playing games with hidden information requires keeping in mind what others do and do not know.",
@@ -1926,7 +1926,7 @@
 },
 {
 "name": "Signify rejection or denial (e.g., head shake, \"no thank you\") without engaging in…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Saying or showing \"no\" lets the student refuse safely and be understood.",
@@ -1937,7 +1937,7 @@
 },
 {
 "name": "Provide at least ___ descriptive features (color, size, function) when telling a partner…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Describing objects by color, size and function helps a partner picture exactly what the student means.",
@@ -1981,7 +1981,7 @@
 },
 {
 "name": "Report an event involving a peer to a teacher using appropriate narrative sequencing",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting a peer-related event in order helps a teacher understand what happened and respond fairly.",
@@ -2014,7 +2014,7 @@
 },
 {
 "name": "Explain a 3-step sequence of how to play a game or complete a task to a peer",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Explaining three steps in order lets the student teach a peer a game or task.",
@@ -2069,7 +2069,7 @@
 },
 {
 "name": "Demonstrate intentional communication (e.g., reaching, giving, pointing) to request a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reaching, giving or pointing on purpose lets the student show what they want.",
@@ -2080,7 +2080,7 @@
 },
 {
 "name": "Identify a potential hazard or peer in need and offer a verbal warning or assistance",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Noticing hazards or a peer in need and speaking up supports safety and caring relationships.",
@@ -2113,7 +2113,7 @@
 },
 {
 "name": "Protest a non-preferred activity by using an AAC device or functional phrase rather than…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Protesting with AAC or a functional phrase gives the student a safe, clear way to object.",
@@ -2124,7 +2124,7 @@
 },
 {
 "name": "Answer specific WH-questions regarding an event or location to provide necessary…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering who, where, when and what questions accurately gives others needed information.",
@@ -2146,7 +2146,7 @@
 },
 {
 "name": "Utilize a repair strategy (e.g., speaking louder, spelling the word, pointing) when a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Repair strategies such as louder speech, spelling or pointing help the student be understood after a breakdown.",
@@ -2157,7 +2157,7 @@
 },
 {
 "name": "Request help using verbal language or AAC prior to reaching a state of frustration during…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for help before frustration builds lets the student get support while still able to use it.",
@@ -2168,7 +2168,7 @@
 },
 {
 "name": "State, \"I don't understand\" or ask for repetition when instructions are unclear",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Saying \"I don't understand\" or asking for repetition helps the student get clear instructions.",
@@ -2191,7 +2191,7 @@
 },
 {
 "name": "Initiate a request for appropriate affection/comfort (e.g., asking for a hug from a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for comfort when distressed gives the student a way to get the support they need.",
@@ -2213,7 +2213,7 @@
 },
 {
 "name": "Inform a caregiver when they are injured, sick, or need to use the restroom",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling a caregiver about injury, illness or restroom needs protects health and dignity.",
@@ -2224,7 +2224,7 @@
 },
 {
 "name": "Ask for a specific accommodation (e.g., noise-canceling headphones, a break) when feeling…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting a specific accommodation, such as headphones or a break, helps the student manage overwhelm.",
@@ -2301,7 +2301,7 @@
 },
 {
 "name": "Engage in a conversation on a non-preferred topic (chosen by a peer) for at least ___…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Staying with a peer's chosen topic for several turns supports two-way friendship.",
@@ -2357,7 +2357,7 @@
 },
 {
 "name": "Summarize and share a brief current event or community news story with the class or a peer",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Summarizing a short news story helps the student pick out key points and share them with others.",
@@ -2368,7 +2368,7 @@
 },
 {
 "name": "Consistently and accurately state their full name, age, and parents' names when asked by…",
-"type": "DISCRETE_TRIALS",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Stating full name, age and parents' names helps adults assist the student and reunite them with family.",
@@ -2379,7 +2379,7 @@
 },
 {
 "name": "Provide their address and emergency phone number verbally or via an ID card during…",
-"type": "DISCRETE_TRIALS",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Giving an address and emergency number helps the student get home or reach family if lost.",
@@ -2445,7 +2445,7 @@
 },
 {
 "name": "Stay on a single conversational topic for at least ___ exchanges before introducing a…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Keeping to one topic for several exchanges before shifting helps partners follow and respond.",
@@ -2467,7 +2467,7 @@
 },
 {
 "name": "Demonstrate active listening (e.g., facing the speaker, nodding) while a peer is talking…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Active listening shows a peer their words matter and helps the student take in what is said.",
@@ -2589,7 +2589,7 @@
 },
 {
 "name": "Replace leading/hand-manipulation by using a pointing gesture or an AAC device to request…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Pointing or using AAC to request out-of-reach items offers a clearer alternative to leading an adult by the hand.",
@@ -2600,7 +2600,7 @@
 },
 {
 "name": "Discriminate between ___ distinct icons on their communication board to request specific…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling communication board icons apart lets the student ask for the exact item they want.",
@@ -2611,7 +2611,7 @@
 },
 {
 "name": "Activate a cause-and-effect toy or switch to request the continuation of an activity",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Activating a switch or cause-and-effect toy to continue an activity teaches that the student's action makes things happen.",
@@ -2666,7 +2666,7 @@
 },
 {
 "name": "Spontaneously initiate a greeting or request without requiring an initial verbal prompt…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Initiating greetings or requests without a verbal prompt shows the student communicating on their own terms.",
@@ -2688,7 +2688,7 @@
 },
 {
 "name": "Label their own emotional state (e.g., happy, frustrated, tired) using words or AAC…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming their own emotions with words or AAC helps the student get understanding and support.",
@@ -2699,7 +2699,7 @@
 },
 {
 "name": "Use a multimodal communication system (e.g., AAC, signs, gestures) to independently…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting favorite items with AAC, signs or gestures gives the student several ways to be understood.",
@@ -2810,7 +2810,7 @@
 },
 {
 "name": "Report physical states (e.g., hungry, thirsty, hurt) to a caregiver using their primary…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting hunger, thirst or pain lets caregivers respond to the student's needs quickly.",
@@ -2976,7 +2976,7 @@
 },
 {
 "name": "Spontaneously hand a requested or shared item to a peer or adult without requiring a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "PROMPTING",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Handing over a requested or shared item without prompts shows understanding and supports cooperative play.",
@@ -3307,7 +3307,7 @@
 },
 {
 "name": "Utilize an AAC device to repair verbal breakdowns, ensuring they are understood by…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using AAC to repair spoken messages helps unfamiliar staff understand the student.",
@@ -3340,7 +3340,7 @@
 },
 {
 "name": "Sequence ___ or more AAC icons/pictures to create a complete phrase (e.g., \"I want +…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sequencing AAC icons lets the student build a complete phrase instead of relying on single symbols.",
@@ -3516,7 +3516,7 @@
 },
 {
 "name": "Spontaneously initiate the use of a learned manual sign without requiring a verbal prompt…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Spontaneously initiating a learned sign lets the student start communication without waiting to be asked.",
@@ -3593,7 +3593,7 @@
 },
 {
 "name": "Name/label objects, pictures, school staff, peers, and/or classroom activities (verbally…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming objects, people and activities builds the student's expressive vocabulary for school life.",
@@ -3604,7 +3604,7 @@
 },
 {
 "name": "Perform sentence/phrase completion tasks related to classroom routines and safety…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Completing routine phrases helps the student respond more automatically during classroom and safety routines.",
@@ -3626,7 +3626,7 @@
 },
 {
 "name": "Initiate and maintain 1-3 conversational exchanges related to personal needs or peer…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting and continuing short conversations helps the student share needs and connect with a familiar partner.",
@@ -3637,7 +3637,7 @@
 },
 {
 "name": "Use short phrases / 2-4 word combinations (verbally or via AAC) to communicate…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 60,
 "smartGoalPrompt": "Combining two to four words lets the student describe experiences, preferences and classroom ideas.",
@@ -3671,7 +3671,7 @@
 },
 {
 "name": "Demonstrate appropriate turn-taking and topic maintenance abilities during…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Taking turns and staying on topic help the student contribute to group work and discussions.",
@@ -3682,7 +3682,7 @@
 },
 {
 "name": "Respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions)",
-"type": "AAC",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering questions lets the student share information and join classroom learning.",
@@ -3704,7 +3704,7 @@
 },
 {
 "name": "Express basic wants, needs, and functional personal information across daily school…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Expressing wants, needs and personal information across the day helps the student direct their own care and participation.",
@@ -3913,7 +3913,7 @@
 },
 {
 "name": "Improve orientation by communicating mental awareness of daily school routines, personal…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Orientation to routines, schedules and familiar staff helps the student know what is happening and who can help.",
@@ -4213,7 +4213,7 @@
 },
 {
 "name": "Develop functional, cognitive-linguistic-based skills and utilize compensatory… (systems)",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Cognitive-linguistic skills and AAC strategies help the student communicate needs, stay safe and join others at school.",
@@ -4686,7 +4686,7 @@
 },
 {
 "name": "Wear it consistently and transport the teacher unit to all classroom teachers",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Wearing the hearing system consistently and bringing its transmitter to each teacher gives the student access to instruction.",
@@ -4697,7 +4697,7 @@
 },
 {
 "name": "Recharge it daily at the end of the school day ready for the next school day",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Charging the hearing system at the end of each day keeps it ready for the next morning.",
@@ -4737,7 +4737,7 @@
 },
 {
 "name": "Detect a weak battery and change the battery as needed",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Noticing a weak battery and replacing it keeps hearing aids working through the school day.",
@@ -5221,7 +5221,7 @@
 },
 {
 "name": "Demonstrate knowledge of the symbol by performing an action or going to the appropriate…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Understanding classroom symbols helps a student move through routines and find places with less reliance on spoken directions.",
@@ -5232,7 +5232,7 @@
 },
 {
 "name": "Demonstrate knowledge of the verbal directive by performing the action",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Understanding simple verbal directions like \"stop\", \"go\" and \"give\" supports safety and participation in daily routines.",
@@ -5254,7 +5254,7 @@
 },
 {
 "name": "Describe the event or object using at least 3 descriptors",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using at least three descriptors lets a student share clear details about objects and events.",
@@ -5276,7 +5276,7 @@
 },
 {
 "name": "Express their wants or needs, such as stop, help, want, need, thirsty, toilet, etc.…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Independently expressing wants and needs such as \"help\", \"stop\" or \"toilet\" gives a student control over comfort and safety in daily life.",
@@ -5287,7 +5287,7 @@
 },
 {
 "name": "Label the other person’s feelings and/or emotions based on their facial expressions and…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Recognizing feelings from faces and body language helps a student make sense of how others may feel.",
@@ -5298,7 +5298,7 @@
 },
 {
 "name": "Correctly answer the yes/no question",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering yes/no questions about community settings helps a student share information and make choices in places like stores, clinics and buses.",
@@ -5309,7 +5309,7 @@
 },
 {
 "name": "Identify the similarities and differences between the objects",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying similarities and differences between objects strengthens description and categorization.",
@@ -5320,7 +5320,7 @@
 },
 {
 "name": "Explain the meaning of the figurative language and idioms",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Explaining figurative language and idioms helps a student understand what speakers and authors really mean.",
@@ -5463,14 +5463,19 @@
 },
 {
 "name": "Solve a social problem by identifying the problem, developing possible solutions, and…",
-"type": "DISCRETE_TRIALS",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Social problem solving gives a student steps for handling conflicts: name the problem, think of options and choose one.",
 "generatedSmartGoal": "By [date], given a social situation or role-play scenario, using their preferred communication method, the student will solve a social problem by identifying the problem, developing possible solutions, and choosing the best solution with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
-"bankId": "bank-0496"
+"bankId": "bank-0496",
+"taskSteps": [
+"Identifies the problem",
+"Develops possible solutions",
+"Chooses the best solution"
+]
 },
 {
 "name": "Advocate for help by appropriately gaining the teacher’s attention, verbally asking for…",
@@ -5485,7 +5490,7 @@
 },
 {
 "name": "Identify another’s perspective (situation or role-play scenario)",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying another person's perspective helps a student consider what someone else knows, thinks or feels.",
@@ -5496,7 +5501,7 @@
 },
 {
 "name": "Protest using appropriate language",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Protesting with appropriate words or symbols lets a student say no and set boundaries.",
@@ -5507,7 +5512,7 @@
 },
 {
 "name": "Express their feeling, such as I am frustrated, sick, happy, etc. using appropriate…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming feelings in words or symbols helps a student tell others what is happening inside and get fitting support.",
@@ -5551,7 +5556,7 @@
 },
 {
 "name": "Demonstrate comprehension of a variety of verbal and nonverbal social cues (e.g., eye…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reading social cues, such as a glance at a watch or a direct statement, helps a student decide how to adjust what they are doing.",
@@ -6013,7 +6018,7 @@
 },
 {
 "name": "Pair vocalizations with gestures when indicating a want or requesting an object",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Pairing vocalizations with gestures helps a student make wants noticed and understood.",
@@ -6024,7 +6029,7 @@
 },
 {
 "name": "Use words and/or signs to ask for “more”",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for \"more\" by word or sign lets a student keep a preferred activity or item going.",
@@ -6035,7 +6040,7 @@
 },
 {
 "name": "Use words and/or signs to indicate they are “finished”",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Saying or signing \"finished\" gives a student a clear way to end an activity, and adults should honor it.",
@@ -6046,7 +6051,7 @@
 },
 {
 "name": "Use words and/or signs to ask for “help”",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for \"help\" with words or signs lets a student get support during hard tasks before giving up.",
@@ -7675,7 +7680,7 @@
 },
 {
 "name": "Take ___ turns during a play activity with peer or teacher",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Turn-taking during play helps the student share activities with others.",
@@ -7697,7 +7702,7 @@
 },
 {
 "name": "Accept the help and thank the person, or politely decline the help",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Accepting or politely declining help lets the student make their own choice respectfully.",
@@ -7741,7 +7746,7 @@
 },
 {
 "name": "Display good sportsmanship and play by the rules, accepting winning without bragging, and…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Good sportsmanship helps the student enjoy games with others.",
@@ -7775,7 +7780,7 @@
 },
 {
 "name": "Point to gain the communication partner’s attention",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Pointing to get a partner's attention gives the student a clear way to share interests and needs.",
@@ -7786,7 +7791,7 @@
 },
 {
 "name": "Use eye gaze to direct the communication partner’s attention",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using gaze to direct a partner's attention is one way to share interest or request something.",
@@ -7863,7 +7868,7 @@
 },
 {
 "name": "Change to the new activity",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Moving to a new activity after directions helps the student manage transitions.",
@@ -7874,7 +7879,7 @@
 },
 {
 "name": "Look at the teacher, raise their hand, wait to be acknowledged, and ask their question",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Getting a teacher's attention appropriately helps the student ask questions during class.",
@@ -7885,7 +7890,7 @@
 },
 {
 "name": "Get the person’s attention appropriately, look at the person, use a pleasant tone of…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking questions politely helps the student get information and favors.",
@@ -7896,7 +7901,7 @@
 },
 {
 "name": "Look at the person, ask if they have time to help, clearly describe what kind of help…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for help clearly lets the student solve problems and advocate for themselves.",
@@ -7918,7 +7923,7 @@
 },
 {
 "name": "Demonstrate behaviors that are expected in that setting",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using setting-appropriate behaviors helps the student take part comfortably in different places.",
@@ -7929,7 +7934,7 @@
 },
 {
 "name": "Identify how the expected and unexpected behaviors affect the thoughts and feelings of…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Understanding how behaviors affect others helps the student consider different thoughts and feelings.",
@@ -7940,7 +7945,7 @@
 },
 {
 "name": "Modify their behavior based on the feedback",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using feedback to adjust behavior helps the student learn in shared activities.",
@@ -7951,7 +7956,7 @@
 },
 {
 "name": "Identify how their own behavior will affect the thoughts and feelings of others",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Predicting how their own actions affect others helps the student make informed choices.",
@@ -7962,7 +7967,7 @@
 },
 {
 "name": "Identify their thoughts about others’ behaviors",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sharing thoughts about what others do helps the student interpret social events and consider several explanations.",
@@ -7973,7 +7978,7 @@
 },
 {
 "name": "Modify their own behavior based on the actions of others",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Adjusting to what others are doing helps the student coordinate in groups.",
@@ -8006,7 +8011,7 @@
 },
 {
 "name": "Monitor their volume and adjust it based on setting and/or situation",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Monitoring voice volume helps the student be heard without overwhelming others.",
@@ -8028,7 +8033,7 @@
 },
 {
 "name": "Identify how it makes others feel, the consequences, and how that then makes them…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Connecting a behavior with others' feelings, consequences and self-feelings builds reflective problem solving.",
@@ -8039,7 +8044,7 @@
 },
 {
 "name": "Identify how others are feeling and identify at least one visual cue that led them to…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying others' feelings from visual clues helps the student respond thoughtfully.",
@@ -8050,7 +8055,7 @@
 },
 {
 "name": "Listen carefully, gather materials, and begin working quietly",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Listening, gathering materials and starting quietly helps the student begin tasks independently.",
@@ -8072,7 +8077,7 @@
 },
 {
 "name": "Cooperate with others, use a kind voice, and follow the set group guidelines for the…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Cooperating with a kind voice and shared guidelines helps the student succeed in group activities.",
@@ -8083,7 +8088,7 @@
 },
 {
 "name": "Use appropriate volume level for the activity and setting",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing a suitable volume during group activities helps the student participate without drowning others out.",
@@ -8105,29 +8110,40 @@
 },
 {
 "name": "Come prepared for class by bringing all necessary materials (i.e., books, papers…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Arriving prepared and on time with completed work helps the student manage class expectations.",
 "generatedSmartGoal": "By [date], given a new class period, the student will come prepared for class by bringing all necessary materials (i.e., books, papers, homework, and writing tools), being on time, and handing in assignments as requested by the teacher with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
-"bankId": "bank-0736"
+"bankId": "bank-0736",
+"taskSteps": [
+"Brings necessary materials",
+"Arrives on time",
+"Hands in requested assignments"
+]
 },
 {
 "name": "Determine what materials they need for class, gather materials, and only take those…",
-"type": "DISCRETE_TRIALS",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing only needed materials and recording assignments strengthens organization.",
 "generatedSmartGoal": "By [date], given a new class period, the student will determine what materials they need for class, gather materials, and only take those materials they need for class with 80% accuracy in 4 out of 5 opportunities. Given an assignment, the student will write down the assignment in their planner or electronic device with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
-"bankId": "bank-0737"
+"bankId": "bank-0737",
+"taskSteps": [
+"Determines materials needed",
+"Gathers the materials",
+"Takes only needed materials",
+"Writes assignment in planner or device"
+]
 },
 {
 "name": "Ask the teacher for the make-up or missed assignment",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for missed or make-up work helps the student stay on track after absences.",
@@ -8138,7 +8154,7 @@
 },
 {
 "name": "Introduce themselves by looking at the person, use an appropriate greeting (i.e.…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Introducing themselves to someone new helps the student start relationships.",
@@ -8149,7 +8165,7 @@
 },
 {
 "name": "Look at the person, use a kind voice, and say “hi” or “hello” following all 3 steps",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting people helps the student open interactions and feel part of a community.",
@@ -8160,7 +8176,7 @@
 },
 {
 "name": "Look at the person, use a kind voice, give them a compliment, and give the person time…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Giving compliments helps the student show appreciation and build friendships.",
@@ -8204,7 +8220,7 @@
 },
 {
 "name": "Spontaneously communicate their needs or desires (e.g., “I need…”, “I want…”)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Spontaneously expressing needs and wants lets the student influence what happens.",
@@ -8237,7 +8253,7 @@
 },
 {
 "name": "Describe the conversational partner’s emotional responses of them when they use…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Describing a partner's emotional reactions helps the student see how conversation choices land.",
@@ -8259,7 +8275,7 @@
 },
 {
 "name": "Identify how that person is feeling based on observing their body language",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reading body language helps the student infer how a conversation partner feels.",
@@ -8314,7 +8330,7 @@
 },
 {
 "name": "Join the conversation by looking at the people, waiting for a moment when no one else is…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Joining a conversation at a natural pause with an on-topic remark helps the student enter peer talk.",
@@ -8325,7 +8341,7 @@
 },
 {
 "name": "Wait until the other person is finished speaking, look at the person, get their attention…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Waiting for a busy partner and then getting their attention politely helps the student ask for help successfully.",
@@ -8336,7 +8352,7 @@
 },
 {
 "name": "Look at the person, wait for the person to acknowledge them, begin with “Excuse me for…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Interrupting politely lets the student get urgent needs met without talking over people.",
@@ -8369,7 +8385,7 @@
 },
 {
 "name": "Identify another’s perspective (interaction)",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying another person's perspective helps the student understand what others know, want or think.",
@@ -8391,7 +8407,7 @@
 },
 {
 "name": "Identify another person’s emotion and why they are feeling that way",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying how someone else feels and why helps the student respond to friends and classmates with understanding.",
@@ -8402,14 +8418,20 @@
 },
 {
 "name": "Identify 3 solutions, the 3 consequences of those solutions, then determine the best…",
-"type": "DISCRETE_TRIALS",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Weighing three solutions and their consequences helps the student solve problems deliberately and justify a choice.",
 "generatedSmartGoal": "By [date], given a problem and problem solving graphic organizer, the student will identify 3 solutions, the 3 consequences of those solutions, then determine the best solution, and explain why that is the best solution with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
-"bankId": "bank-0763"
+"bankId": "bank-0763",
+"taskSteps": [
+"Identify three solutions",
+"State a consequence for each solution",
+"Choose the best solution",
+"Explain why it is best"
+]
 },
 {
 "name": "Identify the size of the problem",
@@ -8435,7 +8457,7 @@
 },
 {
 "name": "Use a calming strategy (e.g., breathe slowly, take a break, count to 10, listen to music…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using a calming strategy when angry helps the student regain comfort and communicate what is wrong.",
@@ -8468,7 +8490,7 @@
 },
 {
 "name": "Identify their emotion and why they are feeling that way",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying their own emotion and its cause helps the student ask for the right support.",
@@ -8479,7 +8501,7 @@
 },
 {
 "name": "Demonstrate how to accept teacher help to make an appropriate decision during a conflict…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Accepting a teacher's help during a conflict helps the student reach a safe, fair decision.",
@@ -8490,7 +8512,7 @@
 },
 {
 "name": "Demonstrate appropriate peer mediation skills to resolve the conflict",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Peer mediation skills help the student guide classmates to hear each other and agree on a fair solution.",
@@ -8501,7 +8523,7 @@
 },
 {
 "name": "Remain calm and relaxed, listen to the other person, determine what they can agree on",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Listening during conflict and finding common ground helps the student settle disagreements.",
@@ -8523,18 +8545,24 @@
 },
 {
 "name": "Define exactly what the problem is, brainstorm possible options, consider disadvantages…",
-"type": "DISCRETE_TRIALS",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Defining a problem and comparing options' pros and cons helps the student make thoughtful choices.",
 "generatedSmartGoal": "By [date], given a problem, the student will define exactly what the problem is, brainstorm possible options, consider disadvantages and advantages of options, and choose the best option with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
-"bankId": "bank-0774"
+"bankId": "bank-0774",
+"taskSteps": [
+"Define the problem",
+"Brainstorm options",
+"Weigh advantages and disadvantages",
+"Choose the best option"
+]
 },
 {
 "name": "Look at the person who won, remain calm, and congratulate the other person",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Congratulating a winner while staying regulated helps the student keep playing with others after a loss.",
@@ -8545,7 +8573,7 @@
 },
 {
 "name": "Express their anger with non-aggressive words to describe how they feel",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Expressing anger with non-aggressive words helps the student be understood and get support.",
@@ -8556,7 +8584,7 @@
 },
 {
 "name": "Make a prediction or inference about the picture",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Making predictions and inferences from a picture helps the student read between the lines.",
@@ -8567,7 +8595,7 @@
 },
 {
 "name": "Make a prediction or inference about the story",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Predicting and inferring from short stories helps the student understand unstated events and motives.",
@@ -8578,7 +8606,7 @@
 },
 {
 "name": "Make a prediction or inference about the scenario and identify at least one visual cue…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Inferring from a social scenario and naming the visual cue helps the student explain how they reached a conclusion.",
@@ -8589,7 +8617,7 @@
 },
 {
 "name": "Request a want or a need by pulling off a picture symbol and placing it into the…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Removing a picture symbol and handing it to a partner gives the student a clear way to request wants and needs.",
@@ -8600,18 +8628,24 @@
 },
 {
 "name": "Choose the “I want” or “I need” symbol plus the desired item, then place them both onto…",
-"type": "AAC",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Building an \"I want\" or \"I need\" message on a sentence strip helps the student request specifically.",
 "generatedSmartGoal": "By [date], given a want or need, using their preferred communication method, the student will choose the “I want” or “I need” symbol plus the desired item, then place them both onto the sentence strip, then hand the sentence strip to the teacher with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
-"bankId": "bank-0781"
+"bankId": "bank-0781",
+"taskSteps": [
+"Choose \"I want\" or \"I need\" symbol",
+"Choose the desired item symbol",
+"Place both symbols on sentence strip",
+"Hand sentence strip to teacher"
+]
 },
 {
 "name": "Choose a picture symbol to answer a simple question",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing a symbol to answer \"What do you want?\" helps the student respond independently to everyday questions.",
@@ -8622,7 +8656,7 @@
 },
 {
 "name": "Carry device to various school and community locations (lunchroom, classroom, recess…",
-"type": "AAC",
+"type": "PROMPTING",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Carrying the device between school locations keeps the student's voice available all day.",
@@ -8633,7 +8667,7 @@
 },
 {
 "name": "Navigate to the “home” page",
-"type": "AAC",
+"type": "PROMPTING",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Returning to the home page independently lets the student reach any vocabulary quickly.",
@@ -8644,7 +8678,7 @@
 },
 {
 "name": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sharing name, address and phone number with AAC helps the student give contact information to helpers.",
@@ -8655,7 +8689,7 @@
 },
 {
 "name": "Identify the community sign (i.e. restroom, stop sign, crosswalk, exit, etc.) using…",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying community signs such as exit, stop and restroom with AAC supports safety and independence outside the classroom.",
@@ -8666,7 +8700,7 @@
 },
 {
 "name": "Express their preference selecting “yes or no” using augmentative symbols or device",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering yes or no about preferences gives the student a fast way to accept or decline.",
@@ -8677,7 +8711,7 @@
 },
 {
 "name": "Identify the category of the pictures using augmentative symbols or device",
-"type": "AAC",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming a picture group's category with AAC helps the student organize vocabulary and find words.",
@@ -8688,7 +8722,7 @@
 },
 {
 "name": "Identify the color of the picture or object using augmentative symbols or device",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying colors with AAC lets the student describe and choose items precisely.",
@@ -8699,7 +8733,7 @@
 },
 {
 "name": "Identify the shape of the picture or object using augmentative symbols or device",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying shapes with AAC helps the student take part in early math and describe objects they see.",
@@ -8710,7 +8744,7 @@
 },
 {
 "name": "Identify the attributes (hot/cold, big/little, soft/hard) of the picture or object using…",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Describing attributes such as hot, big or soft with AAC lets the student say more than a name.",
@@ -8721,7 +8755,7 @@
 },
 {
 "name": "Count the objects and select the appropriate number of objects (1-10) using augmentative…",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Counting up to ten objects and selecting the number with AAC supports math participation.",
@@ -8732,7 +8766,7 @@
 },
 {
 "name": "Select matching word using augmentative symbols or device",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Matching a picture or object to its word on AAC strengthens vocabulary and symbol knowledge.",
@@ -8743,7 +8777,7 @@
 },
 {
 "name": "Identify the emotion using augmentative symbols or device",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying emotions from five facial pictures with AAC builds a feelings vocabulary.",
@@ -8754,7 +8788,7 @@
 },
 {
 "name": "Select the desired activity using augmentative symbols or device",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering a spoken activity question with AAC lets the student steer their day.",
@@ -8765,7 +8799,7 @@
 },
 {
 "name": "Initiate a conversation with a peer or teacher (i.e. hello, how are you?, etc.) using…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting a conversation with AAC lets the student greet and connect without waiting to be asked.",
@@ -8776,7 +8810,7 @@
 },
 {
 "name": "Maintain a conversation and engage in up to 3 conversational exchanges with a peer or…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Keeping a conversation going for three exchanges with AAC helps the student connect beyond a greeting.",
@@ -8787,7 +8821,7 @@
 },
 {
 "name": "Select their meal choices (in the school lunchroom, restaurant, etc.)",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing meals with AAC gives the student control over what they eat at school and in the community.",
@@ -8798,7 +8832,7 @@
 },
 {
 "name": "Spontaneously make a request or greet a peer or teacher using augmentative symbols or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Spontaneously requesting or greeting with AAC shows the student's own intent to communicate.",
@@ -8809,7 +8843,7 @@
 },
 {
 "name": "Indicate a break or refuse an undesired item or activity (i.e. “no”, “I don’t want”, “I…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for a break or refusing with AAC gives the student a safe way to handle frustration.",
@@ -8820,7 +8854,7 @@
 },
 {
 "name": "Inform others of past events using augmentative symbols or device",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Telling others about past events with AAC lets the student share their day and report what happened.",
@@ -8831,7 +8865,7 @@
 },
 {
 "name": "Repair the communication breakdown using augmentative symbols or device",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Repairing a breakdown with AAC helps the student get understood when a first message misses.",
@@ -8842,7 +8876,7 @@
 },
 {
 "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Signing a basic need such as help, more or done after a prompt gives the student a ready way to request.",
@@ -8853,7 +8887,7 @@
 },
 {
 "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Spontaneously signing needs across school and community settings lets the student get help wherever they are.",
@@ -8864,7 +8898,7 @@
 },
 {
 "name": "Introduce themselves by fingerspelling their name or using their name sign",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Introducing themselves by fingerspelling or name sign helps the student begin relationships with new people.",
@@ -8875,7 +8909,7 @@
 },
 {
 "name": "Receptively identify the picture or object that was signed",
-"type": "AAC",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Understanding signed words by finding the matching picture or object builds the student's receptive sign vocabulary.",
@@ -8886,7 +8920,7 @@
 },
 {
 "name": "Expressively label the pictures or objects using sign",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Labeling five pictures or objects with signs expands the student's expressive vocabulary.",
@@ -8897,7 +8931,7 @@
 },
 {
 "name": "Identify the emotion using sign",
-"type": "AAC",
+"type": "ITEM_MASTERY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying facial emotions in sign gives the student words for feelings.",
@@ -9007,7 +9041,7 @@
 },
 {
 "name": "Orient toward the partner or sound source by turning the head, eyes, or body toward them",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Orienting toward a familiar partner or sound shows the student is noticing others.",
@@ -9018,7 +9052,7 @@
 },
 {
 "name": "Show anticipation of the next step through a change in affect, movement, or vocalization…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Anticipating the next step in a familiar routine shows the student is learning patterns.",
@@ -9029,7 +9063,7 @@
 },
 {
 "name": "Show a consistent, distinct response to the familiar partner, such as a smile, stilling…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Responding differently to familiar people than to strangers shows the student recognizes them.",
@@ -9052,7 +9086,7 @@
 },
 {
 "name": "Direct an intentional communicative behavior toward a communication partner, such as a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Directing intentional behavior to a partner helps the student start or continue interaction.",
@@ -9063,7 +9097,7 @@
 },
 {
 "name": "Use an intentional communicative behavior directed toward a partner to refuse or protest…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing or protesting toward a partner gives the student a safe way to say no.",
@@ -9074,7 +9108,7 @@
 },
 {
 "name": "Persist or repair by repeating the behavior, trying a different modality, or re-orienting…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Repeating or changing a message when misunderstood helps the student keep communication alive.",
@@ -9097,7 +9131,7 @@
 },
 {
 "name": "Select an option to direct the next step of a routine, such as a song, snack item, or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing between two items to direct a routine gives the student real control.",
@@ -9108,7 +9142,7 @@
 },
 {
 "name": "Use a single symbol or word to request a want or need",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using one word or symbol to request helps the student get wants and needs met.",
@@ -9119,7 +9153,7 @@
 },
 {
 "name": "Combine two symbols, such as action plus object or descriptor plus noun, to create a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Combining two words or symbols lets the student make more precise messages.",
@@ -9130,7 +9164,7 @@
 },
 {
 "name": "Direct a symbol or word toward a communication partner to comment on something…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Commenting to a partner lets the student share interest, not only ask for things.",
@@ -9141,7 +9175,7 @@
 },
 {
 "name": "Use a symbol or word to greet a partner on entering and to take leave on exiting",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting and saying goodbye with a word or symbol marks the start and end of being together.",
@@ -9163,7 +9197,7 @@
 },
 {
 "name": "Reject a non-preferred item or activity",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Rejecting with a consistent behavior such as turning away lets the student say no before using symbols.",
@@ -9174,7 +9208,7 @@
 },
 {
 "name": "Request a preferred item or activity (consistent unconventional behavior)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting through a consistent behavior like reaching or moving closer gives the student influence before conventional words.",
@@ -9185,7 +9219,7 @@
 },
 {
 "name": "Initiate social interaction",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting interaction with a consistent behavior lets the student seek people out.",
@@ -9196,7 +9230,7 @@
 },
 {
 "name": "Direct a partner's attention to something interesting",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Directing a partner's attention to something interesting lets the student share experiences.",
@@ -9207,7 +9241,7 @@
 },
 {
 "name": "Refuse a non-preferred item or activity (conventional gesture or vocalization)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing with a head shake, wave or \"no\" gives the student a widely understood way to decline.",
@@ -9218,7 +9252,7 @@
 },
 {
 "name": "Request a preferred item or activity (conventional gesture or vocalization)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Pointing, nodding or saying a request word helps the student ask in ways most people understand.",
@@ -9229,7 +9263,7 @@
 },
 {
 "name": "Greet a communication partner",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting with a wave, smile or \"hi\" helps the student connect with others in familiar ways.",
@@ -9240,7 +9274,7 @@
 },
 {
 "name": "Share information or answer a partner's question",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Pointing to show or nodding to answer lets the student share information and respond to questions.",
@@ -9251,7 +9285,7 @@
 },
 {
 "name": "Refuse a non-preferred item or activity (concrete symbol)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing with a photo, object or symbol for \"no\" or \"finished\" gives the student a clear, understandable way to stop.",
@@ -9262,7 +9296,7 @@
 },
 {
 "name": "Request a preferred item or activity (concrete symbol)",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting with a photo or picture symbol lets the student ask for specific favorites, even items out of sight.",
@@ -9273,7 +9307,7 @@
 },
 {
 "name": "Initiate a social interaction with a partner",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using a partner's photo or a greeting symbol to start interaction lets the student choose whom to engage.",
@@ -9284,7 +9318,7 @@
 },
 {
 "name": "Identify or share something about the immediate environment, such as what happened or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sharing what is present or what happened with concrete symbols helps the student comment on their world.",
@@ -9295,7 +9329,7 @@
 },
 {
 "name": "Refuse a non-preferred item or activity across partners and settings",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing with words or symbols like \"stop\" across partners and settings ensures the student can decline anywhere.",
@@ -9306,7 +9340,7 @@
 },
 {
 "name": "Request a preferred item, activity, or assistance",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking with \"want\", \"more\" or \"help\" lets the student get items, activities and assistance efficiently.",
@@ -9317,7 +9351,7 @@
 },
 {
 "name": "Carry on a brief social exchange with a partner",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "A brief exchange using greetings, names and social phrases helps the student connect with peers.",
@@ -9328,7 +9362,7 @@
 },
 {
 "name": "Answer a question about the past or future, such as what happened or what comes next",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering about past or future events helps the student talk beyond the here and now.",
@@ -9339,7 +9373,7 @@
 },
 {
 "name": "Explain a refusal, such as stating what they do not want and why",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Explaining a refusal with what and why helps partners solve the real problem.",
@@ -9350,7 +9384,7 @@
 },
 {
 "name": "Make a specific request that names the item and an attribute or quantity",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Specific requests that name an item plus color, size or number help the student get exactly what they want.",
@@ -9361,7 +9395,7 @@
 },
 {
 "name": "Sustain a social exchange across at least ___ turns with a partner",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sustaining a social exchange over several turns helps the student connect with others.",
@@ -9383,7 +9417,7 @@
 },
 {
 "name": "Show awareness that a symbol represents a preferred item by looking toward, reaching for…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Showing awareness that a symbol stands for a favorite item is an early step toward using AAC.",
@@ -9394,7 +9428,7 @@
 },
 {
 "name": "Activate a single message location on the AAC system to respond during a motivating…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Activating one message location with partner support lets the student respond on AAC during a favorite activity.",
@@ -9405,7 +9439,7 @@
 },
 {
 "name": "Show awareness of the partner through orientation, affect change, or vocalization",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Showing awareness of a partner through turning, expression or sound is a first step in social interaction.",
@@ -9416,7 +9450,7 @@
 },
 {
 "name": "Show a consistent signal, such as a vocalization, movement, or affect change, that a…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "A consistent signal when misunderstood helps partners know to try again.",
@@ -9427,7 +9461,7 @@
 },
 {
 "name": "Use a clear and simple symbol, such as an object, photo, or picture symbol, to…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using a clear object, photo or picture symbol to express a want or choice gives the student a reliable way to be understood.",
@@ -9438,7 +9472,7 @@
 },
 {
 "name": "Navigate to and activate a single familiar symbol location on the AAC system with minimal…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Finding and activating a familiar symbol location builds the motor pattern for using AAC.",
@@ -9449,7 +9483,7 @@
 },
 {
 "name": "Initiate a social interaction, such as greeting, showing, or sharing attention, using the…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting interactions with AAC or another intentional behavior lets the student reach out first.",
@@ -9460,7 +9494,7 @@
 },
 {
 "name": "Repeat the symbol selection or try a different modality to repair the breakdown",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Repeating a selection or switching modality after being misunderstood helps the student get the message through.",
@@ -9471,7 +9505,7 @@
 },
 {
 "name": "Use simple symbol combinations or short phrases on the AAC system to get basic needs and…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Combining symbols or short phrases on AAC in familiar contexts helps the student get needs met precisely.",
@@ -9482,7 +9516,7 @@
 },
 {
 "name": "Navigate between at least two pages or folders on the AAC system to locate vocabulary for…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Moving between pages or folders on AAC lets the student reach routine vocabulary.",
@@ -9493,7 +9527,7 @@
 },
 {
 "name": "Use the AAC system to participate in a social exchange, such as greeting, commenting, or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting, commenting and turn-taking with AAC helps the student participate socially with familiar people.",
@@ -9504,7 +9538,7 @@
 },
 {
 "name": "Use a taught repair strategy, such as repeating the message, spelling a keyword, or…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Using a taught repair such as repeating, spelling a keyword or asking for guesses helps the student fix breakdowns on their own terms.",
@@ -9515,7 +9549,7 @@
 },
 {
 "name": "Generate novel messages by combining single words, pre-programmed phrases, and basic…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Combining words, stored phrases and typing to create new messages lets the student say anything, not just preset lines.",
@@ -9526,14 +9560,21 @@
 },
 {
 "name": "Maintain, navigate, and operate the AAC system, including charging, positioning, and…",
-"type": "AAC",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Charging, positioning and finding vocabulary independently keeps the student's AAC ready to use.",
 "generatedSmartGoal": "By [date], across activities, the student will independently maintain, navigate, and operate the AAC system, including charging, positioning, and locating vocabulary, in 4 out of 5 observed opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.",
 "category": "DAGG-3 Operational",
 "source": "DAGG-3",
-"bankId": "bank-0865"
+"bankId": "bank-0865",
+"taskSteps": [
+"Charge the system",
+"Position the system",
+"Maintain the system",
+"Navigate the system",
+"Locate vocabulary"
+]
 },
 {
 "name": "Use the AAC system to communicate in socially appropriate ways, such as adjusting a…",
@@ -9559,7 +9600,7 @@
 },
 {
 "name": "Communicate on any topic using age-appropriate language on the AAC system, including…",
-"type": "AAC",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Communicating on any topic with age-appropriate language, including reading and spelling, lets the student join academic and social life fully.",
@@ -9570,14 +9611,19 @@
 },
 {
 "name": "Manage the full AAC system across settings, including customizing vocabulary…",
-"type": "AAC",
+"type": "TASK_ANALYSIS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Customizing, troubleshooting and maintaining the AAC system gives the student ownership of their voice.",
 "generatedSmartGoal": "By [date], the student will independently manage the full AAC system across settings, including customizing vocabulary, troubleshooting problems, and maintaining the device, in 4 out of 5 observed opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.",
 "category": "DAGG-3 Operational",
 "source": "DAGG-3",
-"bankId": "bank-0869"
+"bankId": "bank-0869",
+"taskSteps": [
+"Customize vocabulary",
+"Troubleshoot problems",
+"Maintain the device"
+]
 },
 {
 "name": "Communicate in socially appropriate ways on the AAC system, including repairing…",
@@ -9603,7 +9649,7 @@
 },
 {
 "name": "Use the AAC system to express personal preferences and choices across the school day",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sharing preferences and choices on AAC across the day gives the student a say in what happens.",
@@ -9614,7 +9660,7 @@
 },
 {
 "name": "Self-advocate for access to the AAC system, such as requesting the device or a charged…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for the device or a charged battery when it is out of reach protects the student's right to communicate.",
@@ -9625,7 +9671,7 @@
 },
 {
 "name": "Use the AAC system to communicate personal needs, such as help, break, or discomfort…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Communicating help, break or discomfort on AAC keeps the student safe and regulated at school.",
@@ -9636,7 +9682,7 @@
 },
 {
 "name": "Use the AAC system to communicate with familiar partners",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using AAC with familiar partners in different school environments ensures the student's voice travels with them.",
@@ -9647,7 +9693,7 @@
 },
 {
 "name": "Use the AAC system to complete a routine exchange with partner supports in place",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Completing a routine exchange with an unfamiliar person using AAC prepares the student for community life.",
@@ -9669,7 +9715,7 @@
 },
 {
 "name": "Use the AAC system to follow directions and complete routine tasks",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using AAC during classroom routines lets the student respond to directions and finish tasks while asking for clarification.",
@@ -9680,7 +9726,7 @@
 },
 {
 "name": "Use the AAC system to answer questions and share ideas related to the lesson",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering questions and sharing ideas with AAC lets the student show learning and join lessons.",
@@ -9691,7 +9737,7 @@
 },
 {
 "name": "Use the AAC system to request, refuse, and comment",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting, refusing and commenting with AAC at mealtimes gives the student control and company.",
@@ -9702,7 +9748,7 @@
 },
 {
 "name": "Navigate the AAC system to locate and use vocabulary for a new activity with minimal…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Finding vocabulary for a new activity on AAC helps the student participate without waiting for a custom page.",
@@ -9713,7 +9759,7 @@
 },
 {
 "name": "Use an access method matched to their motor needs, such as touch, switch scanning, or eye…",
-"type": "AAC",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Operating AAC with a matched access method, such as touch, switch scanning or eye gaze, lets the student communicate with less effort and fatigue.",
@@ -9735,7 +9781,7 @@
 },
 {
 "name": "Refuse it and request a preferred alternative in the same exchange",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing something and asking for an alternative in one turn helps the student solve problems quickly.",
@@ -9746,7 +9792,7 @@
 },
 {
 "name": "Refuse a non-preferred activity and request an alternative activity to replace it",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Swapping a disliked activity for a preferred one by communicating both gives the student a constructive choice in different settings.",
@@ -9757,7 +9803,7 @@
 },
 {
 "name": "Politely decline using a socially appropriate refusal, such as saying no thank you",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Politely declining a peer's offer helps the student say no while keeping the friendship warm.",
@@ -9768,7 +9814,7 @@
 },
 {
 "name": "Refuse a peer's game rule and negotiate an alternative rule with the peer",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Refusing a game rule and proposing another helps the student shape play fairly.",
@@ -9779,7 +9825,7 @@
 },
 {
 "name": "Explain why, such as stating what they do not like about it",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Explaining why they refuse something helps the student be understood and lets partners adjust.",
@@ -9790,7 +9836,7 @@
 },
 {
 "name": "Protest the change and explain what should happen instead",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Protesting a surprise change and saying what should happen helps the student advocate and repair disruptions to their day.",
@@ -9801,7 +9847,7 @@
 },
 {
 "name": "Greet a communication partner and then make a request in the same interaction",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting and then requesting in one interaction helps the student approach others smoothly.",
@@ -9812,7 +9858,7 @@
 },
 {
 "name": "Initiate an interaction with a peer and request to join the play or request materials for…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting an interaction with a peer and asking to join or share materials helps the student enter play and make friends.",
@@ -9823,7 +9869,7 @@
 },
 {
 "name": "Request an item and comment on it in the same exchange",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Requesting an item and commenting on it in the same turn lengthens the student's messages and adds social warmth.",
@@ -9834,7 +9880,7 @@
 },
 {
 "name": "Ask a partner a question to obtain information and then share related information in…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking a question and then sharing something related helps the student keep conversation balanced and get to know others.",
@@ -9845,7 +9891,7 @@
 },
 {
 "name": "Greet a communication partner and share news or information about a past event in the…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting someone and sharing news in one exchange helps the student reconnect with people.",
@@ -9856,7 +9902,7 @@
 },
 {
 "name": "Sustain a social exchange across turns that includes both commenting and asking the…",
-"type": "COMMUNICATION_OPPORTUNITIES",
+"type": "COMMUNICATION_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Mixing comments and questions across turns helps the student hold a balanced conversation.",

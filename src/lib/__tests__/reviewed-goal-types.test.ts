@@ -42,3 +42,18 @@ describe('reviewed goal types', () => {
     expect(hasTemplateGoal(after, prepared.templates.find(t => t.id === 'tpl')!)).toBe(true);
   });
 });
+
+describe('goals reviewed a second time', () => {
+  const id = Object.keys(reviewed).find(k => reviewed[k].type === 'COMMUNICATION_TRIALS' && current(k))!;
+
+  it.each(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES'] as const)('takes a stored copy there from %s', type => {
+    const copy = { ...current(id), id: 't', userId: 'u', createdAt: new Date(), type, sessionTargetValue: 90 } as GoalTemplate;
+    const { templates } = prepareLoadedData([], [copy], 'u');
+    expect(templates.find(t => t.id === 't')).toMatchObject({ type: 'COMMUNICATION_TRIALS', sessionTargetValue: 90 });
+  });
+
+  it('settles after one load, so no stored copy is updated again', () => {
+    const first = prepareLoadedData([], [], 'u').templates;
+    expect(prepareLoadedData([], structuredClone(first), 'u').templatesChanged).toBe(false);
+  });
+});

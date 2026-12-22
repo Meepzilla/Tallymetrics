@@ -118,14 +118,14 @@ describe('goal bank goals moved to the communication measure types', () => {
   const count = (type: GoalType) => bank.filter(t => t.type === type).length;
 
   it('moves the replacement, timed and counted communication goals off the behavior types', () => {
-    expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(286); // most skills used in the moment (6.4.0)
+    expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(168); // skills used in the moment, where mode isn't the point (6.4.1)
     expect(count('COMMUNICATION_DURATION')).toBe(5);
     expect(count('COMMUNICATION_COUNT')).toBe(10); // includes the four single-function aided language goals (5.12.2)
     expect(count('BEHAVIOR_ABC')).toBe(0);
     expect(count('BEHAVIOR_DURATION')).toBe(0);
     // The one count of a problem behavior to reduce stays a behavior goal.
     expect(bank.filter(t => t.type === 'BEHAVIOR_FREQUENCY').map(t => t.generatedSmartGoal)).toEqual([expect.stringContaining('profanity')]);
-    expect(bank.filter(t => t.category === 'Behavior Replacement & Regulation').every(t => t.type === 'COMMUNICATION_OPPORTUNITIES')).toBe(true);
+    expect(bank.filter(t => t.category === 'Behavior Replacement & Regulation').every(t => ['COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS'].includes(t.type))).toBe(true);
     // The two redirection goals still aim down.
     expect(bank.filter(t => t.type === 'COMMUNICATION_COUNT' && t.targetDirection === 'decrease')).toHaveLength(2);
   });
@@ -138,7 +138,7 @@ describe('goal bank goals moved to the communication measure types', () => {
     for (const oldType of ['BEHAVIOR_ABC', 'DISCRETE_TRIALS'] as GoalType[]) {
       const { templates, changed } = applyDefaultTemplateUpdates([stored(oldType)]);
       expect(changed).toBe(true);
-      expect(templates[0].type).toBe('COMMUNICATION_OPPORTUNITIES');
+      expect(templates[0].type).toBe(current.type);
       expect(templates[0].targetDirection).toBeUndefined();
     }
     // A type the user chose themselves, and a template they made, are not touched.

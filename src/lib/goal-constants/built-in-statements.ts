@@ -55,6 +55,48 @@ function criterion(type: GoalType, target: number | undefined): string {
  * (fluency is measured as % fluent syllables, so "stuttering on less than 5%" becomes "at least 95% fluent").
  */
 const STATEMENTS: Record<string, string> = {
+  'AAC: Use body language to supplement a message':
+    'By [date], the student will use appropriate body language (e.g., nodding, shaking head) in conjunction with their AAC message to add clarity or emphasis in 85% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Pair a vocalization/word approximation with device use':
+    'By [date], the student will pair a vocalization or word approximation with their AAC device selection to create a multimodal message in 75% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Pair a gesture with a selected symbol':
+    'By [date], the student will pair a non-verbal gesture (e.g., pointing, waving) with a corresponding message on their AAC system in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Repair a communication breakdown':
+    'By [date], when a communication partner does not understand, the student will use a strategy to repair the breakdown (e.g., trying the message again, pointing, adding another word) in 70% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Indicate when a vocabulary word is missing':
+    'By [date], the student will use a strategy (e.g., pointing to “word not here,” saying “help”) to indicate when a needed word is not available on their device in 75% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use device to gain attention appropriately':
+    'By [date], the student will use a pre-programmed message (e.g., “excuse me,” “look”) to gain a communication partner’s attention before communicating in 85% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Take a turn in a conversation':
+    'By [date], the student will use their AAC device to take a conversational turn in a structured exchange with a peer or adult in 75% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Express an opinion or feeling':
+    'By [date], the student will use their AAC system to express an opinion or feeling (e.g., “I like that,” “I feel happy”) in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Ask a "Wh-" question to a peer':
+    'By [date], the student will use their AAC system to formulate and ask a “Wh-” question (who, what, where) to a peer in 75% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use device to make a comment':
+    'By [date], the student will use their AAC system to make a relevant, spontaneous comment during a shared activity in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Navigate to a desired page/folder':
+    'By [date], the student will independently navigate between at least two different pages or folders on their AAC device to locate vocabulary in 90% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use descriptive words (adjectives)':
+    'By [date], the student will use their AAC system to combine an adjective and a noun (e.g., “big ball,” “blue car”) to describe an object in 75% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use fringe vocabulary for specific topics':
+    'By [date], the student will navigate to a folder and select specific (fringe) vocabulary to talk about a preferred topic (e.g., dinosaurs, space) in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use core words in phrases':
+    'By [date], the student will use at least 10 different core vocabulary words in phrases on their AAC device during a structured activity in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Combine 3+ symbols to form a sentence':
+    'By [date], the student will combine 3 or more symbols to formulate a grammatically correct sentence to comment, request, or ask a question in 75% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Combine 2 symbols to create a message':
+    'By [date], the student will combine 2 symbols (e.g., “want more,” “go play”) to create a functional message on their AAC device in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use device for social greetings':
+    'By [date], the student will use their AAC system to say “hello” and “goodbye” at the beginning and end of a session or interaction in 90% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Use device to reject or protest':
+    'By [date], the student will use their AAC system (e.g., selecting “no,” “stop,” or “all done”) to reject or protest an undesired item or activity in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Make a choice between two options':
+    'By [date], when presented with two options on their AAC system, the student will make a clear choice to indicate a preference in 90% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'AAC: Activate single message for cause and effect':
+    'By [date], the student will activate a single, pre-programmed message on an AAC device or switch to demonstrate cause and effect (e.g., activating “music” to play a song) during a play activity in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
+  'Spontaneously use a self-generated phrase':
+    'By [date], the student will spontaneously use a novel (self-generated) phrase to communicate a need or want in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
   'Behavior: Increase requests for a break':
     'By [date], the student will appropriately request a break when needed at least 3 times per session across 3 consecutive sessions, as measured by teacher or staff observation and data collection.',
   'Request for a desired item or activity':

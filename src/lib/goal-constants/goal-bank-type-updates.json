@@ -1470,5 +1470,1233 @@
  {
   "name": "Sustain a social exchange across turns that includes both commenting and asking the…",
   "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Request clarification through the student's preferred communication method",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Apply a repair strategy, such as restating in different words, adding detail…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Start communication with a familiar adult to ask a question, share information, ask for…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Notice when a communication breakdown has occurred and choose a suitable strategy to make…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Express a boundary or preference to an adult through the student's preferred…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Describe how the amount of information, word choice, or communication style may shift…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Add on-topic comments or questions and remain on topic for ___ minutes",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Request clarification using suitable language",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Show understanding of social norms and suitable behavior across settings such as the…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Show awareness of personal space boundaries and respect others' personal space during…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Reflect on social interactions, note strengths and areas to improve, and develop…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Clarify, restate in different words, or add information to repair the conversation",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask a suitable clarification question",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify or explain another person's perspective or feelings",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify a suitable response or solution",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Use a designated communication system (speech-generating device, communication book, or…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Initiate a request for basic physiological needs (such as water, food, restroom, or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Initiate an interaction with a peer or adult using their AAC system",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Reject or refuse an undesired item using their communication system rather than…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Respond accurately using their communication mode",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Select a preferred option using their AAC device or communication display",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Initiate a request for help using their communication system",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Combine two or more symbols (such as action plus object or descriptor plus noun) to…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use a repair strategy (such as repeating the selection, pointing, or navigating to an…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Describe its function or purpose using a complete phrase or AAC combination",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Request a documented accommodation (such as extra time, visual model, or reduced work)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a sensory break or quiet space using speech, AAC, or a break card",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Express at least two personal preferences, goals, or concerns",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Express disagreement calmly using an appropriate phrase or communication button",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask the speaker to repeat or clarify information",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "State 'stop' or 'no' using their functional communication method",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate the need to others using their preferred communication method",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Notify an adult",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request an alternative task location instead of engaging in elopement",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a timed pause or delay ('two more minutes') using functional communication",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Indicate the specific body part and sensation using a visual chart or AAC system",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate feelings ('frustrated', 'confused') using a designated visual tool or AAC…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a functional attention-getting behavior (such as tapping a shoulder, raising a hand…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Select a functional alternative from a visual menu rather than displaying protest…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request noise-canceling headphones or lighting adjustments",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate the need to access a calming corner or sensory tool before behavioral…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request mediation or assistance from a trusted adult",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask to join an ongoing peer play activity",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request to share or trade materials using polite conventions",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Explain simple game rules or choices to a partner",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Reference a visual schedule and communicate the first step of the daily routine",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request the missing item from a teacher or classmate",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Raise a hand or activate an attention chime to gain teacher attention",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Inform staff that the work is complete",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask a peer partner for help before seeking adult assistance",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Restate or summarize the steps using speech, visuals, or AAC",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Notify the classroom team",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Follow safety directions and confirm personal presence with the assigned staff member",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Report symptoms to school health personnel",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate specific food allergies or dietary restrictions to supervisory staff",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request to visit the nurse's office at the appropriate time",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Alert an adult immediately",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify and approach a designated safe adult",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Recite or display personal identification information (full name, emergency phone number)…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify safety boundaries and seek adult staff assistance",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Locate an employee and ask for the location of an item",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Order a meal or beverage independently using speech, an AAC device, or a visual order card",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a check for quality from a supervisor upon task completion",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate the target destination or request transit information",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate transaction choices (such as receipt preference, cash or card)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask staff for equipment access or assistance with lockers",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Report attendance, breaks, and shift end to a supervisor using appropriate workplace…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a speech-generating device or communication display to comment on an event or…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Direct the actions of a peer or adult (such as open, go, turn, or stop) using their…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use multimodal communication (such as pointing paired with an AAC output or vocalization)…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Negotiate terms (such as asking for fewer items or choosing the order of completion)…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify the specific environmental trigger and request an adjustment",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "State the specific support required (such as physical rest, water, or postural shift)…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate a boundary using verbal speech, a gesture, or an AAC button",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask the job coach or supervisor for the initial task assignment",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Notify the supervisor and specify the exact materials needed",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask for directional guidance if uncertain of the route",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate the completion of work and request an inspection",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Seek assistance from nearby building staff using their communication modality",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Answer safety questions regarding emergency exits or designated meeting spots",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Notify transit personnel of the upcoming stop or destination",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask an employee for the location of a specific section or department",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Indicate the discrepancy to the service worker",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify and select appropriate icons on ___ (AAC device/app/system) to…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Construct ___-word messages using ___ (AAC device/app/system) to communicate…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Participate in classroom discussions using ___ (AAC device/app/system) by…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Navigate communication categories",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Respond to teacher prompts using ___ (AAC device/app/system) during instructional…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use ___ (AAC device/app/system) to make choices between ___ options during…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Initiate communication using ___ (AAC device/app/system) to interact with peers or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Clarify or repair the message using ___ (AAC device/app/system)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Navigate between ___ communication pages or folders",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Combine at least ___ core vocabulary words with ___ fringe vocabulary words using…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use ___ (AAC device/app/system) to communicate during at least ___ different…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Answer \"yes/no\" questions regarding objective facts (e.g., \"Is this a dog?\") rather than…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Signify affirmation (e.g., head nod, saying \"yes\") when offered a preferred item or asked…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use words, signs, or AAC to request \"more\" of a desired item or action before the…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Rephrase or provide an additional detail when a listener indicates they did not…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Make a spontaneous, relevant comment about their environment or a shared activity to…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Accept a peer's variation of a game rule or play idea without attempting to completely…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Successfully participate in a game requiring hidden information or bluffing (e.g., Guess…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Signify rejection or denial (e.g., head shake, \"no thank you\") without engaging in…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Provide at least ___ descriptive features (color, size, function) when telling a partner…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Report an event involving a peer to a teacher using appropriate narrative sequencing",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Explain a 3-step sequence of how to play a game or complete a task to a peer",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate intentional communication (e.g., reaching, giving, pointing) to request a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify a potential hazard or peer in need and offer a verbal warning or assistance",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Protest a non-preferred activity by using an AAC device or functional phrase rather than…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Answer specific WH-questions regarding an event or location to provide necessary…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Utilize a repair strategy (e.g., speaking louder, spelling the word, pointing) when a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request help using verbal language or AAC prior to reaching a state of frustration during…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "State, \"I don't understand\" or ask for repetition when instructions are unclear",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Initiate a request for appropriate affection/comfort (e.g., asking for a hug from a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Inform a caregiver when they are injured, sick, or need to use the restroom",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask for a specific accommodation (e.g., noise-canceling headphones, a break) when feeling…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Engage in a conversation on a non-preferred topic (chosen by a peer) for at least ___…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Summarize and share a brief current event or community news story with the class or a peer",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Consistently and accurately state their full name, age, and parents' names when asked by…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Provide their address and emergency phone number verbally or via an ID card during…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Stay on a single conversational topic for at least ___ exchanges before introducing a…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate active listening (e.g., facing the speaker, nodding) while a peer is talking…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Replace leading/hand-manipulation by using a pointing gesture or an AAC device to request…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Discriminate between ___ distinct icons on their communication board to request specific…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Activate a cause-and-effect toy or switch to request the continuation of an activity",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Spontaneously initiate a greeting or request without requiring an initial verbal prompt…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Label their own emotional state (e.g., happy, frustrated, tired) using words or AAC…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a multimodal communication system (e.g., AAC, signs, gestures) to independently…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Report physical states (e.g., hungry, thirsty, hurt) to a caregiver using their primary…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Spontaneously hand a requested or shared item to a peer or adult without requiring a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Utilize an AAC device to repair verbal breakdowns, ensuring they are understood by…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Sequence ___ or more AAC icons/pictures to create a complete phrase (e.g., \"I want +…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Spontaneously initiate the use of a learned manual sign without requiring a verbal prompt…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Name/label objects, pictures, school staff, peers, and/or classroom activities (verbally…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Perform sentence/phrase completion tasks related to classroom routines and safety…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Initiate and maintain 1-3 conversational exchanges related to personal needs or peer…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use short phrases / 2-4 word combinations (verbally or via AAC) to communicate…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Demonstrate appropriate turn-taking and topic maintenance abilities during…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions)",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Express basic wants, needs, and functional personal information across daily school…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Improve orientation by communicating mental awareness of daily school routines, personal…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Develop functional, cognitive-linguistic-based skills and utilize compensatory… (systems)",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Wear it consistently and transport the teacher unit to all classroom teachers",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Recharge it daily at the end of the school day ready for the next school day",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Detect a weak battery and change the battery as needed",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate knowledge of the symbol by performing an action or going to the appropriate…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate knowledge of the verbal directive by performing the action",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Describe the event or object using at least 3 descriptors",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Express their wants or needs, such as stop, help, want, need, thirsty, toilet, etc.…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Label the other person’s feelings and/or emotions based on their facial expressions and…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Correctly answer the yes/no question",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify the similarities and differences between the objects",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Explain the meaning of the figurative language and idioms",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Solve a social problem by identifying the problem, developing possible solutions, and…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify another’s perspective (situation or role-play scenario)",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Protest using appropriate language",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Express their feeling, such as I am frustrated, sick, happy, etc. using appropriate…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Demonstrate comprehension of a variety of verbal and nonverbal social cues (e.g., eye…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Pair vocalizations with gestures when indicating a want or requesting an object",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use words and/or signs to ask for “more”",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use words and/or signs to indicate they are “finished”",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use words and/or signs to ask for “help”",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Take ___ turns during a play activity with peer or teacher",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Accept the help and thank the person, or politely decline the help",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Display good sportsmanship and play by the rules, accepting winning without bragging, and…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Point to gain the communication partner’s attention",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use eye gaze to direct the communication partner’s attention",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Change to the new activity",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Look at the teacher, raise their hand, wait to be acknowledged, and ask their question",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Get the person’s attention appropriately, look at the person, use a pleasant tone of…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Look at the person, ask if they have time to help, clearly describe what kind of help…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate behaviors that are expected in that setting",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify how the expected and unexpected behaviors affect the thoughts and feelings of…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Modify their behavior based on the feedback",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify how their own behavior will affect the thoughts and feelings of others",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify their thoughts about others’ behaviors",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Modify their own behavior based on the actions of others",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Monitor their volume and adjust it based on setting and/or situation",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify how it makes others feel, the consequences, and how that then makes them…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify how others are feeling and identify at least one visual cue that led them to…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Listen carefully, gather materials, and begin working quietly",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Cooperate with others, use a kind voice, and follow the set group guidelines for the…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Use appropriate volume level for the activity and setting",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Come prepared for class by bringing all necessary materials (i.e., books, papers…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Determine what materials they need for class, gather materials, and only take those…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Ask the teacher for the make-up or missed assignment",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Introduce themselves by looking at the person, use an appropriate greeting (i.e.…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Look at the person, use a kind voice, and say “hi” or “hello” following all 3 steps",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Look at the person, use a kind voice, give them a compliment, and give the person time…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Spontaneously communicate their needs or desires (e.g., “I need…”, “I want…”)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Describe the conversational partner’s emotional responses of them when they use…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify how that person is feeling based on observing their body language",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Join the conversation by looking at the people, waiting for a moment when no one else is…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Wait until the other person is finished speaking, look at the person, get their attention…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Look at the person, wait for the person to acknowledge them, begin with “Excuse me for…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify another’s perspective (interaction)",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify another person’s emotion and why they are feeling that way",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify 3 solutions, the 3 consequences of those solutions, then determine the best…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Use a calming strategy (e.g., breathe slowly, take a break, count to 10, listen to music…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Identify their emotion and why they are feeling that way",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate how to accept teacher help to make an appropriate decision during a conflict…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate appropriate peer mediation skills to resolve the conflict",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Remain calm and relaxed, listen to the other person, determine what they can agree on",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Define exactly what the problem is, brainstorm possible options, consider disadvantages…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Look at the person who won, remain calm, and congratulate the other person",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Express their anger with non-aggressive words to describe how they feel",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Make a prediction or inference about the picture",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Make a prediction or inference about the story",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Make a prediction or inference about the scenario and identify at least one visual cue…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Request a want or a need by pulling off a picture symbol and placing it into the…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Choose the “I want” or “I need” symbol plus the desired item, then place them both onto…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Choose a picture symbol to answer a simple question",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Carry device to various school and community locations (lunchroom, classroom, recess…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Navigate to the “home” page",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the community sign (i.e. restroom, stop sign, crosswalk, exit, etc.) using…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Express their preference selecting “yes or no” using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the category of the pictures using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the color of the picture or object using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the shape of the picture or object using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the attributes (hot/cold, big/little, soft/hard) of the picture or object using…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Count the objects and select the appropriate number of objects (1-10) using augmentative…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Select matching word using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the emotion using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Select the desired activity using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Initiate a conversation with a peer or teacher (i.e. hello, how are you?, etc.) using…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Maintain a conversation and engage in up to 3 conversational exchanges with a peer or…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Select their meal choices (in the school lunchroom, restaurant, etc.)",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Spontaneously make a request or greet a peer or teacher using augmentative symbols or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Indicate a break or refuse an undesired item or activity (i.e. “no”, “I don’t want”, “I…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Inform others of past events using augmentative symbols or device",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Repair the communication breakdown using augmentative symbols or device",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Introduce themselves by fingerspelling their name or using their name sign",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Receptively identify the picture or object that was signed",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Expressively label the pictures or objects using sign",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Identify the emotion using sign",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Orient toward the partner or sound source by turning the head, eyes, or body toward them",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Show anticipation of the next step through a change in affect, movement, or vocalization…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Show a consistent, distinct response to the familiar partner, such as a smile, stilling…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Direct an intentional communicative behavior toward a communication partner, such as a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use an intentional communicative behavior directed toward a partner to refuse or protest…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Persist or repair by repeating the behavior, trying a different modality, or re-orienting…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Select an option to direct the next step of a routine, such as a song, snack item, or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a single symbol or word to request a want or need",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Combine two symbols, such as action plus object or descriptor plus noun, to create a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Direct a symbol or word toward a communication partner to comment on something…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a symbol or word to greet a partner on entering and to take leave on exiting",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Reject a non-preferred item or activity",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a preferred item or activity (consistent unconventional behavior)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Initiate social interaction",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Direct a partner's attention to something interesting",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Refuse a non-preferred item or activity (conventional gesture or vocalization)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a preferred item or activity (conventional gesture or vocalization)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Greet a communication partner",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Share information or answer a partner's question",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Refuse a non-preferred item or activity (concrete symbol)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a preferred item or activity (concrete symbol)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Initiate a social interaction with a partner",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify or share something about the immediate environment, such as what happened or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Refuse a non-preferred item or activity across partners and settings",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request a preferred item, activity, or assistance",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Carry on a brief social exchange with a partner",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Answer a question about the past or future, such as what happened or what comes next",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Explain a refusal, such as stating what they do not want and why",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Make a specific request that names the item and an attribute or quantity",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Sustain a social exchange across at least ___ turns with a partner",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Show awareness that a symbol represents a preferred item by looking toward, reaching for…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Activate a single message location on the AAC system to respond during a motivating…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Show awareness of the partner through orientation, affect change, or vocalization",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Show a consistent signal, such as a vocalization, movement, or affect change, that a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a clear and simple symbol, such as an object, photo, or picture symbol, to…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Navigate to and activate a single familiar symbol location on the AAC system with minimal…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Initiate a social interaction, such as greeting, showing, or sharing attention, using the…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Repeat the symbol selection or try a different modality to repair the breakdown",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use simple symbol combinations or short phrases on the AAC system to get basic needs and…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Navigate between at least two pages or folders on the AAC system to locate vocabulary for…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use the AAC system to participate in a social exchange, such as greeting, commenting, or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use a taught repair strategy, such as repeating the message, spelling a keyword, or…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Generate novel messages by combining single words, pre-programmed phrases, and basic…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Maintain, navigate, and operate the AAC system, including charging, positioning, and…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Communicate on any topic using age-appropriate language on the AAC system, including…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Manage the full AAC system across settings, including customizing vocabulary…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use the AAC system to express personal preferences and choices across the school day",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Self-advocate for access to the AAC system, such as requesting the device or a charged…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to communicate personal needs, such as help, break, or discomfort…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to communicate with familiar partners",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to complete a routine exchange with partner supports in place",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to follow directions and complete routine tasks",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to answer questions and share ideas related to the lesson",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to request, refuse, and comment",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Navigate the AAC system to locate and use vocabulary for a new activity with minimal…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Use an access method matched to their motor needs, such as touch, switch scanning, or eye…",
+  "fromType": "AAC"
+ },
+ {
+  "name": "Refuse it and request a preferred alternative in the same exchange",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Refuse a non-preferred activity and request an alternative activity to replace it",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Politely decline using a socially appropriate refusal, such as saying no thank you",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Refuse a peer's game rule and negotiate an alternative rule with the peer",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Explain why, such as stating what they do not like about it",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Protest the change and explain what should happen instead",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Greet a communication partner and then make a request in the same interaction",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Initiate an interaction with a peer and request to join the play or request materials for…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Request an item and comment on it in the same exchange",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Ask a partner a question to obtain information and then share related information in…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Greet a communication partner and share news or information about a past event in the…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Sustain a social exchange across turns that includes both commenting and asking the…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
  }
 ]

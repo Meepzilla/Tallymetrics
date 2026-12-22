@@ -44,6 +44,7 @@ REVIEW_OUT = 'docs/goal-bank-review.csv'
 MAX_NAME = 90
 
 TYPE_LABELS = {
+    'COMMUNICATION_TRIALS': 'Communication Trials', 'PROMPTING': 'Prompting',
     'ITEM_MASTERY': 'Item Mastery', 'VOCABULARY_GROWTH': 'Vocabulary Growth', 'TASK_ANALYSIS': 'Task Analysis',
     'ARTICULATION': 'Articulation', 'PHONOLOGICAL_PROCESSES': 'Phonological Processes',
     'FLUENCY_SYLLABLE_STUTTER': 'Fluency Syllable Stutter', 'LANGUAGE_COMPREHENSION': 'Language Comprehension',

@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.4.1",
+    date: "2026-12-22",
+    title: "Better Data Capture for Built-in Goals",
+    summary: "Built-in goals were matched, one by one, to the data capture method that records what each measures.",
+    changes: [
+      { category: "improved", summary: "Data Capture Methods", detail: "About 330 built-in goals that used a correct or incorrect grid now use a better-fitting method. Many communication goals use Communication Trials, which records the mode, support and outcome of each opportunity. Others use Communication Opportunities, Language Expression or Comprehension, Item Mastery, Task Analysis or Prompting. For Item Mastery goals, add your items in Edit Goal. Saved copies you haven't retyped update on their own; goals on your students do not change." },
+    ],
+  },
+  {
     version: "6.4.0",
     date: "2026-12-22",
     title: "Built-in Goals Use Newer Goal Types",
