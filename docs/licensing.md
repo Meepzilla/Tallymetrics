@@ -50,6 +50,14 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch, when the app comes back into focus or the tab becomes visible, and every 5 minutes while it is open. A revoked or deleted license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
+## Solo checkout is off
+
+Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. This only removes the buttons: a payment link still takes payments from anyone who has its address until it is deactivated in Stripe.
+
+To turn it back on, once the Terms, refund policy and support email are published, set `paymentLink` to:
+- Monthly ($29): `https://buy.stripe.com/7sYcN5grQ4KC6VX5Uv2Nq02`
+- Yearly ($249): `https://buy.stripe.com/7sY00j0sSb900xz82D2Nq03`
+
 ## Not built yet
 
 - **District quote contact**: `SITE_QUOTE_CONTACT` in `src/lib/licensing/plans.ts` is empty, so Settings → License shows the district price with no way to ask for a quote.
