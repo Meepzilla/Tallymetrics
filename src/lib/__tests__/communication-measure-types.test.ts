@@ -118,9 +118,9 @@ describe('goal bank goals moved to the communication measure types', () => {
   const count = (type: GoalType) => bank.filter(t => t.type === type).length;
 
   it('moves the replacement, timed and counted communication goals off the behavior types', () => {
-    expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(15);
+    expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(286); // most skills used in the moment (6.4.0)
     expect(count('COMMUNICATION_DURATION')).toBe(5);
-    expect(count('COMMUNICATION_COUNT')).toBe(8); // 4, plus the four single-function aided language goals (5.12.2)
+    expect(count('COMMUNICATION_COUNT')).toBe(10); // includes the four single-function aided language goals (5.12.2)
     expect(count('BEHAVIOR_ABC')).toBe(0);
     expect(count('BEHAVIOR_DURATION')).toBe(0);
     // The one count of a problem behavior to reduce stays a behavior goal.
@@ -131,7 +131,7 @@ describe('goal bank goals moved to the communication measure types', () => {
   });
 
   it('updates a stored copy of a built-in template that still has the old type, and leaves changed ones alone', () => {
-    const current = bank.find(t => t.type === 'COMMUNICATION_OPPORTUNITIES')!;
+    const current = bank.find(t => t.category === 'Behavior Replacement & Regulation')!;
     const stored = (type: GoalType, extra: Partial<GoalTemplate> = {}) =>
       ({ ...current, id: 't1', createdAt: new Date(), type, targetDirection: 'increase', ...extra }) as GoalTemplate;
 

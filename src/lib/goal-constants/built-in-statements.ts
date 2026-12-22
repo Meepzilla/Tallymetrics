@@ -55,6 +55,8 @@ function criterion(type: GoalType, target: number | undefined): string {
  * (fluency is measured as % fluent syllables, so "stuttering on less than 5%" becomes "at least 95% fluent").
  */
 const STATEMENTS: Record<string, string> = {
+  'Behavior: Increase requests for a break':
+    'By [date], the student will appropriately request a break when needed at least 3 times per session across 3 consecutive sessions, as measured by teacher or staff observation and data collection.',
   'Request for a desired item or activity':
     'By [date], the student will spontaneously request a desired item or activity in 80% of opportunities across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.',
   'Make a comment during a shared activity':
