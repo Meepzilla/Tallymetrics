@@ -7,6 +7,7 @@ import {
   SW_SKIP_WAITING_MESSAGE,
   activateWaitingUpdate,
   activateWaitingUpdateBeforeReload,
+  resetAppFiles,
   watchForWaitingUpdate,
   type SwContainerLike,
   type SwLike,
@@ -25,6 +26,7 @@ const SW_TEMPLATE = readFileSync(path.resolve(__dirname, '../../../scripts/sw-te
 /** Minimal in-memory CacheStorage shared between two SW instances in a test. */
 function createMockCacheStorage(networkFetch: (input: RequestInfo | URL) => Promise<Response>) {
   const stores = new Map<string, Map<string, Response>>();
+  const addAllBatches: { cache: string; size: number }[] = [];
 
   const normalizeKey = (req: RequestInfo | URL, ignoreSearch = false) => {
     const rawUrl = typeof req === 'string' ? req : req instanceof URL ? req.href : req.url;
@@ -48,6 +50,7 @@ function createMockCacheStorage(networkFetch: (input: RequestInfo | URL) => Prom
         map.set(normalizeKey(req, false), response.clone());
       },
       async addAll(requests: (RequestInfo | URL)[]) {
+        addAllBatches.push({ cache: name, size: requests.length });
         for (const req of requests) {
           const res = await networkFetch(req);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -65,6 +68,7 @@ function createMockCacheStorage(networkFetch: (input: RequestInfo | URL) => Prom
 
   return {
     stores,
+    addAllBatches,
     caches: {
       async open(name: string) { return makeCache(name); },
       async keys() { return [...stores.keys()]; },
@@ -324,6 +328,67 @@ describe('service worker update isolation (scripts/sw-template.js)', () => {
     expect(replies).toEqual([{ count: 3 }, { count: 1 }]);
     expect(sw.skipWaitingCalls).toBe(0);
   });
+
+  it('batches install downloads, skips cached static assets via keys(), and revalidates unchanged media', async () => {
+    const requestedCacheModes = new Map<string, string | undefined>();
+    const fetchedPaths: string[] = [];
+    const networkFetch = async (input: RequestInfo | URL) => {
+      const req = typeof input === 'string'
+        ? new Request(input.startsWith('/') ? `${ORIGIN}${input}` : input)
+        : input instanceof URL
+          ? new Request(input.href)
+          : input;
+      const pathname = new URL(req.url).pathname;
+      requestedCacheModes.set(pathname, req.cache);
+      fetchedPaths.push(pathname);
+      return new Response('ok', { status: 200 });
+    };
+
+    const { caches, addAllBatches } = createMockCacheStorage(networkFetch);
+    const staticCache = await caches.open('tallymetrics-static');
+    await staticCache.put(`${ORIGIN}/_next/static/chunks/cached.js`, new Response('already-cached'));
+
+    const staticNew = Array.from({ length: 10 }, (_, i) => `/_next/static/chunks/new-${i}.js`);
+    const pageUrls = [
+      '/',
+      '/dashboard/',
+      '/dashboard/index.txt',
+      '/goal-bank/details.json',
+      '/manifest.webmanifest',
+      '/help/goal-types/aac.webp',
+      '/icons/icon-192.png',
+      '/apple-touch-icon.png',
+      '/favicon.ico',
+      '/settings/',
+    ];
+
+    const sw = loadServiceWorker({
+      version: 'verBatch',
+      precacheUrls: ['/_next/static/chunks/cached.js', ...staticNew, ...pageUrls],
+      caches,
+      fetchImpl: networkFetch,
+    });
+    await sw.install();
+
+    // Cached static asset was skipped via staticCache.keys().
+    expect(fetchedPaths).not.toContain('/_next/static/chunks/cached.js');
+    for (const u of staticNew) expect(fetchedPaths).toContain(u);
+
+    // Every addAll call stayed within INSTALL_BATCH_SIZE (8).
+    expect(addAllBatches.filter((b) => b.cache === 'tallymetrics-static').map((b) => b.size)).toEqual([8, 2]);
+    expect(addAllBatches.filter((b) => b.cache === 'tallymetrics-pages-verBatch').map((b) => b.size)).toEqual([8, 2]);
+
+    // Unhashed pages, RSC payloads, goal bank JSON and manifest bypass HTTP cache; media assets revalidate.
+    expect(requestedCacheModes.get('/')).toBe('reload');
+    expect(requestedCacheModes.get('/dashboard/')).toBe('reload');
+    expect(requestedCacheModes.get('/dashboard/index.txt')).toBe('reload');
+    expect(requestedCacheModes.get('/goal-bank/details.json')).toBe('reload');
+    expect(requestedCacheModes.get('/manifest.webmanifest')).toBe('reload');
+    expect(requestedCacheModes.get('/help/goal-types/aac.webp')).toBe('default');
+    expect(requestedCacheModes.get('/icons/icon-192.png')).toBe('default');
+    expect(requestedCacheModes.get('/apple-touch-icon.png')).toBe('default');
+    expect(requestedCacheModes.get('/favicon.ico')).toBe('default');
+  });
 });
 
 // ---- Client-side coordinator tests ----
@@ -578,6 +643,37 @@ describe('activateWaitingUpdate and activateWaitingUpdateBeforeReload', () => {
     expect(waiting.messages[0].data).toEqual({ type: SW_SKIP_WAITING_IF_ALONE_MESSAGE });
     container.dispatchControllerChange();
     await locking;
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('resetAppFiles', () => {
+  it('flushes writes, deletes only app caches, unregisters service workers, and reloads', async () => {
+    const flush = vi.fn(async () => {});
+    const reload = vi.fn();
+    const deletedCaches: string[] = [];
+    const cachesApi = {
+      keys: async () => ['tallymetrics-static', 'tallymetrics-pages-v1', 'ascended-static', 'other-app-cache'],
+      delete: async (key: string) => {
+        deletedCaches.push(key);
+        return true;
+      },
+    };
+    const unregisterA = vi.fn(async () => true);
+    const unregisterB = vi.fn(async () => true);
+    const swContainer = {
+      getRegistrations: async () => [
+        { unregister: unregisterA } as unknown as ServiceWorkerRegistration,
+        { unregister: unregisterB } as unknown as ServiceWorkerRegistration,
+      ],
+    };
+
+    await resetAppFiles({ flush, reload, cachesApi, swContainer });
+
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(deletedCaches).toEqual(['tallymetrics-static', 'tallymetrics-pages-v1', 'ascended-static']);
+    expect(unregisterA).toHaveBeenCalledTimes(1);
+    expect(unregisterB).toHaveBeenCalledTimes(1);
     expect(reload).toHaveBeenCalledTimes(1);
   });
 });

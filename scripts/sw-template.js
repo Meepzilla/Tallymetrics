@@ -27,21 +27,34 @@ const MATCH_OPTIONS = { ignoreSearch: true, ignoreVary: true };
 
 const isStaticAsset = (pathname) => pathname.startsWith('/_next/static/');
 
+// Static media files (help screenshots and app icons) have ETag + must-revalidate on the host, so
+// letting the HTTP cache revalidate them avoids re-downloading ~1.2 MB of unchanged images every deploy.
+const isRevalidatingAsset = (pathname) =>
+  pathname.startsWith('/help/goal-types/')
+  || pathname.startsWith('/icons/')
+  || pathname === '/apple-touch-icon.png'
+  || pathname === '/favicon.ico';
+
+const INSTALL_BATCH_SIZE = 8;
+async function addInBatches(cache, requests) {
+  for (let i = 0; i < requests.length; i += INSTALL_BATCH_SIZE) {
+    await cache.addAll(requests.slice(i, i + INSTALL_BATCH_SIZE));
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const staticCache = await caches.open(STATIC_CACHE);
     const pagesCache = await caches.open(PAGES_CACHE);
-    const staticUrls = [];
-    for (const url of PRECACHE_URLS.filter(isStaticAsset)) {
-      if (!(await staticCache.match(url))) staticUrls.push(url);
-    }
-    await staticCache.addAll(staticUrls);
+    const cachedStatic = new Set((await staticCache.keys()).map((req) => new URL(req.url).pathname));
+    const staticUrls = PRECACHE_URLS.filter((url) => isStaticAsset(url) && !cachedStatic.has(url));
+    await addInBatches(staticCache, staticUrls);
     // Bypass the browser HTTP cache for unhashed pages and RSC payloads so a new version's cache
     // never mixes files from an earlier deploy.
     const pageRequests = PRECACHE_URLS
       .filter((url) => !isStaticAsset(url))
-      .map((url) => new Request(url, { cache: 'reload' }));
-    await pagesCache.addAll(pageRequests);
+      .map((url) => new Request(url, { cache: isRevalidatingAsset(url) ? 'default' : 'reload' }));
+    await addInBatches(pagesCache, pageRequests);
   })());
 });
 

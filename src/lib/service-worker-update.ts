@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { APP_CACHE_PREFIXES } from './loading-fallback';
 
 // Coordinates Service Worker updates so a newly deployed build never takes over an open tab
 // mid-session. A waiting Service Worker stays in the waiting state (leaving the active worker's
@@ -381,3 +382,74 @@ export function shouldApplyUpdateNow(state: ApplyUpdateState): boolean {
   if (state.passcodeOn) return !state.unlocked;
   return state.returningToForeground && !state.workOpen;
 }
+
+export interface ResetAppFilesOptions {
+  /** Saves pending writes before clearing app caches and reloading. */
+  flush?: () => Promise<void>;
+  /** Reloads the current page once app files are reset. */
+  reload?: () => void;
+  /** Override for window.caches (for tests). */
+  cachesApi?: Pick<CacheStorage, 'keys' | 'delete'>;
+  /** Override for navigator.serviceWorker (for tests). */
+  swContainer?: Pick<ServiceWorkerContainer, 'getRegistrations'>;
+  /** Safety timeout before reloading even if cache or SW APIs hang. */
+  timeoutMs?: number;
+}
+
+/**
+ * Deletes only the app's service worker caches (APP_CACHE_PREFIXES), unregisters all service worker
+ * registrations, and reloads so the browser fetches a fresh copy of the app. Never touches student
+ * data in localStorage or IndexedDB.
+ */
+export async function resetAppFiles(options: ResetAppFilesOptions = {}): Promise<void> {
+  const {
+    flush,
+    reload = () => window.location.reload(),
+    cachesApi = typeof window !== 'undefined' ? window.caches : undefined,
+    swContainer = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined,
+    timeoutMs = 5000,
+  } = options;
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    reload();
+  };
+  const timer = setTimeout(finish, timeoutMs);
+
+  try {
+    await flush?.();
+  } catch {
+    // A failed write was already reported; continuing still lets the app refresh its files.
+  }
+
+  const work: Promise<unknown>[] = [];
+  if (cachesApi?.keys) {
+    work.push(
+      cachesApi.keys().then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => APP_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)))
+            .map((key) => cachesApi.delete(key)),
+        ),
+      ),
+    );
+  }
+  if (swContainer?.getRegistrations) {
+    work.push(
+      swContainer.getRegistrations().then((registrations) =>
+        Promise.all(registrations.map((registration) => registration.unregister())),
+      ),
+    );
+  }
+
+  try {
+    await Promise.all(work);
+  } catch {
+    // Reload regardless so a stuck cache or registration doesn't trap the user.
+  }
+  finish();
+}
+
