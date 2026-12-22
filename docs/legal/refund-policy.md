@@ -16,8 +16,8 @@ Every device gets a **30-day free trial with no card**, so you can try Tallymetr
 
 | Plan | Refund |
 |---|---|
-| **Monthly** ($20) | No refunds for a month already started. Cancel before the next renewal to avoid the next charge. |
-| **Yearly** ($199) | A full refund if you ask within **14 days** of the first purchase or of a yearly renewal. After 14 days, no refund; the license runs to the end of the year. |
+| **Monthly** ($29) | No refunds for a month already started. Cancel before the next renewal to avoid the next charge. |
+| **Yearly** ($249) | A full refund if you ask within **14 days** of the first purchase or of a yearly renewal. After 14 days, no refund; the license runs to the end of the year. |
 | **District** | As set out in the quote or order. Unless the order says otherwise, a full refund within 30 days of the invoice date if the license key has not been activated. |
 
 We'll also refund, whatever the plan:
