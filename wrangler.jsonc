@@ -17,6 +17,9 @@
       "database_id": "426a1010-7748-4784-a77a-e869fc5a184f"
     }
   ],
+  // Per-address limit on /api/license/ (worker/licensing/api.ts). A whole district can share one address and each open
+  // app checks in every 5 minutes, so it is set for load, not for one person's use: 300 a minute.
+  "ratelimits": [{ "name": "LICENSE_LIMITER", "namespace_id": "1004", "simple": { "limit": 300, "period": 60 } }],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",

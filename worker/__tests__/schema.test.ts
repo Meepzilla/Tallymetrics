@@ -17,9 +17,16 @@ const fresh = () => {
   return db;
 };
 
-// The schema before 0001-plan-list.sql: the live production database as it is today.
-const OLD_PLAN_LIST = read('schema.sql').replace(
-  "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer'))",
+const withPlans = (check: string) => {
+  const current = "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer', 'district_member'))";
+  const sql = read('schema.sql');
+  if (!sql.includes(current)) throw new Error('schema.sql: the plan CHECK changed; update this test');
+  return sql.replace(current, check);
+};
+// The schema after 0001-plan-list.sql and before 0002-district-member.sql.
+const FIVE_PLANS = withPlans("CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer'))");
+// The schema before 0001-plan-list.sql.
+const OLD_PLAN_LIST = withPlans(
   "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'school', 'site', 'developer'))",
 );
 
@@ -49,7 +56,7 @@ describe('schema.sql', () => {
     const inCheck = [...ddl.match(/plan TEXT NOT NULL CHECK \(plan IN \(([^)]*)\)/)![1].matchAll(/'([^']+)'/g)].map(m => m[1]);
     expect([...inCheck].sort()).toEqual([...LICENSE_PLANS].sort());
     for (const plan of LICENSE_PLANS) insertLicense(db, `ok-${plan}`, plan, plan === 'monthly' || plan === 'yearly' ? { expires_at: 5 } : {});
-    for (const plan of ['school', 'district_member', 'free', '']) {
+    for (const plan of ['school', 'free', '']) {
       expect(() => insertLicense(db, `bad-${plan}`, plan)).toThrow(/CHECK constraint failed/);
     }
   });
@@ -100,6 +107,11 @@ const normalizedDdl = (db: DatabaseSync, table: string) =>
     .replace(/--[^\n]*/g, '').replace(/"/g, '').replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').replace(/ ,/g, ',').trim();
 
 describe('migrations/0001-plan-list.sql', () => {
+  const fivePlans = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(FIVE_PLANS);
+    return db;
+  };
   const oldDb = () => {
     const db = new DatabaseSync(':memory:');
     db.exec('PRAGMA foreign_keys = ON');
@@ -114,7 +126,7 @@ describe('migrations/0001-plan-list.sql', () => {
     db.exec(read('migrations/0001-plan-list.sql'));
     expect(columns(db)).toEqual(columns(fresh()));
     // The same definition, not just the same column names: constraints, UNIQUEs and defaults survive the rebuild.
-    for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(fresh(), table));
+    for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(fivePlans(), table));
     insertLicense(db, 'dup', 'site', { stripe_subscription_id: 'sub_1', stripe_checkout_session_id: 'cs_1' });
     expect(() => insertLicense(db, 'dup2', 'site', { key_hash: 'hash-dup' })).toThrow(/UNIQUE/);
     expect(() => insertLicense(db, 'dup3', 'site', { stripe_subscription_id: 'sub_1' })).toThrow(/UNIQUE/);
@@ -170,6 +182,51 @@ describe('migrations/0001-plan-list.sql', () => {
   });
 });
 
+describe('migrations/0002-district-member.sql', () => {
+  const file = 'migrations/0002-district-member.sql';
+  // Production: 0001 applied, then the admin repository's 0001-admin-hierarchy.sql, whose one change to licenses is this.
+  const ADD_ORG = 'ALTER TABLE licenses ADD COLUMN org_id TEXT; CREATE INDEX idx_licenses_org ON licenses (org_id);';
+  const production = (org = ADD_ORG) => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    db.exec(FIVE_PLANS + org);
+    return db;
+  };
+
+  it('ends with the same tables as a new database with the admin migrations, and accepts exactly the app\'s plans', () => {
+    const db = production();
+    expect(() => insertLicense(db, 'm', 'district_member', { org_id: 'o' })).toThrow(/CHECK constraint failed/);
+    db.exec(read(file));
+    const created = fresh();
+    created.exec(ADD_ORG);
+    for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(created, table));
+    expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'idx_licenses_org'").all()).toHaveLength(1);
+    for (const plan of LICENSE_PLANS) insertLicense(db, plan, plan);
+    expect(() => insertLicense(db, 'bad', 'school')).toThrow(/CHECK constraint failed/);
+  });
+
+  it('keeps every license, its organization and its devices, and can be run twice', () => {
+    const db = production();
+    insertLicense(db, 'a', 'yearly', { expires_at: 99, email: 'buyer@example.com', key_ciphertext: 'ct', key_vault_version: 2, stripe_subscription_id: 'sub_1' });
+    insertLicense(db, 'b', 'site', { org_id: 'org-1' });
+    db.prepare('INSERT INTO activations (license_id, device_id, app_version, first_seen, last_seen) VALUES (?, ?, ?, ?, ?)').run('a', 'dev-1', '6.0.1', 10, 20);
+    const rows = () => ['SELECT * FROM licenses ORDER BY id', 'SELECT * FROM activations'].map(sql => db.prepare(sql).all());
+    const before = rows();
+    db.exec(read(file));
+    db.exec(read(file));
+    expect(rows()).toEqual(before);
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    expect(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('activations_backup', 'licenses_new')").all()).toEqual([]);
+  });
+
+  it('fails before touching licenses when the admin migration has not added org_id', () => {
+    const db = production('');
+    insertLicense(db, 'a', 'developer');
+    expect(() => db.exec(read(file))).toThrow(/org_id/);
+    expect(db.prepare('SELECT id FROM licenses').all()).toEqual([{ id: 'a' }]);
+  });
+});
+
 // The real D1LicenseStore, run against the schema through a minimal D1 shim over node:sqlite.
 describe('D1LicenseStore on schema.sql', () => {
   const shim = (db: DatabaseSync) => ({
@@ -194,6 +251,16 @@ describe('D1LicenseStore on schema.sql', () => {
     expect(await store.findByStripe('stripe_subscription_id', 'sub_1')).toMatchObject({
       email: 'b@example.com', client_reference_id: 'dev-1', key_ciphertext: 'ct', key_nonce: 'nn', key_last4: 'ABCD', key_vault_version: 2,
     });
+  });
+
+  it('reads a member license\'s organization', async () => {
+    const db = fresh();
+    db.exec("ALTER TABLE licenses ADD COLUMN org_id TEXT; CREATE TABLE organizations (id TEXT PRIMARY KEY, name TEXT, status TEXT, term_end INTEGER); INSERT INTO organizations VALUES ('org-1', 'D', 'suspended', 5)");
+    insertLicense(db, 'm', 'district_member', { org_id: 'org-1' });
+    const store = new D1LicenseStore(shim(db));
+    expect(await store.findByKeyHash('hash-m')).toMatchObject({ plan: 'district_member', org_id: 'org-1' });
+    expect(await store.findOrganization('org-1')).toEqual({ status: 'suspended', term_end: 5 });
+    expect(await store.findOrganization('nope')).toBeNull();
   });
 
   it('stores a hash-only license with the vault columns NULL', async () => {

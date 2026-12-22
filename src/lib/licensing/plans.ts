@@ -1,4 +1,4 @@
-// What Tallymetrics costs and where to buy it. Licensing is off (config.ts), so nothing here is shown yet.
+// What Tallymetrics costs and where to buy it. Shown in Settings → License (LicenseCard).
 //
 // The prices were re-settled 2026-12-21 ($29/mo, $249/yr, district $219). The Stripe Payment Links below are
 // the new $29/$249 live links, created and verified 2026-12-21. The old $20/$199 links stay active until this
@@ -6,9 +6,10 @@
 // quote contact stays empty by decision (2026-12-20): districts are held until the product ships fully, so no quote
 // path is shown yet. A plan with no link shows as "not available yet" rather than a broken button.
 //
-// Solo clinicians subscribe monthly or yearly by card. Districts buy site licenses by quote and invoice
-// (purchase orders accepted), and their key is issued by hand (admin/issue with plan "site", and seats
-// as maxDevices). Lifetime is not sold: it is issued by hand for the owner's own account.
+// Solo clinicians subscribe monthly or yearly by card. Districts buy seats by quote and invoice (purchase orders
+// accepted): each clinician gets their own key (plan "district_member", 3 devices), issued from the district's seat
+// pool in the admin app or the district portal (tallymetrics-admin). Lifetime is not sold: it is issued by hand for the
+// owner's own account.
 
 import type { LicensePlan } from './token';
 
@@ -33,8 +34,8 @@ export const SOLO_PLANS: readonly SoloPlan[] = [
   { plan: 'yearly', name: 'Solo yearly', price: '$249', per: 'per year', summary: 'One clinician. $99 less than paying monthly.', paymentLink: 'https://buy.stripe.com/7sY00j0sSb900xz82D2Nq03' },
 ];
 
-export interface SiteOffer {
-  plan: Extract<LicensePlan, 'site'>;
+export interface DistrictOffer {
+  plan: Extract<LicensePlan, 'district_member'>;
   name: string;
   /** Display price per clinician. */
   price: string;
@@ -42,8 +43,8 @@ export interface SiteOffer {
   summary: string;
 }
 
-export const SITE_OFFERS: readonly SiteOffer[] = [
-  { plan: 'site', name: 'District', price: '$219', per: 'per clinician per year', summary: 'One key for a district\'s clinicians.' },
+export const DISTRICT_OFFERS: readonly DistrictOffer[] = [
+  { plan: 'district_member', name: 'District', price: '$219', per: 'per clinician per year', summary: 'Each clinician gets their own key, for up to 3 devices.' },
 ];
 
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */

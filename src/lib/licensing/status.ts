@@ -1,7 +1,7 @@
 // What a device's license token means right now. Pure, so it can be tested and shared by any screen that asks.
 //
-// Nothing in the app is locked by this yet: licensing is built but not turned on (see config.ts). When it is, a
-// lapsed license must never stop anyone viewing, backing up or exporting their own data.
+// What each state allows is decided in entitlement.ts. A lapsed license must never stop anyone viewing, backing up or
+// exporting their own data.
 
 import type { LicensePlan, LicenseTokenPayload } from './token';
 
@@ -62,4 +62,5 @@ export const PLAN_LABELS: Record<LicensePlan, string> = {
   lifetime: 'Lifetime',
   site: 'District site license',
   developer: 'Developer',
+  district_member: 'District',
 };

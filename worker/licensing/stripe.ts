@@ -1,8 +1,8 @@
 // Stripe webhooks: checks each delivery's signature, then keeps the license database in step with payments.
 //
 // Set metadata "plan" (monthly or yearly) on each Payment Link or Checkout Session; a checkout without it is ignored.
-// Both are subscriptions (checkouts in subscription mode). Lifetime, school and district licenses are never sold
-// through checkout: they are issued by hand (admin/issue).
+// Both are subscriptions (checkouts in subscription mode). Lifetime and district licenses are never sold
+// through checkout: they are issued by hand (admin/issue, or the admin app for districts).
 //
 // Events handled (choose these when adding the webhook endpoint in Stripe):
 // - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license.

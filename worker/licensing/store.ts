@@ -30,6 +30,15 @@ export interface LicenseRecord {
   key_nonce?: string | null;
   key_last4?: string | null;
   key_vault_version?: number | null;
+  /** The district organization a district_member license belongs to. Null or absent on every other license. */
+  org_id?: string | null;
+}
+
+/** The parts of a district organization the license server checks. The admin app (tallymetrics-admin) owns the table. */
+export interface OrganizationRecord {
+  status: 'active' | 'suspended' | 'closed';
+  /** When the district's term ends (ms since 1970); null when it has no end. */
+  term_end: number | null;
 }
 
 export type StripeLookup = 'stripe_subscription_id' | 'stripe_checkout_session_id';
@@ -39,6 +48,8 @@ export type LicenseUpdate = Partial<Pick<LicenseRecord, 'status' | 'expires_at' 
 export interface LicenseStore {
   findByKeyHash(keyHash: string): Promise<LicenseRecord | null>;
   findByStripe(field: StripeLookup, value: string): Promise<LicenseRecord | null>;
+  /** A license's organization. Asked only for district_member licenses, so other keys never depend on that table. */
+  findOrganization(id: string): Promise<OrganizationRecord | null>;
   insert(record: LicenseRecord): Promise<void>;
   update(id: string, changes: LicenseUpdate, now: number): Promise<void>;
   /** The device IDs the license is active on. */
@@ -81,6 +92,10 @@ export class D1LicenseStore implements LicenseStore {
     // The column name is checked against a fixed list, never taken from a request.
     if (!LOOKUP_COLUMNS.includes(field)) throw new Error(`Unknown lookup ${field}`);
     return this.db.prepare(`SELECT * FROM licenses WHERE ${field} = ?`).bind(value).first<LicenseRecord>();
+  }
+
+  findOrganization(id: string) {
+    return this.db.prepare('SELECT status, term_end FROM organizations WHERE id = ?').bind(id).first<OrganizationRecord>();
   }
 
   async insert(r: LicenseRecord) {

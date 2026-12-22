@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CUSTOMER_PORTAL_URL, SITE_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
+  CUSTOMER_PORTAL_URL, DISTRICT_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
 } from '../licensing/plans';
 
 describe('license plans', () => {
@@ -9,13 +9,13 @@ describe('license plans', () => {
       ['monthly', '$29', 'per month'],
       ['yearly', '$249', 'per year'],
     ]);
-    expect(SITE_OFFERS.map(o => [o.plan, o.price, o.per])).toEqual([
-      ['site', '$219', 'per clinician per year'],
+    expect(DISTRICT_OFFERS.map(o => [o.plan, o.price, o.per])).toEqual([
+      ['district_member', '$219', 'per clinician per year'],
     ]);
   });
 
   it('never sell lifetime', () => {
-    expect([...SOLO_PLANS, ...SITE_OFFERS].some(p => (p.plan as string) === 'lifetime')).toBe(false);
+    expect([...SOLO_PLANS, ...DISTRICT_OFFERS].some(p => (p.plan as string) === 'lifetime')).toBe(false);
   });
 
   it('only ever link to Stripe, or to an email or https contact', () => {

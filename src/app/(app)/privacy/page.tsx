@@ -44,7 +44,8 @@ function LicenseSection() {
         first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers and the
         email address given at checkout, so your key can be delivered and resent. For a license bought online it also
         keeps an encrypted copy of the key, so a lost key can be reissued to the buyer; the copy can only be opened with
-        a separate secret held on the license admin service, not on this server. It keeps no names or card details. Like
+        a separate secret held on the license admin service, not on this server. For a license from your district, it
+        keeps the email address your district gave for you and the same kind of encrypted copy. It keeps no names or card details. Like
         any website, Cloudflare sees the network (IP) address of each request in order to answer it; the license server
         does not record it.
       </p>

@@ -35,6 +35,7 @@ export type LicenseError =
   | 'revoked'
   | 'expired'
   | 'device_limit'
+  | 'org_inactive'
   | 'offline'
   | 'server_error'
   | 'bad_token'
@@ -47,6 +48,7 @@ export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   revoked: 'That license key is no longer active. Contact support if you think this is a mistake.',
   expired: 'That license key has ended, so it can\'t be added to another device. Renew it, or contact support if you think this is a mistake.',
   device_limit: 'That license key is already in use on as many devices as it allows. Remove it from a device you no longer use, then try again.',
+  org_inactive: 'Your district\'s Tallymetrics license isn\'t active right now. Ask your district\'s Tallymetrics contact.',
   offline: 'The license server couldn\'t be reached. Check the connection and try again.',
   server_error: 'The license server had a problem. Try again in a few minutes.',
   bad_token: 'The license server sent a reply this app couldn\'t check. Try again, or contact support.',
@@ -138,7 +140,7 @@ async function post(path: string, body: unknown, fetchImpl: Fetch): Promise<{ st
   }
 }
 
-const SERVER_ERRORS: readonly LicenseError[] = ['bad_format', 'unknown_key', 'revoked', 'expired', 'device_limit'];
+const SERVER_ERRORS: readonly LicenseError[] = ['bad_format', 'unknown_key', 'revoked', 'expired', 'device_limit', 'org_inactive'];
 
 /** Activates a key on this device (or refreshes it, if it is already active here) and keeps the token. */
 export async function activateLicense(typedKey: string, options: LicenseClientOptions = {}): Promise<LicenseResult> {
@@ -176,7 +178,9 @@ const KEY_GONE_ERRORS: readonly LicenseError[] = ['revoked', 'unknown_key'];
  * Gets a fresh token for the stored key when the current one is due for it (see shouldRefresh), so a renewal,
  * cancellation or refund reaches the device. When the server explicitly refuses the key as revoked or unknown
  * (deleted), the key and token are removed from the device, so it drops to unlicensed (read-only once any trial is
- * over) at once. Offline, or on any other error (server_error, device_limit, bad_token, bad_format), the key and token
+ * over) at once. When it says the key's district is suspended (org_inactive), only the token is removed: the device drops
+ * to unlicensed the same way, but keeps the key and asks again at each check, so it recovers by itself once the district
+ * is reactivated. Offline, or on any other error (server_error, device_limit, bad_token, bad_format), the key and token
  * on the device are kept as they are.
  */
 export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
@@ -204,6 +208,8 @@ async function checkLicense(options: LicenseClientOptions, onlyIfDue: boolean): 
     const result = await activateLicense(key, options);
     if (!result.ok && KEY_GONE_ERRORS.includes(result.error)) {
       removeLocal(LICENSE_KEY_KEY);
+      removeLocal(LICENSE_TOKEN_KEY);
+    } else if (!result.ok && result.error === 'org_inactive') {
       removeLocal(LICENSE_TOKEN_KEY);
     }
   }
