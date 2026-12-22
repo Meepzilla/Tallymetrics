@@ -9,6 +9,19 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.2.0",
+    date: "2026-12-22",
+    title: "Easier Goals Library and Settings",
+    summary: "The Goals Library is quicker to browse, and Settings is sorted into categories you can search.",
+    changes: [
+      { category: "added", summary: "List View in the Goals Library", detail: "Cards, Compact and List buttons replace the old grid sizes. List shows each goal on one row with its type, skill area, target and source, which makes a large goal bank faster to scan." },
+      { category: "added", summary: "Find a Setting", detail: "A search box in Settings shows the categories that match what you type, such as \"passcode\" or \"backup\"." },
+      { category: "improved", summary: "Goals Library Tabs and Filters", detail: "All Active, My Goals, Built-in Bank and Archived tabs, each with a count, replace the Hide built-in goals and Show Archived switches. The page shows how many goals match, and each filter in use can be removed on its own or all at once with Clear all." },
+      { category: "improved", summary: "Clearer Goal Cards", detail: "Assign is now the main button on every active goal. Your own goals have a colored edge, the target has its own label, and Archive and Delete are in the More actions (⋯) menu." },
+      { category: "improved", summary: "Settings in Five Categories", detail: "Settings is grouped into Interface & License, Data & Backups, Security & Privacy, Goal Customization and Delete Data, in a menu beside the settings or across the top on small screens. Every setting is still there, and anything half-typed is kept when you switch category." },
+    ],
+  },
+  {
     version: "6.1.0",
     date: "2026-12-22",
     title: "Pink Theme",
