@@ -3,8 +3,9 @@
 // The prices were re-settled 2026-12-21 ($29/mo, $249/yr, district $219). Solo checkout is off since 2026-12-22: both
 // payment links are null until the Terms of Service, refund policy and support email are published (docs/legal/). The
 // links to put back then are in docs/licensing.md, "Solo checkout is off". The customer portal link is shared across
-// prices. The district quote contact stays empty by decision (2026-12-20): districts are held until the product ships
-// fully, so no quote path is shown yet. A plan with no link shows as "not available yet" rather than a broken button.
+// prices. The district quote contact was set 2026-12-21 (Devin's pick, the same address the landing page uses), so
+// Settings shows an "Ask for a quote" link for districts. A plan with no link shows as "not available yet" rather
+// than a broken button.
 //
 // Solo clinicians subscribe monthly or yearly by card. Districts buy seats by quote and invoice (purchase orders
 // accepted): each clinician gets their own key (plan "district_member", 3 devices), issued from the district's seat
@@ -48,7 +49,7 @@ export const DISTRICT_OFFERS: readonly DistrictOffer[] = [
 ];
 
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */
-export const SITE_QUOTE_CONTACT: string | null = null;
+export const SITE_QUOTE_CONTACT: string | null = 'mailto:devinllewis+git@pm.me';
 
 /** Stripe's customer portal login link (https://billing.stripe.com/p/login/…), where subscribers cancel or change cards. */
 export const CUSTOMER_PORTAL_URL: string | null = 'https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00';
