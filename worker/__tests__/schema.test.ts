@@ -210,6 +210,20 @@ describe('migrations/0002-district-member.sql', () => {
     expect(() => insertLicense(db, 'bad', 'school')).toThrow(/CHECK constraint failed/);
   });
 
+  it('is not needed before 0003, which alone ends with the same tables and keeps every row (as production was migrated)', () => {
+    const db = production();
+    insertLicense(db, 'a', 'yearly', { max_devices: 5, email: 'buyer@example.com' });
+    insertLicense(db, 'b', 'site', { max_devices: 2, org_id: 'org-1' });
+    db.prepare('INSERT INTO activations (license_id, device_id, first_seen, last_seen) VALUES (?, ?, 1, 2)').run('a', 'dev-1');
+    const rows = () => ['SELECT * FROM licenses ORDER BY id', 'SELECT * FROM activations'].map(sql => db.prepare(sql).all());
+    const before = rows();
+    db.exec(read('migrations/0003-device-default.sql'));
+    expect(rows()).toEqual(before);
+    const created = fresh();
+    created.exec(ADD_ORG);
+    for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(created, table));
+  });
+
   it('keeps every license, its organization and its devices, and can be run twice', () => {
     const db = production();
     insertLicense(db, 'a', 'yearly', { expires_at: 99, email: 'buyer@example.com', key_ciphertext: 'ct', key_vault_version: 2, stripe_subscription_id: 'sub_1' });

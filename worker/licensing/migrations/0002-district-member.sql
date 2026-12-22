@@ -2,13 +2,15 @@
 -- in a district's seat pool. Keeps org_id and idx_licenses_org. Until it is applied, the admin app and the district
 -- portal can't issue teacher keys on this database.
 --
--- STATE (2026-12-22): NOT applied to production. Not needed on staging, which was rebuilt with the same result by the
--- admin repository's migrations/staging/0002-staging-plan-list.sql.
+-- STATE (2026-12-22): SUPERSEDED by 0003-device-default.sql, which makes this same change and sets the max_devices default
+-- to 3. Production got 0003 alone, so this file was never applied there. DO NOT RUN IT on production: it would set the
+-- default back to 5. Not needed on staging either, which was rebuilt by the admin repository's
+-- migrations/staging/0002-staging-plan-list.sql. Kept as the record of the step.
 --
 -- NEEDS the admin repository's migrations/0001-admin-hierarchy.sql first (it adds licenses.org_id; production has it).
 -- Without that column the copy below fails before the old table is touched.
 --
--- Apply once, at a quiet moment, with:
+-- How it would have been applied:
 --   npx wrangler d1 export tallymetrics-licenses --remote --output backup-before-0002.sql     (always, first)
 --   npx wrangler d1 execute tallymetrics-licenses --remote --file worker/licensing/migrations/0002-district-member.sql
 -- The first two statements drop the working tables, so the file can be run again after a failed first run.
