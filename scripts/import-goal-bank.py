@@ -550,10 +550,11 @@ def record_wording_changes(previous, templates, staged=None, type_updates=None):
         old = before.get(t['bankId'])
         if not old:
             continue
-        if old['generatedSmartGoal'] != t['generatedSmartGoal']:
-            hashes = text_updates.setdefault(t['bankId'], [])
-            if fnv1a(old['generatedSmartGoal']) not in hashes:
-                hashes.append(fnv1a(old['generatedSmartGoal']))
+        for field in ('generatedSmartGoal', 'smartGoalPrompt'):
+            if old.get(field) and old[field] != t.get(field):
+                hashes = text_updates.setdefault(t['bankId'], [])
+                if fnv1a(old[field]) not in hashes:
+                    hashes.append(fnv1a(old[field]))
         if old['name'] != t['name']:
             # An earlier rename of this template now leads to the newest name.
             for r in renames:
@@ -651,11 +652,17 @@ def main():
     mapping = load_bank_ids(previous)
     names = [name for _r, name, *_rest in pending]
     assigned, suspected = assign_bank_ids(names, mapping, load_json(RENAMES_OUT, []))
+    # Purpose and activity ideas in details.json have been rewritten from the CSV's, so a goal that already has
+    # them keeps them; the CSV supplies them for new goals only. Delete an entry to take the CSV's text again.
+    written = load_json(DETAILS_OUT, {})
     for r, name, goal_type, direction, reason, text in pending:
         bank_id = assigned[name]
         target = target_for(goal_type, text)
         purpose_text = text
         text = with_criterion(goal_type, target, text)
+        kept = written.get(bank_id, {})
+        purpose = kept.get('purpose') or r['Purpose'].strip()
+        ideas = kept.get('activityIdeas') or [a.strip() for a in (r['Activity idea 1'], r['Activity idea 2']) if a.strip()]
         old_type = previous_types.get(name)
         if old_type and old_type != goal_type and {'name': name, 'fromType': old_type} not in type_updates:
             type_updates.append({'name': name, 'fromType': old_type})
@@ -663,11 +670,11 @@ def main():
             'name': name, 'type': goal_type, 'isDefault': True, 'sessionTargetValue': target,
             **({'targetDirection': direction} if direction else {}),
             **({'commMeasure': 'uses'} if comm_by_uses(goal_type, text) else {}),
-            'smartGoalPrompt': first_sentence(r['Purpose']) if r['Purpose'].strip() else purpose_text,
+            'smartGoalPrompt': first_sentence(purpose) if purpose else purpose_text,
             'generatedSmartGoal': text, 'category': r['Skill area'], 'source': r['Set'], 'bankId': bank_id,
         })
         tags = {k: r[k] for k in ['Communication function', 'Modality', 'Context', 'Partner', 'Independence', 'Supports', 'Complexity'] if r[k].strip()}
-        details[bank_id] = {'purpose': r['Purpose'].strip(), 'activityIdeas': [a.strip() for a in (r['Activity idea 1'], r['Activity idea 2']) if a.strip()], 'tags': tags}
+        details[bank_id] = {'purpose': purpose, 'activityIdeas': ideas, 'tags': tags}
         review.append({'Set': r['Set'], 'Skill area': r['Skill area'], 'Template name': name, 'Data type': TYPE_LABELS[goal_type],
                        'Target': target_label(goal_type, target, direction, comm_by_uses(goal_type, text)),
                        'Why': reason, 'Goal text': text})

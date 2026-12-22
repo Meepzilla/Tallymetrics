@@ -12,9 +12,10 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
     version: "6.3.0",
     date: "2026-12-22",
     title: "Ideas for Every Built-in Goal",
-    summary: "Every built-in goal now has a purpose and activity ideas, and typos in goal wording are fixed.",
+    summary: "Every built-in goal now has a purpose and activity ideas written for it, and typos in goal wording are fixed.",
     changes: [
       { category: "added", summary: "Purpose and Activity Ideas", detail: "The 252 built-in goals that had none now have a purpose and two activity ideas. Open them with Ideas on the goal's card, or Purpose & ideas in its ⋯ menu. They are drafts to adapt: for feeding and swallowing goals, the student's own feeding plan comes first." },
+      { category: "improved", summary: "Goal Bank Ideas", detail: "The purpose, activity ideas and short description of every goal bank goal are rewritten to fit that goal, replacing repeated filler text. Saved copies update their description on their own; descriptions you edited are unchanged." },
       { category: "fixed", summary: "Goal Wording", detail: "Typos, missing words and punctuation are fixed in about 70 built-in goals. Saved copies update on their own; wording you edited, and goals already given to students, are unchanged." },
     ],
   },

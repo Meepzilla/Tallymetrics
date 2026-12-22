@@ -35,3 +35,24 @@ describe('built-in goal details', () => {
     expect(updated.generatedSmartGoal).toBe(current.generatedSmartGoal);
   });
 });
+
+describe('goal bank purpose and ideas', () => {
+  const bank = JSON.parse(readFileSync('public/goal-bank/details.json', 'utf8')) as
+    Record<string, { purpose: string; activityIdeas: string[] }>;
+
+  it('are written for the goal, not filled into a template', () => {
+    const text = JSON.stringify(bank);
+    for (const phrase of ['This goal builds', 'the situation this goal names', 'no correct response required']) {
+      expect(text).not.toContain(phrase);
+    }
+  });
+
+  it('updates the description of a stored copy still on the earlier one, and keeps an edited one', () => {
+    const current = DEFAULT_GOAL_TEMPLATES.find(t => t.bankId === 'bank-0001')!;
+    const copy = (smartGoalPrompt: string) =>
+      ({ ...current, id: 't', createdAt: new Date(), userId: 'u', smartGoalPrompt }) as GoalTemplate;
+    const earlier = "This goal builds the student's ability to share and seek information, using their preferred communication method.";
+    expect(applyDefaultTemplateTextUpdates([copy(earlier)]).templates[0].smartGoalPrompt).toBe(current.smartGoalPrompt);
+    expect(applyDefaultTemplateTextUpdates([copy('My own note.')]).templates[0].smartGoalPrompt).toBe('My own note.');
+  });
+});
