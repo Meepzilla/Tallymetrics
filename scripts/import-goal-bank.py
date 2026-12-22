@@ -79,6 +79,73 @@ def fnv1a(text):
     return format(h, '08x')
 
 
+# Typos and grammar fixed by hand (wording only: nothing here changes what a goal measures).
+WORDING_FIXES = [
+    ('and will supply', 'and supply'),
+    ('strategies to resolve it peacefully', 'strategies to resolve conflicts peacefully'),
+    ('whose turn is current', 'whose turn it is'),
+    ('(ex: ', '(e.g., '),
+    ('(e.g. ', '(e.g., '),
+    ('e.g, ', 'e.g., '),
+    ('(simple/complex... wh-questions, yes/no questions, open-ended questions)', '(simple/complex wh-questions, yes/no questions, or open-ended questions)'),
+    ('(simple/complex... closed-ended, open-ended questions)', '(simple/complex, closed-ended or open-ended questions)'),
+    ('during 80% of (8 out of 10 swallows) therapeutic trials', 'on 80% of therapeutic trials (8 out of 10 swallows)'),
+    ('(a verbal prompt or model)', '(with a verbal prompt or model)'),
+    ('given a classroom discourse', 'given classroom discourse'),
+    ('knowledge of verbal directive', 'knowledge of the verbal directive'),
+    ('categorize the picture or objects', 'categorize the pictures or objects'),
+    ('another person 80% accuracy', 'another person with 80% accuracy'),
+    ('express their feeling, such as I am frustrated, sick, happy, etc.', 'express their feelings (e.g., “I am frustrated,” “I am sick,” “I am happy”)'),
+    ('use prepositional phrase or adjective', 'use a prepositional phrase or an adjective'),
+    ('use prepositional phrase', 'use a prepositional phrase'),
+    ('“read book“', '“read book”'),
+    ('3 to 4-word', '3- to 4-word'),
+    ('propositions', 'prepositions'),
+    ('ask a question/comment/describe', 'ask a question, comment, or describe'),
+    ('prepositions. etc.', 'prepositions, etc.'),
+    ('use simple complete grammatically correct sentence', 'use a simple, complete, grammatically correct sentence'),
+    ('use complete grammatically correct sentence', 'use a complete, grammatically correct sentence'),
+    ('Use2-4', 'Use 2-4'),
+    ('use2-4', 'use 2-4'),
+    ('# parts', '___ parts'),
+    ('“you/yours”', '“your/yours”'),
+    ('(verbally with no', '(verbally, with no'),
+    ('define prefix and/or suffix', 'define prefixes and/or suffixes'),
+    ('is read)with', 'is read) with'),
+    ('”)with', '”) with'),
+    ('will 1 object', 'will select 1 object'),
+    ('will 1 word', 'will identify 1 word'),
+    ('a two word phrase', 'a two-word phrase'),
+    ('“we” “they”', '“we”, “they”'),
+    ('(have” and “has)', '(“have” and “has”)'),
+    ('repeat of increasing', 'repeat sentences of increasing'),
+    ('similarities sounds', 'similar sounds'),
+    ('ake X turns', 'ake ___ turns'),
+    ('listen, provide the help', 'listen, and provide the help'),
+    ('use a clear voice, ask to volunteer', 'use a clear voice, and ask to volunteer'),
+    ('and will modify', 'and modify'),
+    ('expected behaviors that are expected in that setting', 'behaviors that are expected in that setting'),
+    ('that lead them', 'that led them'),
+    ('decided their role is going to be', 'decide what their role is going to be'),
+    ('needs or desire (', 'needs or desires ('),
+    ('making comments, take turns, ask questions', 'making comments, taking turns, asking questions'),
+    ('make comments, etc)', 'make comments, etc.)'),
+    ('identify appropriate reaction size', 'identify the appropriate reaction size'),
+    ('then and hand', 'then hand'),
+    ('contact information selecting', 'contact information by selecting'),
+    ('select matching word', 'select the matching word'),
+    ('want, need etc.', 'want, need, etc.'),
+    ('five paragraph', 'five-paragraph'),
+    ('clear slow speech', 'clear, slow speech'),
+    (' wit 80%', ' with 80%'),
+    ('2 minute tape-recording', '2-minute recording'),
+    ('two-syllable and 3-syllable', 'two- and three-syllable'),
+]
+# Names cut from a goal text that was missing its verb.
+NAME_FIXES = [(r'^1 object or picture that does not share', 'Select 1 object or picture that does not share'),
+              (r'^1 word that does not share', 'Identify 1 word that does not share')]
+
+
 def tidy_text(text, name=False):
     """The goal bank's wording made consistent: "the student" (not "STUDENT"), "they/their" (not "HIS/HER"),
     "___" for every blank (so it can be filled in Edit Goal), one "as measured by" ending, and typos fixed."""
@@ -108,7 +175,11 @@ def tidy_text(text, name=False):
     # Differences rather than deficits.
     s = s.replace('compensate for visual deficits', 'compensate for visual processing differences')
     s = s.replace('executive function deficits', 'executive function differences')
+    for old, new in WORDING_FIXES:
+        s = s.replace(old, new)
     if name:
+        for pattern, new in NAME_FIXES:
+            s = re.sub(pattern, new, s)
         return s
     s = re.sub(r'(?<=[.!?] )STUDENT\b|^STUDENT\b', 'The student', s)
     s = re.sub(r'\bSTUDENT\b', 'the student', s)
@@ -479,10 +550,11 @@ def record_wording_changes(previous, templates, staged=None, type_updates=None):
         old = before.get(t['bankId'])
         if not old:
             continue
-        if old['generatedSmartGoal'] != t['generatedSmartGoal']:
-            hashes = text_updates.setdefault(t['bankId'], [])
-            if fnv1a(old['generatedSmartGoal']) not in hashes:
-                hashes.append(fnv1a(old['generatedSmartGoal']))
+        for field in ('generatedSmartGoal', 'smartGoalPrompt'):
+            if old.get(field) and old[field] != t.get(field):
+                hashes = text_updates.setdefault(t['bankId'], [])
+                if fnv1a(old[field]) not in hashes:
+                    hashes.append(fnv1a(old[field]))
         if old['name'] != t['name']:
             # An earlier rename of this template now leads to the newest name.
             for r in renames:
@@ -580,11 +652,17 @@ def main():
     mapping = load_bank_ids(previous)
     names = [name for _r, name, *_rest in pending]
     assigned, suspected = assign_bank_ids(names, mapping, load_json(RENAMES_OUT, []))
+    # Purpose and activity ideas in details.json have been rewritten from the CSV's, so a goal that already has
+    # them keeps them; the CSV supplies them for new goals only. Delete an entry to take the CSV's text again.
+    written = load_json(DETAILS_OUT, {})
     for r, name, goal_type, direction, reason, text in pending:
         bank_id = assigned[name]
         target = target_for(goal_type, text)
         purpose_text = text
         text = with_criterion(goal_type, target, text)
+        kept = written.get(bank_id, {})
+        purpose = kept.get('purpose') or r['Purpose'].strip()
+        ideas = kept.get('activityIdeas') or [a.strip() for a in (r['Activity idea 1'], r['Activity idea 2']) if a.strip()]
         old_type = previous_types.get(name)
         if old_type and old_type != goal_type and {'name': name, 'fromType': old_type} not in type_updates:
             type_updates.append({'name': name, 'fromType': old_type})
@@ -592,11 +670,11 @@ def main():
             'name': name, 'type': goal_type, 'isDefault': True, 'sessionTargetValue': target,
             **({'targetDirection': direction} if direction else {}),
             **({'commMeasure': 'uses'} if comm_by_uses(goal_type, text) else {}),
-            'smartGoalPrompt': first_sentence(r['Purpose']) if r['Purpose'].strip() else purpose_text,
+            'smartGoalPrompt': first_sentence(purpose) if purpose else purpose_text,
             'generatedSmartGoal': text, 'category': r['Skill area'], 'source': r['Set'], 'bankId': bank_id,
         })
         tags = {k: r[k] for k in ['Communication function', 'Modality', 'Context', 'Partner', 'Independence', 'Supports', 'Complexity'] if r[k].strip()}
-        details[bank_id] = {'purpose': r['Purpose'].strip(), 'activityIdeas': [a.strip() for a in (r['Activity idea 1'], r['Activity idea 2']) if a.strip()], 'tags': tags}
+        details[bank_id] = {'purpose': purpose, 'activityIdeas': ideas, 'tags': tags}
         review.append({'Set': r['Set'], 'Skill area': r['Skill area'], 'Template name': name, 'Data type': TYPE_LABELS[goal_type],
                        'Target': target_label(goal_type, target, direction, comm_by_uses(goal_type, text)),
                        'Why': reason, 'Goal text': text})

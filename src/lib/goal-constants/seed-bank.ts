@@ -137,6 +137,8 @@ export function textHash(text: string): string {
 const BANK_TEXT_UPDATES = goalBankTextUpdates as Record<string, string[]>;
 // Other built-in templates whose wording changed: the hashes of their earlier description and goal statement.
 const BUILT_IN_TEXT_UPDATES: Record<string, string[]> = {
+  'Produce VCV syllable structures': ['c9e08639', 'e1fe1d9c'],
+  'Request for a desired item or activity': ['fd1c9442'],
   'Produce /pl/ blend in initial word position': ['cf5aa184'],
   'Produce /bl/ blend in initial word position': ['50bab1c6'],
   'Produce /gɹ/ ("gr") blend in initial word position': ['706a49a8'],

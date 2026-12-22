@@ -169,7 +169,7 @@
  },
  {
   "from": "Articulate the sound(s) of / / at the isolation level (a verbal prompt or model)",
-  "to": "Articulate the sound(s) of /___/ at the isolation level (a verbal prompt or model)"
+  "to": "Articulate the sound(s) of /___/ at the isolation level (with a verbal prompt or model)"
  },
  {
   "from": "Articulate the sound(s) of / / at the isolation level (independently)",
@@ -177,7 +177,7 @@
  },
  {
   "from": "Articulate the sound(s) of / / at the syllable level (a verbal prompt or model)",
-  "to": "Articulate the sound(s) of /___/ at the syllable level (a verbal prompt or model)"
+  "to": "Articulate the sound(s) of /___/ at the syllable level (with a verbal prompt or model)"
  },
  {
   "from": "Articulate the sound(s) of / / at the syllable level (independently)",
@@ -185,7 +185,7 @@
  },
  {
   "from": "Articulate the sound(s) of / / in all positions of words at the word level (a verbal prompt or model)",
-  "to": "Articulate the sound(s) of /___/ in all positions of words at the word level (a verbal prompt or model)"
+  "to": "Articulate the sound(s) of /___/ in all positions of words at the word level (with a verbal prompt or model)"
  },
  {
   "from": "Articulate the sound(s) of / / in all positions of words at the word level (independently)",
@@ -193,7 +193,7 @@
  },
  {
   "from": "Articulate the sound(s) of / / in all positions of words at the phrase level (a verbal prompt or model)",
-  "to": "Articulate the sound(s) of /___/ in all positions of words at the phrase level (a verbal prompt or model)"
+  "to": "Articulate the sound(s) of /___/ in all positions of words at the phrase level (with a verbal prompt or model)"
  },
  {
   "from": "Articulate the sound(s) of / / in all positions of words at the phrase level (independently)",
@@ -201,7 +201,7 @@
  },
  {
   "from": "Articulate the sound(s) of / / in all positions of words at the sentence level (a verbal prompt or model)",
-  "to": "Articulate the sound(s) of /___/ in all positions of words at the sentence level (a verbal prompt or model)"
+  "to": "Articulate the sound(s) of /___/ in all positions of words at the sentence level (with a verbal prompt or model)"
  },
  {
   "from": "Articulate the sound(s) of / / in all positions of words at the sentence level (independently)",
@@ -293,7 +293,7 @@
  },
  {
   "from": "Use2-4 words to express HIS/HER comment or share information",
-  "to": "Use2-4 words to express their comment or share information"
+  "to": "Use 2-4 words to express their comment or share information"
  },
  {
   "from": "Use words and/or signs to indicate HE/SHE is “finished”",
@@ -349,7 +349,7 @@
  },
  {
   "from": "Spontaneously communicate HIS/HER needs or desire (e.g., “I need…”, “I want…”)",
-  "to": "Spontaneously communicate their needs or desire (e.g., “I need…”, “I want…”)"
+  "to": "Spontaneously communicate their needs or desires (e.g., “I need…”, “I want…”)"
  },
  {
   "from": "Describe the conversational partner’s emotional responses of HIM/HER when HE/SHE uses…",
@@ -381,7 +381,7 @@
  },
  {
   "from": "Identify HIS/HER contact information selecting (i.e. name, address, phone number, etc.)…",
-  "to": "Identify their contact information selecting (i.e. name, address, phone number, etc.)…"
+  "to": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…"
  },
  {
   "from": "Express HIS/HER preference selecting “yes or no” using augmentative symbols or device",
@@ -405,7 +405,7 @@
  },
  {
   "from": "Use clear slow speech and pausing to gather HIS/HER thoughts to improve HIS/HER…",
-  "to": "Use clear slow speech and pausing to gather their thoughts to improve their…"
+  "to": "Use clear, slow speech and pausing to gather their thoughts to improve their…"
  },
  {
   "from": "Sustain engagement for [X] minutes with regulation supports in place",
@@ -421,7 +421,7 @@
  },
  {
   "from": "Use __________ (AAC device/app/system) to request basic needs (ex: bathroom, help, break…",
-  "to": "Use ___ (AAC device/app/system) to request basic needs (ex: bathroom, help, break…"
+  "to": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…"
  },
  {
   "from": "Identify and select appropriate icons on __________ (AAC device/app/system) to…",
@@ -465,7 +465,7 @@
  },
  {
   "from": "Use at least ___ core vocabulary words (ex: go, want, help, stop) using __________ (AAC…",
-  "to": "Use at least ___ core vocabulary words (ex: go, want, help, stop) using ___ (AAC…"
+  "to": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…"
  },
  {
   "from": "Respond using __________ (AAC device/app/system)",
@@ -477,7 +477,7 @@
  },
  {
   "from": "Respond to ____ (simple/complex... wh-questions, yes/no questions, open-ended questions)",
-  "to": "Respond to ___ (simple/complex... wh-questions, yes/no questions, open-ended questions)"
+  "to": "Respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions)"
  },
  {
   "from": "Masticate food adequately to safely consume ____(regular, mechanical soft, pureed, etc.)…",
@@ -514,5 +514,177 @@
  {
   "from": "Demonstrate joint attention for X minutes",
   "to": "Demonstrate joint attention for ___ minutes"
+ },
+ {
+  "from": "Notice when an unfamiliar listener needs more background and will supply relevant…",
+  "to": "Notice when an unfamiliar listener needs more background and supply relevant…"
+ },
+ {
+  "from": "Use suitable language and problem-solving strategies to resolve it peacefully",
+  "to": "Use suitable language and problem-solving strategies to resolve conflicts peacefully"
+ },
+ {
+  "from": "Indicate whose turn is current (such as my turn, your turn, or wait)",
+  "to": "Indicate whose turn it is (such as my turn, your turn, or wait)"
+ },
+ {
+  "from": "Use ___ (AAC device/app/system) to request basic needs (ex: bathroom, help, break…",
+  "to": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…"
+ },
+ {
+  "from": "Use at least ___ core vocabulary words (ex: go, want, help, stop) using ___ (AAC…",
+  "to": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…"
+ },
+ {
+  "from": "Respond to ___ (simple/complex... wh-questions, yes/no questions, open-ended questions)",
+  "to": "Respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions)"
+ },
+ {
+  "from": "Articulate the sound(s) of /___/ at the isolation level (a verbal prompt or model)",
+  "to": "Articulate the sound(s) of /___/ at the isolation level (with a verbal prompt or model)"
+ },
+ {
+  "from": "Articulate the sound(s) of /___/ at the syllable level (a verbal prompt or model)",
+  "to": "Articulate the sound(s) of /___/ at the syllable level (with a verbal prompt or model)"
+ },
+ {
+  "from": "Articulate the sound(s) of /___/ in all positions of words at the word level (a verbal prompt or model)",
+  "to": "Articulate the sound(s) of /___/ in all positions of words at the word level (with a verbal prompt or model)"
+ },
+ {
+  "from": "Articulate the sound(s) of /___/ in all positions of words at the phrase level (a verbal prompt or model)",
+  "to": "Articulate the sound(s) of /___/ in all positions of words at the phrase level (with a verbal prompt or model)"
+ },
+ {
+  "from": "Articulate the sound(s) of /___/ in all positions of words at the sentence level (a verbal prompt or model)",
+  "to": "Articulate the sound(s) of /___/ in all positions of words at the sentence level (with a verbal prompt or model)"
+ },
+ {
+  "from": "Produce all syllables in two-syllable and 3-syllable words to reduce weak syllable…",
+  "to": "Produce all syllables in two- and three-syllable words to reduce weak syllable…"
+ },
+ {
+  "from": "Demonstrate knowledge of verbal directive by performing the action",
+  "to": "Demonstrate knowledge of the verbal directive by performing the action"
+ },
+ {
+  "from": "Identify the categories and categorize the picture or objects into 2 different categories",
+  "to": "Identify the categories and categorize the pictures or objects into 2 different categories"
+ },
+ {
+  "from": "Maintain appropriate eye contact when speaking to another person 80% accuracy",
+  "to": "Maintain appropriate eye contact when speaking to another person with 80% accuracy"
+ },
+ {
+  "from": "Use 2 words to show action object (e.g., “read book“)",
+  "to": "Use 2 words to show action object (e.g., “read book”)"
+ },
+ {
+  "from": "Say 3 to 4-word utterances (e.g., “dog sitting in car”)",
+  "to": "Say 3- to 4-word utterances (e.g., “dog sitting in car”)"
+ },
+ {
+  "from": "Use all necessary propositions in sentences",
+  "to": "Use all necessary prepositions in sentences"
+ },
+ {
+  "from": "Use 4-5 word utterances to ask a question/comment/describe",
+  "to": "Use 4-5 word utterances to ask a question, comment, or describe"
+ },
+ {
+  "from": "Identify missing words (i.e., articles, prepositions. etc.)",
+  "to": "Identify missing words (i.e., articles, prepositions, etc.)"
+ },
+ {
+  "from": "Include all necessary words in a sentence to ask a question/comment/describe",
+  "to": "Include all necessary words in a sentence to ask a question, comment, or describe"
+ },
+ {
+  "from": "Use2-4 words to express their comment or share information",
+  "to": "Use 2-4 words to express their comment or share information"
+ },
+ {
+  "from": "Use2-4 words to answer simple Wh-questions (i.e., who, what, when, where, why, how)",
+  "to": "Use 2-4 words to answer simple Wh-questions (i.e., who, what, when, where, why, how)"
+ },
+ {
+  "from": "Sequence the story or activity that includes # parts",
+  "to": "Sequence the story or activity that includes ___ parts"
+ },
+ {
+  "from": "Describe the meaning of the idiom (verbally with no)",
+  "to": "Describe the meaning of the idiom (verbally, with no)"
+ },
+ {
+  "from": "Follow conditional directions (e.g., “If you are wearing a red shirt, stand up.”)with 80%…",
+  "to": "Follow conditional directions (e.g., “If you are wearing a red shirt, stand up.”) with 80%…"
+ },
+ {
+  "from": "1 object or picture that does not share that same attribute",
+  "to": "Select 1 object or picture that does not share that same attribute"
+ },
+ {
+  "from": "1 word that does not share that same attribute",
+  "to": "Identify 1 word that does not share that same attribute"
+ },
+ {
+  "from": "Answer “yes or no” if the phrase or sentence uses the tense accurately (have” and “has)",
+  "to": "Answer “yes or no” if the phrase or sentence uses the tense accurately (“have” and “has”)"
+ },
+ {
+  "from": "Remember and repeat of increasing length and complexity",
+  "to": "Remember and repeat sentences of increasing length and complexity"
+ },
+ {
+  "from": "Identify the similarities sounds in the words",
+  "to": "Identify the similar sounds in the words"
+ },
+ {
+  "from": "Take X turns during a play activity with peer or teacher",
+  "to": "Take ___ turns during a play activity with peer or teacher"
+ },
+ {
+  "from": "Ask what the other person needs, listen, provide the help requested",
+  "to": "Ask what the other person needs, listen, and provide the help requested"
+ },
+ {
+  "from": "Look at the person, use a clear voice, ask to volunteer for a specific task or activity",
+  "to": "Look at the person, use a clear voice, and ask to volunteer for a specific task or activity"
+ },
+ {
+  "from": "Track the eye gaze of others and predict what they are thinking and will modify their…",
+  "to": "Track the eye gaze of others and predict what they are thinking and modify their…"
+ },
+ {
+  "from": "Demonstrate expected behaviors that are expected in that setting",
+  "to": "Demonstrate behaviors that are expected in that setting"
+ },
+ {
+  "from": "Identify how others are feeling and identify at least one visual cue that lead them to…",
+  "to": "Identify how others are feeling and identify at least one visual cue that led them to…"
+ },
+ {
+  "from": "Spontaneously communicate their needs or desire (e.g., “I need…”, “I want…”)",
+  "to": "Spontaneously communicate their needs or desires (e.g., “I need…”, “I want…”)"
+ },
+ {
+  "from": "Identify their contact information selecting (i.e. name, address, phone number, etc.)…",
+  "to": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…"
+ },
+ {
+  "from": "Sign a basic “need” sign, such as (help, more, done, want, need etc.) to make a request",
+  "to": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request"
+ },
+ {
+  "from": "Sign a basic “need” sign, such as (help, more, done, want, need etc.) to make a request…",
+  "to": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…"
+ },
+ {
+  "from": "Produce a five paragraph essay including an introduction, topic sentences, transitions…",
+  "to": "Produce a five-paragraph essay including an introduction, topic sentences, transitions…"
+ },
+ {
+  "from": "Use clear slow speech and pausing to gather their thoughts to improve their…",
+  "to": "Use clear, slow speech and pausing to gather their thoughts to improve their…"
  }
 ]
