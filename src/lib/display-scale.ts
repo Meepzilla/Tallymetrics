@@ -32,15 +32,16 @@ export function applyDisplayScale(scale?: number) {
     const prefix = 'tallymetrics_';
     // The menu bar's position (menu-position.ts), set here too so the first paint already has it.
     if (scale === undefined) document.documentElement.classList.toggle('menu-bottom', window.localStorage.getItem(prefix + 'menu_position') === 'bottom');
-    // The color theme (theme.ts): light and pastel take off "dark"; high contrast adds "theme-contrast" and pastel
-    // "theme-pastel". Only on the first
+    // The color theme (theme.ts): light, pastel and pink take off "dark"; high contrast adds "theme-contrast",
+    // pastel "theme-pastel" and pink "theme-pink". Only on the first
     // run (the page still has the default classes), so it isn't re-applied on every viewport change.
     if (scale === undefined && !(window as unknown as { __themeApplied?: boolean }).__themeApplied) {
       (window as unknown as { __themeApplied?: boolean }).__themeApplied = true;
       const theme = window.localStorage.getItem(prefix + 'theme');
-      document.documentElement.classList.toggle('dark', theme !== 'light' && theme !== 'pastel');
+      document.documentElement.classList.toggle('dark', theme !== 'light' && theme !== 'pastel' && theme !== 'pink');
       document.documentElement.classList.toggle('theme-contrast', theme === 'contrast');
       document.documentElement.classList.toggle('theme-pastel', theme === 'pastel');
+      document.documentElement.classList.toggle('theme-pink', theme === 'pink');
       // A hardware keyboard (an iPad's keyboard case): "has-keyboard" brings back the keyboard shortcut hints that
       // touch screens hide (the `touch:` variant). Noted from a key pressed with Alt/Ctrl/Cmd, a key the on-screen
       // keyboard doesn't have, or any key outside a text box (the on-screen keyboard only types into text boxes),

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Contrast, Flower2, Moon, PanelBottom, PanelLeft, PanelTop, Sun, ZoomOut } from 'lucide-react';
+import { Contrast, Flower2, Heart, Moon, PanelBottom, PanelLeft, PanelTop, Sun, ZoomOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ import {
   setOrganizationName,
 } from '@/lib/ui-preferences';
 
-const THEME_ICONS: Record<Theme, typeof Moon> = { dark: Moon, light: Sun, contrast: Contrast, pastel: Flower2 };
+const THEME_ICONS: Record<Theme, typeof Moon> = { dark: Moon, light: Sun, contrast: Contrast, pastel: Flower2, pink: Heart };
 
 /** Settings row for the app-wide zoom level ("Display Size"). Changes apply immediately. */
 function DisplaySizeSetting() {
@@ -100,7 +100,7 @@ function ThemeSetting() {
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Theme">
+      <div className="flex flex-wrap gap-1 sm:justify-end" role="radiogroup" aria-label="Theme">
         {THEMES.map(({ value, label }) => {
           const Icon = THEME_ICONS[value];
           return (
