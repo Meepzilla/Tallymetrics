@@ -112,7 +112,7 @@ describe('intelligibility goal type', () => {
     const switched = [
       'Maintain clear intelligibility while increasing their speech rate and sentence complexity…',
       'Use pacing strategies (e.g., pacing board, tapping) to maintain an intelligible speaking…',
-      'Use clear slow speech and pausing to gather their thoughts to improve their…',
+      'Use clear, slow speech and pausing to gather their thoughts to improve their…',
     ];
     for (const name of switched) expect(typeOf(name), name).toMatchObject({ type: 'INTELLIGIBILITY', sessionTargetValue: 80 });
     // Scored by a sound's accuracy, so articulation (it was a 1-5 rating).

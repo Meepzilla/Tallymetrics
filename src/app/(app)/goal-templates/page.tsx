@@ -211,7 +211,7 @@ export default function GoalTemplatesPage() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        {template.bankId && (
+        {template.isDefault && (
           <DropdownMenuItem onClick={() => setDetailsTemplate(template)}>
             <Info className="mr-2 h-4 w-4" /> Purpose &amp; ideas
           </DropdownMenuItem>
@@ -668,7 +668,7 @@ export default function GoalTemplatesPage() {
                         </Button>
                       )}
                       <div className="flex items-center gap-1">
-                        {template.bankId && (
+                        {template.isDefault && (
                           <Button
                             variant="outline"
                             size="sm"

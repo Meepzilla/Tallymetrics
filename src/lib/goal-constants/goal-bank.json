@@ -33,12 +33,12 @@
 "bankId": "bank-0003"
 },
 {
-"name": "Notice when an unfamiliar listener needs more background and will supply relevant…",
+"name": "Notice when an unfamiliar listener needs more background and supply relevant…",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in audience & Register with a communication partner, using their preferred communication method.",
-"generatedSmartGoal": "By [date], using their preferred communication method, the student will notice when an unfamiliar listener needs more background and will supply relevant background information in 4 out of 5 structured or naturally occurring opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, the student will notice when an unfamiliar listener needs more background and supply relevant background information in 4 out of 5 structured or naturally occurring opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Audience & Register",
 "source": "Communicating with Adults",
 "bankId": "bank-0004"
@@ -198,12 +198,12 @@
 "bankId": "bank-0018"
 },
 {
-"name": "Use suitable language and problem-solving strategies to resolve it peacefully",
+"name": "Use suitable language and problem-solving strategies to resolve conflicts peacefully",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in self-Advocacy, Persuasion & Problem Solving with peers, using multimodal communication.",
-"generatedSmartGoal": "By [date], when a conflict or disagreement with peers occurs, using multimodal communication, the student will use suitable language and problem-solving strategies to resolve it peacefully in ___% of opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], when a conflict or disagreement with peers occurs, using multimodal communication, the student will use suitable language and problem-solving strategies to resolve conflicts peacefully in ___% of opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Self-Advocacy, Persuasion & Problem Solving",
 "source": "General",
 "bankId": "bank-0019"
@@ -1364,12 +1364,12 @@
 "bankId": "bank-0124"
 },
 {
-"name": "Indicate whose turn is current (such as my turn, your turn, or wait)",
+"name": "Indicate whose turn it is (such as my turn, your turn, or wait)",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in group & Social Norms during play and recess, using their preferred communication method.",
-"generatedSmartGoal": "By [date], when playing a turn-taking game, using their preferred communication method, the student will indicate whose turn is current (such as my turn, your turn, or wait) across 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], when playing a turn-taking game, using their preferred communication method, the student will indicate whose turn it is (such as my turn, your turn, or wait) across 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Group & Social Norms",
 "source": "Functional Communication",
 "bankId": "bank-0125"
@@ -1518,12 +1518,12 @@
 "bankId": "bank-0138"
 },
 {
-"name": "Use ___ (AAC device/app/system) to request basic needs (ex: bathroom, help, break…",
+"name": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…",
 "type": "AAC",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want, using their AAC system.",
-"generatedSmartGoal": "By [date], the student will use ___ (AAC device/app/system) to request basic needs (ex: bathroom, help, break, drink) in ___ out of ___ opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break, drink) in ___ out of ___ opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Functional Communication",
 "bankId": "bank-0139"
@@ -1661,12 +1661,12 @@
 "bankId": "bank-0151"
 },
 {
-"name": "Use at least ___ core vocabulary words (ex: go, want, help, stop) using ___ (AAC…",
+"name": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…",
 "type": "AAC",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want, using their AAC system.",
-"generatedSmartGoal": "By [date], the student will use at least ___ core vocabulary words (ex: go, want, help, stop) using ___ (AAC device/app/system) during structured communication activities in ___ out of ___ opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC device/app/system) during structured communication activities in ___ out of ___ opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Functional Communication",
 "bankId": "bank-0152"
@@ -1699,7 +1699,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in aAC Access & Navigation during classroom routines, using their AAC system.",
-"generatedSmartGoal": "By [date], the student will use ___ (AAC device/app/system) to communicate during at least ___ different classroom activities (ex: group work, centers, transitions) in ___ out of ___ opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will use ___ (AAC device/app/system) to communicate during at least ___ different classroom activities (e.g., group work, centers, transitions) in ___ out of ___ opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Functional Communication",
 "bankId": "bank-0155"
@@ -3679,12 +3679,12 @@
 "bankId": "bank-0334"
 },
 {
-"name": "Respond to ___ (simple/complex... wh-questions, yes/no questions, open-ended questions)",
+"name": "Respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions)",
 "type": "AAC",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], the student will respond to ___ (simple/complex... wh-questions, yes/no questions, open-ended questions) with ___% verbal, visual and physical cues and compensatory strategies/AAC to increase communication within the educational environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions) with ___% verbal, visual and physical cues and compensatory strategies/AAC to increase communication within the educational environment, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0335"
@@ -3838,7 +3838,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to take part in mealtimes as safely and comfortably as the goal itself describes, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], the student will demonstrate adequate use of ___ technique (supraglottic swallow, effortful swallow, etc.) to eliminate s/s of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet/___liquids with ___% verbal/visual cues during 80% of (8 out of 10 swallows) therapeutic trials, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will demonstrate adequate use of ___ technique (supraglottic swallow, effortful swallow, etc.) to eliminate s/s of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet/___liquids with ___% verbal/visual cues on 80% of therapeutic trials (8 out of 10 swallows), as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0349"
@@ -3860,7 +3860,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to take part in mealtimes as safely and comfortably as the goal itself describes, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], the student will demonstrate adequate use of the following compensatory strategies (chin tuck, multiple swallows, head turn, pacing, etc.) to eliminate s/s of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet/___liquids with ___% verbal/visual cues during 80% of (8 out of 10 swallows) therapeutic trials, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will demonstrate adequate use of the following compensatory strategies (chin tuck, multiple swallows, head turn, pacing, etc.) to eliminate s/s of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet/___liquids with ___% verbal/visual cues on 80% of therapeutic trials (8 out of 10 swallows), as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0351"
@@ -3973,7 +3973,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], the student will demonstrate the ability to comprehend spoken language utilizing presentation of ___ (simple/complex... closed-ended, open-ended questions) with ___% verbal, visual and gestural cues in the educational environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], the student will demonstrate the ability to comprehend spoken language utilizing presentation of ___ (simple/complex, closed-ended or open-ended questions) with ___% verbal, visual and gestural cues in the educational environment, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0361"
@@ -4243,7 +4243,7 @@
 "bankId": "bank-0385"
 },
 {
-"name": "Articulate the sound(s) of /___/ at the isolation level (a verbal prompt or model)",
+"name": "Articulate the sound(s) of /___/ at the isolation level (with a verbal prompt or model)",
 "type": "ARTICULATION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -4265,7 +4265,7 @@
 "bankId": "bank-0387"
 },
 {
-"name": "Articulate the sound(s) of /___/ at the syllable level (a verbal prompt or model)",
+"name": "Articulate the sound(s) of /___/ at the syllable level (with a verbal prompt or model)",
 "type": "ARTICULATION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -4287,7 +4287,7 @@
 "bankId": "bank-0389"
 },
 {
-"name": "Articulate the sound(s) of /___/ in all positions of words at the word level (a verbal prompt or model)",
+"name": "Articulate the sound(s) of /___/ in all positions of words at the word level (with a verbal prompt or model)",
 "type": "ARTICULATION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -4309,7 +4309,7 @@
 "bankId": "bank-0391"
 },
 {
-"name": "Articulate the sound(s) of /___/ in all positions of words at the phrase level (a verbal prompt or model)",
+"name": "Articulate the sound(s) of /___/ in all positions of words at the phrase level (with a verbal prompt or model)",
 "type": "ARTICULATION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -4331,7 +4331,7 @@
 "bankId": "bank-0393"
 },
 {
-"name": "Articulate the sound(s) of /___/ in all positions of words at the sentence level (a verbal prompt or model)",
+"name": "Articulate the sound(s) of /___/ in all positions of words at the sentence level (with a verbal prompt or model)",
 "type": "ARTICULATION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -4413,7 +4413,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in articulation, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a classroom discourse, the student will generalize articulation of the sound(s) of /___/ in all positions of words at the conversational level outside of the therapy setting with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given classroom discourse, the student will generalize articulation of the sound(s) of /___/ in all positions of words at the conversational level outside of the therapy setting with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Articulation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0401"
@@ -4661,12 +4661,12 @@
 "bankId": "bank-0423"
 },
 {
-"name": "Produce all syllables in two-syllable and 3-syllable words to reduce weak syllable…",
+"name": "Produce all syllables in two- and three-syllable words to reduce weak syllable…",
 "type": "PHONOLOGICAL_PROCESSES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in phonology, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a picture or object to describe, the student will produce all syllables in two-syllable and 3-syllable words to reduce weak syllable deletion at the word, phrase, or sentence level with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a picture or object to describe, the student will produce all syllables in two- and three-syllable words to reduce weak syllable deletion at the word, phrase, or sentence level with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Phonology",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0424"
@@ -4754,7 +4754,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in fluency, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a 2 minute tape-recording of their reading or conversational speech with “bumpy” or “smooth” speech, the student will identify if their speech is “bumpy” or “smooth” with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a 2-minute recording of their reading or conversational speech with “bumpy” or “smooth” speech, the student will identify if their speech is “bumpy” or “smooth” with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0432"
@@ -4776,7 +4776,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in fluency, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a 2 minute tape-recording of their reading or conversational speech with fast or slow speech, the student will identify if their speech is fast or slow with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a 2-minute recording of their reading or conversational speech with fast or slow speech, the student will identify if their speech is fast or slow with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0434"
@@ -4798,7 +4798,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in fluency, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a 2 minute tape-recording of their reading or conversational speech with random disfluencies, the student will identify the disfluencies in their speech with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a 2-minute recording of their reading or conversational speech with random disfluencies, the student will identify the disfluencies in their speech with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0436"
@@ -5194,7 +5194,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in functional Life Skills, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a functional symbol (cooking, community, safety, etc.), the student will match identical symbols given a choice of 4 options wit 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a functional symbol (cooking, community, safety, etc.), the student will match identical symbols given a choice of 4 options with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0472"
@@ -5222,23 +5222,23 @@
 "bankId": "bank-0474"
 },
 {
-"name": "Demonstrate knowledge of verbal directive by performing the action",
+"name": "Demonstrate knowledge of the verbal directive by performing the action",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in functional Life Skills, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a simple verbal directive (sit, stand, give, go), the student will demonstrate knowledge of verbal directive by performing the action with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a simple verbal directive (sit, stand, give, go), the student will demonstrate knowledge of the verbal directive by performing the action with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0475"
 },
 {
-"name": "Identify the categories and categorize the picture or objects into 2 different categories",
+"name": "Identify the categories and categorize the pictures or objects into 2 different categories",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in functional Life Skills, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given 10 pictures or objects for 2 different categories, the student will identify the categories and categorize the picture or objects into 2 different categories with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given 10 pictures or objects for 2 different categories, the student will identify the categories and categorize the pictures or objects into 2 different categories with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0476"
@@ -5354,12 +5354,12 @@
 "bankId": "bank-0486"
 },
 {
-"name": "Maintain appropriate eye contact when speaking to another person 80% accuracy",
+"name": "Maintain appropriate eye contact when speaking to another person with 80% accuracy",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in functional Life Skills, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a conversation, using their preferred communication method, the student will maintain appropriate eye contact when speaking to another person 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a conversation, using their preferred communication method, the student will maintain appropriate eye contact when speaking to another person with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0487"
@@ -5447,7 +5447,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a classroom discourse or conversation, the student will actively listen to the speaker by facing the speaker, keeping mouth and body still, nodding head to show listening, asking questions and/or making on-topic comments with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given classroom discourse or conversation, the student will actively listen to the speaker by facing the speaker, keeping mouth and body still, nodding head to show listening, asking questions and/or making on-topic comments with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0495"
@@ -5502,7 +5502,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in functional Life Skills, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a social situation or role-play scenario, using their preferred communication method, the student will express their feeling, such as I am frustrated, sick, happy, etc. using appropriate language with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a social situation or role-play scenario, using their preferred communication method, the student will express their feelings (e.g., “I am frustrated,” “I am sick,” “I am happy”) using appropriate language with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0500"
@@ -5645,7 +5645,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a picture or story, using their preferred communication method, the student will use prepositional phrase to answer WHERE questions with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a picture or story, using their preferred communication method, the student will use a prepositional phrase to answer WHERE questions with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0513"
@@ -5656,7 +5656,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a picture or story, using their preferred communication method, the student will use prepositional phrase or adjective to answer HOW questions with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a picture or story, using their preferred communication method, the student will use a prepositional phrase or an adjective to answer HOW questions with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0514"
@@ -5717,12 +5717,12 @@
 "bankId": "bank-0519"
 },
 {
-"name": "Use 2 words to show action object (e.g., “read book“)",
+"name": "Use 2 words to show action object (e.g., “read book”)",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an object or picture, using their preferred communication method, the student will use 2 words to show action object (e.g., “read book“) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an object or picture, using their preferred communication method, the student will use 2 words to show action object (e.g., “read book”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0520"
@@ -5772,12 +5772,12 @@
 "bankId": "bank-0524"
 },
 {
-"name": "Say 3 to 4-word utterances (e.g., “dog sitting in car”)",
+"name": "Say 3- to 4-word utterances (e.g., “dog sitting in car”)",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given an object or picture, the student will say 3 to 4-word utterances (e.g., “dog sitting in car”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an object or picture, the student will say 3- to 4-word utterances (e.g., “dog sitting in car”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0525"
@@ -5805,12 +5805,12 @@
 "bankId": "bank-0527"
 },
 {
-"name": "Use all necessary propositions in sentences",
+"name": "Use all necessary prepositions in sentences",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an activity, picture, or story, using their preferred communication method, the student will use all necessary propositions in sentences with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an activity, picture, or story, using their preferred communication method, the student will use all necessary prepositions in sentences with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0528"
@@ -5849,34 +5849,34 @@
 "bankId": "bank-0531"
 },
 {
-"name": "Use 4-5 word utterances to ask a question/comment/describe",
+"name": "Use 4-5 word utterances to ask a question, comment, or describe",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given an opportunity to ask a question/comment/describe, the student will use 4-5 word utterances to ask a question/comment/describe with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to ask a question, comment, or describe, the student will use 4-5 word utterances to ask a question, comment, or describe with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0532"
 },
 {
-"name": "Identify missing words (i.e., articles, prepositions. etc.)",
+"name": "Identify missing words (i.e., articles, prepositions, etc.)",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using spoken words.",
-"generatedSmartGoal": "By [date], given an orally presented sentence with missing words, the student will identify missing words (i.e., articles, prepositions. etc.) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an orally presented sentence with missing words, the student will identify missing words (i.e., articles, prepositions, etc.) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0533"
 },
 {
-"name": "Include all necessary words in a sentence to ask a question/comment/describe",
+"name": "Include all necessary words in a sentence to ask a question, comment, or describe",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an opportunity to ask a question/comment/describe, using their preferred communication method, the student will include all necessary words in a sentence to ask a question/comment/describe with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to ask a question, comment, or describe, using their preferred communication method, the student will include all necessary words in a sentence to ask a question, comment, or describe with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0534"
@@ -5898,7 +5898,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an opportunity to express a want or need, using their preferred communication method, the student will use complete grammatically correct sentence to express their want or need with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to express a want or need, using their preferred communication method, the student will use a complete, grammatically correct sentence to express their want or need with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0536"
@@ -5909,7 +5909,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an opportunity to tell past events, using their preferred communication method, the student will use simple complete grammatically correct sentence to tell about past events with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to tell past events, using their preferred communication method, the student will use a simple, complete, grammatically correct sentence to tell about past events with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0537"
@@ -5926,7 +5926,7 @@
 "bankId": "bank-0538"
 },
 {
-"name": "Use2-4 words to express their comment or share information",
+"name": "Use 2-4 words to express their comment or share information",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -5937,7 +5937,7 @@
 "bankId": "bank-0539"
 },
 {
-"name": "Use2-4 words to answer simple Wh-questions (i.e., who, what, when, where, why, how)",
+"name": "Use 2-4 words to answer simple Wh-questions (i.e., who, what, when, where, why, how)",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -5959,12 +5959,12 @@
 "bankId": "bank-0541"
 },
 {
-"name": "Sequence the story or activity that includes # parts",
+"name": "Sequence the story or activity that includes ___ parts",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a story or activity, the student will sequence the story or activity that includes # parts with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a story or activity, the student will sequence the story or activity that includes ___ parts with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0542"
@@ -6261,7 +6261,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given two concepts (e.g. flying vs. driving), using their preferred communication method, the student will compare likeness(es) and difference(s) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given two concepts (e.g., flying vs. driving), using their preferred communication method, the student will compare likeness(es) and difference(s) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0569"
@@ -6404,7 +6404,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an object, picture, or story, using their preferred communication method, the student will say a complete sentence using possessive pronouns (i.e., “my”, “mine”, “his”, “her/hers”, “you/yours”, “our/ours”, “their/theirs”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an object, picture, or story, using their preferred communication method, the student will say a complete sentence using possessive pronouns (i.e., “my”, “mine”, “his”, “her/hers”, “your/yours”, “our/ours”, “their/theirs”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0582"
@@ -6575,7 +6575,7 @@
 "bankId": "bank-0597"
 },
 {
-"name": "Describe the meaning of the idiom (verbally with no)",
+"name": "Describe the meaning of the idiom (verbally, with no)",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -6723,7 +6723,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in expressive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given common academic vocabulary, using their preferred communication method, the student will define prefix and/or suffix with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given common academic vocabulary, using their preferred communication method, the student will define prefixes and/or suffixes with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0611"
@@ -6888,18 +6888,18 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given verbal or written directions, the student will identify the action words in the directions (e.g., “Read the book”…the action word is read)with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given verbal or written directions, the student will identify the action words in the directions (e.g., “Read the book”…the action word is read) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0626"
 },
 {
-"name": "Follow conditional directions (e.g., “If you are wearing a red shirt, stand up.”)with 80%…",
+"name": "Follow conditional directions (e.g., “If you are wearing a red shirt, stand up.”) with 80%…",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given verbal directions, the student will follow conditional directions (e.g., “If you are wearing a red shirt, stand up.”)with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given verbal directions, the student will follow conditional directions (e.g., “If you are wearing a red shirt, stand up.”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0627"
@@ -7059,23 +7059,23 @@
 "bankId": "bank-0641"
 },
 {
-"name": "1 object or picture that does not share that same attribute",
+"name": "Select 1 object or picture that does not share that same attribute",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given 3 to 5 objects or pictures and an attribute (e.g, color, size, shape, number, texture, etc.), the student will 1 object or picture that does not share that same attribute with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given 3 to 5 objects or pictures and an attribute (e.g., color, size, shape, number, texture, etc.), the student will select 1 object or picture that does not share that same attribute with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0642"
 },
 {
-"name": "1 word that does not share that same attribute",
+"name": "Identify 1 word that does not share that same attribute",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given 3 to 5 words and an attribute (e.g, color, size, shape, number, texture, etc.), the student will 1 word that does not share that same attribute with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given 3 to 5 words and an attribute (e.g., color, size, shape, number, texture, etc.), the student will identify 1 word that does not share that same attribute with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0643"
@@ -7240,7 +7240,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a two word phrase that calls attention to an object or picture (e.g., “that car”, “her toy”), using their preferred communication method, the student will answer “yes or no” if the phrase describes the object or picture accurately with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a two-word phrase that calls attention to an object or picture (e.g., “that car”, “her toy”), using their preferred communication method, the student will answer “yes or no” if the phrase describes the object or picture accurately with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0658"
@@ -7295,7 +7295,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given an object or picture and a phrase that uses action object form (e.g., “Tie shoe”, “read book“), using their preferred communication method, the student will answer “yes or no” if the phrase describes the object or picture accurately with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an object or picture and a phrase that uses action object form (e.g., “Tie shoe”, “read book”), using their preferred communication method, the student will answer “yes or no” if the phrase describes the object or picture accurately with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0663"
@@ -7394,7 +7394,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in receptive Language, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a phrase or sentence that includes subject pronouns (e.g., “I”, “he”, “she”, “you”, “we” “they”), using their preferred communication method, the student will answer “yes or no” if the phrase or sentence uses the pronoun accurately with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a phrase or sentence that includes subject pronouns (e.g., “I”, “he”, “she”, “you”, “we”, “they”), using their preferred communication method, the student will answer “yes or no” if the phrase or sentence uses the pronoun accurately with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0672"
@@ -7466,7 +7466,7 @@
 "bankId": "bank-0678"
 },
 {
-"name": "Answer “yes or no” if the phrase or sentence uses the tense accurately (have” and “has)",
+"name": "Answer “yes or no” if the phrase or sentence uses the tense accurately (“have” and “has”)",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
@@ -7521,12 +7521,12 @@
 "bankId": "bank-0683"
 },
 {
-"name": "Remember and repeat of increasing length and complexity",
+"name": "Remember and repeat sentences of increasing length and complexity",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in auditory Discrimination, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a sentence, the student will remember and repeat of increasing length and complexity with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a sentence, the student will remember and repeat sentences of increasing length and complexity with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Auditory Discrimination",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0684"
@@ -7565,12 +7565,12 @@
 "bankId": "bank-0687"
 },
 {
-"name": "Identify the similarities sounds in the words",
+"name": "Identify the similar sounds in the words",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in phonological Awareness, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given 10 words, the student will identify the similarities sounds in the words with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given 10 words, the student will identify the similar sounds in the words with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Phonological Awareness",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0688"
@@ -7665,23 +7665,23 @@
 "bankId": "bank-0696"
 },
 {
-"name": "Take X turns during a play activity with peer or teacher",
+"name": "Take ___ turns during a play activity with peer or teacher",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics with peers or a teacher or staff member during play and recess, using multimodal communication.",
-"generatedSmartGoal": "By [date], given a toy(s), using multimodal communication, the student will take X turns during a play activity with peer or teacher with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a toy(s), using multimodal communication, the student will take ___ turns during a play activity with peer or teacher with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0697"
 },
 {
-"name": "Ask what the other person needs, listen, provide the help requested",
+"name": "Ask what the other person needs, listen, and provide the help requested",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics, using multimodal communication.",
-"generatedSmartGoal": "By [date], given an opportunity to offer someone help, using multimodal communication, the student will ask what the other person needs, listen, provide the help requested with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to offer someone help, using multimodal communication, the student will ask what the other person needs, listen, and provide the help requested with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0698"
@@ -7698,12 +7698,12 @@
 "bankId": "bank-0699"
 },
 {
-"name": "Look at the person, use a clear voice, ask to volunteer for a specific task or activity",
+"name": "Look at the person, use a clear voice, and ask to volunteer for a specific task or activity",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given an opportunity to volunteer, the student will look at the person, use a clear voice, ask to volunteer for a specific task or activity with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to volunteer, the student will look at the person, use a clear voice, and ask to volunteer for a specific task or activity with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0700"
@@ -7787,12 +7787,12 @@
 "bankId": "bank-0707"
 },
 {
-"name": "Track the eye gaze of others and predict what they are thinking and will modify their…",
+"name": "Track the eye gaze of others and predict what they are thinking and modify their…",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a communication partner, the student will track the eye gaze of others and predict what they are thinking and will modify their behavior based on what others are looking at with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a communication partner, the student will track the eye gaze of others and predict what they are thinking and modify their behavior based on what others are looking at with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0708"
@@ -7908,12 +7908,12 @@
 "bankId": "bank-0718"
 },
 {
-"name": "Demonstrate expected behaviors that are expected in that setting",
+"name": "Demonstrate behaviors that are expected in that setting",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a social setting, the student will demonstrate expected behaviors that are expected in that setting with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a social setting, the student will demonstrate behaviors that are expected in that setting with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0719"
@@ -8029,12 +8029,12 @@
 "bankId": "bank-0729"
 },
 {
-"name": "Identify how others are feeling and identify at least one visual cue that lead them to…",
+"name": "Identify how others are feeling and identify at least one visual cue that led them to…",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to notice and interpret other people's communication, and to respond in their own way.",
-"generatedSmartGoal": "By [date], given a social situation, the student will identify how others are feeling and identify at least one visual cue that lead them to that conclusion with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a social situation, the student will identify how others are feeling and identify at least one visual cue that led them to that conclusion with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0730"
@@ -8089,7 +8089,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics with peers during group activities, using multimodal communication.",
-"generatedSmartGoal": "By [date], given a group activity, using multimodal communication, the student will discuss what goal needs to be achieved with the group, decided their role is going to be, accept help or feedback from peers, follow rules, share materials, and give praise to others, for the activity with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a group activity, using multimodal communication, the student will discuss what goal needs to be achieved with the group, decide what their role is going to be, accept help or feedback from peers, follow rules, share materials, and give praise to others, for the activity with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0735"
@@ -8194,12 +8194,12 @@
 "bankId": "bank-0744"
 },
 {
-"name": "Spontaneously communicate their needs or desire (e.g., “I need…”, “I want…”)",
+"name": "Spontaneously communicate their needs or desires (e.g., “I need…”, “I want…”)",
 "type": "DISCRETE_TRIALS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want, using multimodal communication.",
-"generatedSmartGoal": "By [date], given a need or desire, using multimodal communication, the student will spontaneously communicate their needs or desire (e.g., “I need…”, “I want…”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a need or desire, using multimodal communication, the student will spontaneously communicate their needs or desires (e.g., “I need…”, “I want…”) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0745"
@@ -8265,7 +8265,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using multimodal communication.",
-"generatedSmartGoal": "By [date], given a small group discussion, using multimodal communication, the student will use conversation maintenance strategies (i.e., making comments, take turns, ask questions, etc.) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a small group discussion, using multimodal communication, the student will use conversation maintenance strategies (i.e., making comments, taking turns, asking questions, etc.) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0751"
@@ -8276,7 +8276,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to share and seek information, using multimodal communication.",
-"generatedSmartGoal": "By [date], given a conversational partner, using multimodal communication, the student will maintain a topic for at least 3 conversational turns (e.g., ask partner-focused questions, make comments, etc) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a conversational partner, using multimodal communication, the student will maintain a topic for at least 3 conversational turns (e.g., ask partner-focused questions, make comments, etc.) with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0752"
@@ -8419,7 +8419,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in social Skills & Pragmatics, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given problems at differing sizes, the student will identify appropriate reaction size to the problem with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given problems at differing sizes, the student will identify the appropriate reaction size to the problem with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0765"
@@ -8595,7 +8595,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want with a teacher or staff member, using their preferred communication method.",
-"generatedSmartGoal": "By [date], given a want or need, using their preferred communication method, the student will choose the “I want” or “I need” symbol plus the desired item, then place them both onto the sentence strip, then and hand the sentence strip to the teacher with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a want or need, using their preferred communication method, the student will choose the “I want” or “I need” symbol plus the desired item, then place them both onto the sentence strip, then hand the sentence strip to the teacher with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0781"
@@ -8634,12 +8634,12 @@
 "bankId": "bank-0784"
 },
 {
-"name": "Identify their contact information selecting (i.e. name, address, phone number, etc.)…",
+"name": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…",
 "type": "AAC",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in aAC Access & Navigation, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a question or community helper or form, the student will identify their contact information selecting (i.e. name, address, phone number, etc.) using augmentative symbols or device with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a question or community helper or form, the student will identify their contact information by selecting (i.e. name, address, phone number, etc.) using augmentative symbols or device with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0785"
@@ -8727,7 +8727,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in aAC Access & Navigation, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a picture or object, the student will select matching word using augmentative symbols or device with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a picture or object, the student will select the matching word using augmentative symbols or device with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0793"
@@ -8832,23 +8832,23 @@
 "bankId": "bank-0802"
 },
 {
-"name": "Sign a basic “need” sign, such as (help, more, done, want, need etc.) to make a request",
+"name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request",
 "type": "AAC",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a need and a verbal prompt, the student will sign a basic “need” sign, such as (help, more, done, want, need etc.) to make a request with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a need and a verbal prompt, the student will sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0803"
 },
 {
-"name": "Sign a basic “need” sign, such as (help, more, done, want, need etc.) to make a request…",
+"name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…",
 "type": "AAC",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds the student's ability to request and obtain what they need or want during classroom routines or community settings, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a need, the student will sign a basic “need” sign, such as (help, more, done, want, need etc.) to make a request spontaneously across multiple school environments and the community with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a need, the student will sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request spontaneously across multiple school environments and the community with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0804"
@@ -8975,23 +8975,23 @@
 "bankId": "bank-0815"
 },
 {
-"name": "Produce a five paragraph essay including an introduction, topic sentences, transitions…",
+"name": "Produce a five-paragraph essay including an introduction, topic sentences, transitions…",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in written Language, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a graphic organizer, the student will produce a five paragraph essay including an introduction, topic sentences, transitions, and conclusion with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a graphic organizer, the student will produce a five-paragraph essay including an introduction, topic sentences, transitions, and conclusion with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Written Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0816"
 },
 {
-"name": "Use clear slow speech and pausing to gather their thoughts to improve their…",
+"name": "Use clear, slow speech and pausing to gather their thoughts to improve their…",
 "type": "INTELLIGIBILITY",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "This goal builds skills in intelligibility with a communication partner, using whatever way of communicating the student uses.",
-"generatedSmartGoal": "By [date], given a communication partner and a communication breakdown, the student will use clear slow speech and pausing to gather their thoughts to improve their intelligibility level so that the listener can understand their request or question with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a communication partner and a communication breakdown, the student will use clear, slow speech and pausing to gather their thoughts to improve their intelligibility level so that the listener can understand their request or question with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Intelligibility",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0817"
