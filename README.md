@@ -139,10 +139,6 @@ The static build in `out/` is all that needs hosting. There is no server code. I
 
 Every push to `master` redeploys the live site.
 
-### Netlify (pull request previews)
-
-Netlify builds a preview of each pull request from `netlify.toml`, which has the same build and headers. Netlify adds a "Powered by Netlify" badge in the corner, which the app doesn't hide. That makes it fine for previews but not for the live site.
-
 ## Installing on an iPad
 
 1. Open the live app in **Safari**.

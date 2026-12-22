@@ -5,8 +5,8 @@
 //   plus the hash of each inline script on that page), with no 'unsafe-inline' or 'unsafe-eval' and no other
 //   directive (such as script-src-elem) that could allow more, and that every inline script on the page is
 //   covered by one of its hashes;
-// - the hosting headers (public/_headers for Cloudflare, netlify.toml for Netlify) still send the same set of
-//   security headers for every path, and no other block in either file sets or removes any of them;
+// - the hosting headers (public/_headers, for Cloudflare) still send the required security headers for every path,
+//   and no other block in the file sets or removes any of them;
 // - the Cloudflare Worker that redirects plain HTTP to HTTPS (308, keeping the method) still runs first
 //   (wrangler.jsonc);
 // - the Android app still keeps student data out of Android's backup and phone-to-phone transfer.
@@ -102,7 +102,7 @@ for (const path of files(OUT)) {
 }
 if (pages === 0) problems.push(`no pages found in ${OUT}/`);
 
-// 2. Hosting security headers, for every path ("/*"), on both hosts.
+// 2. Hosting security headers, for every path ("/*").
 const REQUIRED = {
   'Content-Security-Policy': ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "connect-src 'self'"],
   'X-Frame-Options': ['DENY'],
@@ -119,10 +119,10 @@ function checkHeaders(label, headers) {
     for (const part of parts) if (!value.includes(part)) problems.push(`${label}: ${name} is missing "${part}"`);
   }
 }
-// Every block in each file is read, not just the "/*" one: the required headers must be set exactly once, in a
+// Every block in the file is read, not just the "/*" one: the required headers must be set exactly once, in a
 // single "/*" block. Another block (a second "/*", or a path such as /app/*) that sets one again, or removes it
-// ("! Name" on Cloudflare), would change what those pages get: Cloudflare sends both values (a doubled
-// X-Frame-Options is ignored by browsers), and on Netlify one replaces the other.
+// ("! Name"), would change what those pages get: Cloudflare sends both values (a doubled X-Frame-Options is ignored
+// by browsers).
 const REQUIRED_NAMES = new Set(Object.keys(REQUIRED).map(name => name.toLowerCase()));
 /** blocks: [{ path, entries: [[name, value]] }], value null for a header the block removes. */
 function checkBlocks(label, blocks) {
@@ -151,33 +151,6 @@ function checkBlocks(label, blocks) {
     else if (set) blocks.at(-1)?.entries.push([set[1], set[2].trim()]);
   }
   checkBlocks('public/_headers', blocks);
-}
-// netlify.toml: each [[headers]] table (up to the next other table), its for = path and every Name = "value" in it,
-// with either kind of quotes, as a dotted values.Name key, and also in an inline values = { ... } table. Comments are
-// removed first, so a header left only in a comment doesn't count, and table names may have spaces ([[ headers ]]).
-/** One line of TOML without its # comment; a # inside a "..." or '...' string is kept. */
-function stripTomlComment(line) {
-  let quote = null;
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    if (quote === '"' && char === '\\') i++;
-    else if (quote) { if (char === quote) quote = null; }
-    else if (char === '"' || char === "'") quote = char;
-    else if (char === '#') return line.slice(0, i);
-  }
-  return line;
-}
-{
-  const toml = readFileSync('netlify.toml', 'utf8').split('\n').map(stripTomlComment).join('\n');
-  const blocks = toml.split(/^\s*\[\[\s*headers\s*\]\]/m).slice(1).map((table) => {
-    const body = table.split(/^\s*\[(?!\s*headers\s*\.\s*values\s*\])/m)[0];
-    const path = /^\s*for\s*=\s*(?:"([^"]*)"|'([^']*)')/m.exec(body);
-    const entries = [...body.matchAll(/(?:^|[\s{,])(?:values\s*\.\s*)?(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_-]+))\s*=\s*(?:"([^"]*)"|'([^']*)')/gm)]
-      .map(([, k1, k2, k3, v1, v2]) => [k1 ?? k2 ?? k3, v1 ?? v2])
-      .filter(([name]) => name !== 'for');
-    return { path: path?.[1] ?? path?.[2] ?? '(no path)', entries };
-  });
-  checkBlocks('netlify.toml', blocks);
 }
 
 // 3. The HTTPS redirect Worker runs before the static files on Cloudflare.

@@ -1,7 +1,7 @@
 // Browser attack test for the built static app (run after `npm run build:static`; CI runs it on every pull request).
 //
-// It serves out/ from a small local web server that sends the same response headers as the live hosts
-// (public/_headers, which a unit test keeps identical to netlify.toml), so the browser applies the real
+// It serves out/ from a small local web server that sends the same response headers as the live host
+// (public/_headers), so the browser applies the real
 // Content Security Policy, frame rules and the page's own <meta> policy. Then, in Chromium:
 //
 // 1. Hostile data: every text field the app stores (student and goal names, IEP fields, session notes and
