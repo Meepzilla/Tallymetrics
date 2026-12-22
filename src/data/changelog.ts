@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.2.1",
+    date: "2026-12-22",
+    title: "Read Full Goals in the Goals Library",
+    summary: "Tap a goal's title in the Goals Library to read the whole goal.",
+    changes: [
+      { category: "improved", summary: "Full Goal Wording from Its Title", detail: "In the Cards, Compact and List views, tapping a goal's title shows its full wording, as it does in Data Entry. Before, a long goal was cut short and could only be read in full by opening Edit." },
+    ],
+  },
+  {
     version: "6.2.0",
     date: "2026-12-22",
     title: "Easier Goals Library and Settings",
