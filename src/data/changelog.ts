@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.1.0",
+    date: "2026-12-22",
+    title: "Pink Theme",
+    summary: "A soft pink theme joins the other color themes.",
+    changes: [
+      { category: "added", summary: "Pink Theme in Settings", detail: "Settings → Interface → Theme has a fifth choice, Pink: a warm white background with white cards, soft pink panels and highlights, and deep rose buttons. It is saved on this device, and printed reports stay black on white." },
+    ],
+  },
+  {
     version: "6.0.1",
     date: "2026-12-21",
     title: "Safety Fixes",
