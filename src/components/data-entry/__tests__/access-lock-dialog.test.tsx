@@ -28,7 +28,13 @@ async function unlock(remove: boolean, pin: string) {
   await act(async () => {
     (document.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
-  await act(async () => { await new Promise(r => setTimeout(r, 50)); });
+  // Verifying the PIN runs PBKDF2 at 100,000 iterations, which takes well over 50 ms in this
+  // environment (measured about 110 ms for the check alone), so a fixed 50 ms wait asserts before
+  // the submit has finished. Wait for the submit to settle instead: onDone on success, or the
+  // error alert on a wrong PIN.
+  for (let i = 0; i < 60 && onDone.mock.calls.length === 0 && !document.querySelector('[role="alert"]'); i++) {
+    await act(async () => { await new Promise(r => setTimeout(r, 50)); });
+  }
   await act(async () => root.unmount());
   return onDone;
 }
