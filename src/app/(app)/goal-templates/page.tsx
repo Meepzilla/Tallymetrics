@@ -122,7 +122,7 @@ export default function GoalTemplatesPage() {
     });
 
     if (filterType !== 'ALL') {
-      templates = templates.filter((template) => template.type === filterType);
+      templates = templates.filter((template) => template.type === filterType || template.dataCaptureType === filterType);
     }
     if (filterCategory !== 'ALL') {
       templates = templates.filter((template) => template.category === filterCategory);
@@ -493,16 +493,23 @@ export default function GoalTemplatesPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary" className="whitespace-nowrap inline-flex items-center gap-1">
-                            {template.type === 'CUSTOM' && template.customType?.color && (
-                              <span
-                                className="h-2 w-2 rounded-full shrink-0"
-                                style={{ backgroundColor: template.customType.color }}
-                                aria-hidden
-                              />
+                          <div className="flex flex-wrap gap-1">
+                            <Badge variant="secondary" className="whitespace-nowrap inline-flex items-center gap-1">
+                              {template.type === 'CUSTOM' && template.customType?.color && (
+                                <span
+                                  className="h-2 w-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: template.customType.color }}
+                                  aria-hidden
+                                />
+                              )}
+                              {goalTypeLabel(template.type, template.customType)}
+                            </Badge>
+                            {template.dataCaptureType && template.dataCaptureType !== template.type && template.type !== 'CUSTOM' && (
+                              <Badge variant="outline" className="whitespace-nowrap">
+                                Capture: {goalTypeLabel(template.dataCaptureType)}
+                              </Badge>
                             )}
-                            {goalTypeLabel(template)}
-                          </Badge>
+                          </div>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                           {template.category || '—'}
@@ -617,8 +624,13 @@ export default function GoalTemplatesPage() {
                               aria-hidden
                             />
                           )}
-                          {goalTypeLabel(template)}
+                          {goalTypeLabel(template.type, template.customType)}
                         </Badge>
+                        {template.dataCaptureType && template.dataCaptureType !== template.type && template.type !== 'CUSTOM' && (
+                          <Badge variant="outline" className="w-fit">
+                            Capture: {goalTypeLabel(template.dataCaptureType)}
+                          </Badge>
+                        )}
                         {template.category && (
                           <Badge variant="outline" className="w-fit">
                             {template.category}

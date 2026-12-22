@@ -53,7 +53,11 @@ interface EditAssignedGoalModalProps {
 }
 
 export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goalToEdit }: EditAssignedGoalModalProps) {
-  const { updateStudentGoal, students, sessions, loading: dataLoading } = useStudentData();
+  const { updateStudentGoal, students, sessions, goalTemplates = [], loading: dataLoading } = useStudentData();
+  const skillAreaOptions = useMemo(
+    () => Array.from(new Set(goalTemplates.map(t => t.category).filter((c): c is string => Boolean(c)))).sort((a, b) => a.localeCompare(b)),
+    [goalTemplates],
+  );
   const studentName = students.find(s => s.id === studentId)?.name;
   const studentIep = students.find(s => s.id === studentId)?.iep;
   const { toast } = useToast();
@@ -74,6 +78,7 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
     defaultValues: {
       name: '',
       smartGoal: '',
+      category: '',
       sessionTargetValue: undefined,
       sessionTargetUses: undefined,
       commMeasure: undefined,
@@ -89,6 +94,7 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
       form.reset({
         name: goalToEdit.name,
         smartGoal: goalToEdit.smartGoal,
+        category: goalToEdit.category ?? '',
         sessionTargetValue: goalToEdit.sessionTargetValue,
         sessionTargetUses: goalToEdit.sessionTargetUses,
         commMeasure: goalToEdit.commMeasure,
@@ -116,12 +122,12 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
 
   // What changed, old to new, so the editor says plainly what saving will change. Compared against
   // the goal as it was, not against the form's dirty flags, so only real differences are listed.
-  const watched = form.watch(['name', 'smartGoal', 'sessionTargetValue', 'targetDate', 'taskSteps', 'baseline', 'baselineDate', 'gasLevelDescriptions', 'masterySessions', 'blankFills', 'targetDirection', 'isArchived', 'dataCaptureType', 'sessionTargetUses', 'listItems', 'sampleUnit', 'customType', 'commMeasure', 'wordCategory', 'commCountsEmerging', 'plan']);
+  const watched = form.watch(['name', 'smartGoal', 'sessionTargetValue', 'targetDate', 'taskSteps', 'baseline', 'baselineDate', 'gasLevelDescriptions', 'masterySessions', 'blankFills', 'targetDirection', 'isArchived', 'dataCaptureType', 'sessionTargetUses', 'listItems', 'sampleUnit', 'customType', 'commMeasure', 'wordCategory', 'commCountsEmerging', 'plan', 'category']);
   const changes = React.useMemo(() => assignedGoalChanges(goalToEdit, {
     name: watched[0], smartGoal: watched[1], sessionTargetValue: watched[2], targetDate: watched[3],
     taskSteps: watched[4], baseline: watched[5], baselineDate: watched[6], gasLevelDescriptions: watched[7],
     masterySessions: watched[8], blankFills: watched[9], targetDirection: watched[10], isArchived: watched[11],
-    dataCaptureType: watched[12], sessionTargetUses: watched[13], listItems: watched[14], sampleUnit: watched[15], customType: watched[16], commMeasure: watched[17], wordCategory: watched[18], commCountsEmerging: watched[19] === true, plan: watched[20],
+    dataCaptureType: watched[12], sessionTargetUses: watched[13], listItems: watched[14], sampleUnit: watched[15], customType: watched[16], commMeasure: watched[17], wordCategory: watched[18], commCountsEmerging: watched[19] === true, plan: watched[20], category: watched[21],
   }), [goalToEdit, watched]);
 
   const captureBefore = goalToEdit?.dataCaptureType || goalToEdit?.type;
@@ -209,7 +215,12 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
       const gasLevelDescriptions = descriptions.some(Boolean) ? descriptions : undefined;
       // Not saved (the storage error was shown): the window stays open with the edits, so they can be saved again.
       // A direction, custom type or negative baseline the new data capture method can't use is tidied (goal-type-fields.ts).
-      const updates = tidiedUpdate(goalToEdit, { ...data, blankFills: blankFills.some(Boolean) ? blankFills : undefined, gasLevelDescriptions } as Partial<Goal>);
+      const updates = tidiedUpdate(goalToEdit, {
+        ...data,
+        category: data.category?.trim() || undefined,
+        blankFills: blankFills.some(Boolean) ? blankFills : undefined,
+        gasLevelDescriptions,
+      } as Partial<Goal>);
       const converting = convertsCountsToTrials(captureBefore ?? '', updates.dataCaptureType || goalToEdit.type);
       if (!(await updateStudentGoal(studentId, goalToEdit.id, updates, converting ? { sessions: sessionWithCountsAsTrials } : undefined))) return;
       toast({ title: 'Success', description: 'Goal updated successfully.' });
@@ -304,6 +315,30 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
                 <FormDescription>
                   This determines the type of data entry fields shown for this goal.
                 </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Skill Area (Optional)</FormLabel>
+                <FormControl>
+                  <Input
+                    list="edit-assigned-goal-skill-areas"
+                    placeholder="e.g., Articulation, Expressive Language, AAC Access & Navigation"
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <datalist id="edit-assigned-goal-skill-areas">
+                  {skillAreaOptions.map((cat) => (
+                    <option key={cat} value={cat} />
+                  ))}
+                </datalist>
                 <FormMessage />
               </FormItem>
             )}

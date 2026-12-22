@@ -29,6 +29,7 @@ type AddGoalTemplateFormData = z.infer<typeof GoalTemplateSchema>;
 
 export default function AddGoalTemplateModal() {
   const { 
+    goalTemplates = [],
     isAddGoalTemplateModalOpen, 
     addGoalTemplateInitialPrompt,
     closeAddGoalTemplateModal, 
@@ -36,6 +37,11 @@ export default function AddGoalTemplateModal() {
     loading: dataLoading 
   } = useStudentData();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const skillAreaOptions = React.useMemo(
+    () => Array.from(new Set(goalTemplates.map(t => t.category).filter((c): c is string => Boolean(c)))).sort((a, b) => a.localeCompare(b)),
+    [goalTemplates],
+  );
 
   const form = useForm<AddGoalTemplateFormData>({
     // zod 4 types a preprocessed field's input as unknown; the form holds values of the output's types.
@@ -45,6 +51,7 @@ export default function AddGoalTemplateModal() {
       type: Object.keys(GOAL_TYPES)[0] as GoalType, 
       dataCaptureType: Object.keys(GOAL_TYPE_FIELDS)[0] as GoalType,
       customType: undefined,
+      category: '',
       smartGoalPrompt: '',
       generatedSmartGoal: '',
       gasLevelDescriptions: [],
@@ -66,6 +73,7 @@ export default function AddGoalTemplateModal() {
         type: defaultType,
         dataCaptureType: defaultType,
         customType: undefined,
+        category: '',
         smartGoalPrompt: addGoalTemplateInitialPrompt || '',
         generatedSmartGoal: '',
         gasLevelDescriptions: Array(5).fill(''),
@@ -83,7 +91,12 @@ export default function AddGoalTemplateModal() {
     const gasLevelDescriptions = descriptions.some(Boolean) ? descriptions : undefined;
     try {
       // A direction or custom type the chosen data capture method can't use is left out (goal-type-fields.ts).
-      const newTemplate = await addGoalTemplate(withFieldsForCaptureType({ ...data, generatedSmartGoal: data.generatedSmartGoal ?? '', gasLevelDescriptions }));
+      const newTemplate = await addGoalTemplate(withFieldsForCaptureType({
+        ...data,
+        category: data.category?.trim() || undefined,
+        generatedSmartGoal: data.generatedSmartGoal ?? '',
+        gasLevelDescriptions,
+      }));
       if (newTemplate) {
         closeAddGoalTemplateModal();
       }
@@ -185,6 +198,30 @@ export default function AddGoalTemplateModal() {
               />
             )}
           </div>
+
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Skill Area (Optional)</FormLabel>
+                <FormControl>
+                  <Input
+                    list="add-template-skill-areas"
+                    placeholder="e.g., Articulation, Expressive Language, AAC Access & Navigation"
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <datalist id="add-template-skill-areas">
+                  {skillAreaOptions.map((cat) => (
+                    <option key={cat} value={cat} />
+                  ))}
+                </datalist>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}

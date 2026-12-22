@@ -51,6 +51,7 @@ export interface Goal {
   name: string;
   type: GoalType;
   dataCaptureType?: GoalType; // NEW: Specifies which data entry UI to use
+  category?: string; // Skill area, carried from the template or entered by the user
   smartGoal: string;
   sessionTargetValue?: number; // Target percentage (0-100) or specific count for some qualitative goals
   /** COMMUNICATION_FUNCTIONS only: the minimum total spontaneous uses per session

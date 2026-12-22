@@ -102,31 +102,40 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0039": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0040": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0041": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0042": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0043": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0045": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0046": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0047": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "AAC"
  },
  "bank-0048": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0054": {
   "type": "LANGUAGE_EXPRESSION"
@@ -294,16 +303,20 @@
   "type": "COMMUNICATION_TRIALS"
  },
  "bank-0115": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0116": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0117": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "AAC"
  },
  "bank-0118": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0119": {
   "type": "COMMUNICATION_TRIALS"
@@ -363,43 +376,56 @@
   "type": "COMMUNICATION_TRIALS"
  },
  "bank-0139": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0140": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0141": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "AAC"
  },
  "bank-0143": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0145": {
-  "type": "PROMPTING"
+  "dataCaptureType": "PROMPTING",
+  "type": "AAC"
  },
  "bank-0146": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0147": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0148": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0150": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0151": {
-  "type": "PROMPTING"
+  "dataCaptureType": "PROMPTING",
+  "type": "AAC"
  },
  "bank-0152": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0153": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "AAC"
  },
  "bank-0155": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0156": {
   "type": "LANGUAGE_COMPREHENSION"
@@ -414,7 +440,8 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0160": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0161": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -530,6 +557,9 @@
  "bank-0198": {
   "type": "COMMUNICATION_TRIALS"
  },
+ "bank-0199": {
+  "type": "COMMUNICATION_COUNT"
+ },
  "bank-0200": {
   "type": "COMMUNICATION_TRIALS"
  },
@@ -558,7 +588,8 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0209": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0210": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -587,7 +618,8 @@
   "type": "ITEM_MASTERY"
  },
  "bank-0220": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0221": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -607,96 +639,182 @@
  "bank-0226": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0229": {
+  "dataCaptureType": "COMMUNICATION_DURATION",
+  "type": "LANGUAGE_EXPRESSION"
+ },
  "bank-0236": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0237": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0238": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
+ },
+ "bank-0239": {
+  "dataCaptureType": "LANGUAGE_SAMPLE",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0243": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0245": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0246": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0247": {
+  "dataCaptureType": "VOCABULARY_GROWTH",
   "target": 5,
-  "type": "VOCABULARY_GROWTH",
+  "type": "LANGUAGE_EXPRESSION",
   "wordCategory": "descriptive"
  },
  "bank-0251": {
+  "dataCaptureType": "VOCABULARY_GROWTH",
   "target": 5,
   "targetDirection": "increase",
-  "type": "VOCABULARY_GROWTH",
+  "type": "LANGUAGE_EXPRESSION",
   "wordCategory": "preposition"
  },
  "bank-0252": {
+  "dataCaptureType": "VOCABULARY_GROWTH",
   "target": 5,
-  "type": "VOCABULARY_GROWTH",
+  "type": "LANGUAGE_EXPRESSION",
   "wordCategory": "descriptive"
  },
  "bank-0253": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0255": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0256": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0257": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0265": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0266": {
+  "type": "BEHAVIOR_FREQUENCY"
  },
  "bank-0268": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0271": {
-  "type": "PROMPTING"
+  "dataCaptureType": "PROMPTING",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0277": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0283": {
+  "dataCaptureType": "RESPONSE_TIME",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0291": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0293": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "ARTICULATION"
+ },
+ "bank-0296": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "AAC"
+ },
+ "bank-0297": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "ARTICULATION"
+ },
+ "bank-0300": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "ARTICULATION"
+ },
  "bank-0301": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0304": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "AAC"
+ },
+ "bank-0310": {
+  "dataCaptureType": "INTELLIGIBILITY",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0311": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0312": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0313": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0314": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0315": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0316": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0317": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0318": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0319": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0320": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0322": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0323": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0324": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0325": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0327": {
   "type": "LANGUAGE_EXPRESSION"
@@ -708,7 +826,11 @@
   "type": "COMMUNICATION_TRIALS"
  },
  "bank-0331": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0332": {
+  "type": "COMMUNICATION_COUNT"
  },
  "bank-0334": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -720,68 +842,98 @@
   "type": "COMMUNICATION_TRIALS"
  },
  "bank-0341": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0342": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0343": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0344": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0345": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0346": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0347": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0348": {
   "target": 100,
   "type": "FEEDING_SWALLOWING"
  },
  "bank-0350": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0352": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0353": {
-  "type": "DISCRETE_TRIALS"
+  "dataCaptureType": "DISCRETE_TRIALS",
+  "type": "FEEDING_SWALLOWING"
  },
  "bank-0355": {
+  "dataCaptureType": "DISCRETE_TRIALS",
   "target": 80,
-  "type": "DISCRETE_TRIALS"
+  "type": "COGNITIVE"
  },
  "bank-0356": {
+  "dataCaptureType": "COMMUNICATION_TRIALS",
   "target": 80,
-  "type": "COMMUNICATION_TRIALS"
+  "type": "COGNITIVE"
+ },
+ "bank-0357": {
+  "dataCaptureType": "COMMUNICATION_COUNT",
+  "type": "COGNITIVE"
+ },
+ "bank-0358": {
+  "dataCaptureType": "COMMUNICATION_COUNT",
+  "type": "COGNITIVE"
+ },
+ "bank-0359": {
+  "dataCaptureType": "COMMUNICATION_DURATION",
+  "type": "COGNITIVE"
  },
  "bank-0365": {
+  "dataCaptureType": "DISCRETE_TRIALS",
   "target": 80,
-  "type": "DISCRETE_TRIALS"
+  "type": "COGNITIVE"
  },
  "bank-0366": {
+  "dataCaptureType": "DISCRETE_TRIALS",
   "target": 80,
-  "type": "DISCRETE_TRIALS"
+  "type": "COGNITIVE"
  },
  "bank-0369": {
+  "dataCaptureType": "DISCRETE_TRIALS",
   "target": 80,
-  "type": "DISCRETE_TRIALS"
+  "type": "COGNITIVE"
  },
  "bank-0370": {
+  "dataCaptureType": "DISCRETE_TRIALS",
   "target": 80,
-  "type": "DISCRETE_TRIALS"
+  "type": "COGNITIVE"
  },
  "bank-0374": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0383": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "COGNITIVE"
  },
  "bank-0426": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -805,61 +957,135 @@
  "bank-0430": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0431": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0432": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0433": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0434": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0435": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0436": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0437": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
  "bank-0438": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0439": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0440": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0443": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0444": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0445": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0448": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0449": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0450": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0453": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0454": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0455": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0456": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0459": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0460": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0461": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0464": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0465": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0466": {
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
   "target": 80,
-  "type": "LANGUAGE_EXPRESSION"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
+ },
+ "bank-0469": {
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0470": {
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
   "target": 80,
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0471": {
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
   "target": 80,
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "FLUENCY_SYLLABLE_STUTTER"
  },
  "bank-0472": {
   "target": 80,
@@ -963,38 +1189,54 @@
   "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0541": {
+  "dataCaptureType": "STORY_ELEMENTS",
   "target": 80,
-  "type": "STORY_ELEMENTS"
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0542": {
+  "dataCaptureType": "STORY_ELEMENTS",
   "target": 80,
-  "type": "STORY_ELEMENTS"
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0544": {
+  "dataCaptureType": "STORY_ELEMENTS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0545": {
+  "dataCaptureType": "STORY_ELEMENTS",
   "target": 80,
-  "type": "STORY_ELEMENTS"
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0546": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0547": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0548": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0549": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0691": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0692": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0693": {
   "target": 80,
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0694": {
+  "type": "COMMUNICATION_DURATION"
  },
  "bank-0695": {
   "target": 80,
@@ -1027,6 +1269,9 @@
  },
  "bank-0704": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0705": {
+  "type": "COMMUNICATION_DURATION"
  },
  "bank-0706": {
   "type": "COMMUNICATION_TRIALS"
@@ -1268,100 +1513,130 @@
   "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0780": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0781": {
+  "dataCaptureType": "TASK_ANALYSIS",
   "taskSteps": [
    "Choose \"I want\" or \"I need\" symbol",
    "Choose the desired item symbol",
    "Place both symbols on sentence strip",
    "Hand sentence strip to teacher"
   ],
-  "type": "TASK_ANALYSIS"
+  "type": "AAC"
  },
  "bank-0782": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0783": {
-  "type": "PROMPTING"
+  "dataCaptureType": "PROMPTING",
+  "type": "AAC"
  },
  "bank-0784": {
-  "type": "PROMPTING"
+  "dataCaptureType": "PROMPTING",
+  "type": "AAC"
  },
  "bank-0785": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0786": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0787": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0788": {
-  "type": "LANGUAGE_COMPREHENSION"
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "AAC"
  },
  "bank-0789": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0790": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0791": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0792": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0793": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0794": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0795": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0796": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0797": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0798": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0799": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0800": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0801": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0802": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0803": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0804": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0805": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0806": {
-  "type": "LANGUAGE_COMPREHENSION"
+  "dataCaptureType": "LANGUAGE_COMPREHENSION",
+  "type": "AAC"
  },
  "bank-0807": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0808": {
-  "type": "ITEM_MASTERY"
+  "dataCaptureType": "ITEM_MASTERY",
+  "type": "AAC"
  },
  "bank-0810": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0818": {
   "type": "COMMUNICATION_TRIALS"
@@ -1371,6 +1646,9 @@
  },
  "bank-0820": {
   "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0821": {
+  "type": "COMMUNICATION_DURATION"
  },
  "bank-0822": {
   "type": "COMMUNICATION_TRIALS"
@@ -1450,54 +1728,71 @@
   "type": "COMMUNICATION_TRIALS"
  },
  "bank-0848": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0849": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0850": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0852": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0853": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0854": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0855": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0856": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0857": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0858": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0859": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0860": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0861": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0862": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0863": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0864": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0865": {
+  "dataCaptureType": "TASK_ANALYSIS",
   "taskSteps": [
    "Charge the system",
    "Position the system",
@@ -1505,63 +1800,84 @@
    "Navigate the system",
    "Locate vocabulary"
   ],
-  "type": "TASK_ANALYSIS"
+  "type": "AAC"
  },
  "bank-0866": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "AAC"
  },
  "bank-0867": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "AAC"
  },
  "bank-0868": {
-  "type": "LANGUAGE_EXPRESSION"
+  "dataCaptureType": "LANGUAGE_EXPRESSION",
+  "type": "AAC"
  },
  "bank-0869": {
+  "dataCaptureType": "TASK_ANALYSIS",
   "taskSteps": [
    "Customize vocabulary",
    "Troubleshoot problems",
    "Maintain the device"
   ],
-  "type": "TASK_ANALYSIS"
+  "type": "AAC"
  },
  "bank-0870": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "AAC"
  },
  "bank-0871": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "AAC"
  },
  "bank-0872": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0873": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0874": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0875": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0876": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
+ },
+ "bank-0877": {
+  "dataCaptureType": "QUALITATIVE_OBSERVATION",
+  "type": "AAC"
  },
  "bank-0878": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0879": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0880": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0881": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0882": {
-  "type": "COMMUNICATION_TRIALS"
+  "dataCaptureType": "COMMUNICATION_TRIALS",
+  "type": "AAC"
  },
  "bank-0883": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "dataCaptureType": "COMMUNICATION_OPPORTUNITIES",
+  "type": "AAC"
  },
  "bank-0884": {
   "type": "COMMUNICATION_TRIALS"
@@ -1598,5 +1914,21 @@
  },
  "bank-0895": {
   "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0897": {
+  "type": "COMMUNICATION_COUNT"
+ },
+ "bank-0898": {
+  "type": "COMMUNICATION_COUNT"
+ },
+ "bank-0899": {
+  "type": "COMMUNICATION_COUNT"
+ },
+ "bank-0900": {
+  "type": "COMMUNICATION_COUNT"
+ },
+ "bank-0901": {
+  "dataCaptureType": "COMMUNICATION_FUNCTIONS",
+  "type": "AAC"
  }
 }

@@ -8,6 +8,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
   {
     name: 'Add 15 new verbs to expressive vocabulary',
     type: 'VOCABULARY_GROWTH',
+    category: 'Expressive Language',
     isDefault: true,
     sessionTargetValue: 15,
     wordCategory: 'verb',
@@ -17,6 +18,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
   {
     name: 'Add 15 new descriptive words (adjectives) to expressive vocabulary',
     type: 'VOCABULARY_GROWTH',
+    category: 'Expressive Language',
     isDefault: true,
     sessionTargetValue: 15,
     wordCategory: 'descriptive',
@@ -26,6 +28,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
   {
     name: 'Add 20 new nouns to expressive vocabulary',
     type: 'VOCABULARY_GROWTH',
+    category: 'Expressive Language',
     isDefault: true,
     sessionTargetValue: 20,
     wordCategory: 'noun',
@@ -35,6 +38,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
   {
     name: 'Add 25 new words across word types (nouns, verbs, descriptive)',
     type: 'VOCABULARY_GROWTH',
+    category: 'Expressive Language',
     isDefault: true,
     sessionTargetValue: 25,
     wordCategory: 'all',
@@ -44,6 +48,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
   {
     name: 'Add 10 new location words (prepositions)',
     type: 'VOCABULARY_GROWTH',
+    category: 'Expressive Language',
     isDefault: true,
     sessionTargetValue: 10,
     wordCategory: 'preposition',
@@ -53,6 +58,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
   {
     name: 'Add 15 new core vocabulary words (speech, sign, or AAC)',
     type: 'VOCABULARY_GROWTH',
+    category: 'Expressive Language',
     isDefault: true,
     sessionTargetValue: 15,
     wordCategory: 'core',

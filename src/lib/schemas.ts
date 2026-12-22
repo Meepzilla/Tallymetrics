@@ -145,6 +145,7 @@ export const GoalTemplateSchema = z.object({
   name: z.string().min(3, "Template name is required."),
   type: z.enum(GOAL_TYPE_VALUES),
   dataCaptureType: z.enum(GOAL_TYPE_VALUES).optional(), // NEW
+  category: z.string().max(80, 'Skill area is too long.').optional(),
   customType: CustomGoalTypeSchema.optional(),
   targetDirection: z.enum(['increase', 'decrease']).optional(),
   smartGoalPrompt: z.string().min(10, "SMART goal prompt is required."),
@@ -178,6 +179,7 @@ export const AssignedGoalEditSchema = z.object({
   name: z.string().min(3, { message: "Goal name must be at least 3 characters." }),
   smartGoal: z.string().min(10, { message: "SMART goal text must be at least 10 characters." }),
   dataCaptureType: z.enum(GOAL_TYPE_VALUES).optional(), // NEW
+  category: z.string().max(80, 'Skill area is too long.').optional(),
   customType: CustomGoalTypeSchema.optional(),
   targetDirection: z.enum(['increase', 'decrease']).optional(),
   sessionTargetValue: z.preprocess(

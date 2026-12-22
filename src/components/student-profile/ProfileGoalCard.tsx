@@ -92,7 +92,13 @@ export default function ProfileGoalCard({ goal, student, summary, onEdit, onDupl
             <span className="min-w-0">{name}</span>
           </h3>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge variant="secondary">{goalTypeLabel(goal)}</Badge>
+            <Badge variant="secondary">{goalTypeLabel(goal.type, goal.customType)}</Badge>
+            {goal.dataCaptureType && goal.dataCaptureType !== goal.type && goal.type !== 'CUSTOM' && (
+              <Badge variant="outline">Capture: {goalTypeLabel(goal.dataCaptureType)}</Badge>
+            )}
+            {goal.category && (
+              <Badge variant="outline">{goal.category}</Badge>
+            )}
             {goal.sessionTargetValue !== undefined && (
               <Badge variant="outline">Target: {formatGoalTarget(goal, goal.sessionTargetValue, goal.targetDirection, goal.sessionTargetUses)}</Badge>
             )}
