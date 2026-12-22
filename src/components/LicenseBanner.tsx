@@ -51,6 +51,19 @@ export function LicenseNotice({ entitlement }: { entitlement: Entitlement }) {
   if (!entitlement.showReminder) return null;
   const wrap = (children: React.ReactNode) => <div className="px-4 pt-4 sm:px-6 lg:px-8">{children}</div>;
   if (entitlement.level === 'limited') {
+    if (entitlement.districtSuspended) {
+      return wrap(
+        <Alert variant="destructive" role="alert">
+          <Lock className="h-4 w-4" aria-hidden />
+          <AlertTitle>District license paused</AlertTitle>
+          <AlertDescription>
+            Your district&apos;s Tallymetrics license is currently paused, so the app is read-only. You can still view,
+            export, back up and delete your data. Access resumes automatically once your district reactivates it, or you can
+            enter another key in {toLicense}.
+          </AlertDescription>
+        </Alert>,
+      );
+    }
     return wrap(
       <Alert variant="destructive" role="alert">
         <Lock className="h-4 w-4" aria-hidden />

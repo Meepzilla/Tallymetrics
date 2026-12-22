@@ -146,9 +146,17 @@ describe('license client', () => {
       expect(await client.refreshLicense(options)).toEqual({ state: 'none' });
       expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
       expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
-      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
+      expect(client.isLicenseSuspended()).toBe(true);
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, districtSuspended: true });
       s.store.organizations.set('org-1', { status: 'active', term_end: null });
       expect(await client.refreshLicense(options)).toMatchObject({ state: 'active', plan: 'district_member' });
+      expect(client.isLicenseSuspended()).toBe(false);
+      // Removing a suspended license clears the paused flag as well.
+      s.store.organizations.set('org-1', { status: 'suspended', term_end: null });
+      await client.refreshLicense(options);
+      expect(client.isLicenseSuspended()).toBe(true);
+      await client.removeLicense(options);
+      expect(client.isLicenseSuspended()).toBe(false);
     });
 
     it('clears the key and token and reports unlicensed when the key was deleted (unknown_key)', async () => {

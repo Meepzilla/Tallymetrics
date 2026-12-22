@@ -25,6 +25,8 @@ import { decodeLicenseToken, importPublicKey, verifyLicenseToken, type LicenseTo
 export const LICENSE_KEY_KEY = storageKey('license_key');
 export const LICENSE_TOKEN_KEY = storageKey('license_token');
 export const LICENSE_DEVICE_KEY = storageKey('license_device');
+/** Set to '1' when a district key is paused (org_inactive), so the UI keeps explaining why while the token is absent. */
+export const LICENSE_SUSPENDED_KEY = storageKey('license_suspended');
 /** The day this device's free trial started (YYYY-MM-DD). */
 export const TRIAL_START_KEY = storageKey('trial_started');
 
@@ -105,6 +107,11 @@ export function storedLicenseKey(): string | null {
   return readLocal(LICENSE_KEY_KEY);
 }
 
+/** Whether the saved district license key is paused because its organization is suspended or closed. */
+export function isLicenseSuspended(): boolean {
+  return readLocal(LICENSE_SUSPENDED_KEY) === '1' && storedLicenseKey() !== null;
+}
+
 async function verify(token: string, jwk: JsonWebKey | null): Promise<LicenseTokenPayload | null> {
   if (!jwk) return null;
   try {
@@ -168,6 +175,7 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
     restoreLocal(LICENSE_TOKEN_KEY, previousToken);
     return { ok: false, error: 'storage' };
   }
+  removeLocal(LICENSE_SUSPENDED_KEY);
   return { ok: true, status: await currentLicenseStatus(options) };
 }
 
@@ -209,8 +217,10 @@ async function checkLicense(options: LicenseClientOptions, onlyIfDue: boolean): 
     if (!result.ok && KEY_GONE_ERRORS.includes(result.error)) {
       removeLocal(LICENSE_KEY_KEY);
       removeLocal(LICENSE_TOKEN_KEY);
+      removeLocal(LICENSE_SUSPENDED_KEY);
     } else if (!result.ok && result.error === 'org_inactive') {
       removeLocal(LICENSE_TOKEN_KEY);
+      writeLocal(LICENSE_SUSPENDED_KEY, '1');
     }
   }
   return currentLicenseStatus(options);
@@ -223,6 +233,7 @@ export async function removeLicense(options: LicenseClientOptions = {}): Promise
   if (key) await post('deactivate', { key, deviceId: getDeviceId() }, options.fetchImpl ?? fetch);
   removeLocal(LICENSE_KEY_KEY);
   removeLocal(LICENSE_TOKEN_KEY);
+  removeLocal(LICENSE_SUSPENDED_KEY);
 }
 
 /**
@@ -252,7 +263,7 @@ export function currentTrial(options: LicenseClientOptions = {}): TrialStatus | 
 /** What this user may do now. Full access, without reading or storing anything, while licensing is off. */
 export async function currentEntitlement(options: LicenseClientOptions = {}): Promise<Entitlement> {
   if (!isEnabled(options)) return UNRESTRICTED;
-  return entitlementFor(await currentLicenseStatus(options), true, currentTrial(options));
+  return entitlementFor(await currentLicenseStatus(options), true, currentTrial(options), isLicenseSuspended());
 }
 
 /** A Stripe Checkout Session ID as Stripe writes it into the success page's address, or null. */

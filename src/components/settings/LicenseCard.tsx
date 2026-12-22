@@ -10,8 +10,8 @@ import { formatDate } from '@/lib/helpers';
 import { readLocal } from '@/lib/safe-storage';
 import { licensingEnabled } from '@/lib/licensing/config';
 import {
-  LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY, activateLicense, getDeviceId, refreshLicenseIfDue, removeLicense, storedLicenseKey,
-  withClientReference,
+  LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY, activateLicense, getDeviceId, isLicenseSuspended, refreshLicenseIfDue,
+  removeLicense, storedLicenseKey, withClientReference,
 } from '@/lib/licensing/client';
 import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
@@ -24,11 +24,15 @@ import {
 // Shown only when LICENSING_ENABLED is true (lib/licensing/config.ts); until then this renders nothing and makes no
 // requests.
 
-function statusLine(status: LicenseStatus): string {
+function statusLine(status: LicenseStatus, suspended = false): string {
   const plan = status.plan ? PLAN_LABELS[status.plan] : '';
   const date = (ms?: number) => (ms ? formatDate(new Date(ms)) : '');
   switch (status.state) {
-    case 'none': return 'No license on this device.';
+    case 'none':
+      if (suspended) {
+        return 'Your district\'s license is currently paused, so the app is read-only. Keep this key on the device and access will resume automatically once your district reactivates it.';
+      }
+      return 'No license on this device.';
     case 'invalid': return 'The license on this device couldn\'t be checked. Enter the key again.';
     case 'active': return `${plan} license, active. ${status.plan === 'monthly' || status.plan === 'yearly' ? 'Renews or ends' : 'Checks in again by'} ${date(status.expiresAt)}.`;
     case 'grace': return `${plan} license ended on ${date(status.expiresAt)}. It keeps working until ${date(status.graceEndsAt)}; go online to refresh it, or renew.`;
@@ -76,6 +80,7 @@ export default function LicenseCard() {
 function LicenseCardBody() {
   const [status, setStatus] = useState<LicenseStatus | null>(null);
   const [savedKey, setSavedKey] = useState<string | null>(null);
+  const [suspended, setSuspended] = useState(false);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +96,7 @@ function LicenseCardBody() {
       if (cancelled) return;
       setStatus(next);
       setSavedKey(storedLicenseKey());
+      setSuspended(isLicenseSuspended());
     });
     return () => { cancelled = true; };
   }, []);
@@ -106,6 +112,7 @@ function LicenseCardBody() {
     if (result.ok) {
       setStatus(result.status);
       setSavedKey(storedLicenseKey());
+      setSuspended(false);
       setTyped('');
       void refreshEntitlement({ afterChange: true });
     } else {
@@ -120,6 +127,7 @@ function LicenseCardBody() {
     await removeLicense();
     setBusy(false);
     setSavedKey(null);
+    setSuspended(false);
     setStatus({ state: 'none' });
     void refreshEntitlement({ afterChange: true });
   };
@@ -134,7 +142,7 @@ function LicenseCardBody() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p aria-live="polite">{status ? statusLine(status) : 'Checking license…'}</p>
+        <p aria-live="polite">{status ? statusLine(status, suspended) : 'Checking license…'}</p>
         {status && status.state !== 'active' && status.state !== 'grace' && entitlement.trial && (
           <p className="text-sm">
             {entitlement.trial.state === 'active'
