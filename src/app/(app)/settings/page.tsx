@@ -169,8 +169,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] gap-5 items-start">
-        <aside className="lg:sticky lg:top-4">
+      <div className="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)] gap-5 items-start">
+        <aside className="lg:sticky lg:top-4 min-w-0">
           <Card className="p-3 shadow-sm">
             <div className="relative mb-2.5">
               <Search
@@ -189,7 +189,7 @@ export default function SettingsPage() {
 
             <nav
               aria-label="Settings categories"
-              className="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0"
+              className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0"
             >
               {CATEGORIES.map((category) => {
                 const Icon = category.icon;
@@ -202,7 +202,7 @@ export default function SettingsPage() {
                     onClick={() => handleSelectTab(category.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors text-left',
+                      'flex w-auto lg:w-full min-w-0 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors text-left',
                       category.danger && 'lg:mt-2 lg:pt-2.5 lg:border-t lg:rounded-t-none',
                       isActive && !category.danger && 'bg-primary text-primary-foreground',
                       isActive && category.danger && 'bg-destructive text-destructive-foreground lg:rounded-md lg:border-t-transparent',
@@ -211,13 +211,13 @@ export default function SettingsPage() {
                       isMatch && !isActive && 'ring-1 ring-primary/40 bg-primary/5'
                     )}
                   >
-                    <span className="inline-flex items-center gap-2">
+                    <span className="inline-flex items-center gap-2 min-w-0 flex-1">
                       <Icon className="h-4 w-4 shrink-0" />
-                      {category.label}
+                      <span className="lg:truncate">{category.label}</span>
                     </span>
                     <span
                       className={cn(
-                        'rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none',
+                        'shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none',
                         isActive ? 'bg-background/20 text-current' : 'bg-muted text-muted-foreground'
                       )}
                     >
