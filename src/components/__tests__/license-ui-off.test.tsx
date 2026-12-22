@@ -61,6 +61,12 @@ describe('license notices', () => {
     expect(render(entitlementFor({ state: 'grace', plan: 'yearly' }, true))).toContain('License ended');
   });
 
+  it('a paused district license notice', () => {
+    const html = render(entitlementFor({ state: 'none' }, true, null, true));
+    expect(html).toContain('District license paused');
+    expect(html).toContain('resumes automatically');
+  });
+
   it('nothing with a current license', () => {
     expect(render(entitlementFor({ state: 'active', plan: 'yearly' }, true))).toBe('');
   });

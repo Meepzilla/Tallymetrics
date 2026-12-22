@@ -40,6 +40,8 @@ export interface Entitlement {
   showReminder: boolean;
   /** The trial, when there is one (shown in reminders). */
   trial?: TrialStatus;
+  /** True when the saved district license key is paused because its organization is suspended or closed. */
+  districtSuspended?: boolean;
 }
 
 const ALWAYS = { canView: true, canExport: true, canDelete: true } as const;
@@ -54,6 +56,7 @@ export function entitlementFor(
   status: LicenseStatus | null,
   enabled: boolean = licensingEnabled(),
   trial: TrialStatus | null = null,
+  districtSuspended = false,
 ): Entitlement {
   if (!enabled) return UNRESTRICTED;
   const licenseState = status?.state ?? 'none';
@@ -69,6 +72,14 @@ export function entitlementFor(
     case 'none':
     case 'invalid':
     case 'expired':
-      return { level: 'limited', licenseState, canEdit: false, showReminder: true, ...withTrial, ...ALWAYS };
+      return {
+        level: 'limited',
+        licenseState,
+        canEdit: false,
+        showReminder: true,
+        ...withTrial,
+        ...(districtSuspended ? { districtSuspended: true } : {}),
+        ...ALWAYS,
+      };
   }
 }
