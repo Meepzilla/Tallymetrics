@@ -76,9 +76,12 @@ describe('assignedGoalChanges', () => {
     ]);
   });
 
-  it('lists archive and direction changes', () => {
-    const changes = assignedGoalChanges(assigned({ isArchived: false }), { isArchived: true, targetDirection: 'decrease' });
+  it('lists archive, direction and skill area changes', () => {
+    const changes = assignedGoalChanges(assigned({ isArchived: false, category: 'Social Skills & Pragmatics' }), {
+      isArchived: true, targetDirection: 'decrease', category: 'Functional Communication',
+    });
     expect(changes).toEqual([
+      { label: 'Skill area', from: 'Social Skills & Pragmatics', to: 'Functional Communication' },
       { label: 'Goal direction', from: 'Default for this goal type', to: 'Decrease (target is a maximum)' },
       { label: 'Archived', from: 'No', to: 'Yes' },
     ]);
@@ -95,12 +98,13 @@ describe('goalTemplateChanges', () => {
     })).toEqual([]);
   });
 
-  it('lists a renamed template, a new category and a cleared target', () => {
-    const changes = goalTemplateChanges(template(), {
-      name: 'Greeting a peer', type: 'LANGUAGE', sessionTargetValue: '',
+  it('lists a renamed template, a new category, a new skill area and a cleared target', () => {
+    const changes = goalTemplateChanges(template({ category: 'Articulation' }), {
+      name: 'Greeting a peer', type: 'LANGUAGE', category: 'Expressive Language', sessionTargetValue: '',
     });
     expect(changes).toEqual([
       { label: 'Template name', from: 'Greeting', to: 'Greeting a peer' },
+      { label: 'Skill area', from: 'Articulation', to: 'Expressive Language' },
       { label: 'Clinical goal category', from: 'Articulation', to: 'Language' },
       { label: 'Session target', from: '80', to: 'No target' },
     ]);

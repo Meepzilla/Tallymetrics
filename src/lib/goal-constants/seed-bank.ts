@@ -87,56 +87,59 @@ export const DEFAULT_GOAL_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'us
 export const DEFAULT_TEMPLATE_UPDATES: { name: string; fromType: GoalType }[] = [
   { name: 'Use language (including scripted phrases) for a variety of communicative functions', fromType: 'QUALITATIVE_OBSERVATION' },
   { name: 'Retell a short story with 3 key elements', fromType: 'LANGUAGE_EXPRESSION' },
-  // 6.4.0: built-in goals moved to the type that fits what they measure (the bank's are in the JSON below).
-  { name: 'Ask "Wh-" questions to gain information', fromType: 'LANGUAGE_EXPRESSION' },
-  { name: 'Request for a desired item or activity', fromType: 'LANGUAGE_EXPRESSION' },
-  { name: 'Make a comment during a shared activity', fromType: 'LANGUAGE_EXPRESSION' },
-  { name: 'Spontaneously use a self-generated phrase', fromType: 'LANGUAGE_EXPRESSION' },
-  { name: 'AAC: Use device to make a request', fromType: 'AAC' },
-  { name: 'AAC: Use device to reject or protest', fromType: 'AAC' },
-  { name: 'AAC: Use device for social greetings', fromType: 'AAC' },
-  { name: 'AAC: Use device to make a comment', fromType: 'AAC' },
-  { name: 'AAC: Ask a "Wh-" question to a peer', fromType: 'AAC' },
-  { name: 'AAC: Express an opinion or feeling', fromType: 'AAC' },
-  { name: 'AAC: Use device to gain attention appropriately', fromType: 'AAC' },
-  { name: 'AAC: Use a phrase to indicate "I have something to say"', fromType: 'AAC' },
-  { name: 'AAC: Indicate when a vocabulary word is missing', fromType: 'AAC' },
-  { name: 'AAC: Repair a communication breakdown', fromType: 'AAC' },
-  { name: 'Behavior: Increase requests for a break', fromType: 'BEHAVIOR_FREQUENCY' },
-  // 6.4.1: capture method chosen goal by goal.
+  // Restore clinical `type` on stored 6.4.0/6.4.1 copies while keeping their chosen `dataCaptureType`.
   { name: 'Ask "Wh-" questions to gain information', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'Ask "Wh-" questions to gain information', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'Request for a desired item or activity', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'Request for a desired item or activity', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'Make a comment during a shared activity', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'Make a comment during a shared activity', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'Spontaneously use a self-generated phrase', fromType: 'COMMUNICATION_OPPORTUNITIES' },
-  { name: 'Tact objects (discrete trial training)', fromType: 'DISCRETE_TRIALS' },
-  { name: 'AAC: Activate single message for cause and effect', fromType: 'AAC' },
-  { name: 'AAC: Make a choice between two options', fromType: 'AAC' },
+  { name: 'Spontaneously use a self-generated phrase', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Activate single message for cause and effect', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Make a choice between two options', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Use device to make a request', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Use device to make a request', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Use device to reject or protest', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Use device to reject or protest', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Use device for social greetings', fromType: 'COMMUNICATION_OPPORTUNITIES' },
-  { name: 'AAC: Combine 2 symbols to create a message', fromType: 'AAC' },
-  { name: 'AAC: Combine 3+ symbols to form a sentence', fromType: 'AAC' },
-  { name: 'AAC: Use core words in phrases', fromType: 'AAC' },
-  { name: 'AAC: Use fringe vocabulary for specific topics', fromType: 'AAC' },
-  { name: 'AAC: Use descriptive words (adjectives)', fromType: 'AAC' },
-  { name: 'AAC: Navigate to a desired page/folder', fromType: 'AAC' },
-  { name: 'AAC: Adjust volume for social context', fromType: 'AAC' },
+  { name: 'AAC: Use device for social greetings', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Combine 2 symbols to create a message', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'AAC: Combine 3+ symbols to form a sentence', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'AAC: Use core words in phrases', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'AAC: Use fringe vocabulary for specific topics', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'AAC: Use descriptive words (adjectives)', fromType: 'LANGUAGE_EXPRESSION' },
+  { name: 'AAC: Navigate to a desired page/folder', fromType: 'PROMPTING' },
+  { name: 'AAC: Adjust volume for social context', fromType: 'COMMUNICATION_OPPORTUNITIES' },
   { name: 'AAC: Use device to make a comment', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Use device to make a comment', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Ask a "Wh-" question to a peer', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Ask a "Wh-" question to a peer', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Express an opinion or feeling', fromType: 'COMMUNICATION_OPPORTUNITIES' },
-  { name: 'AAC: Take a turn in a conversation', fromType: 'AAC' },
+  { name: 'AAC: Express an opinion or feeling', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Take a turn in a conversation', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Use device to gain attention appropriately', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Use device to gain attention appropriately', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Use a phrase to indicate "I have something to say"', fromType: 'COMMUNICATION_OPPORTUNITIES' },
   { name: 'AAC: Indicate when a vocabulary word is missing', fromType: 'COMMUNICATION_OPPORTUNITIES' },
+  { name: 'AAC: Indicate when a vocabulary word is missing', fromType: 'COMMUNICATION_TRIALS' },
   { name: 'AAC: Repair a communication breakdown', fromType: 'COMMUNICATION_OPPORTUNITIES' },
-  { name: 'AAC: Pair a gesture with a selected symbol', fromType: 'AAC' },
-  { name: 'AAC: Pair a vocalization/word approximation with device use', fromType: 'AAC' },
-  { name: 'AAC: Use body language to supplement a message', fromType: 'AAC' },
+  { name: 'AAC: Repair a communication breakdown', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Pair a gesture with a selected symbol', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Pair a vocalization/word approximation with device use', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Use body language to supplement a message', fromType: 'COMMUNICATION_TRIALS' },
+  { name: 'AAC: Use device for a variety of communicative functions', fromType: 'COMMUNICATION_FUNCTIONS' },
+  { name: 'Use a communication device to make a request (task analysis)', fromType: 'TASK_ANALYSIS' },
+  { name: 'Behavior: Increase requests for a break', fromType: 'COMMUNICATION_COUNT' },
+  { name: 'Tact objects (discrete trial training)', fromType: 'DISCRETE_TRIALS' },
+  { name: 'Tact objects (discrete trial training)', fromType: 'ITEM_MASTERY' },
   ...(goalBankTypeUpdates as { name: string; fromType: GoalType }[]),
 ];
 
 // Types whose target is a percentage.
 const PERCENT_TYPES = new Set<GoalType>(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'AAC', 'ARTICULATION', 'LANGUAGE_COMPREHENSION',
   'LANGUAGE_EXPRESSION', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER', 'PHONOLOGICAL_PROCESSES', 'ITEM_MASTERY', 'TASK_ANALYSIS',
-  'COMMUNICATION_TRIALS', 'PROMPTING']);
+  'COMMUNICATION_TRIALS', 'PROMPTING', 'STORY_ELEMENTS', 'INTELLIGIBILITY']);
 
 // Goal bank templates measured by total uses ("at least 3 times per instructional period"). They were measured by
 // the number of different functions before 5.12.2; stored copies still on that default are updated below.
@@ -144,39 +147,67 @@ const BANK_TEMPLATES_MEASURED_BY_USES = new Map(
   DEFAULT_GOAL_TEMPLATES.filter(t => t.bankId && t.commMeasure === 'uses').map(t => [t.bankId!, t]),
 );
 
+const DEFAULT_TEMPLATES_BY_NAME = new Map(DEFAULT_GOAL_TEMPLATES.map(t => [t.name, t]));
+
 export function applyDefaultTemplateUpdates<T extends GoalTemplate>(templates: T[]): { templates: T[]; changed: boolean } {
   let changed = false;
   const updated = templates.map(template => {
-    const byUses = template.isDefault && template.bankId ? BANK_TEMPLATES_MEASURED_BY_USES.get(template.bankId) : undefined;
+    if (!template.isDefault) return template;
+    let next: T = template;
+    const byUses = next.bankId ? BANK_TEMPLATES_MEASURED_BY_USES.get(next.bankId) : undefined;
     // Only a copy still on the earlier default (no measure chosen) and still measuring communication functions.
-    if (byUses && !template.commMeasure && (template.dataCaptureType || template.type) === 'COMMUNICATION_FUNCTIONS') {
+    if (byUses && !next.commMeasure && (next.dataCaptureType || next.type) === 'COMMUNICATION_FUNCTIONS') {
       changed = true;
       // A target the user set is kept: only the measure changes (the default target, 3, was the same before).
-      return { ...template, commMeasure: 'uses' as const, sessionTargetValue: template.sessionTargetValue ?? byUses.sessionTargetValue };
+      next = { ...next, commMeasure: 'uses' as const, sessionTargetValue: next.sessionTargetValue ?? byUses.sessionTargetValue };
     }
-    const update = DEFAULT_TEMPLATE_UPDATES.find(u => u.name === defaultTemplateKey(template) && u.fromType === template.type);
-    if (!template.isDefault || !update) return template;
-    const current = DEFAULT_GOAL_TEMPLATES.find(t => t.name === update.name);
-    // A goal moved back to an earlier type has an entry for that type too; a copy already on it stays as it is.
-    if (!current || current.type === template.type) return template;
-    changed = true;
-    // A copy whose data capture type the user changed keeps it, and with it the target, direction and wording
-    // chosen for it (the new default's target would be read on the user's scale: 80 on a GAS goal, 3% on a trial
-    // goal). Only its base type moves on, so the update isn't offered again.
-    if ((template.dataCaptureType || template.type) !== update.fromType) return { ...template, type: current.type };
-    const keepTarget = PERCENT_TYPES.has(update.fromType) && PERCENT_TYPES.has(current.type) && template.sessionTargetValue !== undefined;
-    return {
-      ...template,
-      type: current.type,
-      dataCaptureType: current.type,
-      // Goal bank descriptions are updated by their earlier wording (applyDefaultTemplateTextUpdates), so one
-      // the user edited is kept.
-      ...(template.bankId ? {} : { smartGoalPrompt: current.smartGoalPrompt }),
-      sessionTargetValue: keepTarget ? template.sessionTargetValue : current.sessionTargetValue,
-      targetDirection: current.targetDirection,
-      ...(current.taskSteps && !template.taskSteps?.length ? { taskSteps: [...current.taskSteps] } : {}),
-      ...(current.wordCategory && !template.wordCategory ? { wordCategory: current.wordCategory } : {}),
-    };
+    const key = defaultTemplateKey(next);
+    const current = DEFAULT_TEMPLATES_BY_NAME.get(key);
+    if (!current) return next;
+    const currentCapture = current.dataCaptureType || current.type;
+    const templateCapture = next.dataCaptureType || next.type;
+    const update = DEFAULT_TEMPLATE_UPDATES.find(u => u.name === key && u.fromType === next.type);
+    if (update && current.type !== next.type) {
+      changed = true;
+      // Case 1: stored `type` matches a recorded migration and differs from current clinical `type`.
+      // A copy whose data capture type the user changed keeps it, and with it the target, direction and wording
+      // chosen for it. Only its clinical category (`type`) moves on, so the update isn't offered again.
+      if (templateCapture !== update.fromType) {
+        next = { ...next, type: current.type };
+      } else {
+        const keepTarget = PERCENT_TYPES.has(templateCapture) && PERCENT_TYPES.has(currentCapture) && next.sessionTargetValue !== undefined;
+        next = {
+          ...next,
+          type: current.type,
+          dataCaptureType: currentCapture,
+          // Goal bank descriptions are updated by their earlier wording (applyDefaultTemplateTextUpdates), so one
+          // the user edited is kept.
+          ...(next.bankId ? {} : { smartGoalPrompt: current.smartGoalPrompt }),
+          sessionTargetValue: keepTarget ? next.sessionTargetValue : current.sessionTargetValue,
+          targetDirection: current.targetDirection,
+          ...(current.taskSteps && !next.taskSteps?.length ? { taskSteps: [...current.taskSteps] } : {}),
+          ...(current.wordCategory && !next.wordCategory ? { wordCategory: current.wordCategory } : {}),
+        };
+      }
+    } else if (next.type === current.type && next.dataCaptureType === undefined && currentCapture !== current.type) {
+      // Case 2: pre-6.4.0 stored copy whose clinical `type` is already right, without a `dataCaptureType` yet.
+      changed = true;
+      const keepTarget = PERCENT_TYPES.has(next.type) && PERCENT_TYPES.has(currentCapture) && next.sessionTargetValue !== undefined;
+      next = {
+        ...next,
+        dataCaptureType: currentCapture,
+        sessionTargetValue: keepTarget ? next.sessionTargetValue : current.sessionTargetValue,
+        targetDirection: current.targetDirection,
+        ...(current.taskSteps && !next.taskSteps?.length ? { taskSteps: [...current.taskSteps] } : {}),
+        ...(current.wordCategory && !next.wordCategory ? { wordCategory: current.wordCategory } : {}),
+      };
+    }
+    // Case 3: backfill Skill Area (`category`) when the stored built-in template doesn't have one yet.
+    if (current.category && !next.category) {
+      changed = true;
+      next = { ...next, category: current.category };
+    }
+    return next;
   });
   return { templates: updated, changed };
 }
@@ -241,7 +272,8 @@ export function applyDefaultTemplateTextUpdates<T extends GoalTemplate>(template
     // A copy the user records another way (a count instead of a percentage) keeps its wording: "[opportunities]"
     // can't be filled in from a count.
     const type = template.dataCaptureType || template.type;
-    const sameMeasure = type === current.type || (PERCENT_TYPES.has(type) && PERCENT_TYPES.has(current.type));
+    const currentCapture = current.dataCaptureType || current.type;
+    const sameMeasure = type === currentCapture || (PERCENT_TYPES.has(type) && PERCENT_TYPES.has(currentCapture));
     // A field is updated when it is still an earlier built-in wording (or, for a goal statement, empty).
     const outdated = (field: 'generatedSmartGoal' | 'smartGoalPrompt') => {
       const value = template[field] ?? '';

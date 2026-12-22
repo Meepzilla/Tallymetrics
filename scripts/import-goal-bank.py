@@ -642,7 +642,7 @@ def with_tags(goal_type, target, text, direction=None):
 def tag_existing():
     """Applies with_tags to the templates already imported (no CSV needed), and to the review file."""
     previous = json.load(open(TEMPLATES_OUT))
-    templates = [{**t, 'generatedSmartGoal': with_tags(t['type'], t['sessionTargetValue'], t['generatedSmartGoal'], t.get('targetDirection'))} for t in previous]
+    templates = [{**t, 'generatedSmartGoal': with_tags(t.get('dataCaptureType') or t['type'], t['sessionTargetValue'], t['generatedSmartGoal'], t.get('targetDirection'))} for t in previous]
     by_name = {t['name']: t['generatedSmartGoal'] for t in templates}
     rows = list(csv.DictReader(open(REVIEW_OUT, newline='', encoding='utf-8-sig')))
     for row in rows:
@@ -656,14 +656,17 @@ def tag_existing():
 
 
 def with_reviewed_type(template, override):
-    """The template with the goal type chosen in review (goal-bank-types.json), which replaces the classified one.
-    The goal text is not changed; a target or direction is given only where the new type measures on another scale."""
+    """The template with the goal category and/or data capture method chosen in review (goal-bank-types.json).
+    The goal text is not changed; a target or direction is given only where the capture method measures on another scale."""
     if not override:
         return template
     changed = {**template, **{('sessionTargetValue' if k == 'target' else k): v for k, v in override.items()}}
-    if changed['type'] not in ('COMMUNICATION_COUNT', 'BEHAVIOR_FREQUENCY', 'COMMUNICATION_DURATION', 'BEHAVIOR_DURATION', 'RESPONSE_TIME', 'BEHAVIOR_LATENCY'):
+    if changed.get('dataCaptureType') == changed['type']:
+        changed.pop('dataCaptureType', None)
+    capture = changed.get('dataCaptureType') or changed['type']
+    if capture not in ('COMMUNICATION_COUNT', 'BEHAVIOR_FREQUENCY', 'COMMUNICATION_DURATION', 'BEHAVIOR_DURATION', 'RESPONSE_TIME', 'BEHAVIOR_LATENCY'):
         changed.pop('targetDirection', None)
-    if changed['type'] != 'COMMUNICATION_FUNCTIONS':
+    if capture != 'COMMUNICATION_FUNCTIONS':
         changed.pop('commMeasure', None)
     return changed
 
@@ -678,20 +681,33 @@ def retype_existing():
         entry = {'name': new['name'], 'fromType': old['type']}
         if old['type'] != new['type'] and entry not in type_updates:
             type_updates.append(entry)
-    rows = list(csv.DictReader(open(REVIEW_OUT, newline='', encoding='utf-8-sig')))
-    by_name = {t['name']: t for t in templates if t['bankId'] in overrides}
-    for row in rows:
+    type_updates = [u for u in type_updates if u['fromType'] != next((t['type'] for t in templates if t['name'] == u['name']), None)]
+    by_name = {t['name']: t for t in templates}
+    old_rows = list(csv.DictReader(open(REVIEW_OUT, newline='', encoding='utf-8-sig')))
+    fieldnames = ['Set', 'Skill area', 'Template name', 'Goal category', 'Data capture method', 'Target', 'Why', 'Goal text']
+    rows = []
+    for row in old_rows:
         t = by_name.get(row['Template name'])
-        if t:
-            row['Data type'] = TYPE_LABELS.get(t['type'], t['type'])
-            row['Target'] = target_label(t['type'], t['sessionTargetValue'], t.get('targetDirection'), comm_by_uses(t['type'], t['generatedSmartGoal']))
-            row['Why'] = 'Goal type chosen in review (scripts/goal-bank-types.json)'
+        if not t:
+            continue
+        capture = t.get('dataCaptureType') or t['type']
+        why = 'Goal type chosen in review (scripts/goal-bank-types.json)' if t['bankId'] in overrides else row['Why']
+        rows.append({
+            'Set': row['Set'],
+            'Skill area': row['Skill area'],
+            'Template name': row['Template name'],
+            'Goal category': TYPE_LABELS.get(t['type'], t['type']),
+            'Data capture method': TYPE_LABELS.get(capture, capture),
+            'Target': target_label(capture, t['sessionTargetValue'], t.get('targetDirection'), comm_by_uses(capture, t['generatedSmartGoal'])),
+            'Why': why,
+            'Goal text': t['generatedSmartGoal'],
+        })
     staged = []
     stage_json(staged, TEMPLATES_OUT, templates, indent=0)
     stage_json(staged, TYPE_UPDATES_OUT, type_updates, indent=1)
-    stage_csv(staged, REVIEW_OUT, list(rows[0].keys()), rows)
+    stage_csv(staged, REVIEW_OUT, fieldnames, rows)
     commit_staged(staged)
-    print(sum(a['type'] != b['type'] for a, b in zip(previous, templates)), 'goal types changed')
+    print(sum(a['type'] != b['type'] or a.get('dataCaptureType') != b.get('dataCaptureType') for a, b in zip(previous, templates)), 'goal types/capture methods changed')
 
 
 def tidy_existing():
@@ -793,19 +809,22 @@ def main():
             'generatedSmartGoal': text, 'category': r['Skill area'], 'source': r['Set'], 'bankId': bank_id,
         })
         templates[-1] = with_reviewed_type(templates[-1], override)
-        text = with_tags(templates[-1]['type'], templates[-1]['sessionTargetValue'], text, templates[-1].get('targetDirection'))
+        capture = templates[-1].get('dataCaptureType') or templates[-1]['type']
+        text = with_tags(capture, templates[-1]['sessionTargetValue'], text, templates[-1].get('targetDirection'))
         templates[-1]['generatedSmartGoal'] = text
         if override:
             goal_type, target = final_type, templates[-1]['sessionTargetValue']
             direction, reason = templates[-1].get('targetDirection'), 'Goal type chosen in review (scripts/goal-bank-types.json)'
         tags = {k: r[k] for k in ['Communication function', 'Modality', 'Context', 'Partner', 'Independence', 'Supports', 'Complexity'] if r[k].strip()}
         details[bank_id] = {'purpose': purpose, 'activityIdeas': ideas, 'tags': tags}
-        review.append({'Set': r['Set'], 'Skill area': r['Skill area'], 'Template name': name, 'Data type': TYPE_LABELS.get(goal_type, goal_type),
-                       'Target': target_label(goal_type, target, direction, comm_by_uses(goal_type, text)),
+        review.append({'Set': r['Set'], 'Skill area': r['Skill area'], 'Template name': name,
+                       'Goal category': TYPE_LABELS.get(goal_type, goal_type),
+                       'Data capture method': TYPE_LABELS.get(capture, capture),
+                       'Target': target_label(capture, target, direction, comm_by_uses(capture, text)),
                        'Why': reason, 'Goal text': text})
     for old_name, new_name in suspected:
         review.append({'Set': '', 'Skill area': '', 'Template name': f'SUSPECTED RENAME: {old_name} -> {new_name} (reconcile in {BANK_IDS_OUT})',
-                       'Data type': '', 'Target': '', 'Why': 'A name vanished and a similar name appeared in the same import; if they are the same goal, move the old name\'s bankId to the new name in the mapping file.', 'Goal text': ''})
+                       'Goal category': '', 'Data capture method': '', 'Target': '', 'Why': 'A name vanished and a similar name appeared in the same import; if they are the same goal, move the old name\'s bankId to the new name in the mapping file.', 'Goal text': ''})
     # Every output is built in memory first, then swapped in with os.replace (atomic per file). The
     # wording-change files go through the same staging; the bankId mapping is staged last, because a
     # crash before it lands leaves the previous, self-consistent mapping in place for the old templates.

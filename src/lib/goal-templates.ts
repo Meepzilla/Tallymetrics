@@ -19,6 +19,7 @@ export function goalFromTemplate(template: GoalTemplate): Goal {
     name: template.name,
     type: template.type,
     dataCaptureType: template.dataCaptureType,
+    ...(template.category ? { category: template.category } : {}),
     smartGoal: template.generatedSmartGoal || `SMART goal for ${template.name}`,
     sessionTargetValue: template.sessionTargetValue,
     sessionTargetUses: template.sessionTargetUses,

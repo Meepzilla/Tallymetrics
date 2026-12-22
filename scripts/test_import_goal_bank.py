@@ -187,8 +187,34 @@ def check_name_tidying():
     print('PASS: names are tidied like goal texts, and type updates follow renames.')
 
 
+def check_reviewed_type_capture():
+    """with_reviewed_type supports separate clinical type and dataCaptureType and prunes fields by capture type."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('import_goal_bank', SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    base = {'name': 'T', 'type': 'COMMUNICATION_FUNCTIONS', 'sessionTargetValue': 3, 'commMeasure': 'uses', 'targetDirection': 'increase'}
+    # Keeps separate dataCaptureType and preserves commMeasure when capture is COMMUNICATION_FUNCTIONS; drops targetDirection.
+    out = mod.with_reviewed_type(base, {'type': 'AAC', 'dataCaptureType': 'COMMUNICATION_FUNCTIONS'})
+    assert out['type'] == 'AAC' and out['dataCaptureType'] == 'COMMUNICATION_FUNCTIONS'
+    assert out.get('commMeasure') == 'uses' and 'targetDirection' not in out
+
+    # Keeps targetDirection when capture is RESPONSE_TIME; strips commMeasure.
+    out = mod.with_reviewed_type(base, {'type': 'LANGUAGE_COMPREHENSION', 'dataCaptureType': 'RESPONSE_TIME', 'targetDirection': 'decrease'})
+    assert out['type'] == 'LANGUAGE_COMPREHENSION' and out['dataCaptureType'] == 'RESPONSE_TIME'
+    assert out.get('targetDirection') == 'decrease' and 'commMeasure' not in out
+
+    # Drops dataCaptureType when equal to type, and strips both targetDirection and commMeasure for trial capture.
+    out = mod.with_reviewed_type({**base, 'dataCaptureType': 'COMMUNICATION_COUNT'}, {'type': 'ARTICULATION', 'dataCaptureType': 'ARTICULATION'})
+    assert out['type'] == 'ARTICULATION' and 'dataCaptureType' not in out
+    assert 'targetDirection' not in out and 'commMeasure' not in out
+    print('PASS: with_reviewed_type handles separate clinical type and dataCaptureType.')
+
+
 if __name__ == '__main__':
     main()
     check_intelligibility_types()
     check_measure_types()
     check_name_tidying()
+    check_reviewed_type_capture()

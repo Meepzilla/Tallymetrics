@@ -36,7 +36,7 @@ interface EditGoalTemplateModalProps {
 
 export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTemplateModalProps) {
   const {
-    goalTemplates, 
+    goalTemplates = [], 
     closeEditGoalTemplateModal,
     updateGoalTemplate,
     loading: dataLoading
@@ -44,6 +44,10 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const currentTemplate = goalTemplates.find(t => t.id === templateToEdit?.id) || null;
+  const skillAreaOptions = React.useMemo(
+    () => Array.from(new Set(goalTemplates.map(t => t.category).filter((c): c is string => Boolean(c)))).sort((a, b) => a.localeCompare(b)),
+    [goalTemplates],
+  );
 
   const form = useForm<EditGoalTemplateFormData>({
     // zod 4 types a preprocessed field's input as unknown; the form holds values of the output's types.
@@ -53,6 +57,7 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
       type: Object.keys(GOAL_TYPES)[0] as GoalType,
       dataCaptureType: Object.keys(GOAL_TYPE_FIELDS)[0] as GoalType,
       customType: undefined,
+      category: '',
       smartGoalPrompt: '',
       generatedSmartGoal: '',
       gasLevelDescriptions: [],
@@ -73,6 +78,7 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
         type: currentTemplate.type,
         dataCaptureType: currentTemplate.dataCaptureType || currentTemplate.type,
         customType: currentTemplate.customType,
+        category: currentTemplate.category ?? '',
         smartGoalPrompt: currentTemplate.smartGoalPrompt,
         generatedSmartGoal: currentTemplate.generatedSmartGoal,
         gasLevelDescriptions: Array.from({ length: 5 }, (_, i) => currentTemplate.gasLevelDescriptions?.[i] ?? ''),
@@ -90,11 +96,11 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
 
   // What changed, old to new, so the editor says plainly what saving will change. Compared against
   // the template as it was, not against the form's dirty flags, so only real differences are listed.
-  const watched = form.watch(['name', 'type', 'dataCaptureType', 'smartGoalPrompt', 'generatedSmartGoal', 'sessionTargetValue', 'targetDirection', 'sessionTargetUses', 'gasLevelDescriptions', 'customType', 'commMeasure', 'wordCategory', 'commCountsEmerging']);
+  const watched = form.watch(['name', 'type', 'dataCaptureType', 'smartGoalPrompt', 'generatedSmartGoal', 'sessionTargetValue', 'targetDirection', 'sessionTargetUses', 'gasLevelDescriptions', 'customType', 'commMeasure', 'wordCategory', 'commCountsEmerging', 'category']);
   const changes = React.useMemo(() => currentTemplate ? goalTemplateChanges(currentTemplate, {
     name: watched[0], type: watched[1], dataCaptureType: watched[2], smartGoalPrompt: watched[3],
     generatedSmartGoal: watched[4], sessionTargetValue: watched[5], targetDirection: watched[6], sessionTargetUses: watched[7],
-    gasLevelDescriptions: watched[8], customType: watched[9], commMeasure: watched[10], wordCategory: watched[11], commCountsEmerging: watched[12] === true,
+    gasLevelDescriptions: watched[8], customType: watched[9], commMeasure: watched[10], wordCategory: watched[11], commCountsEmerging: watched[12] === true, category: watched[13],
   }) : [], [currentTemplate, watched]);
 
   const onSubmit = async (data: EditGoalTemplateFormData) => {
@@ -105,7 +111,11 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
       const descriptions = Array.from({ length: 5 }, (_, i) => (data.gasLevelDescriptions?.[i] ?? '').trim());
       const gasLevelDescriptions = descriptions.some(Boolean) ? descriptions : undefined;
       // A direction, custom type or negative baseline the new data capture method can't use is tidied (goal-type-fields.ts).
-      const saved = await updateGoalTemplate(currentTemplate.id, tidiedUpdate(currentTemplate, { ...data, gasLevelDescriptions } as Partial<GoalTemplate>));
+      const saved = await updateGoalTemplate(currentTemplate.id, tidiedUpdate(currentTemplate, {
+        ...data,
+        category: data.category?.trim() || undefined,
+        gasLevelDescriptions,
+      } as Partial<GoalTemplate>));
       // Not saved (the storage error was shown): stays open with the edits, so they can be saved again.
       if (saved) closeEditGoalTemplateModal();
     } finally {
@@ -208,6 +218,30 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
               />
             )}
           </div>
+
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Skill Area (Optional)</FormLabel>
+                <FormControl>
+                  <Input
+                    list="edit-template-skill-areas"
+                    placeholder="e.g., Articulation, Expressive Language, AAC Access & Navigation"
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <datalist id="edit-template-skill-areas">
+                  {skillAreaOptions.map((cat) => (
+                    <option key={cat} value={cat} />
+                  ))}
+                </datalist>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}

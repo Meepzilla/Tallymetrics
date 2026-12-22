@@ -123,8 +123,13 @@ export default function AssignGoalToStudentModal({ student, isOpen, onClose }: A
                                 {template.name}
                                 {picker.isRecent(template) && <Badge variant="outline" className="ml-2 text-xs">Recent</Badge>}
                               </p>
-                              <Badge variant="secondary" className="mt-0.5 text-xs">{goalTypeLabel(template)}</Badge>
-                              {template.category && <Badge variant="outline" className="mt-0.5 ml-1 text-xs">{template.category}</Badge>}
+                              <div className="flex flex-wrap gap-1 mt-0.5">
+                                <Badge variant="secondary" className="text-xs">{goalTypeLabel(template.type, template.customType)}</Badge>
+                                {template.dataCaptureType && template.dataCaptureType !== template.type && template.type !== 'CUSTOM' && (
+                                  <Badge variant="outline" className="text-xs">Capture: {goalTypeLabel(template.dataCaptureType)}</Badge>
+                                )}
+                                {template.category && <Badge variant="outline" className="text-xs">{template.category}</Badge>}
+                              </div>
                               {template.sessionTargetValue !== undefined && (
                                 <p className="text-xs text-muted-foreground mt-0.5">Target: {formatGoalTarget(template, template.sessionTargetValue, template.targetDirection, template.sessionTargetUses)}</p>
                               )}

@@ -181,8 +181,9 @@ export function builtInGoalStatement(template: BuiltInTemplate): string {
   // "… during a session across 3 consecutive sessions" reads better as "… per session across …".
   const action = m[2].replace(/ during a session$/, ' per session');
   const type = template.type;
+  const captureType = template.dataCaptureType || template.type;
   const behavior = type.startsWith('BEHAVIOR_');
-  const stated = criterion(type, template.sessionTargetValue);
+  const stated = criterion(captureType, template.sessionTargetValue);
   const text = `By [date], ${lead}[student] will ${action}${stated.startsWith(',') || !stated ? stated : ` ${stated}`} ${MASTERY}`;
   return curlyQuotes(`${text}, ${behavior ? MEASURED_BY_STAFF : MEASURED_BY}.`);
 }

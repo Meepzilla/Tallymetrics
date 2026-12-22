@@ -12,7 +12,7 @@ import { session } from './helpers';
 import type { Goal, Student } from '../types';
 import { INTELLIGIBILITY_TEMPLATES } from '../goal-constants/intelligibility';
 import { DEFAULT_GOAL_TEMPLATES, applyDefaultTemplateUpdates } from '../goal-constants/seed-bank';
-import { GOAL_TYPES, GOAL_TYPES_WITHOUT_PROMPT_COUNTERS } from '../goal-constants';
+import { GOAL_TYPES, GOAL_TYPES_WITHOUT_PROMPT_COUNTERS, captureTypeOf } from '../goal-constants';
 import { getGoalTypeDef } from '../goal-types';
 import { goalAccuracyText } from '../goal-input-logic';
 import { applyGoalHotkey } from '../data-entry-hotkeys';
@@ -114,7 +114,13 @@ describe('intelligibility goal type', () => {
       'Use pacing strategies (e.g., pacing board, tapping) to maintain an intelligible speaking…',
       'Use clear, slow speech and pausing to gather their thoughts to improve their…',
     ];
-    for (const name of switched) expect(typeOf(name), name).toMatchObject({ type: 'INTELLIGIBILITY', sessionTargetValue: 80 });
+    for (const name of switched) {
+      expect(captureTypeOf(typeOf(name)!), name).toBe('INTELLIGIBILITY');
+      expect(typeOf(name)?.sessionTargetValue, name).toBe(80);
+    }
+    expect(typeOf(switched[0])?.type).toBe('INTELLIGIBILITY');
+    expect(typeOf(switched[1])).toMatchObject({ type: 'FLUENCY_SYLLABLE_STUTTER', dataCaptureType: 'INTELLIGIBILITY' });
+    expect(typeOf(switched[2])?.type).toBe('INTELLIGIBILITY');
     // Scored by a sound's accuracy, so articulation (it was a 1-5 rating).
     expect(typeOf('Successfully produce final consonants in CVC words')).toMatchObject({ type: 'ARTICULATION', sessionTargetValue: 80 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BEHAVIOR_GOAL_TYPES, COMMUNICATION_MEASURE_TYPES, GOAL_TYPE_FIELDS, GOAL_TYPES_WITHOUT_PROMPT_COUNTERS,
-  finalizeBehaviorData, goalDirection, hasTargetDirection, toolTypeOf,
+  captureTypeOf, finalizeBehaviorData, goalDirection, hasTargetDirection, toolTypeOf,
 } from '../goal-constants';
 import { DEFAULT_GOAL_TEMPLATES, applyDefaultTemplateUpdates } from '../goal-constants/seed-bank';
 import { goalMeasure, goalMeasureInfo, goalResponses, meetsTarget } from '../goal-measures';
@@ -115,7 +115,7 @@ describe('communication measure types', () => {
 
 describe('goal bank goals moved to the communication measure types', () => {
   const bank = DEFAULT_GOAL_TEMPLATES.filter(t => t.bankId);
-  const count = (type: GoalType) => bank.filter(t => t.type === type).length;
+  const count = (type: GoalType) => bank.filter(t => captureTypeOf(t) === type).length;
 
   it('moves the replacement, timed and counted communication goals off the behavior types', () => {
     expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(175); // skills used in the moment, where mode isn't the point (6.4.1 + 7 moved in goal bank review)
@@ -124,10 +124,10 @@ describe('goal bank goals moved to the communication measure types', () => {
     expect(count('BEHAVIOR_ABC')).toBe(0);
     expect(count('BEHAVIOR_DURATION')).toBe(0);
     // The one count of a problem behavior to reduce stays a behavior goal.
-    expect(bank.filter(t => t.type === 'BEHAVIOR_FREQUENCY').map(t => t.generatedSmartGoal)).toEqual([expect.stringContaining('profanity')]);
-    expect(bank.filter(t => t.category === 'Behavior Replacement & Regulation').every(t => ['COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS'].includes(t.type))).toBe(true);
+    expect(bank.filter(t => captureTypeOf(t) === 'BEHAVIOR_FREQUENCY').map(t => t.generatedSmartGoal)).toEqual([expect.stringContaining('profanity')]);
+    expect(bank.filter(t => t.category === 'Behavior Replacement & Regulation').every(t => ['COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS'].includes(captureTypeOf(t)))).toBe(true);
     // The two redirection goals still aim down.
-    expect(bank.filter(t => t.type === 'COMMUNICATION_COUNT' && t.targetDirection === 'decrease')).toHaveLength(2);
+    expect(bank.filter(t => captureTypeOf(t) === 'COMMUNICATION_COUNT' && t.targetDirection === 'decrease')).toHaveLength(2);
   });
 
   it('updates a stored copy of a built-in template that still has the old type, and leaves changed ones alone', () => {

@@ -64,28 +64,12 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Engage in parallel or cooperative play with a peer using shared objects for ___ minutes",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
   "name": "Use an appropriate self-regulation strategy or replacement word when frustrated…",
   "fromType": "LANGUAGE_EXPRESSION"
  },
  {
   "name": "Make 10 appropriate communicative utterances/selections during a 15-minute group activity…",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Complete a ___ (sustained, selective, alternating, divided) attention…",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Demonstrate adequate attention to classroom/therapy tasks with no more than ___…",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Attend to structured learning/vocational tasks for ___ minutes when given no more…",
-  "fromType": "COGNITIVE"
  },
  {
   "name": "Demonstrate parallel play with peers for ___ minutes",
@@ -212,14 +196,6 @@
   "fromType": "ARTICULATION"
  },
  {
-  "name": "Increase their Mean Length of Utterance (MLU) to ___ words during spontaneous…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Safely regulate their body by following a safety cue within ___ seconds of the prompt",
-  "fromType": "LANGUAGE_COMPREHENSION"
- },
- {
   "name": "Use symbolic multi-modal communication (spoken words, AAC, or signs) to reject at least 3…",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -342,22 +318,6 @@
  {
   "name": "Contribute relevant comments or questions while allowing others to participate",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Initiate a request for basic physiological needs (such as water, food, restroom, or…",
-  "fromType": "AAC"
- },
- {
-  "name": "Initiate an interaction with a peer or adult using their AAC system",
-  "fromType": "AAC"
- },
- {
-  "name": "Initiate a request for help using their communication system",
-  "fromType": "AAC"
- },
- {
-  "name": "Use a repair strategy (such as repeating the selection, pointing, or navigating to an…",
-  "fromType": "AAC"
  },
  {
   "name": "Request a documented accommodation (such as extra time, visual model, or reduced work)",
@@ -516,14 +476,6 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Pair speech, pointing, or AAC output with an introductory prompt to clarify communicative…",
-  "fromType": "AAC"
- },
- {
-  "name": "Use multimodal communication (such as pointing paired with an AAC output or vocalization)…",
-  "fromType": "AAC"
- },
- {
   "name": "Ask a peer a relevant question regarding the peer's work or preferences",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -580,18 +532,6 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…",
-  "fromType": "AAC"
- },
- {
-  "name": "Initiate communication using ___ (AAC device/app/system) to interact with peers or…",
-  "fromType": "AAC"
- },
- {
-  "name": "Clarify or repair the message using ___ (AAC device/app/system)",
-  "fromType": "AAC"
- },
- {
   "name": "Ask \"how\" or \"why\" questions to gather more information or solve a problem during an…",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -602,10 +542,6 @@
  {
   "name": "Ask \"what\" or \"where\" questions to locate a missing item or identify an unknown object",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Provide a logical, non-rote explanation for why an event occurred (e.g., \"The water…",
-  "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
   "name": "Generalize a newly learned communication skill (e.g., requesting, greeting) to ___ novel…",
@@ -772,10 +708,6 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Show attention to a peer speaker using comfortable body orientation and personal space",
-  "fromType": "LANGUAGE_COMPREHENSION"
- },
- {
   "name": "Maintain the topic of conversation by making comments or asking questions directly…",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -790,10 +722,6 @@
  {
   "name": "Ask a peer at least ___ \"other-oriented\" questions (e.g., \"What is your favorite...?\")…",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Identify and explain the meaning of ___ community survival/safety signs (e.g., EXIT…",
-  "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
   "name": "Add at least one relevant, on-topic detail to a conversation that is outside of their…",
@@ -812,52 +740,8 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Replace leading/hand-manipulation by using a pointing gesture or an AAC device to request…",
-  "fromType": "AAC"
- },
- {
-  "name": "Spontaneously initiate a greeting or request without requiring an initial verbal prompt…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
   "name": "Label their own emotional state (e.g., happy, frustrated, tired) using words or AAC…",
   "fromType": "AAC"
- },
- {
-  "name": "Use at least ___ different prepositions (e.g., in, on, under, behind) to accurately…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Label ___ common classroom or household objects",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Correctly label ___ familiar people (e.g., teachers, peers, family members) by name",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Report physical states (e.g., hungry, thirsty, hurt) to a caregiver using their primary…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Label ___ functional community or school locations (e.g., cafeteria, bathroom, store)",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use polite social markers (e.g., please, thank you, excuse me) in appropriate contexts",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Receptively identify ___ common community logos or signs when named by an adult",
-  "fromType": "LANGUAGE_COMPREHENSION"
- },
- {
-  "name": "Spontaneously hand a requested or shared item to a peer or adult without requiring a…",
-  "fromType": "LANGUAGE_COMPREHENSION"
- },
- {
-  "name": "Correctly identify ___ common objects by their specific noun labels (e.g., \"Point to the…",
-  "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
   "name": "Recognize a communication breakdown and repeat or rephrase their utterance to ensure…",
@@ -868,112 +752,12 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Produce ___ core manual signs (e.g., more, help, all done) to communicate basic needs",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Fingerspell their first and last name, as well as ___ functional high-frequency words",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Correctly identify the corresponding object or action when an adult models ___ different…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Spontaneously initiate the use of a learned manual sign without requiring a verbal prompt…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Utilize safe swallowing strategies (e.g., chin tuck, double swallow) to reduce instances…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Perform a tongue sweep to clear residual food from their buccal cavity (cheeks) after…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Place their utensil down between bites to pace their meal and prevent rapid…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Maintain a firm labial seal around a cup/spoon to prevent anterior spillage of…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
   "name": "Initiate and maintain 1-3 conversational exchanges related to personal needs or peer…",
   "fromType": "DISCRETE_TRIALS"
  },
  {
   "name": "Express basic wants, needs, and functional personal information across daily school…",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Complete daily oral-motor exercise to increase buccal tension to within functional limits…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Complete daily oral-motor exercise to improve jaw closure and reduce anterior loss to…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Complete daily oral-motor exercise to increase oral sensitivity to a functional level for…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Demonstrate a swallow delay of only 1-2 seconds following thermal gustatory stimulation…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Complete daily oral-motor exercise to increase labial function",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Complete daily oral-motor exercise to increase lingual range of motion, strength and…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Complete daily oral-motor exercise to increase lingual strength and range of motion for…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Demonstrate a swallow delay of only 1-2 seconds following thermal tactile stimulation on…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Demonstrate the ability to adequately self-monitor swallowing skills and perform…",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Alternate liquids-solids bites to clear stasis through buccal cavity of residue",
-  "fromType": "FEEDING_SWALLOWING"
- },
- {
-  "name": "Use external aids (visual schedules, planners, AAC) and compensatory strategies to recall…",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Improve orientation by communicating mental awareness of daily school routines, personal…",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Complete simple/complex reasoning tasks to improve problem solving and school safety…",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Complete convergent categorization tasks (sorting school items, safety symbols, clothing)",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Demonstrate the ability to plan, schedule and follow through with classroom/vocational…",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Complete a mental manipulation task (sequencing, working memory)",
-  "fromType": "COGNITIVE"
- },
- {
-  "name": "Recall and demonstrate strategy of responding to visual cues to improve reading/scanning…",
-  "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
   "name": "Advocate with Speech Therapist or classroom teacher if there are any problems with the…",
@@ -1054,30 +838,6 @@
  {
   "name": "Give and accept compliments appropriately",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Pair vocalizations with gestures when indicating a want or requesting an object",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use words and/or signs to ask for “more”",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use words and/or signs to indicate they are “finished”",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use words and/or signs to ask for “help”",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Produce two or more words that rhyme with the given word",
-  "fromType": "LANGUAGE_COMPREHENSION"
- },
- {
-  "name": "Substitute initial and/or final sounds to create new words (e.g., cat/fat; man, mad)",
-  "fromType": "LANGUAGE_COMPREHENSION"
  },
  {
   "name": "Ask what the other person needs, listen, and provide the help requested",
@@ -1208,30 +968,6 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Initiate a conversation with a peer or teacher (i.e. hello, how are you?, etc.) using…",
-  "fromType": "AAC"
- },
- {
-  "name": "Spontaneously make a request or greet a peer or teacher using augmentative symbols or…",
-  "fromType": "AAC"
- },
- {
-  "name": "Indicate a break or refuse an undesired item or activity (i.e. “no”, “I don’t want”, “I…",
-  "fromType": "AAC"
- },
- {
-  "name": "Repair the communication breakdown using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…",
-  "fromType": "AAC"
- },
- {
-  "name": "Create similes and/or metaphors in a sentence or paragraph",
-  "fromType": "LANGUAGE_COMPREHENSION"
- },
- {
   "name": "Show anticipation of the next step through a change in affect, movement, or vocalization…",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -1332,18 +1068,6 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Explain a refusal, such as stating what they do not want and why",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Make a specific request that names the item and an attribute or quantity",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Sustain a social exchange across at least ___ turns with a partner",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
   "name": "Show awareness of the partner through orientation, affect change, or vocalization",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -1414,10 +1138,6 @@
  {
   "name": "Use the AAC system to request, refuse, and comment",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Identify a problem with the AAC system, such as a dead battery or a missing page, and use…",
-  "fromType": "AAC"
  },
  {
   "name": "Refuse it and request a preferred alternative in the same exchange",
@@ -1528,10 +1248,6 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Use a designated communication system (speech-generating device, communication book, or…",
-  "fromType": "AAC"
- },
- {
   "name": "Initiate a request for basic physiological needs (such as water, food, restroom, or…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
@@ -1540,24 +1256,8 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Reject or refuse an undesired item using their communication system rather than…",
-  "fromType": "AAC"
- },
- {
-  "name": "Respond accurately using their communication mode",
-  "fromType": "AAC"
- },
- {
-  "name": "Select a preferred option using their AAC device or communication display",
-  "fromType": "AAC"
- },
- {
   "name": "Initiate a request for help using their communication system",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Combine two or more symbols (such as action plus object or descriptor plus noun) to…",
-  "fromType": "AAC"
  },
  {
   "name": "Use a repair strategy (such as repeating the selection, pointing, or navigating to an…",
@@ -1736,14 +1436,6 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Use a speech-generating device or communication display to comment on an event or…",
-  "fromType": "AAC"
- },
- {
-  "name": "Direct the actions of a peer or adult (such as open, go, turn, or stop) using their…",
-  "fromType": "AAC"
- },
- {
   "name": "Use multimodal communication (such as pointing paired with an AAC output or vocalization)…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
@@ -1804,52 +1496,12 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Identify and select appropriate icons on ___ (AAC device/app/system) to…",
-  "fromType": "AAC"
- },
- {
-  "name": "Construct ___-word messages using ___ (AAC device/app/system) to communicate…",
-  "fromType": "AAC"
- },
- {
-  "name": "Participate in classroom discussions using ___ (AAC device/app/system) by…",
-  "fromType": "AAC"
- },
- {
-  "name": "Navigate communication categories",
-  "fromType": "AAC"
- },
- {
-  "name": "Respond to teacher prompts using ___ (AAC device/app/system) during instructional…",
-  "fromType": "AAC"
- },
- {
-  "name": "Use ___ (AAC device/app/system) to make choices between ___ options during…",
-  "fromType": "AAC"
- },
- {
   "name": "Initiate communication using ___ (AAC device/app/system) to interact with peers or…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
   "name": "Clarify or repair the message using ___ (AAC device/app/system)",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Navigate between ___ communication pages or folders",
-  "fromType": "AAC"
- },
- {
-  "name": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…",
-  "fromType": "AAC"
- },
- {
-  "name": "Combine at least ___ core vocabulary words with ___ fringe vocabulary words using…",
-  "fromType": "AAC"
- },
- {
-  "name": "Use ___ (AAC device/app/system) to communicate during at least ___ different…",
-  "fromType": "AAC"
  },
  {
   "name": "Answer \"yes/no\" questions regarding objective facts (e.g., \"Is this a dog?\") rather than…",
@@ -1964,24 +1616,12 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Discriminate between ___ distinct icons on their communication board to request specific…",
-  "fromType": "AAC"
- },
- {
-  "name": "Activate a cause-and-effect toy or switch to request the continuation of an activity",
-  "fromType": "AAC"
- },
- {
   "name": "Spontaneously initiate a greeting or request without requiring an initial verbal prompt…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
   "name": "Label their own emotional state (e.g., happy, frustrated, tired) using words or AAC…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Use a multimodal communication system (e.g., AAC, signs, gestures) to independently…",
-  "fromType": "AAC"
  },
  {
   "name": "Report physical states (e.g., hungry, thirsty, hurt) to a caregiver using their primary…",
@@ -1994,10 +1634,6 @@
  {
   "name": "Utilize an AAC device to repair verbal breakdowns, ensuring they are understood by…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Sequence ___ or more AAC icons/pictures to create a complete phrase (e.g., \"I want +…",
-  "fromType": "AAC"
  },
  {
   "name": "Spontaneously initiate the use of a learned manual sign without requiring a verbal prompt…",
@@ -2308,80 +1944,8 @@
   "fromType": "DISCRETE_TRIALS"
  },
  {
-  "name": "Request a want or a need by pulling off a picture symbol and placing it into the…",
-  "fromType": "AAC"
- },
- {
-  "name": "Choose the “I want” or “I need” symbol plus the desired item, then place them both onto…",
-  "fromType": "AAC"
- },
- {
-  "name": "Choose a picture symbol to answer a simple question",
-  "fromType": "AAC"
- },
- {
-  "name": "Carry device to various school and community locations (lunchroom, classroom, recess…",
-  "fromType": "AAC"
- },
- {
-  "name": "Navigate to the “home” page",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the community sign (i.e. restroom, stop sign, crosswalk, exit, etc.) using…",
-  "fromType": "AAC"
- },
- {
-  "name": "Express their preference selecting “yes or no” using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the category of the pictures using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the color of the picture or object using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the shape of the picture or object using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the attributes (hot/cold, big/little, soft/hard) of the picture or object using…",
-  "fromType": "AAC"
- },
- {
-  "name": "Count the objects and select the appropriate number of objects (1-10) using augmentative…",
-  "fromType": "AAC"
- },
- {
-  "name": "Select matching word using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the emotion using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
-  "name": "Select the desired activity using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
   "name": "Initiate a conversation with a peer or teacher (i.e. hello, how are you?, etc.) using…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Maintain a conversation and engage in up to 3 conversational exchanges with a peer or…",
-  "fromType": "AAC"
- },
- {
-  "name": "Select their meal choices (in the school lunchroom, restaurant, etc.)",
-  "fromType": "AAC"
  },
  {
   "name": "Spontaneously make a request or greet a peer or teacher using augmentative symbols or…",
@@ -2392,36 +1956,12 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Inform others of past events using augmentative symbols or device",
-  "fromType": "AAC"
- },
- {
   "name": "Repair the communication breakdown using augmentative symbols or device",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request",
-  "fromType": "AAC"
- },
- {
   "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Introduce themselves by fingerspelling their name or using their name sign",
-  "fromType": "AAC"
- },
- {
-  "name": "Receptively identify the picture or object that was signed",
-  "fromType": "AAC"
- },
- {
-  "name": "Expressively label the pictures or objects using sign",
-  "fromType": "AAC"
- },
- {
-  "name": "Identify the emotion using sign",
-  "fromType": "AAC"
  },
  {
   "name": "Orient toward the partner or sound source by turning the head, eyes, or body toward them",
@@ -2544,28 +2084,12 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Show awareness that a symbol represents a preferred item by looking toward, reaching for…",
-  "fromType": "AAC"
- },
- {
-  "name": "Activate a single message location on the AAC system to respond during a motivating…",
-  "fromType": "AAC"
- },
- {
   "name": "Show awareness of the partner through orientation, affect change, or vocalization",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
   "name": "Show a consistent signal, such as a vocalization, movement, or affect change, that a…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Use a clear and simple symbol, such as an object, photo, or picture symbol, to…",
-  "fromType": "AAC"
- },
- {
-  "name": "Navigate to and activate a single familiar symbol location on the AAC system with minimal…",
-  "fromType": "AAC"
  },
  {
   "name": "Initiate a social interaction, such as greeting, showing, or sharing attention, using the…",
@@ -2576,36 +2100,12 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Use simple symbol combinations or short phrases on the AAC system to get basic needs and…",
-  "fromType": "AAC"
- },
- {
-  "name": "Navigate between at least two pages or folders on the AAC system to locate vocabulary for…",
-  "fromType": "AAC"
- },
- {
   "name": "Use the AAC system to participate in a social exchange, such as greeting, commenting, or…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
   "name": "Use a taught repair strategy, such as repeating the message, spelling a keyword, or…",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Generate novel messages by combining single words, pre-programmed phrases, and basic…",
-  "fromType": "AAC"
- },
- {
-  "name": "Maintain, navigate, and operate the AAC system, including charging, positioning, and…",
-  "fromType": "AAC"
- },
- {
-  "name": "Communicate on any topic using age-appropriate language on the AAC system, including…",
-  "fromType": "AAC"
- },
- {
-  "name": "Manage the full AAC system across settings, including customizing vocabulary…",
-  "fromType": "AAC"
  },
  {
   "name": "Use the AAC system to express personal preferences and choices across the school day",
@@ -2638,14 +2138,6 @@
  {
   "name": "Use the AAC system to request, refuse, and comment",
   "fromType": "COMMUNICATION_OPPORTUNITIES"
- },
- {
-  "name": "Navigate the AAC system to locate and use vocabulary for a new activity with minimal…",
-  "fromType": "AAC"
- },
- {
-  "name": "Use an access method matched to their motor needs, such as touch, switch scanning, or eye…",
-  "fromType": "AAC"
  },
  {
   "name": "Refuse it and request a preferred alternative in the same exchange",
@@ -2696,70 +2188,6 @@
   "fromType": "COMMUNICATION_OPPORTUNITIES"
  },
  {
-  "name": "Use ___ different adverbs (e.g., quickly, quietly) to describe how an action is being…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use at least ___ adjectives (e.g., big, blue, soft) to request a specific item out of an…",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use the cancellation method to minimize disfluencies at the word level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the cancellation method to minimize disfluencies at the sentence level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the pull-out method to minimize disfluencies at the word level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the pull-out method to minimize disfluencies at the sentence level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the preparatory set method to minimize disfluencies at the word level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the preparatory set method to minimize disfluencies at the sentence level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the easy onset technique to minimize disfluencies at the word level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the easy onset technique to minimize disfluencies at the sentence level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the light articulatory contact technique to minimize disfluencies at the word level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the light articulatory contact technique to minimize disfluencies at the sentence…",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the slow rate technique to minimize disfluencies at the word level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Use the slow rate technique to minimize disfluencies at the sentence level",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Identify and reduce each of their secondary behaviors (structured activity)",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
-  "name": "Identify and reduce each of their secondary behaviors (conversation)",
-  "fromType": "FLUENCY_SYLLABLE_STUTTER"
- },
- {
   "name": "Match identical symbols given a choice of 4 options",
   "fromType": "DISCRETE_TRIALS"
  },
@@ -2770,18 +2198,6 @@
  {
   "name": "Identify expected vs. unexpected behaviors across multiple settings",
   "fromType": "DISCRETE_TRIALS"
- },
- {
-  "name": "Sequence the story including problem and solution",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Sequence the story or activity that includes ___ parts",
-  "fromType": "LANGUAGE_EXPRESSION"
- },
- {
-  "name": "Use sequence words to verbally order a story or activity (e.g., first, next, then, after…",
-  "fromType": "LANGUAGE_EXPRESSION"
  },
  {
   "name": "Play with the toy(s) using their appropriate function",
@@ -2818,5 +2234,793 @@
  {
   "name": "Accept the change without becoming upset",
   "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Use a designated communication system (speech-generating device, communication book, or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Initiate a request for basic physiological needs (such as water, food, restroom, or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Initiate an interaction with a peer or adult using their AAC system",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Reject or refuse an undesired item using their communication system rather than…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Respond accurately using their communication mode",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Select a preferred option using their AAC device or communication display",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Initiate a request for help using their communication system",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Combine two or more symbols (such as action plus object or descriptor plus noun) to…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use a repair strategy (such as repeating the selection, pointing, or navigating to an…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use a speech-generating device or communication display to comment on an event or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Direct the actions of a peer or adult (such as open, go, turn, or stop) using their…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Pair speech, pointing, or AAC output with an introductory prompt to clarify communicative…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use multimodal communication (such as pointing paired with an AAC output or vocalization)…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use ___ (AAC device/app/system) to request basic needs (e.g., bathroom, help, break…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Identify and select appropriate icons on ___ (AAC device/app/system) to…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Construct ___-word messages using ___ (AAC device/app/system) to communicate…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Participate in classroom discussions using ___ (AAC device/app/system) by…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Navigate communication categories",
+  "fromType": "PROMPTING"
+ },
+ {
+  "name": "Respond to teacher prompts using ___ (AAC device/app/system) during instructional…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use ___ (AAC device/app/system) to make choices between ___ options during…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Initiate communication using ___ (AAC device/app/system) to interact with peers or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Clarify or repair the message using ___ (AAC device/app/system)",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Navigate between ___ communication pages or folders",
+  "fromType": "PROMPTING"
+ },
+ {
+  "name": "Use at least ___ core vocabulary words (e.g., go, want, help, stop) using ___ (AAC…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Combine at least ___ core vocabulary words with ___ fringe vocabulary words using…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use ___ (AAC device/app/system) to communicate during at least ___ different…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Provide a logical, non-rote explanation for why an event occurred (e.g., \"The water…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Show attention to a peer speaker using comfortable body orientation and personal space",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify and explain the meaning of ___ community survival/safety signs (e.g., EXIT…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Engage in parallel or cooperative play with a peer using shared objects for ___ minutes",
+  "fromType": "COMMUNICATION_DURATION"
+ },
+ {
+  "name": "Replace leading/hand-manipulation by using a pointing gesture or an AAC device to request…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Discriminate between ___ distinct icons on their communication board to request specific…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Activate a cause-and-effect toy or switch to request the continuation of an activity",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Increase their Mean Length of Utterance (MLU) to ___ words during spontaneous…",
+  "fromType": "LANGUAGE_SAMPLE"
+ },
+ {
+  "name": "Spontaneously initiate a greeting or request without requiring an initial verbal prompt…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Label their own emotional state (e.g., happy, frustrated, tired) using words or AAC…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use a multimodal communication system (e.g., AAC, signs, gestures) to independently…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use ___ different adverbs (e.g., quickly, quietly) to describe how an action is being…",
+  "fromType": "VOCABULARY_GROWTH"
+ },
+ {
+  "name": "Use at least ___ different prepositions (e.g., in, on, under, behind) to accurately…",
+  "fromType": "VOCABULARY_GROWTH"
+ },
+ {
+  "name": "Use at least ___ adjectives (e.g., big, blue, soft) to request a specific item out of an…",
+  "fromType": "VOCABULARY_GROWTH"
+ },
+ {
+  "name": "Label ___ common classroom or household objects",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Correctly label ___ familiar people (e.g., teachers, peers, family members) by name",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Report physical states (e.g., hungry, thirsty, hurt) to a caregiver using their primary…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Label ___ functional community or school locations (e.g., cafeteria, bathroom, store)",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Use polite social markers (e.g., please, thank you, excuse me) in appropriate contexts",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Receptively identify ___ common community logos or signs when named by an adult",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Spontaneously hand a requested or shared item to a peer or adult without requiring a…",
+  "fromType": "PROMPTING"
+ },
+ {
+  "name": "Correctly identify ___ common objects by their specific noun labels (e.g., \"Point to the…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Safely regulate their body by following a safety cue within ___ seconds of the prompt",
+  "fromType": "RESPONSE_TIME"
+ },
+ {
+  "name": "Utilize optimal lip placement and breath support to maximize the clarity of labiodental…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Utilize a multimodal approach (combining spoken word attempts with an AAC device or…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Correctly produce their target sound (e.g., /r/ or /s/) at the conversational level with…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Consistently produce bilabial sounds (/p/, /b/, /m/) in the initial position of…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Utilize an AAC device to repair verbal breakdowns, ensuring they are understood by…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Sequence ___ or more AAC icons/pictures to create a complete phrase (e.g., \"I want +…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use pacing strategies (e.g., pacing board, tapping) to maintain an intelligible speaking…",
+  "fromType": "INTELLIGIBILITY"
+ },
+ {
+  "name": "Choose natural intonation and prosody to support listener understanding during peer…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Use appropriate breath support to produce smooth, connected phrases of ___ words in length",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Shift word stress to convey different meanings (e.g., identifying the noun vs. verb in a…",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Utilize appropriate vocal inflection and volume to convey emotion (e.g., excitement…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Practice phrasing and pausing at natural sentence boundaries to increase conversational…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Match the conversational prosody and volume of their communication partner during a…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Produce ___ core manual signs (e.g., more, help, all done) to communicate basic needs",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Fingerspell their first and last name, as well as ___ functional high-frequency words",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Correctly identify the corresponding object or action when an adult models ___ different…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Spontaneously initiate the use of a learned manual sign without requiring a verbal prompt…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Utilize safe swallowing strategies (e.g., chin tuck, double swallow) to reduce instances…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Perform a tongue sweep to clear residual food from their buccal cavity (cheeks) after…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Place their utensil down between bites to pace their meal and prevent rapid…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Maintain a firm labial seal around a cup/spoon to prevent anterior spillage of…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Use short phrases / 2-4 word combinations (verbally or via AAC) to communicate…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Complete daily oral-motor exercise to increase buccal tension to within functional limits…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete daily oral-motor exercise to improve jaw closure and reduce anterior loss to…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete daily oral-motor exercise to increase oral sensitivity to a functional level for…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate a swallow delay of only 1-2 seconds following thermal gustatory stimulation…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete daily oral-motor exercise to increase labial function",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete daily oral-motor exercise to increase lingual range of motion, strength and…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete daily oral-motor exercise to increase lingual strength and range of motion for…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate a swallow delay of only 1-2 seconds following thermal tactile stimulation on…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate the ability to adequately self-monitor swallowing skills and perform…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Alternate liquids-solids bites to clear stasis through buccal cavity of residue",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Use external aids (visual schedules, planners, AAC) and compensatory strategies to recall…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Improve orientation by communicating mental awareness of daily school routines, personal…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Complete a ___ (sustained, selective, alternating, divided) attention…",
+  "fromType": "COMMUNICATION_COUNT"
+ },
+ {
+  "name": "Demonstrate adequate attention to classroom/therapy tasks with no more than ___…",
+  "fromType": "COMMUNICATION_COUNT"
+ },
+ {
+  "name": "Attend to structured learning/vocational tasks for ___ minutes when given no more…",
+  "fromType": "COMMUNICATION_DURATION"
+ },
+ {
+  "name": "Complete simple/complex reasoning tasks to improve problem solving and school safety…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete convergent categorization tasks (sorting school items, safety symbols, clothing)",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Demonstrate the ability to plan, schedule and follow through with classroom/vocational…",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Complete a mental manipulation task (sequencing, working memory)",
+  "fromType": "DISCRETE_TRIALS"
+ },
+ {
+  "name": "Recall and demonstrate strategy of responding to visual cues to improve reading/scanning…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Develop functional, cognitive-linguistic-based skills and utilize compensatory… (systems)",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Identify if the clinician’s speech is “bumpy” or “smooth”",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify if their speech is “bumpy” or “smooth”",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify if the clinician’s speech is fast or slow",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify if their speech is fast or slow",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify the disfluencies in the clinician’s speech",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify the disfluencies in their speech",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Name and describe each stuttering modification technique",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Use the cancellation method to minimize disfluencies at the word level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the cancellation method to repeat the sentences",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the cancellation method to minimize disfluencies at the sentence level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the pull-out method to minimize disfluencies at the word level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the pull-out method to repeat the sentences",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the pull-out method to minimize disfluencies at the sentence level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the preparatory set method to minimize disfluencies at the word level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the preparatory set method to repeat the sentences",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the preparatory set method to minimize disfluencies at the sentence level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Name and describe each fluency shaping technique",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Use the easy onset technique to minimize disfluencies at the word level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the easy onset technique to repeat the sentences",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the easy onset technique to minimize disfluencies at the sentence level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the light articulatory contact technique to minimize disfluencies at the word level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the light articulatory contact technique to repeat the sentences",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the light articulatory contact technique to minimize disfluencies at the sentence…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the slow rate technique to minimize disfluencies at the word level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the slow rate technique to repeat the sentences",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Use the slow rate technique to minimize disfluencies at the sentence level",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Identify and name each of their secondary behaviors",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify and reduce each of their secondary behaviors (structured activity)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Identify and reduce each of their secondary behaviors (conversation)",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Sequence the story including problem and solution",
+  "fromType": "STORY_ELEMENTS"
+ },
+ {
+  "name": "Sequence the story or activity that includes ___ parts",
+  "fromType": "STORY_ELEMENTS"
+ },
+ {
+  "name": "Tell their story with the appropriate number of details and in the right order",
+  "fromType": "STORY_ELEMENTS"
+ },
+ {
+  "name": "Use sequence words to verbally order a story or activity (e.g., first, next, then, after…",
+  "fromType": "STORY_ELEMENTS"
+ },
+ {
+  "name": "Pair vocalizations with gestures when indicating a want or requesting an object",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use words and/or signs to ask for “more”",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use words and/or signs to indicate they are “finished”",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use words and/or signs to ask for “help”",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Produce two or more words that rhyme with the given word",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Substitute initial and/or final sounds to create new words (e.g., cat/fat; man, mad)",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Request a want or a need by pulling off a picture symbol and placing it into the…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Choose the “I want” or “I need” symbol plus the desired item, then place them both onto…",
+  "fromType": "TASK_ANALYSIS"
+ },
+ {
+  "name": "Choose a picture symbol to answer a simple question",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Carry device to various school and community locations (lunchroom, classroom, recess…",
+  "fromType": "PROMPTING"
+ },
+ {
+  "name": "Navigate to the “home” page",
+  "fromType": "PROMPTING"
+ },
+ {
+  "name": "Identify their contact information by selecting (i.e. name, address, phone number, etc.)…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Identify the community sign (i.e. restroom, stop sign, crosswalk, exit, etc.) using…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Express their preference selecting “yes or no” using augmentative symbols or device",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Identify the category of the pictures using augmentative symbols or device",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Identify the color of the picture or object using augmentative symbols or device",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Identify the shape of the picture or object using augmentative symbols or device",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Identify the attributes (hot/cold, big/little, soft/hard) of the picture or object using…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Count the objects and select the appropriate number of objects (1-10) using augmentative…",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Select matching word using augmentative symbols or device",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Identify the emotion using augmentative symbols or device",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Select the desired activity using augmentative symbols or device",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Initiate a conversation with a peer or teacher (i.e. hello, how are you?, etc.) using…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Maintain a conversation and engage in up to 3 conversational exchanges with a peer or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Select their meal choices (in the school lunchroom, restaurant, etc.)",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Spontaneously make a request or greet a peer or teacher using augmentative symbols or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Indicate a break or refuse an undesired item or activity (i.e. “no”, “I don’t want”, “I…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Inform others of past events using augmentative symbols or device",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Repair the communication breakdown using augmentative symbols or device",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Sign a basic “need” sign, such as (help, more, done, want, need, etc.) to make a request…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Introduce themselves by fingerspelling their name or using their name sign",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Receptively identify the picture or object that was signed",
+  "fromType": "LANGUAGE_COMPREHENSION"
+ },
+ {
+  "name": "Expressively label the pictures or objects using sign",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Identify the emotion using sign",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Create similes and/or metaphors in a sentence or paragraph",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Explain a refusal, such as stating what they do not want and why",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Make a specific request that names the item and an attribute or quantity",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Sustain a social exchange across at least ___ turns with a partner",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Show awareness that a symbol represents a preferred item by looking toward, reaching for…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Activate a single message location on the AAC system to respond during a motivating…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Show awareness of the partner through orientation, affect change, or vocalization",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Show a consistent signal, such as a vocalization, movement, or affect change, that a…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use a clear and simple symbol, such as an object, photo, or picture symbol, to…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Navigate to and activate a single familiar symbol location on the AAC system with minimal…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Initiate a social interaction, such as greeting, showing, or sharing attention, using the…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Repeat the symbol selection or try a different modality to repair the breakdown",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use simple symbol combinations or short phrases on the AAC system to get basic needs and…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Navigate between at least two pages or folders on the AAC system to locate vocabulary for…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use the AAC system to participate in a social exchange, such as greeting, commenting, or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use a taught repair strategy, such as repeating the message, spelling a keyword, or…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Generate novel messages by combining single words, pre-programmed phrases, and basic…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Maintain, navigate, and operate the AAC system, including charging, positioning, and…",
+  "fromType": "TASK_ANALYSIS"
+ },
+ {
+  "name": "Use the AAC system to communicate in socially appropriate ways, such as adjusting a…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use rate enhancement and breakdown strategies, such as word prediction, pre-programmed…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Communicate on any topic using age-appropriate language on the AAC system, including…",
+  "fromType": "LANGUAGE_EXPRESSION"
+ },
+ {
+  "name": "Manage the full AAC system across settings, including customizing vocabulary…",
+  "fromType": "TASK_ANALYSIS"
+ },
+ {
+  "name": "Communicate in socially appropriate ways on the AAC system, including repairing…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Select and use strategies to prevent and repair communication breakdowns and to increase…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use the AAC system to express personal preferences and choices across the school day",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Self-advocate for access to the AAC system, such as requesting the device or a charged…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use the AAC system to communicate personal needs, such as help, break, or discomfort…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use the AAC system to communicate with familiar partners",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use the AAC system to complete a routine exchange with partner supports in place",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Provide aided language input and wait time during daily routines, measured with a partner…",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Use the AAC system to follow directions and complete routine tasks",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use the AAC system to answer questions and share ideas related to the lesson",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use the AAC system to request, refuse, and comment",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Navigate the AAC system to locate and use vocabulary for a new activity with minimal…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Use an access method matched to their motor needs, such as touch, switch scanning, or eye…",
+  "fromType": "COMMUNICATION_TRIALS"
+ },
+ {
+  "name": "Identify a problem with the AAC system, such as a dead battery or a missing page, and use…",
+  "fromType": "COMMUNICATION_OPPORTUNITIES"
+ },
+ {
+  "name": "Use AAC to reject, request, be social, or share information at least 3 times per…",
+  "fromType": "COMMUNICATION_FUNCTIONS"
  }
 ]

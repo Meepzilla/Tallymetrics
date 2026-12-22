@@ -1,19 +1,34 @@
 import { describe, expect, it } from 'vitest';
+import { captureTypeOf } from '../goal-constants';
 import { DEFAULT_GOAL_TEMPLATES, applyDefaultTemplateTextUpdates, applyDefaultTemplateUpdates } from '../goal-constants/seed-bank';
+import { goalFromTemplate } from '../goal-templates';
 import typeUpdates from '../goal-constants/goal-bank-type-updates.json';
 import { fillNameBlanks } from '../goal-blanks';
+import type { GoalTemplate } from '../types';
 
 const byBankId = (id: string) => DEFAULT_GOAL_TEMPLATES.find(t => t.bankId === id)!;
 
 describe('goal bank goals matched to their measure types', () => {
   it('uses Language Sample, Communication Count and Response Time where the goal describes that measure', () => {
-    expect(byBankId('bank-0239')).toMatchObject({ type: 'LANGUAGE_SAMPLE', sessionTargetValue: 3 });
+    expect(byBankId('bank-0239')).toMatchObject({ type: 'LANGUAGE_EXPRESSION', dataCaptureType: 'LANGUAGE_SAMPLE', sessionTargetValue: 3 });
     for (const id of ['bank-0897', 'bank-0898', 'bank-0899', 'bank-0900']) {
       expect(byBankId(id), id).toMatchObject({ type: 'COMMUNICATION_COUNT', sessionTargetValue: 3, targetDirection: 'increase' });
     }
-    expect(byBankId('bank-0283')).toMatchObject({ type: 'RESPONSE_TIME', sessionTargetValue: 5, targetDirection: 'decrease' });
-    // Several functions at once stay Communication Functions.
-    for (const id of ['bank-0896', 'bank-0901', 'bank-0902', 'bank-0903']) expect(byBankId(id).type, id).toBe('COMMUNICATION_FUNCTIONS');
+    expect(byBankId('bank-0283')).toMatchObject({ type: 'LANGUAGE_COMPREHENSION', dataCaptureType: 'RESPONSE_TIME', sessionTargetValue: 5, targetDirection: 'decrease' });
+    // Several functions at once stay Communication Functions (bank-0901 has AAC as its clinical category).
+    for (const id of ['bank-0896', 'bank-0901', 'bank-0902', 'bank-0903']) expect(captureTypeOf(byBankId(id)), id).toBe('COMMUNICATION_FUNCTIONS');
+    expect(byBankId('bank-0901').type).toBe('AAC');
+  });
+
+  it('gives every active built-in template a skill area and copies category and dataCaptureType when assigning', () => {
+    const missing = DEFAULT_GOAL_TEMPLATES.filter(t => !t.category?.trim()).map(t => t.name);
+    expect(missing).toEqual([]);
+    const assigned = goalFromTemplate(byBankId('bank-0901') as GoalTemplate);
+    expect(assigned).toMatchObject({
+      type: 'AAC',
+      dataCaptureType: 'COMMUNICATION_FUNCTIONS',
+      category: 'Aided Language & Multi-Modal Communication',
+    });
   });
 
   it('updates stored copies still on the old type and leaves ones the user retyped', () => {
@@ -26,21 +41,27 @@ describe('goal bank goals matched to their measure types', () => {
       stored('bank-0898', 'AAC', 80),
     ] as never[]);
     expect(changed).toBe(true);
-    expect(templates.map((t: { type: string; sessionTargetValue?: number; targetDirection?: string }) => [t.type, t.sessionTargetValue, t.targetDirection])).toEqual([
-      ['LANGUAGE_SAMPLE', 3, undefined],
-      ['COMMUNICATION_COUNT', 3, 'increase'],
-      ['RESPONSE_TIME', 5, 'decrease'],
-      ['AAC', 80, undefined],
+    expect(templates.map((t: { type: string; dataCaptureType?: string; sessionTargetValue?: number; targetDirection?: string }) => [t.type, captureTypeOf(t), t.sessionTargetValue, t.targetDirection])).toEqual([
+      ['LANGUAGE_EXPRESSION', 'LANGUAGE_SAMPLE', 3, undefined],
+      ['COMMUNICATION_COUNT', 'COMMUNICATION_COUNT', 3, 'increase'],
+      ['LANGUAGE_COMPREHENSION', 'RESPONSE_TIME', 5, 'decrease'],
+      ['AAC', 'AAC', 80, undefined],
     ]);
   });
 
   it('keeps the data capture type, target, direction and wording of a copy the user set to another method', () => {
-    const stored = { id: 't', name: byBankId('bank-0239').name, bankId: 'bank-0239', type: 'LANGUAGE_EXPRESSION', dataCaptureType: 'DISCRETE_TRIALS',
+    const stored641 = { id: 't1', name: byBankId('bank-0239').name, bankId: 'bank-0239', type: 'LANGUAGE_SAMPLE', dataCaptureType: 'DISCRETE_TRIALS',
       isDefault: true, sessionTargetValue: 90, targetDirection: 'increase', smartGoalPrompt: 'Mine', generatedSmartGoal: '', createdAt: new Date(), userId: 'u' };
-    const { templates, changed } = applyDefaultTemplateUpdates([stored] as never[]);
+    const storedPre640 = { id: 't2', name: byBankId('bank-0239').name, bankId: 'bank-0239', type: 'LANGUAGE_EXPRESSION', dataCaptureType: 'DISCRETE_TRIALS',
+      isDefault: true, sessionTargetValue: 90, targetDirection: 'increase', smartGoalPrompt: 'Mine', generatedSmartGoal: '', createdAt: new Date(), userId: 'u' };
+    const { templates, changed } = applyDefaultTemplateUpdates([stored641] as never[]);
     expect(changed).toBe(true);
-    expect(templates[0]).toMatchObject({ type: 'LANGUAGE_SAMPLE', dataCaptureType: 'DISCRETE_TRIALS', sessionTargetValue: 90, targetDirection: 'increase', smartGoalPrompt: 'Mine' });
+    expect(templates[0]).toMatchObject({ type: 'LANGUAGE_EXPRESSION', dataCaptureType: 'DISCRETE_TRIALS', sessionTargetValue: 90, targetDirection: 'increase', smartGoalPrompt: 'Mine' });
     expect(applyDefaultTemplateUpdates(templates).changed).toBe(false);
+
+    const pre = applyDefaultTemplateUpdates([storedPre640] as never[]);
+    expect(pre.templates[0]).toMatchObject({ type: 'LANGUAGE_EXPRESSION', dataCaptureType: 'DISCRETE_TRIALS', sessionTargetValue: 90, targetDirection: 'increase', smartGoalPrompt: 'Mine' });
+    expect(applyDefaultTemplateUpdates(pre.templates).changed).toBe(false);
   });
 
   it('keeps a target the user set when a functions copy moves to total uses', () => {
@@ -81,7 +102,7 @@ describe('goal bank wording', () => {
   const stated = /\d+\s*%|___\s*%(?!\s*(?:cue|verbal|visual|physical|tactile|gestural|assist|support|prompt))|\b(\d+|___) (out )?of (\d+|___)\b|\b\d+\/\d+\b|\bat least (?:___|\d+)\s*(?:%|times|different|episodes|out of)\b|no more than|\brating\b|within (\d+|___)|\bMLU\b|(\d+|___) times|accuracy|\d+ (trials|turns|exchanges)|\b(\d+|___) (\w+ )?opportunities|\[target\]|\[opportunities\]/i;
 
   it('states how success is measured in every opportunity, accuracy and rating goal', () => {
-    const missing = bank.filter(t => trialOrRating.has(t.type) && !stated.test(t.generatedSmartGoal)).map(t => t.bankId);
+    const missing = bank.filter(t => trialOrRating.has(captureTypeOf(t)) && !stated.test(t.generatedSmartGoal)).map(t => t.bankId);
     expect(missing).toEqual([]);
     expect(byBankId('bank-0156').generatedSmartGoal).toContain('preference questions in [opportunities] opportunities, as measured by');
     expect(byBankId('bank-0296').generatedSmartGoal).toContain('unfamiliar listeners, with a rating of at least [target] out of 5, as measured by');

@@ -35,13 +35,15 @@ describe('backup fields', () => {
     expect(missing).toEqual([]);
   });
 
-  it('keeps a vocabulary goal\'s and template\'s target word type', async () => {
-    const goal = { id: 'g1', name: 'Verbs', type: 'VOCABULARY_GROWTH', smartGoal: '', wordCategory: 'verb' };
+  it('keeps a vocabulary goal\'s and template\'s target word type and skill area', async () => {
+    const goal = { id: 'g1', name: 'Verbs', type: 'VOCABULARY_GROWTH', smartGoal: '', wordCategory: 'verb', category: 'Expressive Language' };
     const student = { id: 's1', name: 'Ava', userId: 'u', createdAt: '2026-01-01', goals: [goal] } as unknown as Student;
-    const template = { id: 't1', name: 'Nouns', type: 'VOCABULARY_GROWTH', createdAt: '2026-01-01', wordCategory: 'noun' };
+    const template = { id: 't1', name: 'Nouns', type: 'VOCABULARY_GROWTH', createdAt: '2026-01-01', wordCategory: 'noun', category: 'Expressive Language' };
     const parsed = parseBackup(await backupFileText(createBackup({ students: [student], goalTemplates: [template as never], sessions: [] })));
     expect(parsed.data.students[0].goals[0].wordCategory).toBe('verb');
+    expect(parsed.data.students[0].goals[0].category).toBe('Expressive Language');
     expect(parsed.data.goalTemplates[0].wordCategory).toBe('noun');
+    expect(parsed.data.goalTemplates[0].category).toBe('Expressive Language');
     expect(parsed.strippedUnknownFields).toBe(false);
   });
 });

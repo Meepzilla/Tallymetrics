@@ -40,6 +40,7 @@ const CONSONANT_TEMPLATES: ArticulationTemplate[] = CONSONANTS.flatMap(({ ipa, h
   positions.map(position => ({
     name: `Produce ${soundLabel(ipa, hint)} in ${position} word position`,
     type: 'ARTICULATION' as GoalType,
+    category: 'Articulation',
     smartGoalPrompt: `Student will produce ${soundLabel(ipa, hint)} in the ${position} position of words.`,
     isDefault: true,
     sessionTargetValue: 80,
@@ -50,23 +51,23 @@ const CONSONANT_TEMPLATES: ArticulationTemplate[] = CONSONANTS.flatMap(({ ipa, h
 export const ARTICULATION_TEMPLATES: ArticulationTemplate[] = [
   // Consonants by word position
   ...CONSONANT_TEMPLATES,
-  { name: 'Produce vocalic /ɝ/ and /ɚ/ ("er") in words', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce vocalic /ɝ/ and /ɚ/ ("er") in words.', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },
-  { name: 'Produce /sp/ blend in initial word position', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce the /sp/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce /st/ blend in initial word position', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce the /st/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce /sk/ blend in initial word position', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce the /sk/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce /pl/ blend in initial word position', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce the /pl/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce /bl/ blend in initial word position', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce the /bl/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce /gɹ/ ("gr") blend in initial word position', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce the /gɹ/ ("gr") blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce /v/ in conversational speech', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce /v/ in conversational speech.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
-  { name: 'Produce /tʃ/ ("ch") in sentences', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce /tʃ/ ("ch") in sentences.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce vocalic /ɝ/ and /ɚ/ ("er") in words', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce vocalic /ɝ/ and /ɚ/ ("er") in words.', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },
+  { name: 'Produce /sp/ blend in initial word position', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce the /sp/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce /st/ blend in initial word position', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce the /st/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce /sk/ blend in initial word position', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce the /sk/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce /pl/ blend in initial word position', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce the /pl/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce /bl/ blend in initial word position', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce the /bl/ blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce /gɹ/ ("gr") blend in initial word position', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce the /gɹ/ ("gr") blend in the initial position of words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce /v/ in conversational speech', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce /v/ in conversational speech.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
+  { name: 'Produce /tʃ/ ("ch") in sentences', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce /tʃ/ ("ch") in sentences.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
   // Syllable Shape Goals
-  { name: 'Produce CV syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce Consonant-Vowel (CV) syllable structures in isolation or in single words.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
-  { name: 'Produce VC syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce Vowel-Consonant (VC) syllable structures in isolation or in single words.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
-  { name: 'Produce CVC syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce Consonant-Vowel-Consonant (CVC) words.', isDefault: true, sessionTargetValue: 85, generatedSmartGoal: '' },
-  { name: 'Produce CVCV syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce reduplicated Consonant-Vowel-Consonant-Vowel (CVCV) syllable structures (e.g., "dada", "wawa").', isDefault: true, sessionTargetValue: 85, generatedSmartGoal: '' },
-  { name: 'Produce VCV syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce Vowel-Consonant-Vowel (VCV) words (e.g., "echo", "away").', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
-  { name: 'Produce CCVC syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce initial Consonant-Consonant-Vowel-Consonant (CCVC) words (e.g., "stop", "plan").', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },
-  { name: 'Produce CVCC syllable structures', type: 'ARTICULATION', smartGoalPrompt: 'Student will produce final Consonant-Vowel-Consonant-Consonant (CVCC) words (e.g., "lamp", "desk").', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },
+  { name: 'Produce CV syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce Consonant-Vowel (CV) syllable structures in isolation or in single words.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
+  { name: 'Produce VC syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce Vowel-Consonant (VC) syllable structures in isolation or in single words.', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },
+  { name: 'Produce CVC syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce Consonant-Vowel-Consonant (CVC) words.', isDefault: true, sessionTargetValue: 85, generatedSmartGoal: '' },
+  { name: 'Produce CVCV syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce reduplicated Consonant-Vowel-Consonant-Vowel (CVCV) syllable structures (e.g., "dada", "wawa").', isDefault: true, sessionTargetValue: 85, generatedSmartGoal: '' },
+  { name: 'Produce VCV syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce Vowel-Consonant-Vowel (VCV) words (e.g., "echo", "away").', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
+  { name: 'Produce CCVC syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce initial Consonant-Consonant-Vowel-Consonant (CCVC) words (e.g., "stop", "plan").', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },
+  { name: 'Produce CVCC syllable structures', type: 'ARTICULATION', category: 'Articulation', smartGoalPrompt: 'Student will produce final Consonant-Vowel-Consonant-Consonant (CVCC) words (e.g., "lamp", "desk").', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },
 ];
 
 /**

@@ -83,6 +83,7 @@ function captureChange(
 export interface AssignedGoalFormValues {
   name?: string;
   smartGoal?: string;
+  category?: string;
   sessionTargetValue?: number | string;
   sessionTargetUses?: number | string;
   commMeasure?: 'functions' | 'uses';
@@ -111,6 +112,7 @@ export function assignedGoalChanges(original: Goal, values: AssignedGoalFormValu
   const changes: GoalChange[] = [];
   if (values.name !== undefined) push(changes, textChange('Goal name', original.name, values.name));
   if (values.smartGoal !== undefined) push(changes, textChange('Goal text', original.smartGoal, values.smartGoal));
+  if (values.category !== undefined) push(changes, textChange('Skill area', original.category ?? '', values.category));
 
   push(changes, captureChange(original.dataCaptureType ?? original.type, original.customType, values, original.type));
 
@@ -229,6 +231,7 @@ export interface GoalTemplateFormValues {
   name?: string;
   type?: string;
   dataCaptureType?: string;
+  category?: string;
   smartGoalPrompt?: string;
   generatedSmartGoal?: string;
   gasLevelDescriptions?: string[];
@@ -247,6 +250,7 @@ export function goalTemplateChanges(original: GoalTemplate, values: GoalTemplate
   if (values.name !== undefined) push(changes, textChange('Template name', original.name, values.name));
   if (values.smartGoalPrompt !== undefined) push(changes, textChange('Goal description', original.smartGoalPrompt, values.smartGoalPrompt));
   if (values.generatedSmartGoal !== undefined) push(changes, textChange('Final SMART goal', original.generatedSmartGoal, values.generatedSmartGoal));
+  if (values.category !== undefined) push(changes, textChange('Skill area', original.category ?? '', values.category));
 
   if (values.type !== undefined && values.type !== original.type) {
     changes.push({ label: 'Clinical goal category', from: goalTypeLabel(original.type), to: goalTypeLabel(values.type) });
