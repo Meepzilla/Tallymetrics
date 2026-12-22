@@ -60,7 +60,6 @@ To turn it back on, once the Terms, refund policy and support email are publishe
 
 ## Not built yet
 
-- **District quote contact**: `SITE_QUOTE_CONTACT` in `src/lib/licensing/plans.ts` is empty, so Settings → License shows the district price with no way to ask for a quote.
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
 - **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
@@ -123,7 +122,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 - [ ] **Trial**: a fresh browser shows "Free trial: 30 days left"; recording a session works.
 - [ ] **Trial ends**: set the device's date more than 30 days ahead and reload. The read-only notice shows; saving a session, a student edit, a goal and a group are refused; deleting a session, exporting CSV, a backup and a restore all work.
 - [ ] **Buy**: Settings → License → Monthly. Pay with the test card. The purchase page shows the key; "Activate on this device" activates it and the notice goes.
-- [ ] **Activate elsewhere**: the same key on four more browsers works; a sixth is refused with the device limit. Removing it from one frees a place.
+- [ ] **Activate elsewhere**: the same key on two more browsers works; a fourth is refused with the device limit. Removing it from one frees a place.
 - [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.
 - [ ] **Lapse**: cancel in the customer portal and advance the test clock past the period end. With the date moved past that end, the device shows the grace reminder; more than 30 days past it, read-only.
 - [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; an hour after the device's last check, relaunch it online and it drops to read-only (see Revoking above).
