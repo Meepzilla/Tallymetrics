@@ -152,7 +152,7 @@ describe('GAS display wording', () => {
       sessionTargetValue: 0, isDefault: true, generatedSmartGoal: '',
     });
     expect(statement).toContain('attainment level of at least 0 (the expected outcome)');
-    expect(statement).not.toContain('% accuracy');
+    expect(statement).not.toContain('accuracy');
   });
 });
 

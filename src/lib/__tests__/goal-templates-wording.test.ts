@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { prepareLoadedData } from '../data-migrations';
 import { DEFAULT_GOAL_TEMPLATES, textHash } from '../goal-constants/seed-bank';
 import { matchTextToTarget } from '../goal-blanks';
+import { goalStatement } from '../helpers';
 import { goalFromTemplate } from '../goal-templates';
 import type { GoalTemplate, Student } from '../types';
 
@@ -13,7 +14,7 @@ describe('built-in template wording', () => {
   it('gives every built-in template a goal statement in one form', () => {
     for (const t of DEFAULT_GOAL_TEMPLATES) {
       // Partner goals are about the communication partner, measured with a fidelity checklist.
-      expect(t.generatedSmartGoal, t.name).toMatch(/^By \[date\], .*\b(the student|communication partners?)\b.*\bmeasured (by|with) .+\.$/);
+      expect(t.generatedSmartGoal, t.name).toMatch(/^By \[date\], .*(\[student\]|\bcommunication partners?\b).*\bmeasured (by|with) .+\.$/);
       expect(t.generatedSmartGoal, t.name).not.toMatch(/\bSTUDENT\b|HIS\/HER|HE\/SHE|\[[xX]\]|\bi\.g\.|"|\s[,.]\s|\s{2}/);
     }
   });
@@ -25,8 +26,9 @@ describe('built-in template wording', () => {
 
   it('states ratings and functions so they follow the target', () => {
     const rating = DEFAULT_GOAL_TEMPLATES.find(t => t.name === 'Cognitive: Recall 3-step directions')!;
-    expect(rating.generatedSmartGoal).toContain('with a rating of at least 4 out of 5');
-    expect(matchTextToTarget(rating.generatedSmartGoal, { ...rating, sessionTargetValue: 3 })).toContain('at least 3 out of 5');
+    expect(rating.generatedSmartGoal).toContain('with a rating of at least [target] out of 5');
+    expect(goalStatement({ ...goalFromTemplate(rating as GoalTemplate), sessionTargetValue: 3 })).toContain('at least 3 out of 5');
+    expect(matchTextToTarget('with a rating of at least 4 out of 5', { ...rating, sessionTargetValue: 3 })).toContain('at least 3 out of 5');
     expect(matchTextToTarget('use at least 4 different communicative functions', { type: 'COMMUNICATION_FUNCTIONS', sessionTargetValue: 3 }))
       .toBe('use at least 3 different communicative functions');
   });
@@ -58,7 +60,7 @@ describe('updating stored templates to the current wording', () => {
     const plural = DEFAULT_GOAL_TEMPLATES.find(t => t.name === 'Use regular plural -s')!;
     const prepared = prepareLoadedData([], [...fresh().filter(t => t.name !== plural.name), stored(plural, { generatedSmartGoal: '' })], 'u');
     expect(prepared.templates.find(t => t.name === plural.name)!.generatedSmartGoal)
-      .toBe('By [date], the student will use regular plural -s in phrases or sentences with 85% accuracy across 3 consecutive sessions, as measured by SLP or teacher observation and data collection.');
+      .toBe('By [date], [student] will use regular plural -s in phrases or sentences with [target] accuracy across [sessions] consecutive sessions, as measured by SLP or teacher observation and data collection.');
   });
 
   it('gives goals assigned with a placeholder statement their template\'s statement, and leaves other goals alone', () => {
@@ -84,7 +86,7 @@ describe('task analysis templates', () => {
     const old = stored(current, { smartGoalPrompt: earlier, generatedSmartGoal: earlier });
     const prepared = prepareLoadedData([], [...fresh().filter(t => t.name !== current.name), old], 'u');
     expect(prepared.templates.find(t => t.id === old.id)).toMatchObject({ smartGoalPrompt: current.smartGoalPrompt, generatedSmartGoal: current.generatedSmartGoal });
-    expect(current.generatedSmartGoal).toContain('By [date], the student will');
+    expect(current.generatedSmartGoal).toContain('By [date], [student] will');
   });
 });
 

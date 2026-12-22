@@ -11,10 +11,12 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
   {
     version: "6.4.1",
     date: "2026-12-22",
-    title: "Better Data Capture for Built-in Goals",
-    summary: "Built-in goals were matched, one by one, to the data capture method that records what each measures.",
+    title: "Better Data Capture and Tags for Built-in Goals",
+    summary: "Built-in goals were matched, one by one, to the data capture method that records what each measures, and their wording now follows the target you set.",
     changes: [
       { category: "improved", summary: "Data Capture Methods", detail: "About 330 built-in goals that used a correct or incorrect grid now use a better-fitting method. Many communication goals use Communication Trials, which records the mode, support and outcome of each opportunity. Others use Communication Opportunities, Language Expression or Comprehension, Item Mastery, Task Analysis or Prompting. For Item Mastery goals, add your items in Edit Goal. Saved copies you haven't retyped update on their own; goals on your students do not change." },
+      { category: "improved", summary: "Built-in Goals Use Tags", detail: "Built-in goal text now uses [student], [target], [opportunities] and [sessions] instead of fixed numbers. Change the target or sessions in a row on a student's goal and its wording follows: 90% reads \"with 90% accuracy in 9 out of 10 opportunities\". Blanks for a count or a number of minutes fill in from the target too. Saved copies you haven't reworded update on their own; goals on your students do not change." },
+      { category: "fixed", summary: "Tags in More Places", detail: "Session details show goal text with its tags filled in, and importing students recognizes a goal that was assigned from a tagged template. [opportunities] is now filled in for targets such as 82%, which reads \"82 out of 100\"." },
     ],
   },
   {

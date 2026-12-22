@@ -28,6 +28,7 @@ import goalBankTypeUpdates from './goal-bank-type-updates.json';
 // earlier names.
 import goalBankTextUpdates from './goal-bank-text-updates.json';
 import goalBankRenames from './goal-bank-renames.json';
+import builtInTextUpdates from './built-in-text-updates.json';
 import { builtInGoalStatement } from './built-in-statements';
 import { defaultTemplateKey } from './index';
 
@@ -189,7 +190,8 @@ export function textHash(text: string): string {
 }
 
 const BANK_TEXT_UPDATES = goalBankTextUpdates as Record<string, string[]>;
-// Other built-in templates whose wording changed: the hashes of their earlier description and goal statement.
+// Other built-in templates whose wording changed: the hashes of their earlier description and goal statement. Their
+// 6.4.0 statements, before the target was written as a tag, are in built-in-text-updates.json.
 const BUILT_IN_TEXT_UPDATES: Record<string, string[]> = {
   'Spontaneously use a self-generated phrase': ['4fd1022f'],
   'Produce VCV syllable structures': ['c9e08639', 'e1fe1d9c'],
@@ -230,14 +232,19 @@ export function applyDefaultTemplateTextUpdates<T extends GoalTemplate>(template
       ? DEFAULT_GOAL_TEMPLATES.find(t => t.bankId === template.bankId)
       : DEFAULT_GOAL_TEMPLATES.find(t => t.name === defaultTemplateKey(template));
     if (!current) return template;
-    const earlier = template.bankId ? BANK_TEXT_UPDATES[template.bankId] : BUILT_IN_TEXT_UPDATES[current.name];
+    const earlier = template.bankId ? BANK_TEXT_UPDATES[template.bankId]
+      : [...(BUILT_IN_TEXT_UPDATES[current.name] ?? []), ...((builtInTextUpdates as Record<string, string[]>)[current.name] ?? [])];
+    // A copy the user records another way (a count instead of a percentage) keeps its wording: "[opportunities]"
+    // can't be filled in from a count.
+    const type = template.dataCaptureType || template.type;
+    const sameMeasure = type === current.type || (PERCENT_TYPES.has(type) && PERCENT_TYPES.has(current.type));
     // A field is updated when it is still an earlier built-in wording (or, for a goal statement, empty).
     const outdated = (field: 'generatedSmartGoal' | 'smartGoalPrompt') => {
       const value = template[field] ?? '';
       if (value === current[field]) return false;
       return earlier?.includes(textHash(value)) || (field === 'generatedSmartGoal' && value === '' && !template.bankId);
     };
-    const statement = outdated('generatedSmartGoal');
+    const statement = sameMeasure && outdated('generatedSmartGoal');
     const description = outdated('smartGoalPrompt');
     const targetUpdate = template.bankId ? BANK_TARGET_UPDATES[template.bankId] : undefined;
     const target = !!targetUpdate && template.sessionTargetValue === targetUpdate.from

@@ -95,16 +95,21 @@ const normalize = (s: string) => s.toLowerCase().replace(/_{3,}/g, BLANK_SENTINE
 /**
  * The goal's name with blanks filled. Goal bank names are often the start of the goal text ("Initiate
  * communication using ___ ..."), so the name's blanks are matched to the text's blanks where the name appears in it.
+ * A count the text states as "[target]" is a blank in the name ("for ___ minutes") and is filled with the target.
  */
 export function fillNameBlanks(goal: BlankGoal & { name: string }): string {
   const name = goal.name ?? '';
   if (!findBlanks(name).length || !goal.smartGoal) return name;
   const core = normalize(name.replace(/(\.\.\.|…)\s*$/, ''));
-  const text = normalize(goal.smartGoal);
+  const countTag = percentTarget(goal) ? /(?!)/g : /\[\s*target\s*\]/gi;
+  const text = normalize(goal.smartGoal.replace(countTag, '___'));
   const at = text.indexOf(core);
   if (at === -1) return name;
   const offset = (text.slice(0, at).match(/\u0000/g) ?? []).length; // text blanks before the name starts
-  const values = blankValues(goal.smartGoal, goal);
+  const filled = blankValues(goal.smartGoal, goal);
+  let blank = 0;
+  const values = [...goal.smartGoal.matchAll(new RegExp(`${BLANK.source}|${countTag.source}`, 'gi'))]
+    .map(m => (m[0].startsWith('_') ? filled[blank++] : goal.sessionTargetValue?.toString()));
   let i = 0;
   return name.replace(BLANK, blank => values[offset + i++] ?? blank);
 }

@@ -1,6 +1,6 @@
 import type { Goal, GoalType, ServicePer, Student, StudentIep, TargetDirection } from './types';
 import type { CellValue } from './xlsx-read';
-import { generateUUID, isRealDate } from './helpers';
+import { generateUUID, goalStatement, isRealDate } from './helpers';
 import { COMMUNICATION_FUNCTIONS } from './goal-constants';
 
 // Importing students from a spreadsheet (an "IEP at a glance" with one row per student): the student's name,
@@ -592,7 +592,8 @@ export function matchExistingStudents(students: ImportStudent[], existing: Pick<
   return students.map(s => {
     const match = findExistingStudent(s, existing);
     if (!match) return { ...s, existingId: undefined, existingName: undefined, savedIep: undefined, goals: s.goals.map(g => ({ ...g, duplicate: false })) };
-    const known = (match.goals ?? []).map(g => g.smartGoal ?? '');
+    // As stored, and as shown: a goal from a template says "[target]" where the file says "80%".
+    const known = (match.goals ?? []).flatMap(g => [g.smartGoal ?? '', goalStatement(g), goalStatement(g, match.name, match.iep)]);
     // The student already has an IEP that started after the file's one (a new IEP saved since): keep it rather
     // than the dates moved from the file, which are only a guess at it.
     const saved = match.iep?.iepDate;

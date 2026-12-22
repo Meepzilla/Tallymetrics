@@ -4,7 +4,7 @@ import { replacePlaceholders, type PlaceholderKey } from './goal-placeholders';
 import { makeCustomDef } from './goal-types/custom';
 import { formatSampleLength, sampleUnit } from './language-sample';
 import { goalWordCategory, isVocabWordCategory, vocabUnitWord, VOCAB_CATEGORY_META } from './vocabulary-growth';
-import { criterionTargetText } from './goal-plan';
+import { criterionMeasureInfo, criterionTargetText } from './goal-plan';
 
 /**
  * Minutes between a session's start and end time ("HH:MM"); null when either is missing or invalid, or the
@@ -293,7 +293,9 @@ export function placeholderValue(key: PlaceholderKey, goal: StatementGoal, stude
   const type = goal.dataCaptureType || goal.type || '';
   const target = goal.sessionTargetValue;
   // A target shown as a percentage (accuracy, % of intervals…) keeps its "%"; counts and ratings are plain numbers.
-  const percent = target !== undefined && formatGoalTarget(type, target, goal.targetDirection, undefined, goal.customType).includes('%');
+  // A Communication Trials goal's target is a count under some criteria, which are kept on the goal's plan.
+  const percent = target !== undefined && (type === 'COMMUNICATION_TRIALS' ? criterionMeasureInfo(goal).unit === '%'
+    : formatGoalTarget(type, target, goal.targetDirection, undefined, goal.customType).includes('%'));
   const withUnit = (v: number) => `${v}${percent ? '%' : ''}`;
   const date = (v?: string) => (v ? formatDateOnly(v) : undefined);
   switch (key) {
@@ -302,8 +304,10 @@ export function placeholderValue(key: PlaceholderKey, goal: StatementGoal, stude
     case 'date': return date(goal.targetDate || iep?.annualReviewDate);
     case 'target': return target === undefined ? undefined : withUnit(target);
     case 'opportunities': {
-      const fraction = percent && target !== undefined ? percentAsFraction(target) : null;
-      return fraction ? `${fraction[0]} out of ${fraction[1]}` : undefined;
+      if (!percent || target === undefined) return undefined;
+      // A target with no short fraction (82%) reads "82 out of 100", so a report never shows the bare tag.
+      const [k, n] = percentAsFraction(target) ?? [target, 100];
+      return `${k} out of ${n}`;
     }
     case 'mastery': return String(goal.masterySessions ?? 3); // mastery's default, as in aim-line.ts
     case 'baseline': return goal.baseline === undefined || goal.baseline === null ? undefined : withUnit(Number(goal.baseline));
