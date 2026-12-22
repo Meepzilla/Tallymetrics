@@ -156,7 +156,7 @@ Districts usually also ask for a data privacy agreement, a W-9 and an accessibil
 
 ## Refunds
 
-The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 14 days of purchase or renewal; districts follow their order.
+The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 30 days of purchase or renewal; districts follow their quote or invoice.
 
 To process one:
 1. Refund the payment in Stripe.
