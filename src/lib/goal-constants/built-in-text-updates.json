@@ -1,0 +1,758 @@
+{
+"Produce /p/ in initial word position": [
+"b5893f6c"
+],
+"Produce /p/ in medial word position": [
+"77196e68"
+],
+"Produce /p/ in final word position": [
+"743d4488"
+],
+"Produce /b/ in initial word position": [
+"9ceb022e"
+],
+"Produce /b/ in medial word position": [
+"ce52b1d2"
+],
+"Produce /b/ in final word position": [
+"f8f1311e"
+],
+"Produce /t/ in initial word position": [
+"415cd148"
+],
+"Produce /t/ in medial word position": [
+"c63c6994"
+],
+"Produce /t/ in final word position": [
+"94982394"
+],
+"Produce /d/ in initial word position": [
+"2385e5d8"
+],
+"Produce /d/ in medial word position": [
+"6bde3764"
+],
+"Produce /d/ in final word position": [
+"e0ad8144"
+],
+"Produce /k/ in initial word position": [
+"51b7b0ad"
+],
+"Produce /k/ in medial word position": [
+"d67cd28f"
+],
+"Produce /k/ in final word position": [
+"e8a3a035"
+],
+"Produce /g/ in initial word position": [
+"0883f8b1"
+],
+"Produce /g/ in medial word position": [
+"3da78d43"
+],
+"Produce /g/ in final word position": [
+"05bdaca9"
+],
+"Produce /f/ in initial word position": [
+"1dacd92a"
+],
+"Produce /f/ in medial word position": [
+"e57fbebe"
+],
+"Produce /f/ in final word position": [
+"22ed683a"
+],
+"Produce /v/ in initial word position": [
+"fa9338da"
+],
+"Produce /v/ in medial word position": [
+"e90f23ee"
+],
+"Produce /v/ in final word position": [
+"c56ee4ca"
+],
+"Produce /θ/ (voiceless \"th\") in initial word position": [
+"724bbbb3"
+],
+"Produce /θ/ (voiceless \"th\") in medial word position": [
+"0e5e136d"
+],
+"Produce /θ/ (voiceless \"th\") in final word position": [
+"6cd46fcf"
+],
+"Produce /ð/ (voiced \"th\") in initial word position": [
+"44490670"
+],
+"Produce /ð/ (voiced \"th\") in medial word position": [
+"cd04a2cc"
+],
+"Produce /ð/ (voiced \"th\") in final word position": [
+"02e86b3c"
+],
+"Produce /s/ in initial word position": [
+"f4874b75"
+],
+"Produce /s/ in medial word position": [
+"98201f67"
+],
+"Produce /s/ in final word position": [
+"bd14a3fd"
+],
+"Produce /z/ in initial word position": [
+"580d04c6"
+],
+"Produce /z/ in medial word position": [
+"e7d1bd1a"
+],
+"Produce /z/ in final word position": [
+"d4716fb6"
+],
+"Produce /ʃ/ (\"sh\") in initial word position": [
+"d500fd38"
+],
+"Produce /ʃ/ (\"sh\") in medial word position": [
+"ec88d944"
+],
+"Produce /ʃ/ (\"sh\") in final word position": [
+"2167ad24"
+],
+"Produce /ʒ/ (\"zh\" as in \"measure\") in medial word position": [
+"4c890832"
+],
+"Produce /ʒ/ (\"zh\" as in \"measure\") in final word position": [
+"3957607e"
+],
+"Produce /tʃ/ (\"ch\") in initial word position": [
+"9771519a"
+],
+"Produce /tʃ/ (\"ch\") in medial word position": [
+"459022ae"
+],
+"Produce /tʃ/ (\"ch\") in final word position": [
+"24dcb38a"
+],
+"Produce /dʒ/ (\"j\") in initial word position": [
+"efc6b5fc"
+],
+"Produce /dʒ/ (\"j\") in medial word position": [
+"a16bca78"
+],
+"Produce /dʒ/ (\"j\") in final word position": [
+"324ae638"
+],
+"Produce /m/ in initial word position": [
+"18237747"
+],
+"Produce /m/ in medial word position": [
+"c87eb151"
+],
+"Produce /m/ in final word position": [
+"6a0f99c3"
+],
+"Produce /n/ in initial word position": [
+"cf4952f2"
+],
+"Produce /n/ in medial word position": [
+"4a5c2c16"
+],
+"Produce /n/ in final word position": [
+"76e6c942"
+],
+"Produce /ŋ/ (\"ng\") in medial word position": [
+"5e5fdb28"
+],
+"Produce /ŋ/ (\"ng\") in final word position": [
+"6f10fe48"
+],
+"Produce /l/ in initial word position": [
+"00390800"
+],
+"Produce /l/ in medial word position": [
+"8db2a1dc"
+],
+"Produce /l/ in final word position": [
+"f962b7ac"
+],
+"Produce /ɹ/ (\"r\") in initial word position": [
+"c001d937"
+],
+"Produce /ɹ/ (\"r\") in medial word position": [
+"998f49c1"
+],
+"Produce /ɹ/ (\"r\") in final word position": [
+"66313fd3"
+],
+"Produce /w/ in initial word position": [
+"d8c07ee1"
+],
+"Produce /w/ in medial word position": [
+"2cac13b3"
+],
+"Produce /j/ (\"y\") in initial word position": [
+"a7c7c589"
+],
+"Produce /j/ (\"y\") in medial word position": [
+"ff0ec10b"
+],
+"Produce /h/ in initial word position": [
+"1eb8bee4"
+],
+"Produce /h/ in medial word position": [
+"579ba670"
+],
+"Produce vocalic /ɝ/ and /ɚ/ (\"er\") in words": [
+"cb224927"
+],
+"Produce /sp/ blend in initial word position": [
+"cd698ef7"
+],
+"Produce /st/ blend in initial word position": [
+"0b4195cb"
+],
+"Produce /sk/ blend in initial word position": [
+"37641fce"
+],
+"Produce /pl/ blend in initial word position": [
+"c97f78d0"
+],
+"Produce /bl/ blend in initial word position": [
+"09514312"
+],
+"Produce /gɹ/ (\"gr\") blend in initial word position": [
+"00d88987"
+],
+"Produce /v/ in conversational speech": [
+"17b7741d"
+],
+"Produce /tʃ/ (\"ch\") in sentences": [
+"ea980382"
+],
+"Produce CV syllable structures": [
+"a3542c99"
+],
+"Produce VC syllable structures": [
+"bc119287"
+],
+"Produce CVC syllable structures": [
+"b3fd0b2f"
+],
+"Produce CVCV syllable structures": [
+"bafdd817"
+],
+"Produce VCV syllable structures": [
+"e6c0244d"
+],
+"Produce CCVC syllable structures": [
+"51981f65"
+],
+"Produce CVCC syllable structures": [
+"a8398def"
+],
+"Reduce stuttering frequency in conversational speech": [
+"4d243eff"
+],
+"Use easy onsets to begin speech": [
+"cd7a2d9a"
+],
+"Use light articulatory contacts during reading": [
+"461328c5"
+],
+"Reduce use of interjections (e.g., \"um\", \"uh\")": [
+"d85b5e4e"
+],
+"Reduce secondary behaviors during moments of disfluency": [
+"ddcfe990"
+],
+"Follow 1-step directions with spatial concepts": [
+"8e68b445"
+],
+"Follow 2-step related directions": [
+"e9d1cef0"
+],
+"Answer \"Who\" and \"What\" questions from a story": [
+"e701cff3"
+],
+"Answer \"Where\" and \"When\" questions": [
+"1176183c"
+],
+"Identify objects by function": [
+"e3631bec"
+],
+"Understand basic temporal concepts (before/after)": [
+"b75cbabc"
+],
+"Identify main idea of a paragraph": [
+"36186fd6"
+],
+"Make inferences from text": [
+"c6b01d19"
+],
+"Understand pronouns (he/she/they)": [
+"107c1e83"
+],
+"Compare and contrast two objects": [
+"36514df1"
+],
+"Use regular past tense '-ed' verbs": [
+"e5e4b65a"
+],
+"Use subjective pronouns (he, she, they) accurately": [
+"b4ceba6d"
+],
+"Formulate 3-4 word sentences": [
+"3b0d1639"
+],
+"Name 5 items in common categories": [
+"90275fcc"
+],
+"Use possessive /'s/ correctly": [
+"204abf21"
+],
+"Use negation in sentences (not, no, don't)": [
+"ed1f13d9"
+],
+"Ask \"Wh-\" questions to gain information": [
+"18042026"
+],
+"Request for a desired item or activity": [
+"a3b798ba"
+],
+"Make a comment during a shared activity": [
+"ddc0c945"
+],
+"Describe object using 2-3 attributes": [
+"5fcccae0"
+],
+"Use regular plural -s": [
+"6166d85f"
+],
+"Combine single words into two-word phrases": [
+"74ed439d"
+],
+"Spontaneously use a self-generated phrase": [
+"907f3a5f"
+],
+"Use grammar in self-generated sentences": [
+"0a16e700"
+],
+"Protest or reject an undesired item or activity": [
+"1ee9d1dc"
+],
+"Request for assistance": [
+"028a466f"
+],
+"Gain attention of a communication partner": [
+"8d06083c"
+],
+"Expand repertoire of functional scripts and phrases": [
+"f3af19c0"
+],
+"Modify familiar scripts or phrases into flexible combinations": [
+"0f6cd6a8"
+],
+"Eliminate final consonant deletion in CVC words": [
+"8ce82e26"
+],
+"Reduce fronting of /k/ and /g/": [
+"9f9b4371"
+],
+"Reduce stopping of fricatives (/s/, /f/)": [
+"c29b2f28"
+],
+"Eliminate cluster reduction in s-blends": [
+"20bf5f15"
+],
+"Eliminate cluster reduction in l-blends": [
+"158e77c2"
+],
+"Reduce gliding of /l/ to /w/": [
+"4b356490"
+],
+"Reduce gliding of /r/ to /w/": [
+"0ede7bc6"
+],
+"Reduce deaffrication of /tʃ/ (\"ch\") to /ʃ/ (\"sh\")": [
+"d8e473de"
+],
+"Reduce weak syllable deletion in 3-syllable words": [
+"dece3b3d"
+],
+"Reduce prevocalic voicing": [
+"85e4b1e9"
+],
+"Tact objects (discrete trial training)": [
+"aaa733d1"
+],
+"Respond to a targeted skill (5 discrete trials)": [
+"64610cad"
+],
+"Maintain safe swallow with thin liquids": [
+"d236572d"
+],
+"Accept varied food textures": [
+"27a2267f"
+],
+"Use utensils to self-feed": [
+"d6271e2d"
+],
+"Take appropriate bite sizes": [
+"ab735368"
+],
+"Chew food thoroughly before swallowing": [
+"448185ba"
+],
+"Maintain lip closure while chewing": [
+"90fb9a36"
+],
+"Independently drink from an open cup": [
+"eb866aae"
+],
+"Transition from bottle to sippy cup": [
+"d61d238a"
+],
+"AAC: Activate single message for cause and effect": [
+"8173a061"
+],
+"AAC: Make a choice between two options": [
+"a454126e"
+],
+"AAC: Use device to make a request": [
+"6f3aaca8"
+],
+"AAC: Use device to reject or protest": [
+"3b2303be"
+],
+"AAC: Use device for social greetings": [
+"a82d27a1"
+],
+"AAC: Combine 2 symbols to create a message": [
+"ade08899"
+],
+"AAC: Combine 3+ symbols to form a sentence": [
+"3a84b5d5"
+],
+"AAC: Use core words in phrases": [
+"9e9b836b"
+],
+"AAC: Use fringe vocabulary for specific topics": [
+"0cfb72f7"
+],
+"AAC: Use descriptive words (adjectives)": [
+"165c4788"
+],
+"AAC: Navigate to a desired page/folder": [
+"c3318088"
+],
+"AAC: Use access method (e.g., switch, eye gaze) efficiently": [
+"69405e71"
+],
+"AAC: Adjust volume for social context": [
+"a97d4d46"
+],
+"AAC: Use device to make a comment": [
+"a76d3fb1"
+],
+"AAC: Ask a \"Wh-\" question to a peer": [
+"c91a03b2"
+],
+"AAC: Express an opinion or feeling": [
+"687956b2"
+],
+"AAC: Take a turn in a conversation": [
+"0eaf290f"
+],
+"AAC: Use device to gain attention appropriately": [
+"ee6c2f02"
+],
+"AAC: Use a phrase to indicate \"I have something to say\"": [
+"1ce8e085"
+],
+"AAC: Indicate when a vocabulary word is missing": [
+"0d9fe8c2"
+],
+"AAC: Repair a communication breakdown": [
+"3c1e0e5a"
+],
+"AAC: Pair a gesture with a selected symbol": [
+"bb3e7d8e"
+],
+"AAC: Pair a vocalization/word approximation with device use": [
+"df21b371"
+],
+"AAC: Use body language to supplement a message": [
+"993d6bc3"
+],
+"Cognitive: Initiate a multi-step task": [
+"91c0acb1"
+],
+"Cognitive: Plan materials for a task": [
+"d844888a"
+],
+"Cognitive: Use a checklist to complete a task": [
+"82925386"
+],
+"Cognitive: Inhibit impulsive responses": [
+"a300eace"
+],
+"Cognitive: Transition between activities": [
+"7a02a700"
+],
+"Cognitive: Sustain attention to a non-preferred task": [
+"0e7343d6"
+],
+"Cognitive: Sustain attention to a group activity": [
+"16955c0a"
+],
+"Cognitive: Filter distractions in the classroom": [
+"33771378"
+],
+"Cognitive: Alternate attention between two tasks": [
+"bbcec709"
+],
+"Cognitive: Recall 3-step directions": [
+"e16d2aa3"
+],
+"Cognitive: Use a memory aid for daily routine": [
+"ea64e10f"
+],
+"Cognitive: Recall 3 details from a short story": [
+"097c2234"
+],
+"Cognitive: Improve working memory for sequences": [
+"37efa81f"
+],
+"Use a variety of communicative functions": [
+"172cf840"
+],
+"Expand communicative functions beyond requesting": [
+"bf2b5322"
+],
+"Use social communicative functions": [
+"0f211df7"
+],
+"Comment and share attention during play": [
+"aaec8ddf"
+],
+"Ask and answer questions in conversation": [
+"94bfe528"
+],
+"Express feelings and protest appropriately": [
+"9a736eb9"
+],
+"Use communicative functions with peers": [
+"145deeb8"
+],
+"AAC: Use device for a variety of communicative functions": [
+"92044bc3"
+],
+"Use language (including scripted phrases) for a variety of communicative functions": [
+"c516b4e0"
+],
+"Use a familiar script or phrase to communicate about an upcoming transition": [
+"2b30fef6"
+],
+"Produce new scripted utterances to express a communication function": [
+"7d3eae7e"
+],
+"Use a familiar script or known phrase to request a desired object or action": [
+"65f35b93"
+],
+"Story elements: Retell a simple story with all story parts": [
+"d801de86"
+],
+"Story elements: Tell a personal story with story grammar": [
+"84c7443f"
+],
+"Story elements: Use linking words in a story": [
+"5b153683"
+],
+"Story elements: Retell a story with character, setting, and problem": [
+"8fe9eac6"
+],
+"Story elements: Include a problem, feeling, and action": [
+"bccdb11e"
+],
+"Story elements: Retell a story without picture icons": [
+"59b1a498"
+],
+"Story elements: Tell a complete personal story": [
+"90f5f9d2"
+],
+"Retell a short story with 3 key elements": [
+"35efccfe"
+],
+"Behavior: Decrease elopement": [
+"5ed65548"
+],
+"Behavior: Decrease physical aggression": [
+"376318c2"
+],
+"Behavior: Decrease verbal outbursts": [
+"6b98d7c6"
+],
+"Behavior: Decrease self-injurious behavior": [
+"72f7f0a4"
+],
+"Behavior: Decrease task refusals": [
+"1dbad110"
+],
+"Behavior: Increase hand raising to participate": [
+"a47d8e56"
+],
+"Behavior: Increase requests for a break": [
+"1e4c834a"
+],
+"Behavior: Decrease tantrum duration": [
+"e8066282"
+],
+"Behavior: Decrease time off-task": [
+"2ca3627e"
+],
+"Behavior: Increase time on-task": [
+"b5ede94d"
+],
+"Behavior: Increase time remaining in seat": [
+"d7da3a82"
+],
+"Behavior: ABC data to identify behavior function": [
+"7dbe6057"
+],
+"Behavior: Use a replacement skill instead of problem behavior": [
+"efb29302"
+],
+"Behavior: Increase on-task behavior (interval)": [
+"f2d15387"
+],
+"Behavior: Decrease disruptive behavior (interval)": [
+"5b3c1e9e"
+],
+"Behavior: Increase appropriate play with peers (interval)": [
+"3fd3c887"
+],
+"Behavior: Begin tasks promptly after directions": [
+"adb34358"
+],
+"Behavior: Follow transition directions promptly": [
+"24dec654"
+],
+"Behavior: Respond to name promptly": [
+"1b5f33d4"
+],
+"Complete the handwashing routine (task analysis)": [
+"775f384c"
+],
+"Complete the arrival routine (task analysis)": [
+"8dd5e08c"
+],
+"Use a communication device to make a request (task analysis)": [
+"efcfde20"
+],
+"GAS: Initiate communication with a peer": [
+"b02f8b7d"
+],
+"GAS: Use AAC to make a request": [
+"323a33ad"
+],
+"GAS: Participate in a group activity": [
+"38670356"
+],
+"GAS: Complete a classroom routine independently": [
+"e9434432"
+],
+"GAS: Use targeted vocabulary in conversation": [
+"dcfa0a63"
+],
+"GAS: Answer questions about a story": [
+"fb3d8201"
+],
+"GAS: Ask for help when stuck": [
+"778a1acd"
+],
+"GAS: Comment to share information with a peer": [
+"1ec3406b"
+],
+"GAS: Combine words to describe": [
+"868123d0"
+],
+"GAS: Retell a story or event in order": [
+"fc05d8e7"
+],
+"GAS: Use a calm-down strategy when frustrated": [
+"ac129e5a"
+],
+"GAS: Transition between activities": [
+"8c52408d"
+],
+"GAS: Take turns in a conversation with a peer": [
+"c5b5cd8f"
+],
+"GAS: Stay on topic during a group discussion": [
+"9918e486"
+],
+"GAS: Use AAC to comment during an activity": [
+"22097990"
+],
+"GAS: Use AAC to ask a question": [
+"52c81115"
+],
+"GAS: Ask for a break when overwhelmed": [
+"5bf8ab92"
+],
+"GAS: Say when they do not understand": [
+"a22e276c"
+],
+"GAS: Complete the morning routine": [
+"8d274fa9"
+],
+"GAS: Pack up belongings at the end of the day": [
+"27d9b687"
+],
+"Increase mean length of utterance in words (language sample)": [
+"a8dc3958"
+],
+"Increase mean length of utterance in morphemes (language sample)": [
+"603fd838"
+],
+"Use core vocabulary words (item mastery)": [
+"57f078fa"
+],
+"Read sight words (item mastery)": [
+"ec6a7444"
+],
+"Name target vocabulary words (item mastery)": [
+"c821d4de"
+],
+"Add 15 new verbs to expressive vocabulary": [
+"1e6fd1ca"
+],
+"Add 15 new descriptive words (adjectives) to expressive vocabulary": [
+"590e58f7"
+],
+"Add 20 new nouns to expressive vocabulary": [
+"69452898"
+],
+"Add 25 new words across word types (nouns, verbs, descriptive)": [
+"66d58d62"
+],
+"Add 10 new location words (prepositions)": [
+"97f75b97"
+],
+"Add 15 new core vocabulary words (speech, sign, or AAC)": [
+"5480da83"
+],
+"Speak intelligibly in conversation with familiar listeners": [
+"aa307970"
+],
+"Speak intelligibly in conversation with unfamiliar listeners": [
+"cb170d95"
+],
+"Speak intelligibly in sentences": [
+"0d58d7f8"
+],
+"Produce intelligible single words": [
+"146157cd"
+],
+"Increase words understood in connected speech (unfamiliar listener)": [
+"ea48cb53"
+]
+}

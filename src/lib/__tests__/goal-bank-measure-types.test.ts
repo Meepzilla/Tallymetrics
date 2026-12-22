@@ -77,21 +77,21 @@ describe('goal bank wording', () => {
   const bank = DEFAULT_GOAL_TEMPLATES.filter(t => t.bankId);
   const trialOrRating = new Set(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'LANGUAGE_COMPREHENSION', 'LANGUAGE_EXPRESSION', 'AAC',
     'ARTICULATION', 'PHONOLOGICAL_PROCESSES', 'FEEDING_SWALLOWING', 'QUALITATIVE_OBSERVATION', 'COGNITIVE', 'INTELLIGIBILITY']);
-  const stated = /\d+\s*%|\b\d+\/\d+\b|___\s*%|\b(\d+|___) (out )?of (\d+|___)\b|at least|no more than|rating|within (\d+|___)|\bMLU\b|(\d+|___) times|accuracy|\d+ (trials|turns|exchanges)|\b(\d+|___) (\w+ )?opportunities/i;
+  const stated = /\d+\s*%|\b\d+\/\d+\b|___\s*%|\b(\d+|___) (out )?of (\d+|___)\b|at least|no more than|rating|within (\d+|___)|\bMLU\b|(\d+|___) times|accuracy|\d+ (trials|turns|exchanges)|\b(\d+|___) (\w+ )?opportunities|\[target\]|\[opportunities\]/i;
 
   it('states how success is measured in every opportunity, accuracy and rating goal', () => {
     const missing = bank.filter(t => trialOrRating.has(t.type) && !stated.test(t.generatedSmartGoal)).map(t => t.bankId);
     expect(missing).toEqual([]);
-    expect(byBankId('bank-0156').generatedSmartGoal).toContain('preference questions in 4 out of 5 opportunities, as measured by');
-    expect(byBankId('bank-0296').generatedSmartGoal).toContain('unfamiliar listeners, with a rating of at least 4 out of 5, as measured by');
-    expect(byBankId('bank-0295').generatedSmartGoal).toContain('with at least 80% of their utterances understood, as measured by');
+    expect(byBankId('bank-0156').generatedSmartGoal).toContain('preference questions in [opportunities] opportunities, as measured by');
+    expect(byBankId('bank-0296').generatedSmartGoal).toContain('unfamiliar listeners, with a rating of at least [target] out of 5, as measured by');
+    expect(byBankId('bank-0295').generatedSmartGoal).toContain('with at least [target] of their utterances understood, as measured by');
   });
 
   it('writes every blank as ___ and uses no deficit wording', () => {
     for (const t of bank) {
       expect(t.generatedSmartGoal, t.bankId).not.toMatch(/\b[xX] number\b|\b[xX]%|\bfor X minutes|_{4,}|deficit/);
     }
-    expect(byBankId('bank-0359').generatedSmartGoal).toContain('for ___ minutes when given no more than ___ redirections with ___% accuracy');
+    expect(byBankId('bank-0359').generatedSmartGoal).toContain('for [target] minutes when given no more than ___ redirections with ___% accuracy');
     expect(byBankId('bank-0374').generatedSmartGoal).toContain('compensate for visual processing differences');
   });
 
@@ -102,7 +102,7 @@ describe('goal bank wording', () => {
       const blanks = (t.name.match(/___/g) ?? []).length;
       expect(blanks, id).toBeGreaterThan(0);
       const fills = Array.from({ length: (t.generatedSmartGoal.match(/___/g) ?? []).length }, (_, i) => `v${i}`);
-      const filled = fillNameBlanks({ name: t.name, smartGoal: t.generatedSmartGoal, blankFills: fills } as never);
+      const filled = fillNameBlanks({ ...t, name: t.name, smartGoal: t.generatedSmartGoal, blankFills: fills } as never);
       expect(filled, id).not.toContain('___');
     }
   });

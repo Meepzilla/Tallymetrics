@@ -303,7 +303,7 @@ export const COMMUNICATION_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'u
     isDefault: true,
     sessionTargetValue: 3,
     smartGoalPrompt: 'When well-regulated and given access to total communication, student will use a familiar script or phrase to communicate about an upcoming transition (e.g., “it’s time!”, “let’s go!”).',
-    generatedSmartGoal: 'By [date], or across ___ consecutive speech therapy sessions, when well-regulated and given access to total communication, the student will use a familiar script or phrase to communicate about an upcoming transition (e.g., “it’s time!”, “let’s go!”) ___ times, when provided with ___ (types/levels of support), as measured by clinical observations and/or caregiver report.',
+    generatedSmartGoal: 'By [date], or across [sessions] consecutive speech therapy sessions, when well-regulated and given access to total communication, [student] will use a familiar script or phrase to communicate about an upcoming transition (e.g., “it’s time!”, “let’s go!”) [target] times, when provided with ___ (types/levels of support), as measured by clinical observations and/or caregiver report.',
   },
   {
     name: 'Produce new scripted utterances to express a communication function',
@@ -312,7 +312,7 @@ export const COMMUNICATION_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'u
     isDefault: true,
     sessionTargetValue: 3,
     smartGoalPrompt: 'When well-regulated and given access to total communication, student will produce new scripted utterances to express a target communication function during meaningful activities.',
-    generatedSmartGoal: 'By [date], or across ___ consecutive speech therapy sessions, when well-regulated and given access to total communication, the student will produce ___ new scripted utterances to express ___ (communication function) during meaningful activities, when provided with ___ (types/levels of support), as measured by clinical observations and/or caregiver report.',
+    generatedSmartGoal: 'By [date], or across [sessions] consecutive speech therapy sessions, when well-regulated and given access to total communication, [student] will produce [target] new scripted utterances to express ___ (communication function) during meaningful activities, when provided with ___ (types/levels of support), as measured by clinical observations and/or caregiver report.',
   },
   {
     name: 'Use a familiar script or known phrase to request a desired object or action',
@@ -321,6 +321,6 @@ export const COMMUNICATION_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'u
     isDefault: true,
     sessionTargetValue: 3,
     smartGoalPrompt: 'When well-regulated and given access to total communication, student will use a familiar script or known phrase to request a desired object or action from a communication partner during familiar routines.',
-    generatedSmartGoal: 'By [date], or across ___ consecutive speech therapy sessions, when well-regulated and given access to total communication, the student will use a familiar script or known phrase to request a desired object or action from a communication partner during familiar routines ___ times, when provided with ___ (types/levels of support), as measured by clinical observations and/or caregiver report.',
+    generatedSmartGoal: 'By [date], or across [sessions] consecutive speech therapy sessions, when well-regulated and given access to total communication, [student] will use a familiar script or known phrase to request a desired object or action from a communication partner during familiar routines [target] times, when provided with ___ (types/levels of support), as measured by clinical observations and/or caregiver report.',
   },
 ];

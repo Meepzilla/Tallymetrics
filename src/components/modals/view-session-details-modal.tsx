@@ -11,7 +11,7 @@ import React from 'react';
 import GenericModal from './generic-modal';
 import { Button } from '@/components/ui/button';
 import type { SessionData } from '@/lib/types';
-import { formatDate, formatDataValue, goalTypeLabel } from '@/lib/helpers';
+import { formatDate, formatDataValue, goalStatement, goalTypeLabel } from '@/lib/helpers';
 import { STORY_PARTS, STORY_PART_NOT_ASSESSED } from '@/lib/goal-constants';
 import { PROMPT_TYPES } from '@/lib/promptConstants';
 
@@ -142,7 +142,7 @@ export default function ViewSessionDetailsModal({ session, isOpen, onClose }: Vi
                            {/* The type the data was recorded as (the goal's data capture type when it was saved). */}
                            <Badge variant="secondary">{goalTypeLabel(originalGoal || goalData.goalType)}</Badge>
                         </div>
-                        {originalGoal?.smartGoal && <CardDescription className="text-xs mt-1 line-clamp-2">{originalGoal.smartGoal}</CardDescription>}
+                        {originalGoal?.smartGoal && <CardDescription className="text-xs mt-1 line-clamp-2">{goalStatement(originalGoal, student?.name, student?.iep)}</CardDescription>}
                       </CardHeader>
                       <CardContent className="p-3 text-sm space-y-1">
                         {(() => {

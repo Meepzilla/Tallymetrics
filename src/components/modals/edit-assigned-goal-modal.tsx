@@ -277,9 +277,9 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
             )}
           />
 
-          <ShownAs form={form} studentName={studentName} studentIep={studentIep} />
+          <ShownAs form={form} fixedOpportunities={goalToEdit?.fixedOpportunities} studentName={studentName} studentIep={studentIep} />
 
-          <BlankFills form={form} goalType={goalToEdit.type} />
+          <BlankFills form={form} fixedOpportunities={goalToEdit?.fixedOpportunities} goalType={goalToEdit.type} />
 
           <FormField
             control={form.control}
@@ -677,7 +677,7 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
  * goal's target or mastery answers shows that value as its placeholder and is filled with it unless something is
  * typed. The goal is shown with its blanks filled; the text itself keeps them.
  */
-function BlankFills({ form, goalType }: { form: ReturnType<typeof useForm<EditAssignedGoalFormData>>; goalType: Goal['type'] }) {
+function BlankFills({ form, goalType, fixedOpportunities }: { form: ReturnType<typeof useForm<EditAssignedGoalFormData>>; fixedOpportunities?: boolean; goalType: Goal['type'] }) {
   const [text, target, mastery, fills, dataCaptureType, targetDirection] = form.watch([
     'smartGoal', 'sessionTargetValue', 'masterySessions', 'blankFills', 'dataCaptureType', 'targetDirection',
   ]);
@@ -688,6 +688,7 @@ function BlankFills({ form, goalType }: { form: ReturnType<typeof useForm<EditAs
     type: goalType,
     dataCaptureType,
     targetDirection,
+    fixedOpportunities,
     sessionTargetValue: toNumber(target),
     masterySessions: toNumber(mastery),
   });
@@ -725,13 +726,13 @@ function BlankFills({ form, goalType }: { form: ReturnType<typeof useForm<EditAs
  * The goal as it will be shown: blanks filled, the stated target ("80%", "4 out of 5") and consecutive sessions
  * matching the settings below, the target date and the student's name. Updates as the fields change.
  */
-function ShownAs({ form, studentName, studentIep }: { form: ReturnType<typeof useForm<EditAssignedGoalFormData>>; studentName?: string; studentIep?: StudentIep }) {
+function ShownAs({ form, fixedOpportunities, studentName, studentIep }: { form: ReturnType<typeof useForm<EditAssignedGoalFormData>>; fixedOpportunities?: boolean; studentName?: string; studentIep?: StudentIep }) {
   const [smartGoal, target, mastery, blankFills, targetDate, dataCaptureType, targetDirection, baseline, baselineDate, customType] =
     form.watch(['smartGoal', 'sessionTargetValue', 'masterySessions', 'blankFills', 'targetDate', 'dataCaptureType', 'targetDirection', 'baseline', 'baselineDate', 'customType']);
   const toNumber = (v: unknown) => (v === '' || v === undefined || v === null || Number.isNaN(Number(v)) ? undefined : Number(v));
   const shown = goalStatement({
     smartGoal, blankFills, targetDate: targetDate || undefined, sessionTargetValue: toNumber(target),
-    masterySessions: toNumber(mastery), dataCaptureType, targetDirection, customType,
+    masterySessions: toNumber(mastery), dataCaptureType, targetDirection, customType, fixedOpportunities,
     baseline: toNumber(baseline), baselineDate: baselineDate || undefined,
   }, studentName, studentIep);
   if (!shown || shown === smartGoal) return null;

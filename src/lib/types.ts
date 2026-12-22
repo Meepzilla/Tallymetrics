@@ -85,6 +85,9 @@ export interface Goal {
   sampleUnit?: 'words' | 'morphemes';
   /** Vocabulary growth goals: the target word type ('all', 'verb', 'noun', 'descriptive', etc.; vocabulary-growth.ts). */
   wordCategory?: 'all' | 'verb' | 'noun' | 'descriptive' | 'preposition' | 'pronoun' | 'core' | 'other';
+  /** Assigned from a built-in goal written with tags: beside "[target]", a fraction in the text ("in 4 out of 5
+   *  opportunities") is a separate criterion and stays as written (goal-blanks.ts). Goals without this are unchanged. */
+  fixedOpportunities?: boolean;
   /** What fills each blank ("___") in the goal text, by position; empty uses the automatic value (goal-blanks.ts). */
   blankFills?: string[];
   /** CUSTOM goals: a copy of the user's custom goal type as it was when the goal was made (goal-types/custom.ts). */

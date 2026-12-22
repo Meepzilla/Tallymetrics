@@ -12,7 +12,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
     sessionTargetValue: 15,
     wordCategory: 'verb',
     smartGoalPrompt: `By [date], during play, routines, or structured activities, the student will add at least 15 new verbs (action words) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
-    generatedSmartGoal: `By [date], during play, routines, or structured activities, the student will add at least 15 new verbs (action words) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
+    generatedSmartGoal: `By [date], during play, routines, or structured activities, [student] will add at least [target] new verbs (action words) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
   },
   {
     name: 'Add 15 new descriptive words (adjectives) to expressive vocabulary',
@@ -21,7 +21,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
     sessionTargetValue: 15,
     wordCategory: 'descriptive',
     smartGoalPrompt: `By [date], during play, reading, or structured activities, the student will add at least 15 new descriptive words (e.g., size, color, feelings, texture) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
-    generatedSmartGoal: `By [date], during play, reading, or structured activities, the student will add at least 15 new descriptive words (e.g., size, color, feelings, texture) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
+    generatedSmartGoal: `By [date], during play, reading, or structured activities, [student] will add at least [target] new descriptive words (e.g., size, color, feelings, texture) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
   },
   {
     name: 'Add 20 new nouns to expressive vocabulary',
@@ -30,7 +30,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
     sessionTargetValue: 20,
     wordCategory: 'noun',
     smartGoalPrompt: `By [date], during daily routines or structured activities, the student will add at least 20 new nouns (people, places, objects) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
-    generatedSmartGoal: `By [date], during daily routines or structured activities, the student will add at least 20 new nouns (people, places, objects) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
+    generatedSmartGoal: `By [date], during daily routines or structured activities, [student] will add at least [target] new nouns (people, places, objects) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
   },
   {
     name: 'Add 25 new words across word types (nouns, verbs, descriptive)',
@@ -39,7 +39,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
     sessionTargetValue: 25,
     wordCategory: 'all',
     smartGoalPrompt: `By [date], using their preferred communication method, the student will add at least 25 new words across word types (verbs, nouns, descriptive words, location words, and core words) without a prompt, ${OBSERVED}.`,
-    generatedSmartGoal: `By [date], using their preferred communication method, the student will add at least 25 new words across word types (verbs, nouns, descriptive words, location words, and core words) without a prompt, ${OBSERVED}.`,
+    generatedSmartGoal: `By [date], using their preferred communication method, [student] will add at least [target] new words across word types (verbs, nouns, descriptive words, location words, and core words) without a prompt, ${OBSERVED}.`,
   },
   {
     name: 'Add 10 new location words (prepositions)',
@@ -48,7 +48,7 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
     sessionTargetValue: 10,
     wordCategory: 'preposition',
     smartGoalPrompt: `By [date], during play or structured activities, the student will add at least 10 new location words (e.g., in, on, under, behind, next to) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
-    generatedSmartGoal: `By [date], during play or structured activities, the student will add at least 10 new location words (e.g., in, on, under, behind, next to) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
+    generatedSmartGoal: `By [date], during play or structured activities, [student] will add at least [target] new location words (e.g., in, on, under, behind, next to) to their expressive vocabulary without a prompt, ${OBSERVED}.`,
   },
   {
     name: 'Add 15 new core vocabulary words (speech, sign, or AAC)',
@@ -57,6 +57,6 @@ export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' 
     sessionTargetValue: 15,
     wordCategory: 'core',
     smartGoalPrompt: `By [date], during classroom routines and communication exchanges, the student will add at least 15 new core vocabulary words (by speech, sign, or AAC) without a prompt, ${OBSERVED}.`,
-    generatedSmartGoal: `By [date], during classroom routines and communication exchanges, the student will add at least 15 new core vocabulary words (by speech, sign, or AAC) without a prompt, ${OBSERVED}.`,
+    generatedSmartGoal: `By [date], during classroom routines and communication exchanges, [student] will add at least [target] new core vocabulary words (by speech, sign, or AAC) without a prompt, ${OBSERVED}.`,
   },
 ];

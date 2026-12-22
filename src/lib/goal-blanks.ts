@@ -47,7 +47,7 @@ export function percentAsFraction(percent: number): [number, number] | null {
   return null;
 }
 
-type BlankGoal = Partial<Pick<Goal, 'smartGoal' | 'sessionTargetValue' | 'masterySessions' | 'blankFills' | 'type' | 'dataCaptureType' | 'targetDirection' | 'customType' | 'plan'>>;
+type BlankGoal = Partial<Pick<Goal, 'smartGoal' | 'sessionTargetValue' | 'masterySessions' | 'blankFills' | 'type' | 'dataCaptureType' | 'targetDirection' | 'customType' | 'plan' | 'fixedOpportunities'>>;
 
 /** What each blank in the text is filled with automatically from the goal's settings (undefined when nothing fits). */
 export function automaticBlankValues(text: string, goal: BlankGoal): (string | undefined)[] {
@@ -55,7 +55,7 @@ export function automaticBlankValues(text: string, goal: BlankGoal): (string | u
   const values: (string | undefined)[] = blanks.map(() => undefined);
   // Only a percentage target fills "___%" and "___ out of ___": a rating of 5 or a count of 10 isn't a percent.
   const target = percentTarget(goal) ? goal.sessionTargetValue : undefined;
-  const fractionIsTarget = !statesPercent(text);
+  const fractionIsTarget = !statesPercent(text, goal);
   blanks.forEach((blank, i) => {
     const after = text.slice(blank.end, blank.end + 20);
     if (target !== undefined && /^(?:\s?%|\s+percent\b)/i.test(after)) values[i] = String(target);
@@ -84,9 +84,12 @@ export function fillBlanks(text: string, goal: BlankGoal): string {
   return text.replace(BLANK, blank => values[i++] ?? blank);
 }
 
-/** Whether the text states a percentage (written, or a "___%" blank). Its fractions are then a separate criterion. */
-function statesPercent(text: string): boolean {
-  return /(?<![\d./])\d{1,3}(?:\.\d+)?(?:\s?%|\s+percent\b)|_{3,}(?:\s?%|\s+percent\b)/i.test(text);
+/**
+ * Whether the text states a percentage (written, or a "___%" blank). Its fractions are then a separate criterion.
+ * "[target]" counts for goals assigned from a built-in goal written with tags (fixedOpportunities).
+ */
+function statesPercent(text: string, goal: BlankGoal): boolean {
+  return (!!goal.fixedOpportunities && /\[\s*target\s*\]/i.test(text)) || /(?<![\d./])\d{1,3}(?:\.\d+)?(?:\s?%|\s+percent\b)|_{3,}(?:\s?%|\s+percent\b)/i.test(text);
 }
 
 const BLANK_SENTINEL = '\u0000';
@@ -95,16 +98,21 @@ const normalize = (s: string) => s.toLowerCase().replace(/_{3,}/g, BLANK_SENTINE
 /**
  * The goal's name with blanks filled. Goal bank names are often the start of the goal text ("Initiate
  * communication using ___ ..."), so the name's blanks are matched to the text's blanks where the name appears in it.
+ * A count the text states as "[target]" is a blank in the name ("for ___ minutes") and is filled with the target.
  */
 export function fillNameBlanks(goal: BlankGoal & { name: string }): string {
   const name = goal.name ?? '';
   if (!findBlanks(name).length || !goal.smartGoal) return name;
   const core = normalize(name.replace(/(\.\.\.|…)\s*$/, ''));
-  const text = normalize(goal.smartGoal);
+  const countTag = percentTarget(goal) ? /(?!)/g : /\[\s*target\s*\]/gi;
+  const text = normalize(goal.smartGoal.replace(countTag, '___'));
   const at = text.indexOf(core);
   if (at === -1) return name;
   const offset = (text.slice(0, at).match(/\u0000/g) ?? []).length; // text blanks before the name starts
-  const values = blankValues(goal.smartGoal, goal);
+  const filled = blankValues(goal.smartGoal, goal);
+  let blank = 0;
+  const values = [...goal.smartGoal.matchAll(new RegExp(`${BLANK.source}|${countTag.source}`, 'gi'))]
+    .map(m => (m[0].startsWith('_') ? filled[blank++] : goal.sessionTargetValue?.toString()));
   let i = 0;
   return name.replace(BLANK, blank => values[offset + i++] ?? blank);
 }
@@ -154,7 +162,7 @@ export function matchTextToTarget(text: string, goal: BlankGoal): string {
   if (target !== undefined && target !== null && percentTarget(goal)) {
     const percents = new Set([...out.matchAll(PERCENT)].map(m => Number(m[1])));
     if (percents.size === 1 && !percents.has(target)) out = out.replace(PERCENT, (_m, _n, unit) => `${target}${unit}`);
-    const fractions = statesPercent(text) ? [] : [...out.matchAll(FRACTION)];
+    const fractions = statesPercent(text, goal) ? [] : [...out.matchAll(FRACTION)];
     const ratios = new Set(fractions.map(m => Math.round((Number(m[1]) / Number(m[3])) * 1000)));
     if (fractions.length && ratios.size === 1 && !ratios.has(Math.round(target * 10))) {
       out = out.replace(FRACTION, (whole, _k, between, n) => {

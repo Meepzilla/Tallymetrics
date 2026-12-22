@@ -27,7 +27,8 @@ describe('built-in goal details', () => {
     const stored = {
       ...current, id: 't', createdAt: new Date(), userId: 'u',
       smartGoalPrompt: current.smartGoalPrompt.replace('echo', 'apple'),
-      generatedSmartGoal: current.generatedSmartGoal!.replace('echo', 'apple'),
+      generatedSmartGoal: current.generatedSmartGoal!.replace('echo', 'apple')
+        .replace('[student]', 'the student').replace('[target]', `${current.sessionTargetValue}%`).replace('[sessions]', '3'),
     } as GoalTemplate;
     expect(stored.smartGoalPrompt).not.toBe(current.smartGoalPrompt);
     const [updated] = applyDefaultTemplateTextUpdates([stored]).templates;

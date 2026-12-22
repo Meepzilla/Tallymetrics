@@ -44,6 +44,7 @@ REVIEW_OUT = 'docs/goal-bank-review.csv'
 MAX_NAME = 90
 
 TYPE_LABELS = {
+    'COMMUNICATION_TRIALS': 'Communication Trials', 'PROMPTING': 'Prompting',
     'ITEM_MASTERY': 'Item Mastery', 'VOCABULARY_GROWTH': 'Vocabulary Growth', 'TASK_ANALYSIS': 'Task Analysis',
     'ARTICULATION': 'Articulation', 'PHONOLOGICAL_PROCESSES': 'Phonological Processes',
     'FLUENCY_SYLLABLE_STUTTER': 'Fluency Syllable Stutter', 'LANGUAGE_COMPREHENSION': 'Language Comprehension',
@@ -587,6 +588,67 @@ def record_wording_changes(previous, templates, staged=None, type_updates=None):
     return len(text_updates), len(renames), renames
 
 
+PERCENT_TARGET_TYPES = {'DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS', 'AAC', 'ARTICULATION',
+                        'LANGUAGE_COMPREHENSION', 'LANGUAGE_EXPRESSION', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER',
+                        'PHONOLOGICAL_PROCESSES', 'ITEM_MASTERY', 'TASK_ANALYSIS', 'PROMPTING', 'SEQUENCED_TRIALS',
+                        'INTELLIGIBILITY', 'STORY_ELEMENTS', 'BEHAVIOR_INTERVAL'}
+# Where a target that isn't a percentage is stated: N stands for its number, or a blank.
+COUNTED_TARGETS = {
+    'COMMUNICATION_COUNT': [r'N(?= (?:times\b|redirections|occurrences|episodes|appropriate|preferred|new scripted|“))'],
+    'BEHAVIOR_FREQUENCY': [r'N(?= (?:times\b|verbal outbursts|incidents|occurrences))'],
+    'BEHAVIOR_ABC': [r'N(?= incidents)'],
+    'COMMUNICATION_DURATION': [r'N(?= minutes)'], 'BEHAVIOR_DURATION': [r'N(?= minutes)'],
+    'RESPONSE_TIME': [r'N(?= seconds)'], 'BEHAVIOR_LATENCY': [r'N(?= seconds)'],
+    'COMMUNICATION_FUNCTIONS': [r'(?<=at least )N(?= (?:different\b|times\b))'],
+    'LANGUAGE_SAMPLE': [r'(?:(?<=at least )|(?<=to ))N(?= (?:words|morphemes))'],
+    'VOCABULARY_GROWTH': [r'(?<=at least )N(?= )'],
+    'QUALITATIVE_OBSERVATION': [r'(?<=rating of at least )N(?= out of 5)'], 'COGNITIVE': [r'(?<=rating of at least )N(?= out of 5)'],
+}
+
+
+def with_tags(goal_type, target, text, direction=None):
+    """The goal text with [student], [target], [opportunities] and [sessions] where it states them
+    (goal-placeholders.ts), so the goal follows its settings once assigned. A number that isn't the goal's own
+    target stays as written, as does a blank for something else ("___% cues", "___ (AAC device)")."""
+    s = re.sub(r'\b[Tt]he student\b', '[student]', text)
+    s = re.sub(r'(?<![\w.])(?:3|_{3,}) consecutive\b(?= (?:\w+ ){0,2}sessions)', '[sessions] consecutive', s)
+    if goal_type in PERCENT_TARGET_TYPES or (goal_type == 'BEHAVIOR_ABC' and direction == 'increase'):
+        if {float(n) for n in re.findall(r'(?<![\d./])(\d+(?:\.\d+)?) ?%', s)} == {float(target)}:
+            s = re.sub(r'(?<![\d./])\d+(?:\.\d+)? ?%', '[target]', s)
+        s = re.sub(r'_{3,} ?%(?! (?:cue|verbal|visual|physical|tactile|assist|support|prompt))', '[target]', s)
+        if '[target]' in s:
+            # "[target] accuracy in 4 out of 5 opportunities": how often the accuracy is reached is a separate
+            # criterion, so it stays as written. "(6 of 10 opportunities)" in brackets restates the target.
+            return re.sub(r'\((\d+) (?:out )?of (\d+) (?=\w+\))',
+                          lambda m: '([opportunities] ' if int(m[1]) * 100 == target * int(m[2]) else m[0], s)
+        num, den = fraction_of(target) if target != 100 else (5, 5)
+        not_sessions = r'(?! (?:consecutive )?(?:\[sessions\]|sessions?|days?|weeks?)\b)'
+        s = re.sub(rf'\b{num} (?:out )?of {den}\b' + not_sessions, '[opportunities]', s)
+        s = re.sub(rf'(?<![\d/]){num}/{den}(?= opportunities)', '[opportunities]', s)
+        s = re.sub(r'(?<=in )_{3,}(?= opportunities)', '[opportunities]', s)
+        s = re.sub(r'_{3,} out of _{3,}' + not_sessions, '[opportunities]', s)
+        return s
+    for pattern in COUNTED_TARGETS.get(goal_type, []):
+        s = re.sub(pattern.replace('N', rf'(?:_{{3,}}|(?<![\d.-]){target}(?![\d.]))'), '[target]', s, count=1)
+    return s
+
+
+def tag_existing():
+    """Applies with_tags to the templates already imported (no CSV needed), and to the review file."""
+    previous = json.load(open(TEMPLATES_OUT))
+    templates = [{**t, 'generatedSmartGoal': with_tags(t['type'], t['sessionTargetValue'], t['generatedSmartGoal'], t.get('targetDirection'))} for t in previous]
+    by_name = {t['name']: t['generatedSmartGoal'] for t in templates}
+    rows = list(csv.DictReader(open(REVIEW_OUT, newline='', encoding='utf-8-sig')))
+    for row in rows:
+        row['Goal text'] = by_name.get(row['Template name'], row['Goal text'])
+    staged = []
+    stage_json(staged, TEMPLATES_OUT, templates, indent=0)
+    record_wording_changes(previous, templates, staged)
+    stage_csv(staged, REVIEW_OUT, list(rows[0].keys()), rows)
+    commit_staged(staged)
+    print(sum(a['generatedSmartGoal'] != b['generatedSmartGoal'] for a, b in zip(previous, templates)), 'goal texts tagged')
+
+
 def with_reviewed_type(template, override):
     """The template with the goal type chosen in review (goal-bank-types.json), which replaces the classified one.
     The goal text is not changed; a target or direction is given only where the new type measures on another scale."""
@@ -650,10 +712,12 @@ def tidy_existing():
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == '--tidy':
         return tidy_existing()
+    if len(sys.argv) == 2 and sys.argv[1] == '--tag':
+        return tag_existing()
     if len(sys.argv) == 2 and sys.argv[1] == '--retype':
         return retype_existing()
     if len(sys.argv) != 2:
-        sys.exit('Usage: python3 scripts/import-goal-bank.py path/to/SLP_Goal_Bank.csv   (or --tidy)')
+        sys.exit('Usage: python3 scripts/import-goal-bank.py path/to/SLP_Goal_Bank.csv   (--tidy | --retype | --tag)')
     rows = list(csv.DictReader(open(sys.argv[1], newline='', encoding='utf-8-sig')))
     previous = load_json(TEMPLATES_OUT, [])
     previous_types = {t['name']: t['type'] for t in previous}
@@ -723,6 +787,8 @@ def main():
             'generatedSmartGoal': text, 'category': r['Skill area'], 'source': r['Set'], 'bankId': bank_id,
         })
         templates[-1] = with_reviewed_type(templates[-1], override)
+        text = with_tags(templates[-1]['type'], templates[-1]['sessionTargetValue'], text, templates[-1].get('targetDirection'))
+        templates[-1]['generatedSmartGoal'] = text
         if override:
             goal_type, target = final_type, templates[-1]['sessionTargetValue']
             direction, reason = templates[-1].get('targetDirection'), 'Goal type chosen in review (scripts/goal-bank-types.json)'

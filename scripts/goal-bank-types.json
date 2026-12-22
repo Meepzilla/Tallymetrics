@@ -1,26 +1,32 @@
 {
  "bank-0001": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0002": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0003": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0004": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0005": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0006": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0007": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0008": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0009": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0010": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0011": {
@@ -33,13 +39,16 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0016": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0017": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0019": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0020": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0021": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -56,8 +65,14 @@
  "bank-0025": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0026": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0027": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0028": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0029": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -66,10 +81,13 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0032": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0033": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0034": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0035": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -77,47 +95,98 @@
  "bank-0036": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0037": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0038": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0039": {
+  "type": "COMMUNICATION_TRIALS"
+ },
  "bank-0040": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0041": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0042": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0043": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0045": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0046": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0047": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0048": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0054": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0059": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0060": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0061": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0062": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0063": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0064": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0065": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0066": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0067": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0068": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0069": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0070": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0071": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0072": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0073": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0075": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0076": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0077": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0078": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0079": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -132,7 +201,7 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0083": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0084": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -141,22 +210,25 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0086": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0087": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0088": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0089": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0090": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0091": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0092": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0093": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -165,55 +237,85 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0095": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0096": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0097": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0098": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0099": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0100": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0101": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0102": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0103": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0104": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0105": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0106": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0107": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0108": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0109": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0110": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0111": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0112": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0113": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0115": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0116": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0117": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0118": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0119": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0120": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0121": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0122": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0124": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -231,40 +333,76 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0129": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0130": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0131": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0132": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0133": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0134": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0135": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0136": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0137": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0138": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0139": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0140": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0141": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0143": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0145": {
+  "type": "PROMPTING"
+ },
+ "bank-0146": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0147": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0148": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0150": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0151": {
+  "type": "PROMPTING"
+ },
+ "bank-0152": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0153": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0155": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0156": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0157": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -282,7 +420,7 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0162": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0163": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -294,7 +432,7 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0166": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0167": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -303,22 +441,31 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0169": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0170": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0171": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0172": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0173": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0174": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
- "bank-0176": {
+ "bank-0175": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0176": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0177": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0178": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -330,13 +477,16 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0181": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0182": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0183": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0184": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0185": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -351,6 +501,9 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0189": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0190": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0191": {
@@ -360,31 +513,34 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0193": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0194": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0195": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0196": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0197": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0198": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0200": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0201": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0202": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0203": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0204": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -404,6 +560,9 @@
  "bank-0209": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0210": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0211": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
@@ -418,6 +577,15 @@
   "targetDirection": "increase",
   "type": "COMMUNICATION_COUNT"
  },
+ "bank-0215": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0216": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0217": {
+  "type": "ITEM_MASTERY"
+ },
  "bank-0220": {
   "type": "ITEM_MASTERY"
  },
@@ -427,20 +595,35 @@
  "bank-0222": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0223": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0224": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0225": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0226": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0236": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0237": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0238": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0243": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0245": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0246": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0251": {
   "target": 5,
@@ -455,7 +638,7 @@
   "type": "ITEM_MASTERY"
  },
  "bank-0256": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0257": {
   "type": "ITEM_MASTERY"
@@ -467,7 +650,7 @@
   "type": "ITEM_MASTERY"
  },
  "bank-0271": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "PROMPTING"
  },
  "bank-0277": {
   "type": "ITEM_MASTERY"
@@ -479,7 +662,10 @@
   "type": "DISCRETE_TRIALS"
  },
  "bank-0301": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0304": {
+  "type": "LANGUAGE_EXPRESSION"
  },
  "bank-0317": {
   "type": "ITEM_MASTERY"
@@ -491,7 +677,7 @@
   "type": "ITEM_MASTERY"
  },
  "bank-0320": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0322": {
   "type": "DISCRETE_TRIALS"
@@ -505,11 +691,26 @@
  "bank-0325": {
   "type": "DISCRETE_TRIALS"
  },
+ "bank-0327": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0328": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
  "bank-0330": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0331": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0334": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0335": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0337": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0341": {
   "type": "DISCRETE_TRIALS"
@@ -547,7 +748,7 @@
  },
  "bank-0356": {
   "target": 80,
-  "type": "DISCRETE_TRIALS"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0365": {
   "target": 80,
@@ -568,6 +769,15 @@
  "bank-0374": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0383": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0426": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0427": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0428": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
@@ -581,8 +791,32 @@
   ],
   "type": "TASK_ANALYSIS"
  },
- "bank-0479": {
+ "bank-0430": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0474": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0475": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0477": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0479": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0480": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0481": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0482": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0483": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0484": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -620,14 +854,25 @@
  "bank-0495": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0496": {
+  "taskSteps": [
+   "Identifies the problem",
+   "Develops possible solutions",
+   "Chooses the best solution"
+  ],
+  "type": "TASK_ANALYSIS"
+ },
  "bank-0497": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0498": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0499": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0500": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0502": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -635,17 +880,20 @@
  "bank-0503": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0504": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0546": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0547": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0548": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0549": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0691": {
   "type": "LANGUAGE_EXPRESSION"
@@ -653,11 +901,14 @@
  "bank-0692": {
   "type": "LANGUAGE_EXPRESSION"
  },
+ "bank-0697": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0698": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0699": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0700": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -668,19 +919,52 @@
  "bank-0702": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0703": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0704": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0706": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0707": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0712": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0713": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0714": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0715": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0716": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0717": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0719": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0720": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0721": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0722": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0723": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0724": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0725": {
@@ -689,19 +973,60 @@
  "bank-0726": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0727": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0728": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0729": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0730": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0731": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0732": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0733": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0734": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0735": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0736": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "taskSteps": [
+   "Brings necessary materials",
+   "Arrives on time",
+   "Hands in requested assignments"
+  ],
+  "type": "TASK_ANALYSIS"
+ },
+ "bank-0737": {
+  "taskSteps": [
+   "Determines materials needed",
+   "Gathers the materials",
+   "Takes only needed materials",
+   "Writes assignment in planner or device"
+  ],
+  "type": "TASK_ANALYSIS"
  },
  "bank-0738": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0739": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0740": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0741": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0742": {
@@ -714,13 +1039,19 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0745": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0746": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0748": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
  "bank-0749": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0750": {
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0751": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -731,53 +1062,197 @@
  "bank-0753": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0755": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0756": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0757": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0758": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0759": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0760": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0761": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0762": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0763": {
+  "taskSteps": [
+   "Identify three solutions",
+   "State a consequence for each solution",
+   "Choose the best solution",
+   "Explain why it is best"
+  ],
+  "type": "TASK_ANALYSIS"
+ },
+ "bank-0766": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0767": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0769": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0770": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0771": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0772": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0773": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
- "bank-0776": {
+ "bank-0774": {
+  "taskSteps": [
+   "Define the problem",
+   "Brainstorm options",
+   "Weigh advantages and disadvantages",
+   "Choose the best option"
+  ],
+  "type": "TASK_ANALYSIS"
+ },
+ "bank-0775": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0776": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0777": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0778": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0779": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0780": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0781": {
+  "taskSteps": [
+   "Choose \"I want\" or \"I need\" symbol",
+   "Choose the desired item symbol",
+   "Place both symbols on sentence strip",
+   "Hand sentence strip to teacher"
+  ],
+  "type": "TASK_ANALYSIS"
+ },
+ "bank-0782": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0783": {
+  "type": "PROMPTING"
+ },
+ "bank-0784": {
+  "type": "PROMPTING"
+ },
+ "bank-0785": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0786": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0787": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0788": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0789": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0790": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0791": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0792": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0793": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0794": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0795": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0796": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0797": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0798": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0799": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0800": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0801": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0802": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0803": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0804": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0805": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0806": {
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0807": {
+  "type": "ITEM_MASTERY"
+ },
+ "bank-0808": {
+  "type": "ITEM_MASTERY"
  },
  "bank-0810": {
   "type": "LANGUAGE_EXPRESSION"
  },
+ "bank-0818": {
+  "type": "COMMUNICATION_TRIALS"
+ },
  "bank-0819": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0820": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0822": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0823": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0824": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0825": {
   "target": 3,
@@ -785,97 +1260,142 @@
   "type": "COMMUNICATION_COUNT"
  },
  "bank-0826": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0827": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0828": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0829": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0830": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0832": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0833": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0834": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0835": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0836": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0837": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0838": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0839": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0840": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0841": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0842": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0843": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0844": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0845": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0846": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0847": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0848": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0849": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0850": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0852": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0853": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0854": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0855": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0856": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0857": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0858": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0859": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0860": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0861": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0862": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0863": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0864": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0865": {
+  "taskSteps": [
+   "Charge the system",
+   "Position the system",
+   "Maintain the system",
+   "Navigate the system",
+   "Locate vocabulary"
+  ],
+  "type": "TASK_ANALYSIS"
  },
  "bank-0866": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0867": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0868": {
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0869": {
+  "taskSteps": [
+   "Customize vocabulary",
+   "Troubleshoot problems",
+   "Maintain the device"
+  ],
+  "type": "TASK_ANALYSIS"
  },
  "bank-0870": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -884,66 +1404,72 @@
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0872": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0873": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0874": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0875": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0876": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0878": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0879": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0880": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0881": {
+  "type": "COMMUNICATION_TRIALS"
+ },
+ "bank-0882": {
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0883": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0884": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0885": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0886": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0887": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0888": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0889": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0890": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0891": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0892": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0893": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0894": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  },
  "bank-0895": {
-  "type": "COMMUNICATION_OPPORTUNITIES"
+  "type": "COMMUNICATION_TRIALS"
  }
 }

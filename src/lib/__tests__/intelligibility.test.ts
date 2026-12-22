@@ -72,8 +72,8 @@ describe('intelligibility goal type', () => {
     };
     for (const t of INTELLIGIBILITY_TEMPLATES) {
       expect(DEFAULT_GOAL_TEMPLATES.some(d => d.name === t.name && d.type === 'INTELLIGIBILITY'), t.name).toBe(true);
-      expect(t.generatedSmartGoal, t.name).toContain(`${t.sessionTargetValue}%`);
-      expect(t.generatedSmartGoal.startsWith('By [date], the student will'), t.name).toBe(true);
+      expect(t.generatedSmartGoal, t.name).toContain('[target] of');
+      expect(t.generatedSmartGoal.startsWith('By [date], [student] will'), t.name).toBe(true);
       expect(goalIntelligibilitySettings({ name: t.name, smartGoal: t.generatedSmartGoal }), t.name).toEqual(expected[t.name]);
     }
   });
