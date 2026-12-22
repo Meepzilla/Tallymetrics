@@ -3,13 +3,15 @@
 -- DEFAULT_MAX_DEVICES). Stored max_devices values on existing rows are copied unchanged: a key issued with its
 -- own number keeps it. Only the fallback for a row inserted without a number changes.
 --
--- STATE (2026-12-21): NOT applied to production or staging. Production still needs 0002 first (checked 2026-12-22:
--- 0002 not applied there); staging was rebuilt with its own files and does not need this one unless its default
--- should match too.
+-- It also makes the plan CHECK accept 'district_member', so it does everything 0002-district-member.sql does.
+--
+-- STATE (2026-12-22): APPLIED to production, on its own (0002 was skipped), after an export and a Time Travel bookmark
+-- (0000002e-00000000-00005149-7dd3d652d0a00a1bb5515d858c3bfcd8). The 1 license and 2 devices came through identical.
+-- Do not run it there again. NOT applied to staging, which already accepts 'district_member'; run it there only if its
+-- max_devices default should match too.
 --
 -- NEEDS the admin repository's migrations/0001-admin-hierarchy.sql first (it adds licenses.org_id; production has
--- it), and 0002-district-member.sql applied (the plan CHECK below includes 'district_member'). Without the org_id
--- column the copy below fails before the old table is touched.
+-- it). Without that column the copy below fails before the old table is touched. It does not need 0002.
 --
 -- Apply once, at a quiet moment, with:
 --   npx wrangler d1 export tallymetrics-licenses --remote --output backup-before-0003.sql     (always, first)

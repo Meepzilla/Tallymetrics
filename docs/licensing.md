@@ -149,7 +149,7 @@ The key is worked out from the checkout, so it can always be recovered, even tho
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
 3. Once it's paid, create the district as an organization in the admin app (`tallymetrics-admin`), with its seat limit set to the number of clinicians and its term dates. Issue the clinicians' keys there, or invite a district admin to issue them from the district portal. Each clinician gets their own key, for up to 3 devices.
 
-This needs `worker/licensing/migrations/0002-district-member.sql` on the production database; until then issuing a clinician's key fails.
+The production database accepts these keys since 2026-12-22 (`worker/licensing/migrations/0003-device-default.sql`).
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
 
