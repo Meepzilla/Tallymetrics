@@ -30,7 +30,8 @@ HEADER = ['Set', 'Skill area', 'Goal text', 'Purpose', 'Activity idea 1', 'Activ
           'Complexity']
 
 TS_FILES = ['articulation', 'fluency', 'language', 'observation', 'phonological', 'trials',
-            'feeding', 'aac', 'cognitive', 'communication', 'story-elements', 'intelligibility']
+            'feeding', 'aac', 'cognitive', 'communication', 'story-elements', 'behavior',
+            'task-analysis', 'gas', 'language-sample', 'vocabulary-growth', 'intelligibility']
 
 GOALS = {
     'A': ('Expressive Language', 'The student will name common objects with 80% accuracy.'),
@@ -151,6 +152,17 @@ def check_measure_types():
     for stated in ('with 80% accuracy', 'in 4 out of 5 trials', 'during ___ natural opportunities', 'at least 3 times'):
         assert mod.with_criterion('DISCRETE_TRIALS', 80, f'The student will ask {stated}' + ending) == f'The student will ask {stated}' + ending
     assert mod.with_criterion('COMMUNICATION_COUNT', 3, 'The student will comment' + ending) == 'The student will comment' + ending
+    # False-match regressions: "demonstrating", cue-level ___%, and task minimums like "at least one reason".
+    assert mod.with_criterion('LANGUAGE_COMPREHENSION', 80, 'The student will answer questions, demonstrating reasoning' + ending) == \
+        'The student will answer questions, demonstrating reasoning in 4 out of 5 opportunities' + ending
+    assert mod.with_criterion('LANGUAGE_EXPRESSION', 80, 'The student will label objects with ___% verbal cues' + ending) == \
+        'The student will label objects with ___% verbal cues in 4 out of 5 opportunities' + ending
+    assert mod.with_criterion('COMMUNICATION_OPPORTUNITIES', 80, 'The student will give at least one reason' + ending) == \
+        'The student will give at least one reason in 4 out of 5 opportunities' + ending
+    assert mod.with_criterion('FLUENCY_SYLLABLE_STUTTER', 80, 'The student will use easy onset' + ending) == \
+        'The student will use easy onset, speaking with at least 80% fluent syllables' + ending
+    assert mod.with_criterion('COGNITIVE', 4, 'The student will sequence tasks with ___% visual cues' + ending) == \
+        'The student will sequence tasks with ___% visual cues, with a rating of at least 4 out of 5' + ending
     print('PASS: MLU, per-period count and response-time goals get their measure types.')
 
 

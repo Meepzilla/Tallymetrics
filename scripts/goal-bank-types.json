@@ -625,11 +625,21 @@
  "bank-0246": {
   "type": "COMMUNICATION_TRIALS"
  },
+ "bank-0247": {
+  "target": 5,
+  "type": "VOCABULARY_GROWTH",
+  "wordCategory": "descriptive"
+ },
  "bank-0251": {
   "target": 5,
   "targetDirection": "increase",
   "type": "VOCABULARY_GROWTH",
   "wordCategory": "preposition"
+ },
+ "bank-0252": {
+  "target": 5,
+  "type": "VOCABULARY_GROWTH",
+  "wordCategory": "descriptive"
  },
  "bank-0253": {
   "type": "ITEM_MASTERY"
@@ -657,9 +667,6 @@
  },
  "bank-0291": {
   "type": "COMMUNICATION_OPPORTUNITIES"
- },
- "bank-0292": {
-  "type": "DISCRETE_TRIALS"
  },
  "bank-0301": {
   "type": "COMMUNICATION_TRIALS"
@@ -733,6 +740,10 @@
  "bank-0347": {
   "type": "DISCRETE_TRIALS"
  },
+ "bank-0348": {
+  "target": 100,
+  "type": "FEEDING_SWALLOWING"
+ },
  "bank-0350": {
   "type": "DISCRETE_TRIALS"
  },
@@ -793,6 +804,70 @@
  },
  "bank-0430": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0438": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0440": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0443": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0445": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0448": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0450": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0454": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0456": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0459": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0461": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0464": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0466": {
+  "target": 80,
+  "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0470": {
+  "target": 80,
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0471": {
+  "target": 80,
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0472": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0473": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0474": {
   "type": "LANGUAGE_COMPREHENSION"
@@ -874,6 +949,10 @@
  "bank-0500": {
   "type": "COMMUNICATION_TRIALS"
  },
+ "bank-0501": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0502": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
@@ -882,6 +961,18 @@
  },
  "bank-0504": {
   "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0541": {
+  "target": 80,
+  "type": "STORY_ELEMENTS"
+ },
+ "bank-0542": {
+  "target": 80,
+  "type": "STORY_ELEMENTS"
+ },
+ "bank-0545": {
+  "target": 80,
+  "type": "STORY_ELEMENTS"
  },
  "bank-0546": {
   "type": "COMMUNICATION_TRIALS"
@@ -900,6 +991,18 @@
  },
  "bank-0692": {
   "type": "LANGUAGE_EXPRESSION"
+ },
+ "bank-0693": {
+  "target": 80,
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0695": {
+  "target": 80,
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0696": {
+  "target": 80,
+  "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0697": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -931,6 +1034,10 @@
  "bank-0707": {
   "type": "COMMUNICATION_TRIALS"
  },
+ "bank-0708": {
+  "target": 80,
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
  "bank-0712": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
@@ -948,6 +1055,10 @@
  },
  "bank-0717": {
   "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0718": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
  },
  "bank-0719": {
   "type": "COMMUNICATION_OPPORTUNITIES"
@@ -1044,6 +1155,10 @@
  "bank-0746": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
+ "bank-0747": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0748": {
   "type": "LANGUAGE_EXPRESSION"
  },
@@ -1095,10 +1210,22 @@
   ],
   "type": "TASK_ANALYSIS"
  },
+ "bank-0764": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
+ },
+ "bank-0765": {
+  "target": 80,
+  "type": "LANGUAGE_COMPREHENSION"
+ },
  "bank-0766": {
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0767": {
+  "type": "COMMUNICATION_OPPORTUNITIES"
+ },
+ "bank-0768": {
+  "target": 80,
   "type": "COMMUNICATION_OPPORTUNITIES"
  },
  "bank-0769": {

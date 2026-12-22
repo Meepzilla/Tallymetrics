@@ -328,10 +328,14 @@ def target_for(goal_type, text):
 
 # Goal types measured from scored opportunities or a 1-5 rating: a goal of these types that states no criterion gets
 # one from its target, so the goal text says how success is measured.
-TRIAL_CRITERION_TYPES = {'DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'LANGUAGE_COMPREHENSION', 'LANGUAGE_EXPRESSION',
-                         'AAC', 'ARTICULATION', 'PHONOLOGICAL_PROCESSES', 'FEEDING_SWALLOWING'}
+TRIAL_CRITERION_TYPES = {'DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS', 'LANGUAGE_COMPREHENSION', 'LANGUAGE_EXPRESSION',
+                         'AAC', 'ARTICULATION', 'PHONOLOGICAL_PROCESSES', 'FEEDING_SWALLOWING',
+                         'ITEM_MASTERY', 'PROMPTING', 'TASK_ANALYSIS', 'STORY_ELEMENTS'}
 RATING_CRITERION_TYPES = {'QUALITATIVE_OBSERVATION', 'COGNITIVE'}
-STATED_CRITERION = (r'\d+\s*%', r'___\s*%', r'\b(\d+|___) (out )?of (\d+|___)\b', r'\b\d+/\d+\b', r'at least', r'no more than', r'rating',
+STATED_CRITERION = (r'\d+\s*%', r'___\s*%(?!\s*(?:cue|verbal|visual|physical|tactile|gestural|assist|support|prompt))',
+                    r'\b(\d+|___) (out )?of (\d+|___)\b', r'\b\d+/\d+\b',
+                    r'\bat least (?:___|\d+)\s*(?:%|times|different|episodes|out of)\b',
+                    r'no more than', r'\brating\b',
                     r'within (\d+|___)', r'\bmlu\b', r'(\d+|___) times', r'accuracy', r'\d+ (trials|turns|exchanges)', r'\b(\d+|___) (\w+ )?opportunities')
 
 
@@ -355,6 +359,8 @@ def with_criterion(goal_type, target, text):
         phrase = f' in {num} out of {den} opportunities'
     elif goal_type in RATING_CRITERION_TYPES:
         phrase = f', with a rating of at least {target} out of 5'
+    elif goal_type == 'FLUENCY_SYLLABLE_STUTTER':
+        phrase = f', speaking with at least {target}% fluent syllables'
     elif goal_type == 'INTELLIGIBILITY':
         phrase = f', with at least {target}% of their utterances understood'
     else:
@@ -365,7 +371,7 @@ def with_criterion(goal_type, target, text):
 
 def comm_by_uses(goal_type, text):
     """A Communication Functions goal worded "at least 3 times" is measured by total uses, not by different functions."""
-    return goal_type == 'COMMUNICATION_FUNCTIONS' and bool(re.search(r'at least (\d+|___) times', text.lower()))
+    return goal_type == 'COMMUNICATION_FUNCTIONS' and bool(re.search(r'at least (\d+|___|\[target\]) times', text.lower()))
 
 
 def target_label(goal_type, target, direction, by_uses=False):
@@ -678,7 +684,7 @@ def retype_existing():
         t = by_name.get(row['Template name'])
         if t:
             row['Data type'] = TYPE_LABELS.get(t['type'], t['type'])
-            row['Target'] = target_label(t['type'], t['sessionTargetValue'], t.get('targetDirection'))
+            row['Target'] = target_label(t['type'], t['sessionTargetValue'], t.get('targetDirection'), comm_by_uses(t['type'], t['generatedSmartGoal']))
             row['Why'] = 'Goal type chosen in review (scripts/goal-bank-types.json)'
     staged = []
     stage_json(staged, TEMPLATES_OUT, templates, indent=0)
@@ -701,11 +707,11 @@ def tidy_existing():
         row['Template name'], row['Goal text'] = t['name'], t['generatedSmartGoal']
     staged = []
     stage_json(staged, TEMPLATES_OUT, templates, indent=0)
+    record_wording_changes(previous, templates, staged)
     stage_csv(staged, REVIEW_OUT, list(rows[0].keys()), rows)
     commit_staged(staged)
     changed_text = sum(a['generatedSmartGoal'] != b['generatedSmartGoal'] for a, b in zip(previous, templates))
     changed_names = sum(a['name'] != b['name'] for a, b in zip(previous, templates))
-    record_wording_changes(previous, templates)
     print(f'{changed_text} goal texts and {changed_names} names tidied')
 
 
@@ -727,7 +733,7 @@ def main():
         type_updates = []
     existing = set(re.findall(r"name: '((?:[^'\\]|\\.)*)'", ''.join(
         open(f'src/lib/goal-constants/{f}.ts').read() for f in
-        ['articulation', 'fluency', 'language', 'observation', 'phonological', 'trials', 'feeding', 'aac', 'cognitive', 'communication', 'story-elements', 'intelligibility'])))
+        ['articulation', 'fluency', 'language', 'observation', 'phonological', 'trials', 'feeding', 'aac', 'cognitive', 'communication', 'story-elements', 'behavior', 'task-analysis', 'gas', 'language-sample', 'vocabulary-growth', 'intelligibility'])))
     groups = {}
     for r in rows:
         r['Goal text'] = tidy_text(r['Goal text'])

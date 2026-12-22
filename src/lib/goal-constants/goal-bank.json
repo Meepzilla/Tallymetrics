@@ -5,7 +5,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for clarification when an instruction or comment is confusing helps the student get the information needed to join in.",
-"generatedSmartGoal": "By [date], when an instruction, expectation, or comment is not understood, [student] will request clarification through [student]'s preferred communication method in [opportunities] observed opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], when an instruction, expectation, or comment is not understood, [student] will request clarification through their preferred communication method in [opportunities] observed opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Clarification & Repair",
 "source": "Communicating with Adults",
 "bankId": "bank-0001"
@@ -16,7 +16,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Voicing disagreement with an adult lets the student share their own view safely.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will convey disagreement with an adult by sharing [student]'s own perspective, asking a question, or asking for clarification in [opportunities] observed opportunities across 3 consecutive data collection periods, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will convey disagreement with an adult by sharing their own perspective, asking a question, or asking for clarification in [opportunities] observed opportunities across 3 consecutive data collection periods, as measured by SLP or teacher observation and data collection.",
 "category": "Self-Advocacy, Persuasion & Problem Solving",
 "source": "Communicating with Adults",
 "bankId": "bank-0002"
@@ -27,7 +27,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Repairing a misunderstood message keeps the student's idea alive when a listener misses it.",
-"generatedSmartGoal": "By [date], when an adult signals that [student]'s message was not understood, [student] will apply a repair strategy, such as restating in different words, adding detail, demonstrating, or using AAC or visual supports, in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], when an adult signals that their message was not understood, [student] will apply a repair strategy, such as restating in different words, adding detail, demonstrating, or using AAC or visual supports, in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Clarification & Repair",
 "source": "Communicating with Adults",
 "bankId": "bank-0003"
@@ -71,7 +71,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Expressing a boundary or preference to an adult helps the student shape what happens to them.",
-"generatedSmartGoal": "By [date], [student] will express a boundary or preference to an adult through [student]'s preferred communication method in [opportunities] naturally occurring opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will express a boundary or preference to an adult through their preferred communication method in [opportunities] naturally occurring opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Self-Advocacy, Persuasion & Problem Solving",
 "source": "Communicating with Adults",
 "bankId": "bank-0007"
@@ -126,7 +126,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Following conversation expectations, such as turn-taking and staying on topic, helps the student keep peer exchanges going.",
-"generatedSmartGoal": "By [date], during conversation with peers, [student] will follow conversational expectations, alternating turns, staying on topic, and using suitable body language and eye contact, in [target] of opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], during conversation with peers, [student] will follow conversational expectations, alternating turns, staying on topic, and showing engagement in a way comfortable for them, in [target] of opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Conversation: Turns & Topic",
 "source": "General",
 "bankId": "bank-0012"
@@ -676,7 +676,7 @@
 "isDefault": true,
 "sessionTargetValue": 75,
 "smartGoalPrompt": "Sharing preferences, goals, and concerns for IEP planning gives the student a voice in their education and future.",
-"generatedSmartGoal": "By [date], during IEP transition planning or annual review preparation, using their preferred communication method, [student] will express at least two personal preferences, goals, or concerns across 3 out of 4 sessions, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], during IEP transition planning or annual review preparation, using their preferred communication method, [student] will express at least two personal preferences, goals, or concerns across [opportunities] sessions, as measured by SLP or teacher observation and data collection.",
 "category": "Self-Advocacy, Persuasion & Problem Solving",
 "source": "Functional Communication",
 "bankId": "bank-0062"
@@ -1061,7 +1061,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Monitoring time with a visual timer or progress strip helps the student plan work and communicate how much is left.",
-"generatedSmartGoal": "By [date], during independent work periods, using their preferred communication method, [student] will use a visual timer or progress strip to monitor and communicate time remaining on a task across 4 out of 5 sessions, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], during independent work periods, using their preferred communication method, [student] will use a visual timer or progress strip to monitor and communicate time remaining on a task across [opportunities] sessions, as measured by SLP or teacher observation and data collection.",
 "category": "Classroom, Community & Vocational",
 "source": "Functional Communication",
 "bankId": "bank-0097"
@@ -1237,7 +1237,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reporting arrival, breaks, and shift end to a supervisor builds workplace communication.",
-"generatedSmartGoal": "By [date], during vocational training shifts, using their preferred communication method, [student] will report attendance, breaks, and shift end to a supervisor using appropriate workplace communication across 4 out of 5 days, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], during vocational training shifts, using their preferred communication method, [student] will report attendance, breaks, and shift end to a supervisor using appropriate workplace communication across [opportunities] days, as measured by SLP or teacher observation and data collection.",
 "category": "Classroom, Community & Vocational",
 "source": "Functional Communication",
 "bankId": "bank-0113"
@@ -1413,7 +1413,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking a supervisor for the first task on arrival helps the student start work promptly and independently.",
-"generatedSmartGoal": "By [date], upon arriving at a campus or community workstation, using their preferred communication method, [student] will ask the job coach or supervisor for the initial task assignment across 4 out of 5 days, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], upon arriving at a campus or community workstation, using their preferred communication method, [student] will ask the job coach or supervisor for the initial task assignment across [opportunities] days, as measured by SLP or teacher observation and data collection.",
 "category": "Classroom, Community & Vocational",
 "source": "Functional Communication",
 "bankId": "bank-0129"
@@ -1941,7 +1941,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Describing objects by color, size and function helps a partner picture exactly what the student means.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will provide at least ___ descriptive features (color, size, function) when telling a partner about a specific object, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will provide at least ___ descriptive features (color, size, function) when telling a partner about a specific object in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Communication",
 "source": "FCPR Aligned",
 "bankId": "bank-0177"
@@ -2106,7 +2106,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Giving a reason or compromise helps the student persuade others thoughtfully.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will provide at least one logical reason or compromise when trying to convince a peer or adult to agree with them, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will provide at least one logical reason or compromise when trying to convince a peer or adult to agree with them in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Communication",
 "source": "FCPR Aligned",
 "bankId": "bank-0192"
@@ -2289,12 +2289,12 @@
 "bankId": "bank-0208"
 },
 {
-"name": "Maintain appropriate body orientation, eye contact, and personal space while listening to…",
+"name": "Show attention to a peer speaker using comfortable body orientation and personal space",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Showing attention to a speaker in a comfortable way helps a peer feel heard.",
-"generatedSmartGoal": "By [date], using multimodal communication, [student] will maintain appropriate body orientation, eye contact, and personal space while listening to a peer speak in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using multimodal communication, [student] will show attention to a peer speaker using comfortable body orientation and personal space in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Nonverbal, Figurative & Inference",
 "source": "FCPR Aligned",
 "bankId": "bank-0209"
@@ -2305,7 +2305,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Staying with a peer's chosen topic for several turns supports two-way friendship.",
-"generatedSmartGoal": "By [date], using multimodal communication, [student] will engage in a conversation on a non-preferred topic (chosen by a peer) for at least ___ conversational turns before shifting back to a special interest, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using multimodal communication, [student] will engage in a conversation on a non-preferred topic (chosen by a peer) for at least ___ conversational turns before returning to a preferred topic in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Conversation: Turns & Topic",
 "source": "FCPR Aligned",
 "bankId": "bank-0210"
@@ -2394,7 +2394,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering \"why\" and \"how\" questions about stories and social situations shows reasoning beyond literal facts.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will accurately answer “why” and “how” questions relating to a short story or social scenario, demonstrating abstract reasoning, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will accurately answer “why” and “how” questions relating to a short story or social scenario, demonstrating abstract reasoning in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0218"
@@ -2427,7 +2427,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Adding relevant detail outside a favorite interest widens the conversations the student can join.",
-"generatedSmartGoal": "By [date], using multimodal communication, [student] will add at least one relevant, on-topic detail to a conversation that is outside of their restricted area of interest, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using multimodal communication, [student] will add at least one relevant, on-topic detail to a conversation that is outside of their preferred topics in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Conversation: Turns & Topic",
 "source": "FCPR Aligned",
 "bankId": "bank-0221"
@@ -2449,7 +2449,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Keeping to one topic for several exchanges before shifting helps partners follow and respond.",
-"generatedSmartGoal": "By [date], using multimodal communication, [student] will stay on a single conversational topic for at least ___ exchanges before introducing a new, unrelated topic, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using multimodal communication, [student] will stay on a single conversational topic for at least ___ exchanges before introducing a new, unrelated topic in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Conversation: Turns & Topic",
 "source": "FCPR Aligned",
 "bankId": "bank-0223"
@@ -2560,7 +2560,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Giving characters their own dialogue and voices makes a retell lively and easy to follow.",
-"generatedSmartGoal": "By [date], [student] will retell a short story including at least ___ character dialogues or vocal inflections to represent different characters, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will retell a short story including at least ___ character dialogues or vocal inflections to represent different characters in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0233"
@@ -2681,7 +2681,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Talking about goals and future plans with future-tense verbs helps the student express hopes and take part in planning.",
-"generatedSmartGoal": "By [date], [student] will articulate at least ___ personal goals or preferred future activities using future-tense verbs, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will articulate at least ___ personal goals or preferred future activities using future-tense verbs in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0244"
@@ -2692,7 +2692,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming their own emotions with words or AAC helps the student get understanding and support.",
-"generatedSmartGoal": "By [date], [student] will accurately label their own emotional state (e.g., happy, frustrated, tired) using words or AAC during ___ natural opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will accurately label their own emotional state (e.g., happy, frustrated, tired) using words or AAC in [opportunities] natural opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0245"
@@ -2710,14 +2710,15 @@
 },
 {
 "name": "Use ___ different adverbs (e.g., quickly, quietly) to describe how an action is being…",
-"type": "LANGUAGE_EXPRESSION",
+"type": "VOCABULARY_GROWTH",
 "isDefault": true,
-"sessionTargetValue": 80,
+"sessionTargetValue": 5,
 "smartGoalPrompt": "Using adverbs to describe how actions happen adds precision to the student's sentences.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will appropriately use ___ different adverbs (e.g., quickly, quietly) to describe how an action is being performed in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will use [target] different adverbs (e.g., quickly, quietly) to describe how an action is being performed, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "FCPR Aligned",
-"bankId": "bank-0247"
+"bankId": "bank-0247",
+"wordCategory": "descriptive"
 },
 {
 "name": "Name at least ___ items belonging to a specified category (e.g., animals, clothing, food)…",
@@ -2725,7 +2726,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming items in a category helps the student organize vocabulary and retrieve words.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will name at least ___ items belonging to a specified category (e.g., animals, clothing, food) when asked, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will name at least ___ items belonging to a specified category (e.g., animals, clothing, food) when asked in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0248"
@@ -2766,14 +2767,15 @@
 },
 {
 "name": "Use at least ___ adjectives (e.g., big, blue, soft) to request a specific item out of an…",
-"type": "LANGUAGE_EXPRESSION",
+"type": "VOCABULARY_GROWTH",
 "isDefault": true,
-"sessionTargetValue": 80,
+"sessionTargetValue": 5,
 "smartGoalPrompt": "Using adjectives to request helps the student get the specific item they want.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will use at least ___ adjectives (e.g., big, blue, soft) to request a specific item out of an array of similar items, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will use at least [target] adjectives (e.g., big, blue, soft) to request a specific item out of an array of similar items, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "FCPR Aligned",
-"bankId": "bank-0252"
+"bankId": "bank-0252",
+"wordCategory": "descriptive"
 },
 {
 "name": "Label ___ common classroom or household objects",
@@ -2986,12 +2988,12 @@
 "bankId": "bank-0271"
 },
 {
-"name": "Immediately cease their current action and establish eye contact/look at the speaker when…",
+"name": "Immediately pause their current action and orient toward the speaker when given “stop” or…",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Responding quickly to \"stop\" or \"look\" helps keep the student safe.",
-"generatedSmartGoal": "By [date], [student] will immediately cease their current action and establish eye contact/look at the speaker when given the verbal command “stop” or “look” in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will immediately pause their current action and orient toward the speaker when given a safety cue such as “stop” or “look” in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0272"
@@ -3096,24 +3098,24 @@
 "bankId": "bank-0281"
 },
 {
-"name": "Consistently respond to their name being called by orienting their body, making eye…",
+"name": "Consistently respond to their name being called by orienting, gesturing, or responding…",
 "type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Responding to their name across the room helps the student join activities and stay safe.",
-"generatedSmartGoal": "By [date], using their preferred communication method, [student] will consistently respond to their name being called by orienting their body, making eye contact, or giving a verbal response from across the room in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], using their preferred communication method, [student] will consistently respond to their name being called by orienting toward the speaker, gesturing, or responding via speech or AAC from across the room in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0282"
 },
 {
-"name": "Safely regulate their body by following the verbal command \"hands down\" (or \"hands to…",
+"name": "Safely regulate their body by following a safety cue within ___ seconds of the prompt",
 "type": "RESPONSE_TIME",
 "isDefault": true,
 "sessionTargetValue": 5,
 "targetDirection": "decrease",
-"smartGoalPrompt": "Following \"hands down\" or \"hands to self\" helps keep the student and others safe in crowded or hazardous moments.",
-"generatedSmartGoal": "By [date], [student] will safely regulate their body by following the verbal command “hands down” (or “hands to self”) within [target] seconds of the prompt, as measured by SLP or teacher observation and data collection.",
+"smartGoalPrompt": "Following a safety cue such as \"stop\" or \"hands safe\" helps keep the student and others safe in crowded or hazardous moments.",
+"generatedSmartGoal": "By [date], [student] will safely regulate their body by following a safety cue within [target] seconds of the prompt (e.g., “stop” or “hands safe”), as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "FCPR Aligned",
 "bankId": "bank-0283"
@@ -3399,7 +3401,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Fluency-enhancing strategies such as easy onset and slower rate can help the student reduce repetitions while reading aloud.",
-"generatedSmartGoal": "By [date], [student] will utilize fluency-enhancing strategies (e.g., easy onset, slow rate) to reduce repetitions during a 5-minute reading task, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will utilize fluency-enhancing strategies (e.g., easy onset, slow rate) to reduce repetitions during a 5-minute reading task, speaking with at least [target] fluent syllables, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "FCPR Aligned",
 "bankId": "bank-0309"
@@ -3416,12 +3418,12 @@
 "bankId": "bank-0310"
 },
 {
-"name": "Use natural intonation and prosody, reducing the use of scripted/caricature voices during…",
+"name": "Choose natural intonation and prosody to support listener understanding during peer…",
 "type": "QUALITATIVE_OBSERVATION",
 "isDefault": true,
 "sessionTargetValue": 4,
 "smartGoalPrompt": "Practicing natural intonation gives the student another way to speak with peers alongside favorite character voices.",
-"generatedSmartGoal": "By [date], [student] will use natural intonation and prosody, reducing the use of scripted/caricature voices during spontaneous peer interactions, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will choose natural intonation and prosody to support listener understanding during spontaneous peer interactions, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "FCPR Aligned",
 "bankId": "bank-0311"
@@ -3465,7 +3467,7 @@
 "isDefault": true,
 "sessionTargetValue": 4,
 "smartGoalPrompt": "Pausing at sentence boundaries helps the student group ideas so speech flows more naturally.",
-"generatedSmartGoal": "By [date], [student] will practice phrasing and pausing at natural sentence boundaries to increase conversational flow and reduce robotic delivery, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will practice phrasing and pausing at natural sentence boundaries to increase conversational flow and support listener understanding, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "FCPR Aligned",
 "bankId": "bank-0315"
@@ -3597,7 +3599,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Naming objects, people and activities builds the student's expressive vocabulary for school life.",
-"generatedSmartGoal": "By [date], [student] will name/label objects, pictures, school staff, peers, and/or classroom activities (verbally or via AAC) with ___% verbal, physical and visual cues to increase expressive output, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will name/label objects, pictures, school staff, peers, and/or classroom activities (verbally or via AAC) with ___% verbal, physical and visual cues to increase expressive output in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0327"
@@ -3608,7 +3610,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Completing routine phrases helps the student respond more automatically during classroom and safety routines.",
-"generatedSmartGoal": "By [date], [student] will perform sentence/phrase completion tasks related to classroom routines and safety (verbally or via AAC) with ___% visual, physical and verbal cues to increase automatic communication in the educational environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will perform sentence/phrase completion tasks related to classroom routines and safety (verbally or via AAC) with ___% visual, physical and verbal cues to increase automatic communication in the educational environment in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0328"
@@ -3686,7 +3688,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Answering questions lets the student share information and join classroom learning.",
-"generatedSmartGoal": "By [date], [student] will respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions) with ___% verbal, visual and physical cues and compensatory strategies/AAC to increase communication within the educational environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will respond to ___ (simple/complex wh-questions, yes/no questions, or open-ended questions) with ___% verbal, visual and physical cues and compensatory strategies/AAC to increase communication within the educational environment in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0335"
@@ -3741,7 +3743,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Thorough chewing prepares food so the student can safely manage their prescribed diet at snack and lunch.",
-"generatedSmartGoal": "By [date], [student] will masticate food adequately to safely consume ___ (regular, mechanical soft, pureed, etc.) diet with ___% verbal, visual and physical cues during snack and lunch routines, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will masticate food adequately to safely consume ___ (regular, mechanical soft, pureed, etc.) diet with ___% verbal, visual and physical cues during snack and lunch routines in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0340"
@@ -3785,7 +3787,7 @@
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "A quicker swallow response after thermal-gustatory stimulation reduces the chance of material entering the airway.",
-"generatedSmartGoal": "By [date], [student] will demonstrate a swallow delay of only 1-2 seconds following thermal gustatory stimulation on 10/10 therapeutic trials to reduce the risk of food residue falling into the airway, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate a swallow delay of only 1-2 seconds following thermal gustatory stimulation on [target] of therapeutic trials to reduce the risk of food residue falling into the airway, as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0344"
@@ -3827,9 +3829,9 @@
 "name": "Demonstrate diet upgrade trials without signs and/or symptoms of aspiration with 10/10…",
 "type": "FEEDING_SWALLOWING",
 "isDefault": true,
-"sessionTargetValue": 80,
+"sessionTargetValue": 100,
 "smartGoalPrompt": "Trying upgraded food textures without signs of aspiration shows whether the student can safely move to a new diet level.",
-"generatedSmartGoal": "By [date], [student] will demonstrate diet upgrade trials without signs and/or symptoms of aspiration with 10/10 trials during structured mealtime sessions, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate diet upgrade trials without signs and/or symptoms of aspiration on [target] of trials during structured mealtime sessions, as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0348"
@@ -3840,7 +3842,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using the prescribed airway-protection technique helps the student swallow without signs of penetration or aspiration.",
-"generatedSmartGoal": "By [date], [student] will demonstrate adequate use of ___ technique (supraglottic swallow, effortful swallow, etc.) to eliminate s/s of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet/___liquids with ___% verbal/visual cues on [target] of therapeutic trials ([opportunities] swallows), as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate adequate use of ___ technique (supraglottic swallow, effortful swallow, etc.) to eliminate signs and symptoms of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet / ___ liquids with ___% verbal/visual cues on [target] of therapeutic trials ([opportunities] swallows), as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0349"
@@ -3851,7 +3853,7 @@
 "isDefault": true,
 "sessionTargetValue": 100,
 "smartGoalPrompt": "A faster swallow response after thermal-tactile stimulation can reduce aspiration risk.",
-"generatedSmartGoal": "By [date], [student] will demonstrate a swallow delay of only 1-2 seconds following thermal tactile stimulation on 10/10 therapeutic trials to decrease aspiration risk, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate a swallow delay of only 1-2 seconds following thermal tactile stimulation on [target] of therapeutic trials to decrease aspiration risk, as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0350"
@@ -3862,7 +3864,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Compensatory postures and pacing help the student swallow without signs of penetration or aspiration.",
-"generatedSmartGoal": "By [date], [student] will demonstrate adequate use of the following compensatory strategies (chin tuck, multiple swallows, head turn, pacing, etc.) to eliminate s/s of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet/___liquids with ___% verbal/visual cues on [target] of therapeutic trials ([opportunities] swallows), as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate adequate use of the following compensatory strategies (chin tuck, multiple swallows, head turn, pacing, etc.) to eliminate signs and symptoms of laryngeal penetration and/or aspiration of ___ (pureed, mechanical soft, etc.) diet / ___ liquids with ___% verbal/visual cues on [target] of therapeutic trials ([opportunities] swallows), as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0351"
@@ -3873,7 +3875,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Self-monitoring swallowing helps the student notice warning signs and use their strategies during school meals.",
-"generatedSmartGoal": "By [date], [student] will demonstrate the ability to adequately self-monitor swallowing skills and perform appropriate compensatory techniques to reduce s/s of aspiration during classroom and cafeteria meals in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate the ability to adequately self-monitor swallowing skills and perform appropriate compensatory techniques to reduce signs and symptoms of aspiration during classroom and cafeteria meals in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0352"
@@ -3884,7 +3886,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Alternating sips and bites helps the student clear food remaining in the mouth.",
-"generatedSmartGoal": "By [date], [student] will alternate liquids-solids bites to clear stasis through buccal cavity of residue with ___% visual, verbal and physical cues, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will alternate liquids-solids bites to clear stasis through buccal cavity of residue with ___% visual, verbal and physical cues in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Dysphagia & Swallowing",
 "source": "School-Based SLP",
 "bankId": "bank-0353"
@@ -3929,7 +3931,7 @@
 "sessionTargetValue": 3,
 "targetDirection": "decrease",
 "smartGoalPrompt": "Sustaining or shifting attention as required helps the student finish academic and functional tasks.",
-"generatedSmartGoal": "By [date], [student] will complete a ___ (sustained, selective, alternating, divided) attention academic/functional task with no more than [target] redirections when given min ___ (verbal, visual, physical) cues with ___% accuracy, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will complete a ___ (sustained, selective, alternating, divided) attention academic/functional task with no more than [target] redirections when given minimal ___ (verbal, visual, physical) cues, as measured by SLP or teacher observation and data collection.",
 "category": "Cognition, Memory & Problem Solving",
 "source": "School-Based SLP",
 "bankId": "bank-0357"
@@ -3941,7 +3943,7 @@
 "sessionTargetValue": 3,
 "targetDirection": "decrease",
 "smartGoalPrompt": "Attending across a full session with few redirections helps the student take in instruction and complete work.",
-"generatedSmartGoal": "By [date], [student] will demonstrate adequate attention to classroom/therapy tasks with no more than [target] redirections in a 30-45 min session when given min ___ cues with ___% accuracy, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate adequate attention to classroom/therapy tasks with no more than [target] redirections in a 30-45 minute session when given minimal ___ cues, as measured by SLP or teacher observation and data collection.",
 "category": "Cognition, Memory & Problem Solving",
 "source": "School-Based SLP",
 "bankId": "bank-0358"
@@ -3953,7 +3955,7 @@
 "sessionTargetValue": 5,
 "targetDirection": "increase",
 "smartGoalPrompt": "Staying with a structured learning or vocational task for a set time builds work stamina.",
-"generatedSmartGoal": "By [date], [student] will attend to structured learning/vocational tasks for [target] minutes when given no more than ___ redirections with ___% accuracy, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will attend to structured learning/vocational tasks for [target] minutes when given no more than ___ redirections, as measured by SLP or teacher observation and data collection.",
 "category": "Cognition, Memory & Problem Solving",
 "source": "School-Based SLP",
 "bankId": "bank-0359"
@@ -3964,7 +3966,7 @@
 "isDefault": true,
 "sessionTargetValue": 4,
 "smartGoalPrompt": "Communicating task steps in order helps the student carry out multi-level school and work routines.",
-"generatedSmartGoal": "By [date], [student] will communicate sequences/steps (verbally, via AAC, or visual selection) and perform multi-level school/vocational tasks with ___% verbal, visual and physical cues in order to complete daily routines, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will communicate sequences/steps (verbally, via AAC, or visual selection) and perform multi-level school/vocational tasks with ___% verbal, visual and physical cues in order to complete daily routines, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
 "category": "Cognition, Memory & Problem Solving",
 "source": "School-Based SLP",
 "bankId": "bank-0360"
@@ -3975,7 +3977,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Understanding spoken questions helps the student follow lessons and respond to what was actually asked.",
-"generatedSmartGoal": "By [date], [student] will demonstrate the ability to comprehend spoken language utilizing presentation of ___ (simple/complex, closed-ended or open-ended questions) with ___% verbal, visual and gestural cues in the educational environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate the ability to comprehend spoken language utilizing presentation of ___ (simple/complex, closed-ended or open-ended questions) with ___% verbal, visual and gestural cues in the educational environment in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0361"
@@ -3986,7 +3988,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Showing how everyday items are used helps the student connect objects with their functions.",
-"generatedSmartGoal": "By [date], [student] will gesture or demonstrate appropriate use of functional classroom/daily living items with ___% visual, verbal and physical cues in order to increase functional expression of wants and needs in the school environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will gesture or demonstrate appropriate use of functional classroom/daily living items with ___% visual, verbal and physical cues in order to increase functional expression of wants and needs in the school environment in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0362"
@@ -3997,7 +3999,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Following multi-step directions helps the student complete classroom and vocational routines.",
-"generatedSmartGoal": "By [date], [student] will demonstrate the ability to follow multi-step directions related to classroom and vocational routines with ___% verbal, visual and physical cues in order to increase functional participation in the school environment, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate the ability to follow multi-step directions related to classroom and vocational routines with ___% verbal, visual and physical cues in order to increase functional participation in the school environment in [opportunities] opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Receptive Language",
 "source": "School-Based SLP",
 "bankId": "bank-0363"
@@ -4008,7 +4010,7 @@
 "isDefault": true,
 "sessionTargetValue": 4,
 "smartGoalPrompt": "Solving everyday problems with safety in mind helps the student act appropriately at school and in the community.",
-"generatedSmartGoal": "By [date], [student] will demonstrate functional problem solving and safety awareness with ___% verbal, physical and visual cues for school/community tasks in order to increase safe interaction with environment and decreased assistance from staff, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate functional problem solving and safety awareness with ___% verbal, physical and visual cues for school/community tasks in order to increase safe interaction with environment and decreased assistance from staff, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
 "category": "Cognition, Memory & Problem Solving",
 "source": "School-Based SLP",
 "bankId": "bank-0364"
@@ -4052,7 +4054,7 @@
 "isDefault": true,
 "sessionTargetValue": 4,
 "smartGoalPrompt": "Recalling school information after a delay helps the student use what they learned or were told.",
-"generatedSmartGoal": "By [date], [student] will demonstrate recall of functional school information following a/an (immediate, short-term, long-term) delay with ___ cues in order to increase functional participation in the educational environment, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], [student] will demonstrate recall of functional school information following a ___ (immediate, short-term, long-term) delay with ___ cues in order to increase functional participation in the educational environment, with a rating of at least [target] out of 5, as measured by SLP or teacher observation and data collection.",
 "category": "Cognition, Memory & Problem Solving",
 "source": "School-Based SLP",
 "bankId": "bank-0368"
@@ -4536,7 +4538,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Keeping non-lip sounds accurate near lip sounds reduces labial assimilation in longer words.",
-"generatedSmartGoal": "By [date], given a picture or object to describe, [student] will produce all age-appropriate phonemes in 2-3 syllable words to reduce the process of labial assimilation (i.e., using labial /p, b, m,w/ for non-labial “peb” for “pen”) at the word, phrase, or sentence level with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a picture or object to describe, [student] will produce all age-appropriate phonemes in 2-3 syllable words to reduce the process of labial assimilation (i.e., using labial /p, b, m, w/ for non-labial “peb” for “pen”) at the word, phrase, or sentence level with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Phonology",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0412"
@@ -4825,7 +4827,7 @@
 },
 {
 "name": "Use the cancellation method to minimize disfluencies at the word level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using cancellation on single words gives the student a way to revisit a stuttered word with less tension.",
@@ -4847,7 +4849,7 @@
 },
 {
 "name": "Use the cancellation method to minimize disfluencies at the sentence level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using cancellation in original sentences helps the student keep the technique while forming language.",
@@ -4880,7 +4882,7 @@
 },
 {
 "name": "Use the pull-out method to minimize disfluencies at the word level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "The pull-out technique helps the student ease out of a stutter while still saying the word.",
@@ -4902,7 +4904,7 @@
 },
 {
 "name": "Use the pull-out method to minimize disfluencies at the sentence level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using pull-outs in their own sentences lets the student manage a stutter mid-word while expressing an idea.",
@@ -4935,7 +4937,7 @@
 },
 {
 "name": "Use the preparatory set method to minimize disfluencies at the word level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "A preparatory set lets the student plan an easy start before a word where they expect to stutter.",
@@ -4957,7 +4959,7 @@
 },
 {
 "name": "Use the preparatory set method to minimize disfluencies at the sentence level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using preparatory sets in their own sentences helps the student plan ahead while composing a message.",
@@ -5001,7 +5003,7 @@
 },
 {
 "name": "Use the easy onset technique to minimize disfluencies at the word level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Easy onset at the word level builds a gentle start to voicing that a student can draw on when words feel tight.",
@@ -5023,7 +5025,7 @@
 },
 {
 "name": "Use the easy onset technique to minimize disfluencies at the sentence level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using easy onset in self-generated sentences helps a student carry a gentle voice start beyond single words.",
@@ -5056,7 +5058,7 @@
 },
 {
 "name": "Use the light articulatory contact technique to minimize disfluencies at the word level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Light articulatory contact at the word level teaches a student to touch lips and tongue gently on consonants.",
@@ -5078,7 +5080,7 @@
 },
 {
 "name": "Use the light articulatory contact technique to minimize disfluencies at the sentence…",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Light contact in original sentences helps a student keep consonants gentle while choosing their own words.",
@@ -5111,7 +5113,7 @@
 },
 {
 "name": "Use the slow rate technique to minimize disfluencies at the word level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Slow rate at the word level helps a student stretch sounds and give speech movements more time.",
@@ -5133,7 +5135,7 @@
 },
 {
 "name": "Use the slow rate technique to minimize disfluencies at the sentence level",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Speaking self-made sentences at a slower rate helps a student manage pace while planning language.",
@@ -5170,14 +5172,14 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying secondary behaviors, such as blinking or head movements during stuttering, builds self-awareness.",
-"generatedSmartGoal": "By [date], given knowledge, examples, and video of oneself, [student] will identify and name each of their secondary behaviors with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given knowledge, examples, and video of themselves, [student] will identify and name each of their secondary behaviors with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Fluency",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0469"
 },
 {
 "name": "Identify and reduce each of their secondary behaviors (structured activity)",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Noticing and easing secondary behaviors in structured tasks helps a student speak with less physical effort.",
@@ -5188,7 +5190,7 @@
 },
 {
 "name": "Identify and reduce each of their secondary behaviors (conversation)",
-"type": "FLUENCY_SYLLABLE_STUTTER",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Reducing self-identified secondary behaviors in conversation helps a student communicate with more comfort and less strain.",
@@ -5199,7 +5201,7 @@
 },
 {
 "name": "Match identical symbols given a choice of 4 options",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Matching identical functional symbols builds the visual discrimination a student needs to recognize signs, schedule icons and communication symbols in daily routines.",
@@ -5210,7 +5212,7 @@
 },
 {
 "name": "Match symbols to actual objects",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Matching symbols to real objects shows a student that pictures stand for things they use.",
@@ -5363,12 +5365,12 @@
 "bankId": "bank-0486"
 },
 {
-"name": "Maintain appropriate eye contact when speaking to another person with 80% accuracy",
+"name": "Show attention to their communication partner in a comfortable way",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Showing attention during conversation can include looking toward a partner when comfortable.",
-"generatedSmartGoal": "By [date], given a conversation, using their preferred communication method, [student] will maintain appropriate eye contact when speaking to another person with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a conversation, using their preferred communication method, [student] will show attention to their communication partner in a comfortable way (e.g., orienting toward them, nodding, or commenting) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Functional Life Skills",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0487"
@@ -5523,7 +5525,7 @@
 },
 {
 "name": "Identify expected vs. unexpected behaviors across multiple settings",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Recognizing which actions people tend to expect in different settings helps a student understand social context and make informed choices.",
@@ -5963,7 +5965,7 @@
 },
 {
 "name": "Sequence the story including problem and solution",
-"type": "LANGUAGE_EXPRESSION",
+"type": "STORY_ELEMENTS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sequencing a story with its problem and solution helps a student understand plot and retell it coherently.",
@@ -5974,7 +5976,7 @@
 },
 {
 "name": "Sequence the story or activity that includes ___ parts",
-"type": "LANGUAGE_EXPRESSION",
+"type": "STORY_ELEMENTS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sequencing the parts of a story or activity helps a student follow steps and explain them in a logical order.",
@@ -6007,7 +6009,7 @@
 },
 {
 "name": "Use sequence words to verbally order a story or activity (e.g., first, next, then, after…",
-"type": "LANGUAGE_EXPRESSION",
+"type": "STORY_ELEMENTS",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sequence words like \"first\", \"then\" and \"last\" make the order of a story or activity clear to listeners.",
@@ -6468,12 +6470,12 @@
 "bankId": "bank-0586"
 },
 {
-"name": "Say a complete sentence using “has”/”have” (i.e., “The girl has a book”)",
+"name": "Say a complete sentence using “has”/“have” (i.e., “The girl has a book”)",
 "type": "LANGUAGE_EXPRESSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using \"has\" and \"have\" correctly helps a student describe possessions and features.",
-"generatedSmartGoal": "By [date], given an object, picture, or story, using their preferred communication method, [student] will say a complete sentence using “has”/”have” (i.e., “The girl has a book”) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an object, picture, or story, using their preferred communication method, [student] will say a complete sentence using “has”/“have” (i.e., “The girl has a book”) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Expressive Language",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0587"
@@ -7635,7 +7637,7 @@
 },
 {
 "name": "Play with the toy(s) using their appropriate function",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Playing with toys according to their function shows the student understands what objects do.",
@@ -7651,14 +7653,14 @@
 "sessionTargetValue": 5,
 "targetDirection": "increase",
 "smartGoalPrompt": "Parallel play helps the student share space with peers comfortably while doing their own activity.",
-"generatedSmartGoal": "By [date], given a toy(s), [student] will demonstrate parallel play with peers for [target] minutes with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a toy(s), [student] will demonstrate parallel play with peers for [target] minutes in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0694"
 },
 {
 "name": "Demonstrate symbolic play",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Symbolic play involves letting one object stand for another, such as a block as a phone.",
@@ -7669,7 +7671,7 @@
 },
 {
 "name": "Demonstrate pretend play",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Pretend play lets the student act out roles and events.",
@@ -7712,12 +7714,12 @@
 "bankId": "bank-0699"
 },
 {
-"name": "Look at the person, use a clear voice, and ask to volunteer for a specific task or activity",
+"name": "Use a clear voice or communication method to ask to volunteer for a task or activity",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Volunteering lets the student take an active part in class and community.",
-"generatedSmartGoal": "By [date], given an opportunity to volunteer, [student] will look at the person, use a clear voice, and ask to volunteer for a specific task or activity with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to volunteer, [student] will use a clear voice or communication method to ask to volunteer for a specific task or activity with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0700"
@@ -7773,7 +7775,7 @@
 "sessionTargetValue": 5,
 "targetDirection": "increase",
 "smartGoalPrompt": "Joint attention means sharing focus with a partner on the same thing.",
-"generatedSmartGoal": "By [date], given an activity with a partner, [student] will demonstrate joint attention for [target] minutes with 80% accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an activity with a partner, [student] will demonstrate joint attention for [target] minutes in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0705"
@@ -7802,7 +7804,7 @@
 },
 {
 "name": "Track the eye gaze of others and predict what they are thinking and modify their…",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Noticing where others look helps the student guess their interests and respond.",
@@ -7889,30 +7891,30 @@
 "bankId": "bank-0715"
 },
 {
-"name": "Get the person’s attention appropriately, look at the person, use a pleasant tone of…",
+"name": "Get the person’s attention appropriately, use a pleasant tone of voice, and listen to…",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking questions politely helps the student get information and favors.",
-"generatedSmartGoal": "By [date], given a need to ask a question, [student] will get the person’s attention appropriately, look at the person, use a pleasant tone of voice, use words such as “please”, “would”, “may I”, and listen to the person’s answer with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a need to ask a question, [student] will get the person’s attention appropriately, use a pleasant tone of voice, use words such as “please”, “would”, “may I”, and listen to the person’s answer with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0716"
 },
 {
-"name": "Look at the person, ask if they have time to help, clearly describe what kind of help…",
+"name": "Ask if someone has time to help and clearly describe what kind of help they need",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for help clearly lets the student solve problems and advocate for themselves.",
-"generatedSmartGoal": "By [date], given a need to ask for help, [student] will look at the person, ask if they have time to help, clearly describe what kind of help they need with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a need to ask for help, [student] will get the person’s attention, ask if they have time to help, and clearly describe what kind of help they need with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0717"
 },
 {
 "name": "Identify expected and unexpected behaviors in themselves and others",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Recognizing expected and unexpected behaviors helps the student understand how settings differ.",
@@ -8130,7 +8132,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Choosing only needed materials and recording assignments strengthens organization.",
-"generatedSmartGoal": "By [date], given a new class period, [student] will determine what materials they need for class, gather materials, and only take those materials they need for class with [target] accuracy in 4 out of 5 opportunities. Given an assignment, [student] will write down the assignment in their planner or electronic device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a new class period and assignment, [student] will determine what materials they need for class, gather and bring only those materials, and write down the assignment in their planner or electronic device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0737",
@@ -8153,56 +8155,56 @@
 "bankId": "bank-0738"
 },
 {
-"name": "Introduce themselves by looking at the person, use an appropriate greeting (i.e.…",
+"name": "Introduce themselves using an appropriate greeting and say it was nice meeting the person",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Introducing themselves to someone new helps the student start relationships.",
-"generatedSmartGoal": "By [date], given an unfamiliar person to meet, using multimodal communication, [student] will introduce themselves by looking at the person, use an appropriate greeting (i.e., Hi, my name is…”) and telling the person it was nice meeting them when leaving with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an unfamiliar person to meet, using multimodal communication, [student] will introduce themselves using an appropriate greeting (i.e., “Hi, my name is…”) and tell the person it was nice meeting them when leaving with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0739"
 },
 {
-"name": "Look at the person, use a kind voice, and say “hi” or “hello” following all 3 steps",
+"name": "Greet a familiar or unfamiliar person using a friendly tone or AAC",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Greeting people helps the student open interactions and feel part of a community.",
-"generatedSmartGoal": "By [date], given a familiar or unfamiliar person to greet, [student] will look at the person, use a kind voice, and say “hi” or “hello” following all 3 steps with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a familiar or unfamiliar person to greet, [student] will orient toward the person if comfortable, use a friendly tone or AAC, and say “hi” or “hello” with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0740"
 },
 {
-"name": "Look at the person, use a kind voice, give them a compliment, and give the person time…",
+"name": "Give a compliment using a kind voice or AAC and give the person time to respond",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Giving compliments helps the student show appreciation and build friendships.",
-"generatedSmartGoal": "By [date], given an opportunity to compliment someone, [student] will look at the person, use a kind voice, give them a compliment, and give the person time to respond with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given an opportunity to compliment someone, [student] will use a kind voice or AAC to give a compliment and give the person time to respond with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0741"
 },
 {
-"name": "Look at the person, use a kind voice to thank the person (i.e., “Thank you, it’s my…",
+"name": "Thank someone for a compliment using a kind voice or AAC",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Responding to compliments with thanks helps the student keep interactions positive.",
-"generatedSmartGoal": "By [date], given a compliment, [student] will look at the person, use a kind voice to thank the person (i.e., “Thank you, it’s my favorite shirt.”) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a compliment, [student] will use a kind voice or AAC to thank the person (i.e., “Thank you, it’s my favorite shirt.”) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0742"
 },
 {
-"name": "Acknowledge the greeting by looking at the person and returning the greeting (e.g.…",
+"name": "Acknowledge and return a greeting from a peer or adult",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Returning greetings lets the student acknowledge others and connect.",
-"generatedSmartGoal": "By [date], given a greeting from a peer or adult, using multimodal communication, [student] will acknowledge the greeting by looking at the person and returning the greeting (e.g., “hello”, “hi”, “how are you?”, etc.) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a greeting from a peer or adult, using multimodal communication, [student] will acknowledge and return the greeting (e.g., “hello”, “hi”, “how are you?”, etc.) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0743"
@@ -8242,7 +8244,7 @@
 },
 {
 "name": "Identify expected and unexpected behaviors for a conversation (e.g., topic maintenance…",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying expected and unexpected conversation behaviors helps the student understand what partners may think.",
@@ -8340,23 +8342,23 @@
 "bankId": "bank-0755"
 },
 {
-"name": "Wait until the other person is finished speaking, look at the person, get their attention…",
+"name": "Wait until someone finishes speaking, get their attention politely, and wait to continue",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Waiting for a busy partner and then getting their attention politely helps the student ask for help successfully.",
-"generatedSmartGoal": "By [date], given a conversational partner who is busy talking with someone else, using multimodal communication, [student] will wait until the other person is finished speaking, look at the person, get their attention (“Excuse me…”, “Do you have a minute…”) and wait for the person to acknowledge them before continuing with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a conversational partner who is busy talking with someone else, using multimodal communication, [student] will wait until the other person is finished speaking, get their attention (“Excuse me…”, “Do you have a minute…”), and wait for the person to acknowledge them before continuing with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0756"
 },
 {
-"name": "Look at the person, wait for the person to acknowledge them, begin with “Excuse me for…",
+"name": "Wait for acknowledgment, begin with “Excuse me for interrupting, but…” and make a request",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Interrupting politely lets the student get urgent needs met without talking over people.",
-"generatedSmartGoal": "By [date], given a need to interrupt, [student] will look at the person, wait for the person to acknowledge them, begin with “Excuse me for interrupting, but…” make a specific request or give information with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a need to interrupt, [student] will wait for the person to acknowledge them, begin with “Excuse me for interrupting, but…” and make a specific request or give information with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0757"
@@ -8378,7 +8380,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Repairing a breakdown by restating, slowing down or speaking more clearly helps the student get messages understood.",
-"generatedSmartGoal": "By [date], given a communication partner and a communication breakdown, [student] will use communication breakdown strategies, such as restating what they said, adjusting volume, using a slow rate, use precise articulation, move hands/items away from mouth to improve their intelligibility level so that the listener can understand their request or question with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a communication partner and a communication breakdown, [student] will use communication breakdown strategies, such as restating what they said, adjusting volume, using a slow rate, using precise articulation, or moving hands/items away from their mouth to improve their intelligibility level so that the listener can understand their request or question with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0759"
@@ -8435,7 +8437,7 @@
 },
 {
 "name": "Identify the size of the problem",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Judging the size of a problem helps the student decide how much help, time and energy it needs.",
@@ -8446,7 +8448,7 @@
 },
 {
 "name": "Identify appropriate reaction size to the problem",
-"type": "DISCRETE_TRIALS",
+"type": "LANGUAGE_COMPREHENSION",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Matching reaction size to problem size helps the student choose responses that get support without escalating.",
@@ -8461,7 +8463,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Using a calming strategy when angry helps the student regain comfort and communicate what is wrong.",
-"generatedSmartGoal": "By [date], given a time when [student] is angry, [student] will use a calming strategy (e.g., breathe slowly, take a break, count to 10, listen to music, etc.) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], when feeling angry, [student] will use a calming strategy (e.g., breathe slowly, take a break, count to 10, listen to music, etc.) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0766"
@@ -8479,7 +8481,7 @@
 },
 {
 "name": "Accept the change without becoming upset",
-"type": "DISCRETE_TRIALS",
+"type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Accepting a warned-about change with support helps the student move through the school day with less distress.",
@@ -8533,12 +8535,12 @@
 "bankId": "bank-0772"
 },
 {
-"name": "Look at the person, say “okay”, and not argue",
+"name": "Acknowledge feedback or criticism calmly",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Receiving feedback calmly helps the student learn from teachers, coaches and peers.",
-"generatedSmartGoal": "By [date], given criticism or feedback, [student] will look at the person, say “okay”, and not argue with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given criticism or feedback, [student] will acknowledge the feedback calmly (e.g., saying “okay” or pausing before asking a question) with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0773"
@@ -8561,12 +8563,12 @@
 ]
 },
 {
-"name": "Look at the person who won, remain calm, and congratulate the other person",
+"name": "Remain calm and congratulate the person who won after a loss",
 "type": "COMMUNICATION_OPPORTUNITIES",
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Congratulating a winner while staying regulated helps the student keep playing with others after a loss.",
-"generatedSmartGoal": "By [date], given a defeat or loss in a game, [student] will look at the person who won, remain calm, and congratulate the other person with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a defeat or loss in a game, [student] will remain calm and congratulate the person who won with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "Social Skills & Pragmatics",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0775"
@@ -8682,7 +8684,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Sharing name, address and phone number with AAC helps the student give contact information to helpers.",
-"generatedSmartGoal": "By [date], given a question or community helper or form, [student] will identify their contact information by selecting (i.e. name, address, phone number, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a question or community helper or form, [student] will identify their contact information by selecting (i.e., name, address, phone number, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0785"
@@ -8693,7 +8695,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Identifying community signs such as exit, stop and restroom with AAC supports safety and independence outside the classroom.",
-"generatedSmartGoal": "By [date], given a community sign, [student] will identify the community sign (i.e. restroom, stop sign, crosswalk, exit, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a community sign, [student] will identify the community sign (i.e., restroom, stop sign, crosswalk, exit, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0786"
@@ -8803,7 +8805,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Starting a conversation with AAC lets the student greet and connect without waiting to be asked.",
-"generatedSmartGoal": "By [date], given a communication partner, [student] will initiate a conversation with a peer or teacher (i.e. hello, how are you?, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a communication partner, [student] will initiate a conversation with a peer or teacher (i.e., hello, how are you?, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0796"
@@ -8847,7 +8849,7 @@
 "isDefault": true,
 "sessionTargetValue": 80,
 "smartGoalPrompt": "Asking for a break or refusing with AAC gives the student a safe way to handle frustration.",
-"generatedSmartGoal": "By [date], given a time of frustration, [student] will independently indicate a break or refuse an undesired item or activity (i.e. “no”, “I don’t want”, “I don’t like”, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
+"generatedSmartGoal": "By [date], given a time of frustration, [student] will independently indicate a break or refuse an undesired item or activity (i.e., “no”, “I don’t want”, “I don’t like”, etc.) using augmentative symbols or device with [target] accuracy in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.",
 "category": "AAC Access & Navigation",
 "source": "Measurable IEP Goals Bank",
 "bankId": "bank-0800"
@@ -9708,7 +9710,7 @@
 "isDefault": true,
 "sessionTargetValue": 4,
 "smartGoalPrompt": "Partners across environments give aided language input and wait time so the student can learn and use AAC.",
-"generatedSmartGoal": "By [date], communication partners in [student]'s environments will provide aided language input and wait time during daily routines, measured with a partner fidelity checklist across sessions, with a rating of at least [target] out of 5.",
+"generatedSmartGoal": "By [date], communication partners in [student]’s environments will provide aided language input and wait time during daily routines, measured with a partner fidelity checklist across sessions, with a rating of at least [target] out of 5.",
 "category": "SETT Environment",
 "source": "SETT Framework",
 "bankId": "bank-0877"

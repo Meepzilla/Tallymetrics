@@ -75,9 +75,10 @@ describe('goal bank goals matched to their measure types', () => {
 
 describe('goal bank wording', () => {
   const bank = DEFAULT_GOAL_TEMPLATES.filter(t => t.bankId);
-  const trialOrRating = new Set(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'LANGUAGE_COMPREHENSION', 'LANGUAGE_EXPRESSION', 'AAC',
-    'ARTICULATION', 'PHONOLOGICAL_PROCESSES', 'FEEDING_SWALLOWING', 'QUALITATIVE_OBSERVATION', 'COGNITIVE', 'INTELLIGIBILITY']);
-  const stated = /\d+\s*%|\b\d+\/\d+\b|___\s*%|\b(\d+|___) (out )?of (\d+|___)\b|at least|no more than|rating|within (\d+|___)|\bMLU\b|(\d+|___) times|accuracy|\d+ (trials|turns|exchanges)|\b(\d+|___) (\w+ )?opportunities|\[target\]|\[opportunities\]/i;
+  const trialOrRating = new Set(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'COMMUNICATION_TRIALS', 'LANGUAGE_COMPREHENSION', 'LANGUAGE_EXPRESSION', 'AAC',
+    'ARTICULATION', 'PHONOLOGICAL_PROCESSES', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER', 'QUALITATIVE_OBSERVATION', 'COGNITIVE', 'INTELLIGIBILITY',
+    'ITEM_MASTERY', 'PROMPTING', 'TASK_ANALYSIS', 'STORY_ELEMENTS']);
+  const stated = /\d+\s*%|___\s*%(?!\s*(?:cue|verbal|visual|physical|tactile|gestural|assist|support|prompt))|\b(\d+|___) (out )?of (\d+|___)\b|\b\d+\/\d+\b|\bat least (?:___|\d+)\s*(?:%|times|different|episodes|out of)\b|no more than|\brating\b|within (\d+|___)|\bMLU\b|(\d+|___) times|accuracy|\d+ (trials|turns|exchanges)|\b(\d+|___) (\w+ )?opportunities|\[target\]|\[opportunities\]/i;
 
   it('states how success is measured in every opportunity, accuracy and rating goal', () => {
     const missing = bank.filter(t => trialOrRating.has(t.type) && !stated.test(t.generatedSmartGoal)).map(t => t.bankId);
@@ -87,16 +88,28 @@ describe('goal bank wording', () => {
     expect(byBankId('bank-0295').generatedSmartGoal).toContain('with at least [target] of their utterances understood, as measured by');
   });
 
+  it('includes a [target] or [opportunities] tag in every active goal bank template', () => {
+    const untagged = bank.filter(t => !t.generatedSmartGoal.includes('[target]') && !t.generatedSmartGoal.includes('[opportunities]')).map(t => t.bankId);
+    expect(untagged).toEqual([]);
+  });
+
   it('writes every blank as ___ and uses no deficit wording', () => {
     for (const t of bank) {
       expect(t.generatedSmartGoal, t.bankId).not.toMatch(/\b[xX] number\b|\b[xX]%|\bfor X minutes|_{4,}|deficit/);
     }
-    expect(byBankId('bank-0359').generatedSmartGoal).toContain('for [target] minutes when given no more than ___ redirections with ___% accuracy');
+    expect(byBankId('bank-0359').generatedSmartGoal).toContain('for [target] minutes when given no more than ___ redirections, as measured by');
     expect(byBankId('bank-0374').generatedSmartGoal).toContain('compensate for visual processing differences');
   });
 
   it('writes every blank in a name as ___ too, so the name\'s blanks fill from the goal\'s', () => {
-    for (const t of bank) expect(t.name, t.bankId).not.toMatch(/\b[xX] number\b|\b[xX]%|\bfor X minutes|_{4,}|\[X\]|deficit/);
+    for (const t of bank) {
+      expect(t.name, t.bankId).not.toMatch(/\b[xX] number\b|\b[xX]%|\bfor X minutes|_{4,}|\[X\]|deficit/);
+      if (t.name.includes('___')) {
+        const fills = Array.from({ length: (t.generatedSmartGoal.match(/___/g) ?? []).length }, (_, i) => `v${i}`);
+        const filled = fillNameBlanks({ ...t, name: t.name, smartGoal: t.generatedSmartGoal, blankFills: fills } as never);
+        expect(filled, `${t.bankId}: ${t.name}`).not.toContain('___');
+      }
+    }
     for (const id of ['bank-0340', 'bank-0358']) {
       const t = byBankId(id);
       const blanks = (t.name.match(/___/g) ?? []).length;
@@ -115,10 +128,13 @@ describe('goal bank wording', () => {
     expect(templates.map((t: { generatedSmartGoal: string }) => t.generatedSmartGoal)).toEqual([current.generatedSmartGoal, `${earlier} Edited.`]);
   });
 
-  it('gives stored copies of bank-0344 and bank-0350 the target that matches their 10/10 wording', () => {
+  it('gives stored copies of bank-0344, bank-0348 and bank-0350 the target that matches their 10/10 wording', () => {
     const current = byBankId('bank-0344');
     expect(current.sessionTargetValue).toBe(100);
+    expect(byBankId('bank-0348').sessionTargetValue).toBe(100);
+    expect(byBankId('bank-0350').sessionTargetValue).toBe(100);
     const earlier = 'By [date], the student will demonstrate a swallow delay of only 1-2 seconds following thermal gustatory stimulation on 10/10 therapeutic trials to reduce the risk of food residue falling into the airway in 4 out of 5 opportunities, as measured by SLP or teacher observation and data collection.';
+    const earlier348 = 'By [date], [student] will demonstrate diet upgrade trials without signs and/or symptoms of aspiration with 10/10 trials during structured mealtime sessions, as measured by SLP or teacher observation and data collection.';
     const copy = (id: string, extra: object) => ({ ...current, id, createdAt: new Date(), userId: 'u', ...extra });
     const { templates, changed } = applyDefaultTemplateTextUpdates([
       // Still the earlier wording and target: both update.
@@ -129,10 +145,13 @@ describe('goal bank wording', () => {
       copy('c', { sessionTargetValue: 90 }),
       // Text the user edited: kept, and so is its target.
       copy('d', { generatedSmartGoal: `${earlier} Edited.`, sessionTargetValue: 80 }),
+      // bank-0348 on the earlier wording and target: both update to 100.
+      { ...byBankId('bank-0348'), id: 'e', createdAt: new Date(), userId: 'u', generatedSmartGoal: earlier348, sessionTargetValue: 80 },
     ] as never[]);
     expect(changed).toBe(true);
-    expect(templates.map((t: { sessionTargetValue?: number }) => t.sessionTargetValue)).toEqual([100, 100, 90, 80]);
+    expect(templates.map((t: { sessionTargetValue?: number }) => t.sessionTargetValue)).toEqual([100, 100, 90, 80, 100]);
     expect((templates[0] as { generatedSmartGoal: string }).generatedSmartGoal).toBe(current.generatedSmartGoal);
+    expect((templates[4] as { generatedSmartGoal: string }).generatedSmartGoal).toBe(byBankId('bank-0348').generatedSmartGoal);
     // A second pass changes nothing.
     expect(applyDefaultTemplateTextUpdates(templates).changed).toBe(false);
   });

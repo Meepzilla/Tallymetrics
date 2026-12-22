@@ -106,6 +106,36 @@ describe('automaticBlankValues for targets that are not percentages', () => {
     expect(automaticBlankValues('in ___ out of ___ opportunities', { type: 'ARTICULATION', sessionTargetValue: 80 })).toEqual(['4', '5']);
     expect(automaticBlankValues('with ___% accuracy', { type: 'ARTICULATION', sessionTargetValue: 80 })).toEqual(['80']);
   });
+  it('leaves cue-level ___% blanks alone instead of filling them with the target', () => {
+    expect(automaticBlankValues('with ___% verbal, visual and physical cues', { type: 'LANGUAGE_EXPRESSION', sessionTargetValue: 80 })).toEqual([undefined]);
+    expect(fillBlanks('with ___% verbal, visual and physical cues in ___ out of ___ opportunities', { type: 'LANGUAGE_EXPRESSION', sessionTargetValue: 80 }))
+      .toBe('with ___% verbal, visual and physical cues in 4 out of 5 opportunities');
+    expect(fillBlanks('with [target] accuracy and ___% cues', { type: 'DISCRETE_TRIALS', sessionTargetValue: 80, fixedOpportunities: true }))
+      .toBe('with [target] accuracy and ___% cues');
+  });
+});
+
+describe('fillNameBlanks for disambiguation suffixes and curly quotes', () => {
+  it('matches names whose trailing parenthetical suffix does not appear at the end of the clause', () => {
+    const goal = {
+      name: 'Articulate the sound(s) of /___/ at the isolation level (with a verbal prompt or model)',
+      smartGoal: 'By [date], given 20 sounds and a verbal prompt or model, [student] will articulate the sound(s) of /___/ at the isolation level with [target] accuracy in 4 out of 5 opportunities.',
+      type: 'ARTICULATION' as const,
+      sessionTargetValue: 80,
+      blankFills: ['s'],
+    };
+    expect(fillNameBlanks(goal)).toBe('Articulate the sound(s) of /s/ at the isolation level (with a verbal prompt or model)');
+  });
+  it('matches straight quotes in the name against curly quotes in the goal text', () => {
+    const goal = {
+      name: 'Combine ___ words into functional phrases (e.g., "want apple," "go outside") to express…',
+      smartGoal: 'By [date], using their preferred communication method, [student] will combine ___ words into functional phrases (e.g., “want apple,” “go outside”) to express wants.',
+      type: 'LANGUAGE_EXPRESSION' as const,
+      sessionTargetValue: 80,
+      blankFills: ['2'],
+    };
+    expect(fillNameBlanks(goal)).toBe('Combine 2 words into functional phrases (e.g., "want apple," "go outside") to express…');
+  });
 });
 
 describe('percentAsFraction at 100%', () => {
