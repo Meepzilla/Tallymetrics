@@ -157,7 +157,7 @@ export default function ImportStudentsCard() {
   };
 
   return (
-    <Card id="import-students">
+    <Card id="import-students" className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><FileSpreadsheet className="h-5 w-5" /> Import Students</CardTitle>
         <CardDescription>

@@ -68,8 +68,8 @@ export default function DuplicateFinderDialog({ open, onClose }: { open: boolean
           <DialogTitle>Find Duplicate Goals</DialogTitle>
           <DialogDescription>
             Goals with the same or nearly the same wording. In each group, tick the goals to keep (one or more) and archive the rest.
-            Archived goals are hidden from goal lists and can be restored with Show Archived; students who already
-            have one keep it.
+            Archived goals are hidden from goal lists and can be restored from the Archived tab; students who
+            already have one keep it.
           </DialogDescription>
         </DialogHeader>
 

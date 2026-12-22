@@ -133,7 +133,7 @@ function LicenseCardBody() {
   };
 
   return (
-    <Card id="license" className="shadow-lg">
+    <Card id="license" className="scroll-mt-20 shadow-lg">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" aria-hidden="true" /> License</CardTitle>
         <CardDescription>

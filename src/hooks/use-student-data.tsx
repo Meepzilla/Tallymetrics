@@ -418,7 +418,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (!currentUser || templateIds.length === 0) return;
     const ids = new Set(templateIds);
     if (!(await commitTemplates(templatesRef.current.map(t => ids.has(t.id) ? { ...t, isArchived: true } : t)))) return;
-    toast({ title: "Templates archived", description: `${templateIds.length} template${templateIds.length === 1 ? '' : 's'} archived. Turn on Show Archived on the Goals page to see or restore them.` });
+    toast({ title: "Templates archived", description: `${templateIds.length} template${templateIds.length === 1 ? '' : 's'} archived. Open the Archived tab on the Goals page to see or restore them.` });
   }, [currentUser, toast, commitTemplates]);
 
   const assignTemplateToStudents = useCallback(async (template: GoalTemplate, studentIds: string[]) => {

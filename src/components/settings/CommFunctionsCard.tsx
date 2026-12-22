@@ -59,7 +59,7 @@ export default function CommFunctionsCard() {
   const isDefault = JSON.stringify(list) === JSON.stringify(DEFAULT_COMM_FUNCTIONS);
 
   return (
-    <Card id="communication-functions">
+    <Card id="communication-functions" className="scroll-mt-20">
       <CardHeader>
         <CardTitle>Communication Functions</CardTitle>
         <CardDescription>
