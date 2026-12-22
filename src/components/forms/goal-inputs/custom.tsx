@@ -307,8 +307,9 @@ export function CustomGoalInputs({ ctx, customTypeOverride }: { ctx: GoalInputCo
             </FormItem>
             {ct.counter?.perMinute && (
               <FormItem>
-                <FormLabel>Observation Minutes</FormLabel>
+                <FormLabel htmlFor={`custom-obs-min-${goal.id}`}>Observation Minutes</FormLabel>
                 <Input
+                  id={`custom-obs-min-${goal.id}`}
                   aria-label="Observation Minutes"
                   type="number"
                   min="0"
@@ -505,8 +506,9 @@ export function CustomGoalInputs({ ctx, customTypeOverride }: { ctx: GoalInputCo
       {renderKindInputs()}
       {ct.extras?.notes !== false && (
         <FormItem>
-          <FormLabel>Notes</FormLabel>
+          <FormLabel htmlFor={`custom-notes-${goal.id}`}>Notes</FormLabel>
           <NotesTextarea
+            id={`custom-notes-${goal.id}`}
             value={data.notes || ''}
             onValueChange={v => handleChange('notes', v)}
             placeholder="Notes for this goal…"

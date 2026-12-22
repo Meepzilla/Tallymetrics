@@ -9,9 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { NotesTextarea } from '@/components/ui/notes-textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Users, XCircle, Eye, EyeOff } from 'lucide-react';
+import { Users, XCircle, Eye, EyeOff, Timer } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { freshGoalData } from '@/lib/data-entry-session';
 import SessionNotePreview from '@/components/sessions/SessionNotePreview';
@@ -50,6 +51,7 @@ interface StudentDataCardProps {
   handleMoveGoal: (studentId: string, goalId: string, direction: 'up' | 'down') => void;
   isStudentAccessLocked: boolean;
   recordMissedSession: (studentId: string, reason: MissedReason, note: string) => Promise<boolean>;
+  hasUnsaved?: boolean;
 }
 
 const StudentDataCard: React.FC<StudentDataCardProps> = ({
@@ -78,12 +80,17 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
   handleMoveGoal,
   isStudentAccessLocked,
   recordMissedSession,
+  hasUnsaved,
 }) => {
   const showArchived = dataEntryShowArchivedByStudentId[student.id] || false;
   const allStudentGoals = state.originalGoalHeaders;
+  const archivedGoalCount = allStudentGoals.filter(g => g.isArchived).length;
   const filteredStudentGoals = allStudentGoals.filter(g => !g.isArchived || showArchived);
   const visibleGoalCount = dataEntryVisibleGoalCountByStudentId[student.id] ?? 10;
   const displayedGoals = filteredStudentGoals.slice(0, visibleGoalCount);
+  const hasRunningTimer = Object.values(state.goalData ?? {}).some(
+    d => Boolean(d?.runningSince || d?.timerStartedAt || d?.cueGivenAt),
+  );
 
   const handleSetGoalFocus = (goal: Goal) => {
     const visibleGoals = allStudentGoals.filter(g => !g.isArchived || dataEntryShowArchivedByStudentId[student.id]);
@@ -103,7 +110,7 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
       )}
       onClick={() => setDataEntryFocusedStudentSlotIndex(slotIndex)}
     >
-      <CardHeader className="bg-muted/50 p-3">
+      <CardHeader className="bg-muted/50 p-3 space-y-1.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 w-full">
             <Button
@@ -148,6 +155,22 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
             )}
           </div>
         </div>
+        {(hasUnsaved || hasRunningTimer) && (
+          <div className="flex flex-wrap items-center gap-1.5 pl-1" aria-live="polite">
+            {hasUnsaved && (
+              <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[11px] px-1.5 py-0 font-medium inline-flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden />
+                Unsaved
+              </Badge>
+            )}
+            {hasRunningTimer && (
+              <Badge variant="destructive" className="text-[11px] px-1.5 py-0 font-medium inline-flex items-center gap-1 animate-pulse">
+                <Timer className="h-3 w-3" aria-hidden />
+                Timer running
+              </Badge>
+            )}
+          </div>
+        )}
       </CardHeader>
       {/* The scroll area's content wrapper is display: table by default, which lets wide content (e.g. with larger
           text on iPad) stretch past the card and get cut off; display: block keeps it to the card's width. */}
@@ -163,29 +186,17 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
               disabled={isStudentAccessLocked}
             />
           </div>
-          <div className="flex items-center space-x-2 mt-2">
-            <Switch
-              id={`show-archived-${student.id}`}
-              checked={dataEntryShowArchivedByStudentId[student.id] || false}
-              onCheckedChange={(checked) => setDataEntryShowArchivedByStudentId(prev => ({ ...prev, [student.id]: checked }))}
-              disabled={isStudentAccessLocked}
-            />
-            <Label htmlFor={`show-archived-${student.id}`} className="text-xs text-muted-foreground">
-              {dataEntryShowArchivedByStudentId[student.id] ? "Showing Archived Goals" : "Show Archived Goals"}
-            </Label>
-          </div>
 
           {allStudentGoals.length === 0 ? (
             <p className="text-sm text-muted-foreground p-4 text-center border rounded-md">No goals assigned. Assign goals in Student Profile.</p>
           ) : displayedGoals.length === 0 && !showArchived ? (
-            <p className="text-sm text-muted-foreground p-4 text-center border rounded-md">No active goals. Toggle &ldquo;Show Archived Goals&rdquo; to view them.</p>
+            <p className="text-sm text-muted-foreground p-4 text-center border rounded-md">No active goals. Toggle &ldquo;Show Archived Goals&rdquo; below to view them.</p>
           ) : displayedGoals.length === 0 && showArchived ? (
             <p className="text-sm text-muted-foreground p-4 text-center border rounded-md">No goals (active or archived) for this student.</p>
           ) : (
             <div className="space-y-3">
                 {displayedGoals.map((goal, index) => {
                   const isGoalFocused = isStudentFocused && (dataEntryFocusedGoalIndexByStudentId[student.id] ?? 0) === index;
-                  const actualGoalIndexInOriginal = allStudentGoals.findIndex(g => g.id === goal.id);
 
                   return (
                     <GoalDataInputComponent
@@ -198,8 +209,8 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
                       onSetFocus={() => handleSetGoalFocus(goal)}
                       onMoveUp={() => handleMoveGoal(student.id, goal.id, 'up')}
                       onMoveDown={() => handleMoveGoal(student.id, goal.id, 'down')}
-                      canMoveUp={actualGoalIndexInOriginal > 0}
-                      canMoveDown={actualGoalIndexInOriginal < allStudentGoals.length - 1}
+                      canMoveUp={index > 0}
+                      canMoveDown={index < filteredStudentGoals.length - 1}
                       isArchived={goal.isArchived}
                       isLocked={isStudentAccessLocked}
                       studentName={student.name}
@@ -237,10 +248,10 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
           )}
 
           <div>
-            <Label htmlFor={`notes-${student.id}`}>General Notes</Label>
+            <Label htmlFor={`notes-${student.id}`}>General Session Notes</Label>
             <NotesTextarea
               id={`notes-${student.id}`}
-              placeholder="Any additional observations or notes for this student's session"
+              placeholder="Whole-session observations, participation, or carryover notes"
               value={state.notes}
               onValueChange={v => handleInputChange(student.id, 'notes', v)}
               rows={3}
@@ -248,8 +259,8 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
             />
           </div>
           <SessionNotePreview student={student} state={state} sessionTimes={sessionTimes} />
-          <div>
-            <Label>Service Minutes</Label>
+          <div role="group" aria-labelledby={`service-minutes-label-${student.id}`}>
+            <p id={`service-minutes-label-${student.id}`} className="text-sm font-medium leading-none mb-1.5">Service Minutes</p>
             <ServiceMinutesField
               duration={sessionDuration}
               value={state.serviceMinutes}
@@ -266,6 +277,19 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
               disabled={isStudentAccessLocked}
             />
           ) : null}
+          {(archivedGoalCount > 0 || showArchived) && (
+            <div className="flex items-center space-x-2 pt-2 border-t">
+              <Switch
+                id={`show-archived-${student.id}`}
+                checked={showArchived}
+                onCheckedChange={(checked) => setDataEntryShowArchivedByStudentId(prev => ({ ...prev, [student.id]: checked }))}
+                disabled={isStudentAccessLocked}
+              />
+              <Label htmlFor={`show-archived-${student.id}`} className="text-xs text-muted-foreground">
+                {showArchived ? `Showing Archived Goals (${archivedGoalCount})` : `Show Archived Goals (${archivedGoalCount})`}
+              </Label>
+            </div>
+          )}
         </CardContent>
       </ScrollArea>
     </Card>

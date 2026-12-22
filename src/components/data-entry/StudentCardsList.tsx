@@ -36,6 +36,7 @@ interface StudentCardsListProps {
   addStudentSlot: () => void;
   isStudentAccessLocked: boolean;
   recordMissedSession: (studentId: string, reason: MissedReason, note: string) => Promise<boolean>;
+  unsavedByStudentId?: Record<string, boolean>;
 }
 
 const StudentCardsList: React.FC<StudentCardsListProps> = ({
@@ -64,6 +65,7 @@ const StudentCardsList: React.FC<StudentCardsListProps> = ({
   addStudentSlot,
   isStudentAccessLocked,
   recordMissedSession,
+  unsavedByStudentId,
 }) => {
   const activeStudents = students.filter(s => !s.isArchived);
 
@@ -104,6 +106,7 @@ const StudentCardsList: React.FC<StudentCardsListProps> = ({
             handleMoveGoal={handleMoveGoal}
             isStudentAccessLocked={isStudentAccessLocked}
             recordMissedSession={recordMissedSession}
+            hasUnsaved={unsavedByStudentId?.[studentId]}
           />
         );
       })}

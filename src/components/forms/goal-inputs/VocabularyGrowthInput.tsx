@@ -109,7 +109,7 @@ export default function VocabularyGrowthInput({
                   disabled={disabled || isLocked}
                   onClick={() => setSelectedCategory(cat)}
                   className={cn(
-                    'min-h-9 rounded-md border px-2.5 py-1 text-xs font-medium touch-manipulation transition-colors disabled:opacity-50',
+                    'min-h-9 coarse:min-h-11 rounded-md border px-2.5 py-1 text-xs font-medium touch-manipulation transition-colors disabled:opacity-50',
                     active
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -197,7 +197,7 @@ export default function VocabularyGrowthInput({
                     type="button"
                     disabled={disabled}
                     onClick={e => interact(e, () => update(current => toggleVocabWordPrompted(current, idx)))}
-                    className="inline-flex items-center gap-1 py-0.5 text-left font-medium hover:underline disabled:opacity-50"
+                    className="inline-flex coarse:min-h-11 items-center gap-1 py-0.5 text-left font-medium hover:underline disabled:opacity-50"
                     title={entry.prompted ? 'Prompted — tap to mark Spontaneous' : 'Spontaneous — tap to mark Prompted'}
                   >
                     {isNew && <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />}
@@ -213,7 +213,7 @@ export default function VocabularyGrowthInput({
                     aria-label={`Remove ${entry.word}`}
                     title={`Remove ${entry.word}`}
                     onClick={e => interact(e, () => update(current => removeVocabWord(current, idx)))}
-                    className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full hover:bg-background/70 disabled:opacity-50"
+                    className="ml-0.5 flex h-7 w-7 coarse:h-11 coarse:w-11 items-center justify-center rounded-full touch-manipulation hover:bg-background/70 disabled:opacity-50"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -253,7 +253,7 @@ export default function VocabularyGrowthInput({
                       )
                     }
                     className={cn(
-                      'rounded-full border px-2 py-0.5 text-xs transition-colors',
+                      'rounded-full border px-2 py-0.5 coarse:min-h-11 coarse:px-3 text-xs touch-manipulation transition-colors',
                       alreadyToday
                         ? 'border-primary/40 bg-primary/10 text-primary opacity-70'
                         : 'border-input bg-background text-muted-foreground hover:border-primary hover:text-foreground',

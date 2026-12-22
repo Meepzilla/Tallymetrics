@@ -5,7 +5,6 @@ import React, { useMemo } from 'react';
 import { Users, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SelectionModal from '@/components/modals/selection-modal';
-import { useSidebar } from '@/components/ui/sidebar';
 import type { Student, StudentSessionState } from '@/lib/types';
 
 interface TouchControlsProps {
@@ -31,8 +30,6 @@ export default function TouchControls({
   selectionModalType,
   setSelectionModalType,
 }: TouchControlsProps) {
-  const { state: sidebarState } = useSidebar();
-
   const focusedStudentId = useMemo(() => {
     if (focusedStudentSlotIndex >= 0 && focusedStudentSlotIndex < activeStudentsInSlots.length) {
       return activeStudentsInSlots[focusedStudentSlotIndex]?.id;
@@ -77,8 +74,6 @@ export default function TouchControls({
     return undefined;
   }, [focusedStudentId, visibleGoals, focusedGoalIndexByStudentId]);
 
-  // The goal picker opens from either layout (and Alt+T); it used to exist only in the expanded one, so with the
-  // sidebar collapsed nothing opened, and it popped up later when the sidebar was expanded.
   const goalPicker = (
     <SelectionModal
       isOpen={selectionModalType === 'goal'}
@@ -89,40 +84,6 @@ export default function TouchControls({
       selectedId={selectedGoalId}
     />
   );
-
-  if (sidebarState === 'collapsed') {
-    return (
-      <>
-        <div className="flex flex-col short:flex-row gap-2 items-center">
-             <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="min-h-11 min-w-11"
-                onClick={() => setSelectionModalType('student')}
-                disabled={studentSlots.length <= 1}
-                aria-label="Pick student"
-                title="Choose which student's card to highlight (Alt+U)"
-            >
-                <Users className="h-5 w-5" />
-            </Button>
-             <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="min-h-11 min-w-11"
-                onClick={() => setSelectionModalType('goal')}
-                disabled={visibleGoals.length <= 1}
-                aria-label="Pick goal"
-                title="Choose which goal to highlight on the student's card (Alt+T)"
-            >
-                <Target className="h-5 w-5" />
-            </Button>
-        </div>
-        {goalPicker}
-      </>
-    );
-  }
 
   return (
     <>

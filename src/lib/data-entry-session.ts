@@ -219,10 +219,21 @@ export function sessionFromState(
 }
 
 /** The goal order with one goal moved up or down, or null when it can't move. */
-export function moveGoal(goals: Goal[], goalId: string, direction: 'up' | 'down'): Goal[] | null {
+export function moveGoal(
+  goals: Goal[],
+  goalId: string,
+  direction: 'up' | 'down',
+  options?: { skipArchived?: boolean },
+): Goal[] | null {
   const index = goals.findIndex(g => g.id === goalId);
   if (index === -1) return null;
-  const target = direction === 'up' ? index - 1 : index + 1;
+  const step = direction === 'up' ? -1 : 1;
+  let target = index + step;
+  if (options?.skipArchived) {
+    while (target >= 0 && target < goals.length && goals[target].isArchived) {
+      target += step;
+    }
+  }
   if (target < 0 || target >= goals.length) return null;
   const next = [...goals];
   const [moved] = next.splice(index, 1);

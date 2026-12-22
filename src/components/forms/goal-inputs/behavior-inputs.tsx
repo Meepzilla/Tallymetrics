@@ -46,9 +46,9 @@ function useTicker(active: boolean, ms = 1000) {
   }, [active, ms]);
 }
 
-const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+const Field: React.FC<{ label: string; htmlFor?: string; children: React.ReactNode }> = ({ label, htmlFor, children }) => (
   <div className="space-y-0.5">
-    <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
+    <Label htmlFor={htmlFor} className="text-xs font-medium text-muted-foreground">{label}</Label>
     {children}
   </div>
 );
@@ -60,33 +60,42 @@ const Summary: React.FC<{ label: string; children: React.ReactNode }> = ({ label
   </div>
 );
 
-const ObservationMinutes: React.FC<BehaviorInputProps & { hint: string }> = ({ data, update, disabled, isLocked, hint }) => (
-  <Field label={`Observation Time (minutes, optional) ${hint}`}>
-    <Input
-      type="number"
-      min="0"
-      inputMode="decimal"
-      value={data.observationMinutes ?? ''}
-      onChange={(e) => update({ observationMinutes: e.target.value })}
-      placeholder="e.g., 30"
-      className="h-8 text-sm w-28"
-      disabled={disabled || isLocked}
-    />
-  </Field>
-);
+const ObservationMinutes: React.FC<BehaviorInputProps & { hint: string }> = ({ data, update, disabled, isLocked, hint, goalId }) => {
+  const inputId = goalId ? `obs-min-${goalId}` : undefined;
+  return (
+    <Field label={`Observation Time (minutes, optional) ${hint}`} htmlFor={inputId}>
+      <Input
+        id={inputId}
+        type="number"
+        min="0"
+        inputMode="decimal"
+        value={data.observationMinutes ?? ''}
+        onChange={(e) => update({ observationMinutes: e.target.value })}
+        placeholder="e.g., 30"
+        className="h-8 text-sm w-28"
+        disabled={disabled || isLocked}
+      />
+    </Field>
+  );
+};
 
-const Notes: React.FC<BehaviorInputProps & { placeholder: string }> = ({ data, update, disabled, isLocked, placeholder, showNotes = true }) => showNotes === false ? null : (
-  <Field label="Notes">
-    <NotesTextarea
-      value={data.notes || ''}
-      onValueChange={notes => update({ notes })}
-      placeholder={placeholder}
-      rows={1}
-      className="text-sm"
-      disabled={disabled || isLocked}
-    />
-  </Field>
-);
+const Notes: React.FC<BehaviorInputProps & { placeholder: string }> = ({ data, update, disabled, isLocked, placeholder, showNotes = true, goalId }) => {
+  if (showNotes === false) return null;
+  const inputId = goalId ? `beh-notes-${goalId}` : undefined;
+  return (
+    <Field label="Notes" htmlFor={inputId}>
+      <NotesTextarea
+        id={inputId}
+        value={data.notes || ''}
+        onValueChange={notes => update({ notes })}
+        placeholder={placeholder}
+        rows={1}
+        className="text-sm"
+        disabled={disabled || isLocked}
+      />
+    </Field>
+  );
+};
 
 /**
  * "Edit times": a time box for each recorded entry, to correct when it happened (or add a time for one entered by
@@ -255,14 +264,21 @@ export const DurationInput: React.FC<BehaviorInputProps> = (props) => {
         </div>
       )}
       <TimesEditor times={starts} rowLabel={i => `${communication ? 'Time' : 'Episode'} ${i + 1} (${formatSeconds(episodes[i])}) started`} onChange={next => update({ episodeStarts: next })} disabled={disabled || isLocked} />
-      <Field label={communication ? 'Add a Time by Hand (minutes)' : 'Add an Episode by Hand (minutes)'}>
+      <Field label={communication ? 'Add a Time by Hand (minutes)' : 'Add an Episode by Hand (minutes)'} htmlFor={props.goalId ? `dur-manual-${props.goalId}` : undefined}>
         <div className="flex items-center gap-1">
           <Input
+            id={props.goalId ? `dur-manual-${props.goalId}` : undefined}
             type="number"
             min="0"
             inputMode="decimal"
             value={manualMinutes}
             onChange={(e) => setManualMinutes(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              e.stopPropagation();
+              if (!disabled && !isLocked && Number(manualMinutes) > 0) addManual();
+            }}
             placeholder="e.g., 2.5"
             className="h-8 text-sm w-24"
             disabled={disabled || isLocked}
@@ -354,18 +370,27 @@ export const AbcInput: React.FC<BehaviorInputProps> = (props) => {
     });
   };
 
+  const hasPendingSelection = antecedents.length > 0 || behaviors.length > 0 || consequences.length > 0 || note.trim().length > 0;
+
   return (
     <>
-      <p className="text-xs text-muted-foreground">Select one or more of each, then Add Incident.</p>
+      <p className="text-xs text-muted-foreground">Select B: Behavior (required), plus optional Antecedent and Consequence, then Add Incident.</p>
       <ChipGroup label="A: Antecedent (what happened before)" options={lists.antecedents} value={antecedents} onChange={setAntecedents} disabled={disabled || isLocked} />
-      <ChipGroup label="B: Behavior" options={[ABC_REPLACEMENT_BEHAVIOR, ...lists.behaviors]} value={behaviors} onChange={setBehaviors} disabled={disabled || isLocked} exclusive={ABC_REPLACEMENT_BEHAVIOR} />
+      <ChipGroup label="B: Behavior (required)" options={[ABC_REPLACEMENT_BEHAVIOR, ...lists.behaviors]} value={behaviors} onChange={setBehaviors} disabled={disabled || isLocked} exclusive={ABC_REPLACEMENT_BEHAVIOR} />
       <ChipGroup label="C: Consequence (what happened after)" options={lists.consequences.map(c => c.label)} value={consequences} onChange={setConsequences} disabled={disabled || isLocked} />
       <div className="flex items-center gap-1">
-        <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className="h-8 text-sm" disabled={disabled || isLocked} />
+        <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Incident note (optional)" className="h-8 text-sm" disabled={disabled || isLocked} />
         <Button type="button" size="sm" className="h-8 min-h-11 shrink-0" onClick={(e) => interact(e, addIncident)} disabled={disabled || behaviors.length === 0}>
           <Plus className="mr-1 h-3.5 w-3.5" /> Add Incident
         </Button>
       </div>
+      {hasPendingSelection && (
+        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400" role="status">
+          {behaviors.length === 0
+            ? 'Select at least one Behavior, then tap Add Incident.'
+            : 'Not recorded yet — tap Add Incident to save this incident.'}
+        </p>
+      )}
       {incidents.length > 0 && (
         <ol className="space-y-1 text-xs">
           {incidents.map((incident, i) => (
@@ -535,17 +560,17 @@ export const IntervalInput: React.FC<BehaviorInputProps & { defaultSetup?: Parti
   return (
     <>
       <div className="flex flex-wrap items-end gap-2">
-        <Field label="Method">
+        <Field label="Method" htmlFor={goalId ? `int-method-${goalId}` : undefined}>
           <Select value={method} onValueChange={(v) => changeSetup({ method: v as IntervalSetup['method'] })} disabled={setupLocked}>
-            <SelectTrigger className="h-8 text-sm w-52"><SelectValue /></SelectTrigger>
+            <SelectTrigger id={goalId ? `int-method-${goalId}` : undefined} className="h-8 text-sm w-52"><SelectValue /></SelectTrigger>
             <SelectContent>
               {INTERVAL_METHODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Interval">
+        <Field label="Interval" htmlFor={goalId ? `int-len-${goalId}` : undefined}>
           <Select value={String(intervalSeconds)} onValueChange={(v) => changeSetup({ intervalSeconds: Number(v) })} disabled={setupLocked}>
-            <SelectTrigger className="h-8 text-sm w-24"><SelectValue /></SelectTrigger>
+            <SelectTrigger id={goalId ? `int-len-${goalId}` : undefined} className="h-8 text-sm w-24"><SelectValue /></SelectTrigger>
             <SelectContent>
               {Array.from(new Set([...INTERVAL_LENGTHS_SECONDS, intervalSeconds])).sort((a, b) => a - b).map(seconds => (
                 <SelectItem key={seconds} value={String(seconds)}>{seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}</SelectItem>
@@ -553,8 +578,9 @@ export const IntervalInput: React.FC<BehaviorInputProps & { defaultSetup?: Parti
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Intervals">
+        <Field label="Intervals" htmlFor={goalId ? `int-count-${goalId}` : undefined}>
           <Input
+            id={goalId ? `int-count-${goalId}` : undefined}
             type="number"
             min="1"
             max={MAX_INTERVALS}
@@ -736,14 +762,21 @@ export const LatencyInput: React.FC<BehaviorInputProps> = (props) => {
         </div>
       )}
       <TimesEditor times={trialTimes} rowLabel={i => `Trial ${i + 1} cue`} onChange={next => update({ trialTimes: next })} disabled={disabled || isLocked} />
-      <Field label="Add a Trial by Hand (seconds)">
+      <Field label="Add a Trial by Hand (seconds)" htmlFor={props.goalId ? `lat-manual-${props.goalId}` : undefined}>
         <div className="flex items-center gap-1">
           <Input
+            id={props.goalId ? `lat-manual-${props.goalId}` : undefined}
             type="number"
             min="0"
             inputMode="decimal"
             value={manualSeconds}
             onChange={(e) => setManualSeconds(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              e.stopPropagation();
+              if (!disabled && !isLocked && manualSeconds !== '' && Number(manualSeconds) >= 0) addManual();
+            }}
             placeholder="e.g., 12"
             className="h-8 text-sm w-24"
             disabled={disabled || isLocked}

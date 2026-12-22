@@ -26,11 +26,11 @@ const props = {
   isSaving: false, isSavingAll: false,
 };
 
-function render() {
+function render(overrides: Partial<React.ComponentProps<typeof DataEntrySaveBar>> = {}) {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  act(() => root!.render(<DataEntrySaveBar {...props} />));
+  act(() => root!.render(<DataEntrySaveBar {...props} {...overrides} />));
 }
 
 const controls = () => container!.querySelector('#data-entry-bar-controls')!;
@@ -65,5 +65,28 @@ describe('Data Entry save bar', () => {
     render();
     expect(controls().className.split(' ')).toContain('hidden');
     expect(button(/^Show Student/)!.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('names the focused student on Save, shows unsaved count on Save All, and disables clean actions', () => {
+    render({ focusedStudentName: 'Maya Chen', focusedHasUnsaved: false, unsavedCount: 2 });
+    const saveStudent = button(/^Save Maya Chen$/)!;
+    const resetStudent = button(/^Reset student$/)!;
+    const saveAll = [...container!.querySelectorAll('button')].find(b => b.textContent?.includes('Save All (2)'))!;
+    expect(saveStudent).toBeDefined();
+    expect(saveStudent.textContent).toContain('Maya');
+    expect(saveStudent.disabled).toBe(true);
+    expect(resetStudent.disabled).toBe(true);
+    expect(saveAll.disabled).toBe(false);
+  });
+
+  it('shows unsaved count and quick Save All when collapsed', () => {
+    localStorage.setItem('tallymetrics_data_entry_bar_collapsed', '1');
+    const onSaveAll = vi.fn();
+    render({ unsavedCount: 3, onSaveAll });
+    expect(container!.textContent).toContain('3 unsaved');
+    const quickSave = [...container!.querySelectorAll('button')].find(b => b.textContent?.includes('Save All (3)'))!;
+    expect(quickSave).toBeDefined();
+    act(() => quickSave.click());
+    expect(onSaveAll).toHaveBeenCalledTimes(1);
   });
 });

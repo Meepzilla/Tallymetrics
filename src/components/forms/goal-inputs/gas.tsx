@@ -81,8 +81,9 @@ export function GasInputs({ ctx, showNotes = true }: { ctx: GoalInputContext; sh
       </div>
       {showNotes && (
         <FormItem>
-          <FormLabel>Notes</FormLabel>
+          <FormLabel htmlFor={`gas-notes-${goal.id}`}>Notes</FormLabel>
           <NotesTextarea
+            id={`gas-notes-${goal.id}`}
             value={data.notes || ''}
             onValueChange={v => handleChange('notes', v)}
             placeholder="Describe what was observed at this level"

@@ -618,7 +618,7 @@ export default function DataEntryContent() {
     setStudentSessionStates(prevStates => {
         const studentState = prevStates[studentId];
         if (!studentState) return prevStates;
-        const goals = moveGoal(studentState.originalGoalHeaders, goalId, direction);
+        const goals = moveGoal(studentState.originalGoalHeaders, goalId, direction, { skipArchived: !showArchivedByStudentId[studentId] });
         if (!goals) return prevStates;
         const visibleGoals = goals.filter((g: any) => !g.isArchived || showArchivedByStudentId[studentId]);
         const newFocusedIndexInVisible = visibleGoals.findIndex((g: any) => g.id === goalId);
@@ -789,6 +789,21 @@ export default function DataEntryContent() {
     return activeStudents.filter(s => !selectedStudentIds.includes(s.id));
   }, [activeStudents, selectedStudentIds]);
 
+  const unsavedByStudentId = useMemo(() => {
+    const map: Record<string, boolean> = {};
+    for (const id of selectedStudentIds) {
+      map[id] = inFlightSaves.some(s => s.studentId === id) || hasUnsavedEntry(studentSessionStates[id], goalDefaults);
+    }
+    return map;
+  }, [selectedStudentIds, inFlightSaves, studentSessionStates, goalDefaults]);
+  const unsavedCount = useMemo(
+    () => selectedStudentIds.reduce((count, id) => count + (unsavedByStudentId[id] ? 1 : 0), 0),
+    [selectedStudentIds, unsavedByStudentId],
+  );
+  const focusedStudentId = selectedStudentIds[focusedStudentSlotIndex];
+  const focusedStudentName = focusedStudentId ? studentSessionStates[focusedStudentId]?.studentName : undefined;
+  const focusedHasUnsaved = focusedStudentId ? Boolean(unsavedByStudentId[focusedStudentId]) : false;
+
   const handleOpenResetConfirmation = () => {
     if (isStudentAccessLocked) {
       toast({ title: 'Access Locked', description: 'Student access is locked. Unlock to make changes.' });
@@ -796,6 +811,10 @@ export default function DataEntryContent() {
     }
     if (selectedStudentIds.length === 0) {
       toast({ title: "Info", description: "No students selected to reset data for.", variant: "default" });
+      return;
+    }
+    if (!focusedHasUnsaved) {
+      toast({ title: "Nothing to reset", description: focusedStudentName ? `Nothing has been entered for ${focusedStudentName} yet.` : "No unsaved data for the focused student." });
       return;
     }
     setIsResetConfirmationOpen(true);
@@ -856,7 +875,7 @@ export default function DataEntryContent() {
     selectedStudentIds, focusedStudentSlotIndex, studentSessionStates, showArchivedByStudentId, focusedGoalIndexByStudentId,
     activeStudentsInSlots, isStudentAccessLocked, setFocusedStudentSlotIndex, setFocusedGoalIndexByStudentId,
     setSelectionModalType, addStudentSlot, removeStudentSlot, openEditStudent: openEditStudentModalUnlocked,
-    requestAccessLock, save: handleSaveAll, applyHotkeyToGoal,
+    requestAccessLock, save: handleSave, saveAll: handleSaveAll, applyHotkeyToGoal,
   });
 
   const { rootRef, headerRef, cardsRegionRef, saveBarRef, viewportProbeRef, cardScroll, scrollCards } = useDataEntryLayout(selectedStudentIds.length);
@@ -1014,6 +1033,7 @@ export default function DataEntryContent() {
                   recordMissedSession={recordMissedSession}
                   addStudentSlot={addStudentSlot}
                   isStudentAccessLocked={isStudentAccessLocked}
+                  unsavedByStudentId={unsavedByStudentId}
               />
             </SessionDateProvider>
             {/* Without a horizontal scrollbar the scroll area hides sideways overflow, so swiping, a trackpad or
@@ -1042,25 +1062,39 @@ export default function DataEntryContent() {
             onSaveAll={handleSaveAll}
             isSaving={isSaving}
             isSavingAll={isSavingAll}
+            focusedStudentName={focusedStudentName}
+            focusedHasUnsaved={focusedHasUnsaved}
+            unsavedCount={unsavedCount}
           />
         )}
         {selectedStudentIds.length === 0 && (
             <Card className="mt-6 flex-shrink-0">
               <CardContent className="p-8 text-center text-muted-foreground">
                   <Info className="h-10 w-10 mx-auto mb-3 text-primary"/>
-                  <p className="text-lg mb-4">No students selected for data entry.</p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <Button variant="outline" onClick={addStudentSlot}>
-                      <PlusCircle className="mr-2 h-5 w-5" />
-                      Add a Student
-                    </Button>
-                    <LoadGroupMenu onLoad={loadGroup} disabled={isStudentAccessLocked} />
-                  </div>
-                  {students.length === 0 && (
-                    <div className="mt-4 space-y-2 text-sm">
-                      <p>You don&apos;t have any students yet. Add one first, then come back to record a session.</p>
-                      <Button onClick={openAddStudentModal}><PlusCircle className="mr-2 h-4 w-4" aria-hidden />Add Student</Button>
-                    </div>
+                  {activeStudents.length === 0 ? (
+                    <>
+                      <p className="text-lg mb-2">No active students available for data entry.</p>
+                      <p className="text-sm mb-4">
+                        {students.length === 0
+                          ? "You don't have any students yet. Add one first, then come back to record a session."
+                          : "All of your students are archived. Add a new student or restore one from Students."}
+                      </p>
+                      <Button onClick={openAddStudentModal}>
+                        <PlusCircle className="mr-2 h-4 w-4" aria-hidden />
+                        Add Student
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-lg mb-4">No students selected for data entry.</p>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button variant="outline" onClick={addStudentSlot}>
+                          <PlusCircle className="mr-2 h-5 w-5" />
+                          Add a Student
+                        </Button>
+                        <LoadGroupMenu onLoad={loadGroup} disabled={isStudentAccessLocked} />
+                      </div>
+                    </>
                   )}
               </CardContent>
             </Card>

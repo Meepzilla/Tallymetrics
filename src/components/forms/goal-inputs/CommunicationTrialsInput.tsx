@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Undo2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Goal, GoalDataUpdater } from '@/lib/types';
@@ -47,6 +47,15 @@ export default function CommunicationTrialsInput({ modes, data, update, interact
   // Kept from the last row, so a run of opportunities in the same mode and support takes one tap each.
   const [mode, setMode] = useState<string | undefined>(last?.mode);
   const [support, setSupport] = useState<SupportCode>(last?.support ?? 'I');
+  const listRef = useRef<HTMLOListElement>(null);
+  const prevTrialCountRef = useRef(trials.length);
+
+  useEffect(() => {
+    if (trials.length > prevTrialCountRef.current && listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+    prevTrialCountRef.current = trials.length;
+  }, [trials.length]);
 
   const record = (outcome: TrialOutcome, e: React.MouseEvent<HTMLButtonElement>) => {
     if (!mode) return;
@@ -114,11 +123,11 @@ export default function CommunicationTrialsInput({ modes, data, update, interact
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Opportunities</span>
             <button type="button" disabled={disabled} onClick={e => removeAt(trials.length - 1, e)}
-              className="flex min-h-9 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
+              className="flex min-h-9 coarse:min-h-11 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
               <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />Undo last
             </button>
           </div>
-          <ol className="max-h-48 space-y-0.5 overflow-y-auto text-sm" aria-label="Recorded opportunities">
+          <ol ref={listRef} className="max-h-48 space-y-0.5 overflow-y-auto text-sm" aria-label="Recorded opportunities">
             {trials.map((t, i) => (
               <li key={`${goalId}-${i}`} className="flex items-center gap-2 rounded border px-2 py-0.5">
                 <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">{i + 1}</span>
@@ -130,7 +139,7 @@ export default function CommunicationTrialsInput({ modes, data, update, interact
                   {TRIAL_OUTCOMES.find(o => o.id === t.outcome)?.label}
                 </span>
                 <button type="button" disabled={disabled} onClick={e => removeAt(i, e)} aria-label={`Remove opportunity ${i + 1}`}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-50">
+                  className="flex h-8 w-8 coarse:h-11 coarse:w-11 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-50">
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </li>

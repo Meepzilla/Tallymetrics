@@ -10,6 +10,7 @@ import { KEY_PREFIX } from './storage-names';
 //   C = correct, N = incorrect, B = approximate (Blocks for fluency); R/H/J = fluency repetitions,
 //   prolongations, interjections; D/V/G/P/F/I = prompt levels (I also counts a correct response).
 // Discrete and sequenced trials: C/N/B fill the next unscored trial. Behavior frequency: C adds an occurrence.
+// Fluency: C counts a fluent syllable (totalSyllables).
 // Task analysis: C (independent), N (not done) and the prompt keys score the next unscored step.
 // Item mastery: C and N mark the next unmarked item correct or incorrect.
 
@@ -99,6 +100,7 @@ function fillNextTrial(data: Record<string, any>, status: TrialStatus): Record<s
 /** Records a "correct" response for the goal type (C, and I for independent). */
 function addCorrect(type: GoalType, data: Record<string, any>): Record<string, any> | null {
   if (TRIAL_GRID_TYPES.includes(type)) return fillNextTrial(data, 'correct');
+  if (type === 'FLUENCY_SYLLABLE_STUTTER') return add(data, 'totalSyllables');
   if (type === 'BEHAVIOR_FREQUENCY' || type === 'COMMUNICATION_COUNT') {
     const count = Number(data.count) || 0;
     return { ...data, count: count + 1, occurrenceTimes: [...alignTimes(data.occurrenceTimes, count), new Date().toISOString()] };
@@ -115,6 +117,9 @@ export function removeCorrect(type: GoalType, data: Record<string, any>): Record
     if (last === -1) return data;
     trials[last] = 'untouched';
     return { ...data, trials };
+  }
+  if (type === 'FLUENCY_SYLLABLE_STUTTER') {
+    return Number(data.totalSyllables) > 0 ? { ...data, totalSyllables: Number(data.totalSyllables) - 1 } : data;
   }
   if (type === 'BEHAVIOR_FREQUENCY' || type === 'COMMUNICATION_COUNT') {
     const count = Number(data.count) || 0;

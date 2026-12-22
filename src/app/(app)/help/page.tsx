@@ -43,7 +43,8 @@ const HOTKEYS: { group: string; note?: string; keys: Hotkey[] }[] = [
   {
     group: 'Data Entry: students and goals',
     keys: [
-      { keys: 'Ctrl + Enter', description: 'Save all students (Cmd + Enter on Apple keyboards; works while typing)' },
+      { keys: 'Ctrl + Enter', description: 'Save the focused student (Cmd + Enter on Apple keyboards; works while typing)' },
+      { keys: 'Ctrl + Shift + Enter', description: 'Save all students with unsaved data (Cmd + Shift + Enter on Apple keyboards)' },
       { keys: '1 – 4', description: 'Focus the student in that slot' },
       { keys: 'A / Alt + A', description: 'Next / previous student' },
       { keys: 'S / Alt + S', description: 'Next / previous goal of the focused student' },
@@ -59,7 +60,7 @@ const HOTKEYS: { group: string; note?: string; keys: Hotkey[] }[] = [
     group: 'Data Entry: recording data',
     note: 'These add to the focused goal of the focused student. Single-letter keys can be turned off in Settings → Interface.',
     keys: [
-      { keys: 'C', description: 'Correct (next trial correct on trial grids; one occurrence for behavior frequency; Independent for task analysis steps)' },
+      { keys: 'C', description: 'Correct (next trial correct on trial grids; one occurrence for behavior frequency; a fluent syllable for fluency goals; Independent for task analysis steps)' },
       { keys: 'N', description: 'Incorrect (next trial incorrect; Not done for task analysis steps)' },
       { keys: 'B', description: 'Approximate (next trial approximate); a block for fluency goals' },
       { keys: 'I', description: 'Independent (also counts as correct)' },
@@ -193,7 +194,7 @@ export default function HelpPage() {
         <Accordion type="multiple" defaultValue={['de-basics']}>
           <Topic value="de-basics" title="Recording a session">
             <p>Set the session date and start and end times at the top. Two buttons beside the date set the times in one tap: Reset Time to Now starts a session now (start at the current time, end 30 minutes later), and Reset Time to Before marks the 30 minutes that just ended (start 30 minutes ago, end at the current time), for recording a session that just happened. The start and end times are what count toward service minutes. On a student&apos;s card you can split a session&apos;s minutes between Related Service and AAC with Split by type, so each type counts toward its own requirement.</p>
-            <p>Each student gets a card with their goals (<B>Add a Student</B> adds another card). Tap a card or press <kbd>1</kbd>–<kbd>4</kbd> to highlight it; the highlighted goal is outlined, and hotkeys add data to it. <B>Pick Student</B> and <B>Pick Goal</B> choose which card and goal are highlighted. Add an activity and notes, then use <B>Save Student</B> for the highlighted student or <B>Save All</B> (<kbd>Ctrl + Enter</kbd>).</p>
+            <p>Each student gets a card with their goals (<B>Add a Student</B> adds another card). Tap a card or press <kbd>1</kbd>–<kbd>4</kbd> to highlight it; the highlighted goal is outlined, and hotkeys add data to it. <B>Pick Student</B> and <B>Pick Goal</B> choose which card and goal are highlighted. Add an activity and notes, then use <B>Save Student</B> (<kbd>Ctrl + Enter</kbd>) for the highlighted student or <B>Save All</B> (<kbd>Ctrl + Shift + Enter</kbd>).</p>
             <p>Unsaved work is kept if you switch pages or close the app, until you save or reset it. Timers keep running meanwhile.</p>
           </Topic>
           <Topic value="de-students" title="Adding students and groups">

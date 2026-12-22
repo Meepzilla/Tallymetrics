@@ -35,7 +35,7 @@ export default function ServiceMinutesField({ duration, value, onChange, idSuffi
             ? `All ${duration} min count as Related Service`
             : 'Set start and end times to split minutes by type'}
         </p>
-        <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => onChange(prefill(duration))}>
+        <Button type="button" variant="outline" size="sm" className="coarse:min-h-11" disabled={disabled} onClick={() => onChange(prefill(duration))}>
           Split by type
         </Button>
       </div>
@@ -71,7 +71,7 @@ export default function ServiceMinutesField({ duration, value, onChange, idSuffi
             <span className="text-sm text-muted-foreground">min</span>
           </div>
         ))}
-        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => onChange(undefined)}>
+        <Button type="button" variant="ghost" size="sm" className="coarse:min-h-11" disabled={disabled} onClick={() => onChange(undefined)}>
           Use one type
         </Button>
       </div>

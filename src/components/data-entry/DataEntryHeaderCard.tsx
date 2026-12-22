@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { ChevronDown, ChevronUp, Edit2, Lock, LockOpen } from 'lucide-react';
+import { format } from 'date-fns';
+import { formatTime12 } from '@/components/ui/time-picker';
+import { sessionMinutes } from '@/lib/helpers';
 import SessionDateTimePickers from './SessionDateTimePickers';
 
 interface DataEntryHeaderCardProps {
@@ -26,6 +29,21 @@ interface DataEntryHeaderCardProps {
   setIsStudentAccessLocked: (locked: boolean) => void;
 }
 
+function buildCollapsedSummary(date: Date | undefined, start: string, end: string): string {
+  const parts: string[] = [];
+  if (date && !Number.isNaN(date.getTime())) parts.push(format(date, 'MMM d'));
+  const startLabel = start ? formatTime12(start) : '';
+  const endLabel = end ? formatTime12(end) : '';
+  const duration = sessionMinutes({ time: start, endTime: end });
+  if (startLabel && endLabel) {
+    const timeRange = `${startLabel}–${endLabel}`;
+    parts.push(duration !== null ? `${timeRange} (${duration}m)` : timeRange);
+  } else if (startLabel) {
+    parts.push(startLabel);
+  }
+  return parts.join(' · ');
+}
+
 const DataEntryHeaderCard: React.FC<DataEntryHeaderCardProps> = ({
   isHeaderCardCollapsed,
   setIsHeaderCardCollapsed,
@@ -40,24 +58,52 @@ const DataEntryHeaderCard: React.FC<DataEntryHeaderCardProps> = ({
   isStudentAccessLocked,
   setIsStudentAccessLocked,
 }) => {
+  const collapsedSummary = isHeaderCardCollapsed
+    ? buildCollapsedSummary(dataEntrySessionDate, dataEntrySessionTime, dataEntrySessionEndTime)
+    : '';
 
   return (
     <Card className="shadow-lg flex-shrink-0">
       <CardHeader>
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Edit2 className="h-7 w-7 text-primary" />
-            <CardTitle role="heading" aria-level={1} className="text-2xl font-bold">Data Entry</CardTitle>
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <Edit2 className="h-7 w-7 text-primary shrink-0" />
+              <CardTitle role="heading" aria-level={1} className="text-2xl font-bold">Data Entry</CardTitle>
+            </div>
+            {isHeaderCardCollapsed && collapsedSummary && (
+              <span className="text-sm text-muted-foreground tabular-nums" data-testid="collapsed-session-summary">
+                {collapsedSummary}
+              </span>
+            )}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsHeaderCardCollapsed(!isHeaderCardCollapsed)}
-            title={isHeaderCardCollapsed ? "Expand Header" : "Collapse Header"}
-          >
-            {isHeaderCardCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
-            <span className="sr-only">{isHeaderCardCollapsed ? "Expand Header" : "Collapse Header"}</span>
-          </Button>
+          <div className="flex items-center gap-1 shrink-0">
+            {isHeaderCardCollapsed && isStudentAccessLocked && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 border-destructive/50 text-destructive hover:bg-destructive/10"
+                onClick={() => setIsStudentAccessLocked(false)}
+                aria-label="Student Access Locked. Tap to unlock."
+                title="Student Access Lock is on — click to unlock"
+              >
+                <Lock className="h-4 w-4 sm:mr-1.5" aria-hidden />
+                <span className="hidden sm:inline">Locked — Unlock</span>
+                <span className="sr-only sm:hidden">Locked</span>
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="coarse:min-h-11 coarse:min-w-11"
+              onClick={() => setIsHeaderCardCollapsed(!isHeaderCardCollapsed)}
+              title={isHeaderCardCollapsed ? "Expand Header" : "Collapse Header"}
+            >
+              {isHeaderCardCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+              <span className="sr-only">{isHeaderCardCollapsed ? "Expand Header" : "Collapse Header"}</span>
+            </Button>
+          </div>
         </div>
         {!isHeaderCardCollapsed && (
           <CardDescription>Record session data for students. Use hotkeys for speed.</CardDescription>
@@ -93,7 +139,7 @@ const DataEntryHeaderCard: React.FC<DataEntryHeaderCardProps> = ({
 
           {/* Hidden on touch screens without a keyboard (iPad, phone), where hotkeys can't be used. */}
           <p className="text-sm text-muted-foreground touch:hidden">
-            Hotkeys: 1-4 Focus slots | A/Alt+A Cycle Students | S/Alt+S Cycle Goals | C/N/B for counts | D/V/G/P/I for prompts | Ctrl+Enter Save. See Help.
+            Hotkeys: 1-4 Focus slots | A/Alt+A Cycle Students | S/Alt+S Cycle Goals | C/N/B for counts | D/V/G/P/I for prompts | Ctrl+Enter Save Student | Ctrl+Shift+Enter Save All. See Help.
           </p>
         </CardContent>
       )}

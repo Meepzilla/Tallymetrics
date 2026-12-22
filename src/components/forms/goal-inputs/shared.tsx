@@ -32,6 +32,6 @@ export interface GoalInputContext {
 export const FormItem: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <div className={cn('space-y-0.5', className)}>{children}</div>
 );
-export const FormLabel: React.FC<{ children: React.ReactNode; htmlFor?: string; className?: string; title?: string }> = ({ children, htmlFor, className, title }) => (
-  <Label htmlFor={htmlFor} title={title} className={cn('text-xs font-medium text-muted-foreground', className)}>{children}</Label>
+export const FormLabel: React.FC<{ children: React.ReactNode; htmlFor?: string; id?: string; className?: string; title?: string }> = ({ children, htmlFor, id, className, title }) => (
+  <Label id={id} htmlFor={htmlFor} title={title} className={cn('text-xs font-medium text-muted-foreground', className)}>{children}</Label>
 );

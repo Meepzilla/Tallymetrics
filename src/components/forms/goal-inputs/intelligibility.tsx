@@ -101,8 +101,9 @@ export function IntelligibilityInputs({ ctx }: { ctx: GoalInputContext }) {
         <p className="text-sm font-semibold text-primary min-h-8 flex items-center">{calculateAccuracy()}</p>
       </div>
       <FormItem>
-        <FormLabel>Notes</FormLabel>
+        <FormLabel htmlFor={`intel-notes-${goal.id}`}>Notes</FormLabel>
         <NotesTextarea
+          id={`intel-notes-${goal.id}`}
           value={data.notes || ''}
           onValueChange={v => handleChange('notes', v)}
           placeholder="e.g., Topic known to the listener, sound errors that affected understanding"

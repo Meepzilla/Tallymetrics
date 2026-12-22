@@ -113,7 +113,7 @@ export default function LanguageSampleInput({ unit: goalUnit, data, update, inte
                 disabled={disabled}
                 aria-label={`Remove utterance ${i + 1} (${n} ${unitWord})`}
                 onClick={e => interact(e, () => update(current => removeUtterance(current, i)))}
-                className="inline-flex h-8 min-w-8 items-center gap-0.5 rounded-full border border-input bg-muted/40 px-2 text-xs tabular-nums hover:bg-destructive/10 disabled:opacity-50"
+                className="inline-flex h-8 min-w-8 coarse:h-11 coarse:min-w-11 items-center justify-center gap-0.5 rounded-full border border-input bg-muted/40 px-2 text-xs tabular-nums touch-manipulation hover:bg-destructive/10 disabled:opacity-50"
               >
                 {n}<X className="h-3 w-3 opacity-60" aria-hidden="true" />
               </button>

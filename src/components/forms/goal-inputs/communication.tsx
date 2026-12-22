@@ -12,7 +12,7 @@ import { useCommFunctions } from '@/hooks/use-comm-functions';
 
 /** Communication functions: each function tallied as spontaneous, emerging (unprompted), or prompted. */
 export function CommunicationFunctionsInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   const tally = (field: string, delta: number) => (e: React.SyntheticEvent<HTMLButtonElement>) =>
     handleInteraction(e, () => adjustCount(field, delta));
   // The functions in Settings, then any other function this session already has tallies for (one removed since).
@@ -75,8 +75,9 @@ export function CommunicationFunctionsInputs({ ctx }: { ctx: GoalInputContext })
         <p className="text-sm font-semibold text-primary">{calculateAccuracy()}</p>
       </div>
       <FormItem>
-        <FormLabel>Notes</FormLabel>
+        <FormLabel htmlFor={`comm-notes-${goal.id}`}>Notes</FormLabel>
         <NotesTextarea
+          id={`comm-notes-${goal.id}`}
           value={data.notes || ''}
           onValueChange={v => handleChange('notes', v)}
           placeholder="e.g., Context, communication modes used"
@@ -99,7 +100,7 @@ const STORY_PART_CHOICES = [
 
 /** Story elements: each story part scored 0-2 or marked not assessed, and linking words. */
 export function StoryElementsInputs({ ctx }: { ctx: GoalInputContext }) {
-  const { data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
+  const { goal, data, isArchived, isLocked, handleChange, adjustCount, handleInteraction, calculateAccuracy } = ctx;
   return (
     <>
       <FormItem>
@@ -162,8 +163,9 @@ export function StoryElementsInputs({ ctx }: { ctx: GoalInputContext }) {
         <p className="text-[11px] text-muted-foreground">Tap to count a linking word. Press and hold (or right-click) to remove one.</p>
       </FormItem>
       <FormItem>
-        <FormLabel>Story / Notes</FormLabel>
+        <FormLabel htmlFor={`story-notes-${goal.id}`}>Story / Notes</FormLabel>
         <NotesTextarea
+          id={`story-notes-${goal.id}`}
           value={data.notes || ''}
           onValueChange={v => handleChange('notes', v)}
           placeholder="e.g., Story used, retell or personal story, supports given"

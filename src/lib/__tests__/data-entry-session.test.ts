@@ -60,6 +60,24 @@ describe('Data Entry student state', () => {
     expect(moveGoal(g, 'g3', 'down')).toBeNull();
     expect(g.map(x => x.id)).toEqual(['g1', 'g2', 'g3']);
   });
+
+  it('skips hidden archived goals when skipArchived is true', () => {
+    const g = [
+      goal({ id: 'arch-top', isArchived: true }),
+      goal({ id: 'g1' }),
+      goal({ id: 'arch-mid', isArchived: true }),
+      goal({ id: 'g2' }),
+      goal({ id: 'arch-bot', isArchived: true }),
+    ];
+    expect(moveGoal(g, 'g1', 'up', { skipArchived: true })).toBeNull();
+    expect(moveGoal(g, 'g2', 'down', { skipArchived: true })).toBeNull();
+    expect(moveGoal(g, 'g1', 'down', { skipArchived: true })!.map(x => x.id)).toEqual([
+      'arch-top', 'arch-mid', 'g2', 'g1', 'arch-bot',
+    ]);
+    expect(moveGoal(g, 'g2', 'up', { skipArchived: true })!.map(x => x.id)).toEqual([
+      'arch-top', 'g2', 'g1', 'arch-mid', 'arch-bot',
+    ]);
+  });
 });
 
 describe('Data Entry cards follow goal edits', () => {
