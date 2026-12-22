@@ -138,6 +138,19 @@ describe('license client', () => {
       expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
     });
 
+    it('drops to read-only while the district is suspended, keeps the key, and recovers once it is reactivated', async () => {
+      const { s, options, key } = await licensedDevice();
+      const [license] = [...s.store.licenses.values()];
+      s.store.licenses.set(license.id, { ...license, plan: 'district_member', org_id: 'org-1' });
+      s.store.organizations.set('org-1', { status: 'suspended', term_end: null });
+      expect(await client.refreshLicense(options)).toEqual({ state: 'none' });
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
+      s.store.organizations.set('org-1', { status: 'active', term_end: null });
+      expect(await client.refreshLicense(options)).toMatchObject({ state: 'active', plan: 'district_member' });
+    });
+
     it('clears the key and token and reports unlicensed when the key was deleted (unknown_key)', async () => {
       const { s, options } = await licensedDevice();
       s.store.licenses.clear();

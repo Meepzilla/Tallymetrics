@@ -7,9 +7,11 @@
 //
 // This file has no imports: the Worker bundles it too, outside the Next.js app and its "@/" paths.
 
-// monthly and yearly: a solo clinician's subscription. site: a district's license, issued by hand after an invoice is
-// paid. lifetime and developer: never sold; issued by hand (the owner's own account, testers).
-export const LICENSE_PLANS = ['monthly', 'yearly', 'lifetime', 'site', 'developer'] as const;
+// monthly and yearly: a solo clinician's subscription. district_member: one clinician's own key in a district's seat
+// pool, issued only by the admin app or the district portal (tallymetrics-admin). site: one key shared by a district's
+// clinicians, the older model, no longer offered. lifetime and developer: never sold; issued by hand (the owner's own
+// account, testers).
+export const LICENSE_PLANS = ['monthly', 'yearly', 'lifetime', 'site', 'developer', 'district_member'] as const;
 export type LicensePlan = (typeof LICENSE_PLANS)[number];
 
 export const TOKEN_VERSION = 1;

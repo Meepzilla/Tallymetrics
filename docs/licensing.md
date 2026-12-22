@@ -13,11 +13,18 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   |---|---|---|
   | `monthly` | $29 a month | Stripe checkout |
   | `yearly` | $249 a year | Stripe checkout |
-  | `site` (district) | $219 per clinician per year | quote and invoice, issued by hand |
+  | `district_member` (district) | $219 per clinician per year | quote and invoice; one key per clinician, issued from the district's seat pool in the admin app or district portal |
+  | `site` | no longer offered | one shared key for a whole district (the older model); an existing key still works |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
-- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (district keys are issued with their seat count: one device per clinician, as the Terms of Service say, unless the order states another number of devices). A sixth device is refused with "device limit"; removing the license from a device frees its place. The limit is checked in the same database write that adds a device, so devices activating at the same moment can't pass it together.
+- **Devices**: each key works on up to 5 devices unless issued with another `maxDevices` (a district clinician's key works on 3). A sixth device is refused with "device limit"; removing the license from a device frees its place. The limit is checked in the same database write that adds a device, so devices activating at the same moment can't pass it together.
 - **Ended keys**: a key that has run out, or was cancelled and is past its end, is refused on a new device with "expired" (403), and no device is added. A device already using it still gets a refreshed token, ending when the license ended, so the cancellation reaches it.
+- **District licenses**: a `district_member` license belongs to an organization (`licenses.org_id` and the `organizations` table, both owned by `tallymetrics-admin`). The organization is checked on every activation and refresh:
+  - **Suspended or closed**: refused with "org_inactive" (403). The app removes its token, so it is read-only at once (unless the device is still in its free trial), but keeps the key and asks again at each check, so it recovers by itself when the organization is reactivated.
+  - **Term end**: the license ends at its own end date or the organization's `term_end`, whichever is sooner. After that it takes no new devices, and devices already using it get the usual 30-day grace period.
+  - A device that stays offline keeps its token, up to 180 days or the term end, plus grace.
+  - `admin/issue` refuses this plan: only the admin app and the portal, which enforce the seat limit, issue these keys.
+- **Request limit**: license requests are limited to 300 a minute per network address (`LICENSE_LIMITER` in `wrangler.jsonc`), high because a whole district can share one address. Over it the answer is 429, which the app treats like any server error: the license on the device is kept. The Stripe webhook is not limited, and if the limiter fails, requests go through.
 - **Payments**: Stripe webhooks keep the database in step with monthly and yearly checkouts, renewals and cancellations (`worker/licensing/stripe.ts`). Checkout refuses any other plan.
   - Stripe doesn't deliver events in order. A subscription event that arrives before its checkout has made the license is answered 409, so Stripe delivers it again (a cancellation then applies to the new license instead of being lost). It stops after a day, for a subscription no checkout of ours will create. Only events that changed something are recorded as handled. Two deliveries of the same checkout at once make one license; the second is answered "already created".
   - Only an `active` or `trialing` subscription extends its license to the new period end. A failed renewal (`past_due`), `incomplete` or any other status leaves the license as it is: Stripe moves the period end on before the renewal is paid, and the app's 30-day grace period covers the payment retries.
@@ -25,7 +32,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - A cancelled license stays cancelled. Stripe doesn't deliver events in order, so any later event for it except another deletion is ignored, and a deletion can only shorten it. Buying again is a new checkout and a new license.
 - **On the device**: the app activates a key and keeps a token signed by the server (ECDSA P-256). The app checks the token with the public key built into it, so licensing works offline.
   - **Subscriptions**: the token runs to the end of the paid period.
-  - **Lifetime, site and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
+  - **Lifetime, district and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
   - **Grace period**: a license keeps working for 30 days after its token expires.
   - **Refresh**: the app asks for a fresh token when online once its token is an hour old.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
@@ -43,12 +50,19 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch, when the app comes back into focus or the tab becomes visible, and every 5 minutes while it is open. A revoked or deleted license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
 - **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
+## Solo checkout is off
+
+Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. This only removes the buttons: a payment link still takes payments from anyone who has its address until it is deactivated in Stripe.
+
+To turn it back on, once the Terms, refund policy and support email are published, set `paymentLink` to:
+- Monthly ($29): `https://buy.stripe.com/7sYcN5grQ4KC6VX5Uv2Nq02`
+- Yearly ($249): `https://buy.stripe.com/7sY00j0sSb900xz82D2Nq03`
+
 ## Not built yet
 
-- **Payment links, portal link and a quote contact**: `src/lib/licensing/plans.ts` has the prices but no links yet. A plan without a link shows "Not available yet".
+- **District quote contact**: `SITE_QUOTE_CONTACT` in `src/lib/licensing/plans.ts` is empty, so Settings → License shows the district price with no way to ask for a quote.
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
-- **Rate limiting**: a Cloudflare rate-limiting rule on `/api/license/activate`. Keys carry 80 random bits, so they can't be guessed, but a rule still limits load.
 - **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
 
 ## Turning it on
@@ -134,7 +148,9 @@ The key is worked out from the checkout, so it can always be recovered, even tho
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
-3. Once it's paid, issue a license (below) with `"plan":"site"` for the district, `maxDevices` set to the number of clinicians (one device each; if the order allows more devices per clinician, the number it states), and `expiresAt` at the end of the term. Send the key to their IT contact.
+3. Once it's paid, create the district as an organization in the admin app (`tallymetrics-admin`), with its seat limit set to the number of clinicians and its term dates. Issue the clinicians' keys there, or invite a district admin to issue them from the district portal. Each clinician gets their own key, for up to 3 devices.
+
+This needs `worker/licensing/migrations/0002-district-member.sql` on the production database; until then issuing a clinician's key fails.
 
 Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
 
@@ -151,7 +167,7 @@ To process one:
      -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
      -d '{"subscriptionId":"sub_…"}'
    ```
-   For a hand-issued district key, revoke it with `{"key":"TM-…"}`.
+   For a district, close the organization in the admin app, which revokes all its keys.
 
 ## Issuing developer codes
 
@@ -163,5 +179,5 @@ curl -X POST https://<app address>/api/license/admin/issue \
 
 - The key is shown once, in the reply. Only its hash is kept.
 - Leave out `expiresAt` for a code with no end date.
-- The same route issues `site` keys for districts paying by invoice, and the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
+- The same route issues the `lifetime` key for the owner's own account (`{"plan":"lifetime","note":"owner"}`). Lifetime keys are never sold.
 - To revoke a key, call `admin/revoke` with `{"key":"TM-…"}`, or, for a bought license, `{"subscriptionId":"sub_…"}` or `{"checkoutSessionId":"cs_…"}`. Devices drop it at their next online check (within minutes if the app is open).

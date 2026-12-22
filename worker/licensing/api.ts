@@ -22,11 +22,18 @@ import { checkoutLicenseKey, randomId, randomLicenseKey, sha256Hex, timingSafeEq
 import { D1LicenseStore, type D1Database, type LicenseRecord, type LicenseStore } from './store';
 import { DEFAULT_MAX_DEVICES, handleStripeEvent, verifyStripeSignature, type StripeEvent } from './stripe';
 
+/** Cloudflare's rate limit binding. */
+export interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
 export interface LicenseEnv {
   /** "true" turns the license server on. */
   LICENSING_ENABLED?: string;
   /** The D1 database (binding in wrangler.jsonc). */
   LICENSE_DB?: D1Database;
+  /** Per-address request limit (binding in wrangler.jsonc). Without it, requests aren't limited. */
+  LICENSE_LIMITER?: RateLimiter;
   /** Secret: the ECDSA P-256 private key as JWK text, from scripts/license-keygen.mjs. */
   LICENSE_SIGNING_KEY?: string;
   /** Secret: works out each Stripe buyer's key from their checkout (any long random string; never change it). */
@@ -102,17 +109,33 @@ export interface LicenseServer {
   now: () => number;
 }
 
+/**
+ * A district_member license as its organization allows it now: null while the organization isn't active (suspended or
+ * closed), and never running past the organization's term end. Checked on every activation and refresh, so suspending a
+ * district or shortening its term in the admin app reaches its devices without changing each license row. A member
+ * license whose organization can't be found is refused. Any other license is returned as it is.
+ */
+async function withinOrganization(license: LicenseRecord, store: LicenseStore): Promise<LicenseRecord | null> {
+  if (license.plan !== 'district_member') return license;
+  const org = license.org_id ? await store.findOrganization(license.org_id) : null;
+  if (org?.status !== 'active') return null;
+  if (org.term_end === null) return license;
+  return { ...license, expires_at: Math.min(license.expires_at ?? Infinity, org.term_end) };
+}
+
 async function activate(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
   const key = typeof body.key === 'string' ? normalizeLicenseKey(body.key) : null;
   if (!key) return fail('bad_format', 400);
   if (!isDeviceId(body.deviceId)) return fail('bad_request', 400);
   const appVersion = typeof body.appVersion === 'string' ? body.appVersion.slice(0, 32) : '';
-  const license = await server.store.findByKeyHash(await sha256Hex(key));
-  if (!license) return fail('unknown_key', 404);
-  if (license.status === 'revoked') return fail('revoked', 403);
+  const found = await server.store.findByKeyHash(await sha256Hex(key));
+  if (!found) return fail('unknown_key', 404);
+  if (found.status === 'revoked') return fail('revoked', 403);
   // A plan the app doesn't know (a database row from before the plan list was settled, or one a later release adds) would
   // be signed into a token the app discards, leaving the buyer with a key that activates but never works.
-  if (!(LICENSE_PLANS as readonly string[]).includes(license.plan)) return fail('bad_plan', 403);
+  if (!(LICENSE_PLANS as readonly string[]).includes(found.plan)) return fail('bad_plan', 403);
+  const license = await withinOrganization(found, server.store);
+  if (!license) return fail('org_inactive', 403);
 
   const now = server.now();
   // A license that has ended (run out, or cancelled and past its end) takes no new devices: a token for it would have
@@ -184,7 +207,8 @@ function parseExpiry(value: unknown): number | null | undefined {
 
 async function adminIssue(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
   const plan = body.plan as LicensePlan;
-  if (!LICENSE_PLANS.includes(plan)) return fail('bad_plan', 400);
+  // A district member's key belongs to an organization's seat pool, so only the admin app and portal issue one.
+  if (!LICENSE_PLANS.includes(plan) || plan === 'district_member') return fail('bad_plan', 400);
   const expiresAt = parseExpiry(body.expiresAt);
   if (expiresAt === undefined) return fail('bad_expiry', 400);
   if (SUBSCRIPTION_PLANS.includes(plan) && expiresAt === null) return fail('subscription_needs_expiry', 400);
@@ -256,9 +280,29 @@ export async function handleLicenseRoute(request: Request, server: LicenseServer
   }
 }
 
+/**
+ * Whether this address has sent too many license requests. Stripe's webhook is never limited (it is signed, and a refused
+ * delivery would only be sent again). If the limiter is missing or fails, requests go through: keys can't be guessed, so
+ * the limit only protects the database and signing from load, and must never lock out a paying user.
+ */
+async function overLimit(request: Request, env: LicenseEnv): Promise<boolean> {
+  if (!env.LICENSE_LIMITER || new URL(request.url).pathname === '/api/license/stripe-webhook') return false;
+  try {
+    return !(await env.LICENSE_LIMITER.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' })).success;
+  } catch (error) {
+    console.error('License rate limiter failed', error);
+    return false;
+  }
+}
+
 /** The Worker's entry point for /api/license/: 404 for everything while licensing is off. */
 export async function handleLicenseRequest(request: Request, env: LicenseEnv): Promise<Response> {
   if (!licenseServerEnabled(env)) return fail('not_found', 404);
+  if (await overLimit(request, env)) {
+    const response = fail('rate_limited', 429);
+    response.headers.set('Retry-After', '60');
+    return response;
+  }
   try {
     return await handleLicenseRoute(request, { store: new D1LicenseStore(env.LICENSE_DB!), env, now: Date.now });
   } catch (error) {

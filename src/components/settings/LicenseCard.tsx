@@ -17,7 +17,7 @@ import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
 import { PLAN_LABELS, type LicenseStatus } from '@/lib/licensing/status';
 import {
-  CUSTOMER_PORTAL_URL, SITE_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
+  CUSTOMER_PORTAL_URL, DISTRICT_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
 } from '@/lib/licensing/plans';
 
 // Settings → License: enter a license key, see the plan and when it renews or ends, and remove it from this device.
@@ -56,7 +56,7 @@ function BuyPlans() {
       <div className="space-y-2 rounded-lg border p-4 text-sm">
         <p className="font-medium">Districts</p>
         <ul className="space-y-1">
-          {SITE_OFFERS.map(o => (
+          {DISTRICT_OFFERS.map(o => (
             <li key={o.plan}><span className="font-medium">{o.name}:</span> {o.price} {o.per}. <span className="text-muted-foreground">{o.summary}</span></li>
           ))}
         </ul>

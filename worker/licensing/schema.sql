@@ -3,7 +3,10 @@
 -- For a database that already exists, apply the files in worker/licensing/migrations/ instead (see its README):
 -- every statement here is CREATE ... IF NOT EXISTS, so running this file on an existing database changes nothing.
 --
--- This file is the schema of the live production database (tallymetrics-licenses), with the plan list settled.
+-- The admin app's tables (organizations, audit log and so on) and licenses.org_id are not here: after this file, apply
+-- the admin repository's migrations (tallymetrics-admin, migrations/*.sql, in order), which add them. A district_member
+-- license needs both.
+--
 -- It holds licenses and the devices they are active on. It never holds student data, and it holds no names or card
 -- details: the payment provider keeps those, linked here only by its own IDs.
 --
@@ -18,7 +21,7 @@ CREATE TABLE IF NOT EXISTS licenses (
   -- SHA-256 of the key in standard form (TM-XXXX-XXXX-XXXX-XXXX). The key itself is never stored in this column.
   key_hash TEXT NOT NULL UNIQUE,
   -- Exactly the app's LICENSE_PLANS (src/lib/licensing/token.ts): a plan outside it would give a token the app rejects.
-  plan TEXT NOT NULL CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer')),
+  plan TEXT NOT NULL CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer', 'district_member')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled', 'revoked')),
   -- When the license stops (ms since 1970): the end of the paid period for a subscription, an end date for a
   -- developer code or site license. NULL means it doesn't (lifetime, or a code with no end date).

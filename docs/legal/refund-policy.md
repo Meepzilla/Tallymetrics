@@ -18,7 +18,7 @@ Every device gets a **30-day free trial with no card**, so you can try Tallymetr
 |---|---|
 | **Monthly** ($29) | No refunds for a month already started. Cancel before the next renewal to avoid the next charge. |
 | **Yearly** ($249) | A full refund if you ask within **14 days** of the first purchase or of a yearly renewal. After 14 days, no refund; the license runs to the end of the year. |
-| **District** | As set out in the quote or order. Unless the order says otherwise, a full refund within 30 days of the invoice date if the license key has not been activated. |
+| **District** | As set out in the quote or order. Unless the order says otherwise, a full refund within 30 days of the invoice date if none of its license keys has been activated. |
 
 We'll also refund, whatever the plan:
 - a charge made in error (for example a duplicate charge, or a renewal after you cancelled);
@@ -33,4 +33,4 @@ To ask for a refund, write to [SUPPORT EMAIL] from the email on the receipt, or 
 1. In Stripe, refund the payment.
 2. **Cancel the subscription immediately** (not at period end), so it isn't charged again.
 3. **Revoke the license** with `admin/revoke` and `{"subscriptionId":"sub_…"}` (see docs/licensing.md → Refunds). Devices drop it at their next online check (within minutes if the app is open). Without this step a cancelled license still gets its 30-day grace period.
-4. For a hand-issued district key, revoke it with `{"key":"TM-…"}`.
+4. For a district, close the organization in the admin app, which revokes all its keys.

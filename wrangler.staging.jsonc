@@ -1,13 +1,16 @@
 // Staging only: a separate Worker for trying licensing end to end before launch (docs/licensing.md, "Staging").
 // Deploy it with: npx wrangler deploy -c wrangler.staging.jsonc
 // It has its own address, database, signing key, secrets and Stripe test-mode account: none is shared with
-// production. Production (wrangler.jsonc) sets no LICENSING_ENABLED, so its license routes stay off.
+// production.
 // The app build deployed here must come from the staging branch (docs/licensing.md), never from master.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tallymetrics-staging",
   "compatibility_date": "2026-10-01",
   "main": "worker/index.js",
+  // Per-address limit on /api/license/ (worker/licensing/api.ts). A whole district can share one address and each open
+  // app checks in every 5 minutes, so it is set for load, not for one person's use: 300 a minute.
+  "ratelimits": [{ "name": "LICENSE_LIMITER", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } }],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
