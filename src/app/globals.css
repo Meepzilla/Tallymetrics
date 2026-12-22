@@ -250,6 +250,47 @@ html.theme-pastel {
   --sidebar-ring: 268 38% 42%;
 }
 
+/* Pink theme (Settings → Interface, theme.ts): warm white background, white cards, soft pink sidebar, panels and hover
+   highlights, and plum-gray text, built on the light theme (no "dark" class). Buttons, links and focus use a deep
+   rose, so text reads at 4.5:1; delete buttons are a brick red, to stay apart from the rose. */
+html.theme-pink {
+  --background: 20 40% 98%;
+  --foreground: 285 14% 22%;
+  --card: 0 0% 100%;
+  --card-foreground: 285 14% 22%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 285 14% 22%;
+  --primary: 337 48% 41%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 346 75% 94%;
+  --secondary-foreground: 285 14% 22%;
+  --muted: 340 35% 95%;
+  --muted-foreground: 300 9% 37%;
+  --accent: 347 80% 91%;
+  --accent-foreground: 335 35% 20%;
+  --destructive: 10 78% 36%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 345 40% 87%;
+  --input: 345 35% 79%;
+  --ring: 337 48% 41%;
+  --chart-1: 338 60% 62%;
+  --chart-2: 170 42% 44%;
+  --chart-3: 24 80% 62%;
+  --chart-4: 275 48% 64%;
+  --chart-5: 205 60% 56%;
+  --comm-spontaneous: 158 50% 42%;
+  --comm-emerging: 201 78% 46%;
+  --comm-prompted: 38 82% 52%;
+  --sidebar-background: 346 75% 95%;
+  --sidebar-foreground: 285 14% 22%;
+  --sidebar-primary: 337 48% 41%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 347 80% 89%;
+  --sidebar-accent-foreground: 335 35% 20%;
+  --sidebar-border: 345 45% 85%;
+  --sidebar-ring: 337 48% 41%;
+}
+
 /* High contrast theme (Settings → Interface, theme.ts): black, white text, bright yellow for actions and
    focus, and light outlines, for low vision. Builds on the dark theme (the "dark" class stays on). */
 .dark.theme-contrast {
