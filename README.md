@@ -19,7 +19,7 @@ It runs entirely on the device: there is no account, no server and no AI. Studen
 
 **Data collection**
 - Record several students at once, with no limit on slots. Saved groups (a class or small group) load in one step, and Remove All clears the slots (after asking, and naming anyone with unsaved data).
-- 29 built-in goal types, each with its own controls and measure, including:
+- 30 built-in goal types, each with its own controls and measure, including:
   - accuracy counts and trial grids;
   - prompt levels, fluency, communication functions, story elements and task analysis;
   - behavior frequency, duration, ABC, interval and latency (behavior times can be corrected by hand);
