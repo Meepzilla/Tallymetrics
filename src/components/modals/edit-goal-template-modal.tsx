@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import CommMeasureFields from './CommMeasureFields';
 import { Textarea } from '@/components/ui/textarea';
+import { tagSettings } from '@/lib/goal-templates';
 import { GoalTextPreview, PlaceholderChips } from '@/components/goal-templates/PlaceholderChips';
 import GoalTypeSelect from '@/components/goal-templates/GoalTypeSelect';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
@@ -251,6 +252,7 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
                     sessionTargetValue: form.watch('sessionTargetValue') === undefined || String(form.watch('sessionTargetValue')) === '' ? undefined : Number(form.watch('sessionTargetValue')),
                     type: form.watch('type'), dataCaptureType: form.watch('dataCaptureType'), targetDirection: form.watch('targetDirection'),
                     customType: form.watch('customType'),
+                    ...tagSettings({ isDefault: currentTemplate?.isDefault, generatedSmartGoal: field.value ?? '' }),
                     targetDate: undefined, masterySessions: undefined, blankFills: undefined,
                   }} />
                 <FormMessage />

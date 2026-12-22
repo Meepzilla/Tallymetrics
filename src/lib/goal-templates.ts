@@ -5,6 +5,11 @@ import { withFieldsForCaptureType } from './goal-type-fields';
 import type { CustomGoalType } from './types';
 import { KEY_PREFIX } from './storage-names';
 
+/** A built-in goal's fractions are a separate criterion beside its "[target]" (see Goal.fixedOpportunities). */
+export function tagSettings(template: Pick<GoalTemplate, 'isDefault' | 'generatedSmartGoal'>): Pick<Goal, 'fixedOpportunities'> {
+  return template.isDefault && template.generatedSmartGoal?.includes('[target]') ? { fixedOpportunities: true } : {};
+}
+
 /** A student goal made from a template. */
 export function goalFromTemplate(template: GoalTemplate): Goal {
   // A template saved before its leftover fields were tidied (goal-type-fields.ts) still gives a clean goal.
@@ -20,6 +25,7 @@ export function goalFromTemplate(template: GoalTemplate): Goal {
     ...(template.commMeasure ? { commMeasure: template.commMeasure } : {}),
     ...(template.commCountsEmerging ? { commCountsEmerging: true } : {}),
     targetDirection: template.targetDirection,
+    ...tagSettings(template),
     ...(template.baseline !== undefined ? { baseline: template.baseline } : {}),
     ...(template.taskSteps?.length ? { taskSteps: [...template.taskSteps] } : {}),
     ...(template.listItems?.length ? { listItems: [...template.listItems] } : {}),

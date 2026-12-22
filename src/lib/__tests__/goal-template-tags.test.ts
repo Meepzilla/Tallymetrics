@@ -25,12 +25,19 @@ describe('built-in goals written with tags', () => {
   it('follows the target and the sessions in a row chosen for the student', () => {
     const goal = goalFromTemplate(byBankId('bank-0432'));
     expect(goalStatement(goal, 'Ava')).toContain('with 80% accuracy in 4 out of 5 opportunities');
-    expect(goalStatement({ ...goal, sessionTargetValue: 90 }, 'Ava')).toContain('with 90% accuracy in 9 out of 10 opportunities');
+    expect(goalStatement({ ...goal, sessionTargetValue: 90 }, 'Ava')).toContain('with 90% accuracy in 4 out of 5 opportunities');
+    // Goals that state only opportunities follow the target.
+    expect(goalStatement({ ...goalFromTemplate(byBankId('bank-0156')), sessionTargetValue: 90 }, 'Ava')).toContain('in 9 out of 10 opportunities');
     expect(goalStatement({ ...goalFromTemplate(plural), masterySessions: 5 }, 'Ava')).toContain('Ava will use regular plural -s in phrases or sentences with 85% accuracy across 5 consecutive sessions');
   });
 
   it('reads an opportunities tag as out of 100 when the target has no short fraction', () => {
-    expect(goalStatement({ ...goalFromTemplate(byBankId('bank-0432')), sessionTargetValue: 82 })).toContain('in 82 out of 100 opportunities');
+    expect(goalStatement({ ...goalFromTemplate(byBankId('bank-0156')), sessionTargetValue: 82 })).toContain('in 82 out of 100 opportunities');
+  });
+
+  it('leaves a goal the user typed "[target]" into reading as it did', () => {
+    const typed = { type: 'ARTICULATION', smartGoal: 'with [target] accuracy in 4 out of 5 opportunities', sessionTargetValue: 90 } as unknown as Parameters<typeof goalStatement>[0];
+    expect(goalStatement(typed)).toBe('with 90% accuracy in 9 out of 10 opportunities');
   });
 
   it('fills a count in the goal name from the target', () => {

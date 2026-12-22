@@ -616,12 +616,15 @@ def with_tags(goal_type, target, text, direction=None):
         if {float(n) for n in re.findall(r'(?<![\d./])(\d+(?:\.\d+)?) ?%', s)} == {float(target)}:
             s = re.sub(r'(?<![\d./])\d+(?:\.\d+)? ?%', '[target]', s)
         s = re.sub(r'_{3,} ?%(?! (?:cue|verbal|visual|physical|tactile|assist|support|prompt))', '[target]', s)
+        if '[target]' in s:
+            # "[target] accuracy in 4 out of 5 opportunities": how often the accuracy is reached is a separate
+            # criterion, so it stays as written. "(6 of 10 opportunities)" in brackets restates the target.
+            return re.sub(r'\((\d+) (?:out )?of (\d+) (?=\w+\))',
+                          lambda m: '([opportunities] ' if int(m[1]) * 100 == target * int(m[2]) else m[0], s)
         num, den = fraction_of(target) if target != 100 else (5, 5)
         not_sessions = r'(?! (?:consecutive )?(?:\[sessions\]|sessions?|days?|weeks?)\b)'
         s = re.sub(rf'\b{num} (?:out )?of {den}\b' + not_sessions, '[opportunities]', s)
         s = re.sub(rf'(?<![\d/]){num}/{den}(?= opportunities)', '[opportunities]', s)
-        if target == 80:
-            s = s.replace('(8 out of 10 swallows)', '([opportunities] swallows)')
         s = re.sub(r'(?<=in )_{3,}(?= opportunities)', '[opportunities]', s)
         s = re.sub(r'_{3,} out of _{3,}' + not_sessions, '[opportunities]', s)
         return s

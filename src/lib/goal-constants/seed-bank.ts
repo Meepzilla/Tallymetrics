@@ -29,6 +29,7 @@ import goalBankTypeUpdates from './goal-bank-type-updates.json';
 import goalBankTextUpdates from './goal-bank-text-updates.json';
 import goalBankRenames from './goal-bank-renames.json';
 import builtInTextUpdates from './built-in-text-updates.json';
+import { tagSettings } from '../goal-templates';
 import { builtInGoalStatement } from './built-in-statements';
 import { defaultTemplateKey } from './index';
 
@@ -282,7 +283,7 @@ export function applyAssignedGoalStatements<T extends Student>(students: T[], te
         ));
       if (!template?.generatedSmartGoal) return goal;
       studentChanged = true;
-      return { ...goal, smartGoal: template.generatedSmartGoal };
+      return { ...goal, smartGoal: template.generatedSmartGoal, ...tagSettings(template) };
     });
     if (!studentChanged) return student;
     changed = true;
