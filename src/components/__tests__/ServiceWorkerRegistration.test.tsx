@@ -84,11 +84,11 @@ function setup(workerOptions: WorkerOptions = {}) {
       if (i >= 0) controllerListeners.splice(i, 1);
     },
     getRegistration: async () => registration,
-    register: async () => registration,
+    register: vi.fn(async () => registration),
   };
   Object.defineProperty(window.navigator, 'serviceWorker', { value: container, configurable: true });
   Object.defineProperty(window.navigator, 'storage', { value: { persist: async () => true }, configurable: true });
-  return { posted, registration };
+  return { posted, registration, register: container.register };
 }
 
 let root: Root | null = null;
@@ -189,5 +189,16 @@ describe('ServiceWorkerRegistration', () => {
     await act(async () => { root!.render(React.createElement(ServiceWorkerRegistration)); });
     await flush();
     expect(toastTitles()).toEqual([UPDATE_TITLE]);
+  });
+
+  it('registers with updateViaCache: none and checks for updates on mount and reconnect', async () => {
+    h.unlocked = true;
+    const { register, registration } = setup();
+    const updateSpy = registration.update as ReturnType<typeof vi.fn>;
+    await render();
+    expect(register).toHaveBeenCalledWith('/sw.js', { updateViaCache: 'none' });
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(updateSpy).toHaveBeenCalledTimes(2);
   });
 });

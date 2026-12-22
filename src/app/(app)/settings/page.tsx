@@ -25,6 +25,7 @@ import AbcListsCard from '@/components/settings/AbcListsCard';
 import BuiltInGoalsCard from '@/components/settings/BuiltInGoalsCard';
 import CustomGoalTypesCard from '@/components/settings/CustomGoalTypesCard';
 import LicenseCard from '@/components/settings/LicenseCard';
+import AppUpdateControl from '@/components/settings/AppUpdateControl';
 
 type SettingsTab = 'general' | 'data' | 'security' | 'goals' | 'danger';
 
@@ -44,7 +45,7 @@ const CATEGORIES: CategoryDef[] = [
     count: 2,
     icon: SlidersHorizontal,
     keywords:
-      'interface display size theme light dark system menu bar position sidebar single-key shortcuts one tab at a time school district name school year first day last day reload license key activate buy remove devices plan',
+      'interface display size theme light dark system menu bar position sidebar single-key shortcuts one tab at a time school district name school year first day last day reload license key activate buy remove devices plan update check for updates refresh app files',
   },
   {
     id: 'data',
@@ -239,6 +240,7 @@ export default function SettingsPage() {
               {process.env.NEXT_PUBLIC_BUILD_TIME && (
                 <p>built {new Date(process.env.NEXT_PUBLIC_BUILD_TIME).toLocaleString()}</p>
               )}
+              <AppUpdateControl />
               <p className="mt-1">All student data stays on this device.</p>
             </div>
           </Card>
@@ -292,12 +294,15 @@ export default function SettingsPage() {
           </div>
 
           {/* Mobile version footer */}
-          <p className="lg:hidden text-center text-xs text-muted-foreground pt-2">
-            Tallymetrics version {process.env.NEXT_PUBLIC_APP_VERSION}
-            {process.env.NEXT_PUBLIC_BUILD_ID && ` (build ${process.env.NEXT_PUBLIC_BUILD_ID})`}
-            {process.env.NEXT_PUBLIC_BUILD_TIME &&
-              ` · built ${new Date(process.env.NEXT_PUBLIC_BUILD_TIME).toLocaleString()}`}
-          </p>
+          <div className="lg:hidden text-center text-xs text-muted-foreground pt-2">
+            <p>
+              Tallymetrics version {process.env.NEXT_PUBLIC_APP_VERSION}
+              {process.env.NEXT_PUBLIC_BUILD_ID && ` (build ${process.env.NEXT_PUBLIC_BUILD_ID})`}
+              {process.env.NEXT_PUBLIC_BUILD_TIME &&
+                ` · built ${new Date(process.env.NEXT_PUBLIC_BUILD_TIME).toLocaleString()}`}
+            </p>
+            <AppUpdateControl compact />
+          </div>
         </main>
       </div>
     </div>

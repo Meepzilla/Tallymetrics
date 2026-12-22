@@ -159,11 +159,12 @@ export default function ServiceWorkerRegistration() {
       else if (pendingNotice && !registration?.waiting) pendingNotice = false;
     };
 
-    navigator.serviceWorker.register('/sw.js')
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
       .then((reg) => {
         if (cancelled) return;
         registration = reg;
         stopWatching = watchForWaitingUpdate(navigator.serviceWorker, reg, () => handleWaiting(reg, false));
+        reg.update().catch(() => {});
       })
       .catch((error) => {
         console.warn('Service worker registration failed:', error);
@@ -176,13 +177,18 @@ export default function ServiceWorkerRegistration() {
       handleWaiting(registration, true);
       registration.update().catch(() => {});
     };
+    const onOnline = () => {
+      registration?.update().catch(() => {});
+    };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', onOnline);
 
     return () => {
       cancelled = true;
       toastsChangedRef.current = null;
       stopWatching?.();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', onOnline);
     };
   }, [toast]);
 

@@ -19,6 +19,8 @@ const files = (await listFiles(OUT_DIR))
   .map((file) => path.relative(OUT_DIR, file).split(path.sep).join('/'))
   // The host's settings files (Cloudflare's _headers and _redirects) are not served to visitors.
   .filter((file) => !['sw.js', '_headers', '_redirects'].includes(file))
+  // Cloudflare Workers Assets redirects /404.html (307) to /404; /404/ (from 404/index.html) is already precached as 200.
+  .filter((file) => file !== '404.html')
   .sort();
 
 const hash = createHash('sha256');

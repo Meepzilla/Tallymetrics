@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.4.3",
+    date: "2026-12-22",
+    title: "More Reliable App Updates",
+    summary: "Installed copies check for updates more reliably and download them faster, with a manual check and safe file refresh right in Settings.",
+    changes: [
+      { category: "fixed", summary: "Reliable In-Place App Updates on iPad", detail: "The app now checks for updates on launch and when reconnecting to the internet, using updateViaCache: 'none' so stale cached worker scripts cannot block a release. Background installs batch downloads and let unchanged help images and icons revalidate instead of re-downloading every deploy, and the redirected /404.html path is excluded from the offline precache so existing installs update cleanly without reinstalling." },
+      { category: "improved", summary: "Check for Updates in Settings", detail: "Settings now includes Check for Updates next to the version info, along with Reload to Update when a new version is waiting and a Refresh App Files option that re-downloads only the app's files without touching student data." },
+    ],
+  },
+  {
     version: "6.4.2",
     date: "2026-12-22",
     title: "Smoother Data Entry",
