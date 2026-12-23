@@ -15,6 +15,7 @@ The bracketed placeholders from the first drafts are prefilled from the review's
 - Governing law state: prefilled as Oregon.
 - Support email: prefilled as devinllewis+tallymetrics@pm.me, the district quote contact. Confirm before it becomes the published support, refund and privacy address.
 - Effective date: left blank in each document, to be set to the launch day.
+- Settled prices and trial (confirmed 2026-12-23, already carried in the Terms, Refund, licensing doc and plans data): Solo $24 per month or $219 per year, District $199 per teacher per year, and a 60-day free trial with no card, then read-only. The 30-day grace period after a paid license expires and the 30-day yearly refund window are separate numbers and do not change with the trial. Solo checkout stays paused pending legal review and both buy links stay null until it reopens.
 - District refund fallback (where a quote or invoice is silent) and the DPA wording are open decisions; the drafts use the defaults recorded in DECISIONS.md.
 
 ## Questions for the lawyer
