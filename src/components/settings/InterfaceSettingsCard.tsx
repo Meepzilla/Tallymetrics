@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Contrast, Flower2, Heart, Moon, PanelBottom, PanelLeft, PanelTop, Sun, ZoomOut } from 'lucide-react';
+import { Contrast, Flower2, Heart, Moon, PanelBottom, Palette, PanelLeft, PanelTop, RotateCcw, Sun, ZoomOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,8 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { APP_NAME } from '@/lib/appConstants';
 import { DISPLAY_SCALE_OPTIONS, TABLET_DEFAULT_SCALE, getCurrentDisplayScale, setDisplayScale } from '@/lib/display-scale';
-import { type Theme, THEMES, getTheme, setTheme } from '@/lib/theme';
+import { type CustomColors, DEFAULT_CUSTOM_COLORS, buildCustomTheme } from '@/lib/custom-theme';
+import { type Theme, THEMES, getCustomColors, getTheme, setTheme } from '@/lib/theme';
 import { setSingleKeyShortcutsEnabled, singleKeyShortcutsEnabled } from '@/lib/data-entry-hotkeys';
 import { getSingleTabMode, setSingleTabMode, subscribeSingleTabMode } from '@/lib/single-tab';
 import { getSchoolYearSetting, schoolYearRange, setSchoolYearSetting } from '@/lib/school-year';
@@ -24,7 +25,7 @@ import {
   setOrganizationName,
 } from '@/lib/ui-preferences';
 
-const THEME_ICONS: Record<Theme, typeof Moon> = { dark: Moon, light: Sun, contrast: Contrast, pastel: Flower2, pink: Heart };
+const THEME_ICONS: Record<Theme, typeof Moon> = { dark: Moon, light: Sun, contrast: Contrast, pastel: Flower2, pink: Heart, custom: Palette };
 
 /** Settings row for the app-wide zoom level ("Display Size"). Changes apply immediately. */
 function DisplaySizeSetting() {
@@ -70,55 +71,108 @@ function DisplaySizeSetting() {
   );
 }
 
+/** The Custom theme's two color pickers, shown under the themes while it is on. Changes apply as a color is picked. */
+function CustomColorPickers({ colors, onChange }: { colors: CustomColors; onChange: (colors: CustomColors) => void }) {
+  const { shown } = buildCustomTheme(colors);
+  const adjusted = [
+    ...(shown.accent !== colors.accent ? ['accent'] : []),
+    ...(shown.background !== colors.background ? ['background'] : []),
+  ];
+  const isDefault = colors.accent === DEFAULT_CUSTOM_COLORS.accent && colors.background === DEFAULT_CUSTOM_COLORS.background;
+  const fields: { key: keyof CustomColors; label: string; hint: string }[] = [
+    { key: 'accent', label: 'Accent color', hint: 'Buttons, links and highlights' },
+    { key: 'background', label: 'Background color', hint: 'The page, cards and sidebar' },
+  ];
+
+  return (
+    <div className="space-y-3 border-t pt-4">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        {fields.map(({ key, label, hint }) => (
+          <div key={key} className="flex items-center gap-3">
+            <Input
+              id={`custom-${key}`}
+              type="color"
+              value={colors[key]}
+              onChange={e => onChange({ ...colors, [key]: e.target.value })}
+              aria-describedby={`custom-${key}-hint`}
+              className="h-12 w-16 shrink-0 cursor-pointer p-1"
+            />
+            <div>
+              <Label htmlFor={`custom-${key}`}>{label}</Label>
+              <p id={`custom-${key}-hint`} className="text-sm text-muted-foreground">{hint}</p>
+            </div>
+          </div>
+        ))}
+        <Button type="button" size="sm" variant="outline" className="sm:ml-auto" disabled={isDefault} onClick={() => onChange(DEFAULT_CUSTOM_COLORS)}>
+          <RotateCcw className="mr-1 h-4 w-4" aria-hidden />
+          Reset Colors
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground" role="status">
+        {adjusted.length > 0 && `Your ${adjusted.join(' and ')} color${adjusted.length > 1 ? 's are' : ' is'} shown lighter or darker than picked, so text stays easy to read.`}
+      </p>
+    </div>
+  );
+}
+
 /** Settings row for the color theme. Changes apply immediately and are saved on this device. */
 function ThemeSetting() {
   const [theme, setThemeState] = useState<Theme | null>(null);
+  const [colors, setColors] = useState<CustomColors>(DEFAULT_CUSTOM_COLORS);
   // Whether the last save failed: the theme still applies for this visit, but it won't be kept.
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
     setThemeState(getTheme());
+    setColors(getCustomColors());
   }, []);
 
   const choose = (value: Theme) => {
-    setSaveFailed(!setTheme(value));
+    setSaveFailed(!setTheme(value, colors));
     setThemeState(value);
+  };
+  const chooseColors = (next: CustomColors) => {
+    setSaveFailed(!setTheme('custom', next));
+    setColors(next);
   };
   const current = THEMES.find(t => t.value === theme);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border p-4">
-      <div className="space-y-0.5">
-        <Label className="text-base font-medium">Theme</Label>
-        <p className="text-sm text-muted-foreground">
-          The app&apos;s colors{current ? `: ${current.description}` : '.'} Printed reports are always black on white. This
-          setting is saved on this device only.
-        </p>
-        {saveFailed && (
-          <p className="text-sm text-destructive" role="alert">
-            The theme could not be saved on this device (storage is full or unavailable), so it applies for this visit only.
+    <div className="space-y-4 rounded-lg border p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <Label className="text-base font-medium">Theme</Label>
+          <p className="text-sm text-muted-foreground">
+            The app&apos;s colors{current ? `: ${current.description}` : '.'} Printed reports are always black on white. This
+            setting is saved on this device only.
           </p>
-        )}
+          {saveFailed && (
+            <p className="text-sm text-destructive" role="alert">
+              The theme could not be saved on this device (storage is full or unavailable), so it applies for this visit only.
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1 sm:justify-end" role="radiogroup" aria-label="Theme">
+          {THEMES.map(({ value, label }) => {
+            const Icon = THEME_ICONS[value];
+            return (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant={theme === value ? 'default' : 'outline'}
+                role="radio"
+                aria-checked={theme === value}
+                onClick={() => choose(value)}
+              >
+                <Icon className="mr-1 h-4 w-4" aria-hidden />
+                {label}
+              </Button>
+            );
+          })}
+        </div>
       </div>
-      <div className="flex flex-wrap gap-1 sm:justify-end" role="radiogroup" aria-label="Theme">
-        {THEMES.map(({ value, label }) => {
-          const Icon = THEME_ICONS[value];
-          return (
-            <Button
-              key={value}
-              type="button"
-              size="sm"
-              variant={theme === value ? 'default' : 'outline'}
-              role="radio"
-              aria-checked={theme === value}
-              onClick={() => choose(value)}
-            >
-              <Icon className="mr-1 h-4 w-4" aria-hidden />
-              {label}
-            </Button>
-          );
-        })}
-      </div>
+      {theme === 'custom' && <CustomColorPickers colors={colors} onChange={chooseColors} />}
     </div>
   );
 }

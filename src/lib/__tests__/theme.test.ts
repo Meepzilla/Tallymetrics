@@ -10,13 +10,14 @@ describe('theme setting', () => {
     expect(readTheme('contrast')).toBe('contrast');
     expect(readTheme('pastel')).toBe('pastel');
     expect(readTheme('pink')).toBe('pink');
+    expect(readTheme('custom')).toBe('custom');
     expect(readTheme('dark')).toBe('dark');
     expect(readTheme(null)).toBe('dark');
     expect(readTheme('purple')).toBe('dark');
   });
   it('offers each theme with a status bar color', () => {
-    expect(THEMES.map(t => t.value)).toEqual(['dark', 'light', 'contrast', 'pastel', 'pink']);
-    for (const t of THEMES) expect(THEME_COLORS[t.value]).toMatch(/^#[0-9a-f]{6}$/);
+    expect(THEMES.map(t => t.value)).toEqual(['dark', 'light', 'contrast', 'pastel', 'pink', 'custom']);
+    for (const color of Object.values(THEME_COLORS)) expect(color).toMatch(/^#[0-9a-f]{6}$/);
   });
 });
 
@@ -64,7 +65,7 @@ describe('setTheme', () => {
   beforeEach(() => {
     storage = memoryStorage();
     vi.stubGlobal('localStorage', storage);
-    vi.stubGlobal('document', { documentElement: { classList: { toggle: () => {} } }, querySelectorAll: () => [] });
+    vi.stubGlobal('document', { documentElement: { classList: { toggle: () => {} }, style: { setProperty: () => {}, removeProperty: () => {} } }, querySelectorAll: () => [] });
   });
   afterEach(() => {
     vi.unstubAllGlobals();
