@@ -305,10 +305,11 @@ function nextStep(a: GoalAnalysis): string | null {
   return null;
 }
 
-/** Task analysis: the steps done independently in the latest session, and the step that most often needed help. */
+/** Task analysis: the steps done independently in the latest session, and the step that most often wasn't (done with
+ * support, or not done). */
 function taskAnalysisSentence(name: string, data: Record<string, any>[]): string | null {
   const sessions = data
-    .map(d => (Array.isArray(d.steps) ? d.steps as TaskStepScore[] : []).filter(s => s && s.level && s.level !== 'NotDone'))
+    .map(d => (Array.isArray(d.steps) ? d.steps as TaskStepScore[] : []).filter(s => s && s.level))
     .filter(s => s.length);
   if (!sessions.length) return null;
   const latest = sessions[sessions.length - 1];
@@ -318,7 +319,7 @@ function taskAnalysisSentence(name: string, data: Record<string, any>[]): string
   const hardest = [...needed.entries()].sort((a, b) => b[1] - a[1])[0];
   const latestText = `In the most recent session, ${name} did ${independent} of ${plural(latest.length, 'step')} independently.`;
   return hardest
-    ? `${latestText} The step that most often needed support was "${hardest[0]}" (${plural(hardest[1], 'session')}).`
+    ? `${latestText} The step most often not done independently was "${hardest[0]}" (${plural(hardest[1], 'session')}).`
     : latestText;
 }
 

@@ -33,10 +33,10 @@ export function stepScores(data: Record<string, any> = {}, steps: string[]): Tas
   return steps.map(label => ({ label, level: '' as const }));
 }
 
-/** Scored steps and how many were independent (from what a session saved). Only levels that mean the step was
- * done count as scored: NotDone is a step not done, not a scored step. */
+/** Scored steps and how many were independent (from what a session saved). A step marked Not done is scored and not
+ * independent, so it lowers the percentage; only a step left blank is left out. */
 export function taskAnalysisSummary(data: Record<string, any> = {}) {
-  const scored = (Array.isArray(data.steps) ? data.steps as TaskStepScore[] : []).filter(s => s && s.level && s.level !== 'NotDone');
+  const scored = (Array.isArray(data.steps) ? data.steps as TaskStepScore[] : []).filter(s => s && s.level);
   const independent = scored.filter(s => s.level === 'Independent').length;
   return { scored: scored.length, independent, percent: scored.length ? (independent / scored.length) * 100 : null };
 }

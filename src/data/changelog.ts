@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.7.1",
+    date: "2026-12-23",
+    title: "Task Analysis Scores Count Steps Not Done",
+    summary: "Task analysis percentages now include the steps marked Not done, so they no longer read too high.",
+    changes: [
+      { category: "fixed", summary: "Not Done Steps Lower the Percentage", detail: "A task analysis step marked Not done now counts as a step that was not independent: 1 independent step, 1 prompted and 1 not done is 33%, where it was 50%. A session with every step Not done now shows as 0% instead of being left off the chart. Steps left blank are still left out. What you recorded has not changed, but percentages, averages and mastery for earlier sessions with Not done steps are worked out again and can be lower than in reports you already printed or shared." },
+    ],
+  },
+  {
     version: "6.7.0",
     date: "2026-12-23",
     title: "Filter Goals by Method",

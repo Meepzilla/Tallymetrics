@@ -21,10 +21,10 @@ describe('task analysis', () => {
     expect(taskAnalysisSummary(data)).toEqual({ scored: 3, independent: 2, percent: (2 / 3) * 100 });
     expect(taskAnalysisSummary({}).percent).toBeNull();
   });
-  it('does not count NotDone as a scored step', () => {
+  it('counts NotDone as scored and not independent', () => {
     const data = { steps: [{ label: 'a', level: 'Independent' }, { label: 'b', level: 'NotDone' }, { label: 'c', level: 'NotDone' }] };
-    expect(taskAnalysisSummary(data)).toEqual({ scored: 1, independent: 1, percent: 100 });
-    expect(taskAnalysisSummary({ steps: [{ label: 'a', level: 'NotDone' }] })).toEqual({ scored: 0, independent: 0, percent: null });
+    expect(taskAnalysisSummary(data)).toEqual({ scored: 3, independent: 1, percent: (1 / 3) * 100 });
+    expect(taskAnalysisSummary({ steps: [{ label: 'a', level: 'NotDone' }] })).toEqual({ scored: 1, independent: 0, percent: 0 });
   });
   it('keeps the step labels a session saved, even when the goal\'s steps changed', () => {
     const saved = [{ label: 'Old name', level: 'Verbal' }, { label: 'Second', level: 'Independent' }];
