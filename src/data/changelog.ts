@@ -9,6 +9,19 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.6.0",
+    date: "2026-12-23",
+    title: "Simpler Goal Type Picker",
+    summary: "Choose how a goal's data is recorded first, then what it is for, with a search that finds every goal type by name.",
+    changes: [
+      { category: "added", summary: "Pick a Method, Then Its Use", detail: "The list of 30 goal types is now a searchable list of data capture methods in groups. Where one method serves several kinds of goal, a second choice, Used for, sets which: Accuracy for articulation, AAC, language comprehension, language expression or phonological processes; Trial grid for discrete trials or communication opportunities; and Count, Duration and Response time for communication or behavior. Search finds a method by its own name or by the earlier goal type names. The picker is the same in Edit Goal, custom goals, goal templates and Import Students. Goals, templates and sessions you already have do not change." },
+      { category: "improved", summary: "Goal Template Category", detail: "In the goal template editors, the Data Capture Method comes first and the Clinical Goal Category follows it unless you choose another, such as an AAC goal recorded with Communication Trials." },
+      { category: "improved", summary: "Sequenced Trials Is No Longer Offered for New Goals", detail: "Use Trial grid instead, which records trials the same way. Goals that already use Sequenced Trials keep it, with the same data entry, charts and reports." },
+      { category: "improved", summary: "Target / Context on Articulation and AAC Goals", detail: "The Target Sound/Word box in Data Entry is now called Target / Context (optional), so it fits AAC targets as well as sounds and words. What you entered before still shows there." },
+      { category: "fixed", summary: "Settings Tabs on Phones", detail: "The category tabs at the top of Settings no longer overlap on a phone or small tablet: they wrap onto more rows, so every tab can be read and tapped." },
+    ],
+  },
+  {
     version: "6.5.2",
     date: "2026-12-23",
     title: "More Accurate Reports and Charts",

@@ -6,12 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import GoalTypeSelect from '@/components/goal-templates/GoalTypeSelect';
 import GenericModal from '@/components/modals/generic-modal';
 import { useStudentData } from '@/hooks/use-student-data';
 import { useToast } from '@/hooks/use-toast';
-import { formatDateOnly, formatGoalTarget, goalTypeLabel, plural, checkImportFileSize } from '@/lib/helpers';
-import { GOAL_TYPE_FIELDS } from '@/lib/goal-constants';
+import { formatDateOnly, formatGoalTarget, plural, checkImportFileSize } from '@/lib/helpers';
 import type { GoalType } from '@/lib/types';
 import type { CellValue } from '@/lib/xlsx-read';
 import type { ImportGoal, ImportStudent } from '@/lib/student-import';
@@ -21,8 +20,6 @@ type StudentImportModule = typeof import('@/lib/student-import');
 // Settings → Import Students: reads a spreadsheet with one row per student (name, IEP dates, service minutes,
 // goals), or an "IEP at a Glance" PDF with a page per student, and shows what will be imported, with each goal's
 // type, before saving. The goal types are worked out from each goal's wording and can be changed here.
-
-const GOAL_TYPES = (Object.keys(GOAL_TYPE_FIELDS) as GoalType[]).sort((a, b) => goalTypeLabel(a).localeCompare(goalTypeLabel(b)));
 
 async function readRows(file: File, studentImport: StudentImportModule): Promise<CellValue[][]> {
   if (/\.csv$/i.test(file.name) || file.type === 'text/csv') {
@@ -270,12 +267,14 @@ export default function ImportStudentsCard() {
                           </div>
                         </div>
                         <div className="flex shrink-0 flex-col gap-0.5 sm:w-56">
-                          <Select value={goal.type} onValueChange={v => setType(si, gi, v as GoalType)} disabled={!goal.include || !row.include}>
-                            <SelectTrigger className="h-8 text-xs" aria-label={`Goal type for ${goal.name}`}><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {GOAL_TYPES.map(type => <SelectItem key={type} value={type}>{goalTypeLabel(type)}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
+                          <GoalTypeSelect
+                            type={goal.type}
+                            onChange={type => setType(si, gi, type)}
+                            disabled={!goal.include || !row.include}
+                            ariaLabel={`Goal type for ${goal.name}`}
+                            allowCustom={false}
+                            compact
+                          />
                           <span className="text-xs text-muted-foreground">
                             Target {formatGoalTarget(goal.type, goal.target, goal.direction)}
                             {(goal.targetDate ?? dates.annualReviewDate) && ` by ${formatDateOnly((goal.targetDate ?? dates.annualReviewDate)!)}`}
