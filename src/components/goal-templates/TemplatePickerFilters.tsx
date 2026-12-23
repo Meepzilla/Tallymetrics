@@ -4,19 +4,11 @@ import React from 'react';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { GOAL_TYPES } from '@/lib/goal-constants';
-import { goalTypeLabel } from '@/lib/helpers';
+import { MethodFilterSelect, UsedForFilterSelect } from '@/components/goal-templates/MethodFilterSelects';
 import type { useTemplatePicker } from '@/hooks/use-template-picker';
-import { useAuth } from '@/hooks/use-auth';
-import { useCustomGoalTypes } from '@/hooks/use-custom-goal-types';
 
-const SORTED_GOAL_TYPES = Object.values(GOAL_TYPES).sort((a, b) => goalTypeLabel(a).localeCompare(goalTypeLabel(b)));
-
-/** Search box plus Type and Skill Area filters for a goal template picker. */
+/** Search box plus Method, Used for and Skill Area filters for a goal template picker. */
 export default function TemplatePickerFilters({ picker }: { picker: ReturnType<typeof useTemplatePicker> }) {
-  const { currentUser } = useAuth();
-  const { customTypes } = useCustomGoalTypes(currentUser?.uid);
-  const activeCustomTypes = customTypes.filter(t => !t.isArchived);
   return (
     <div className="space-y-2">
       <div className="relative">
@@ -29,20 +21,7 @@ export default function TemplatePickerFilters({ picker }: { picker: ReturnType<t
         />
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Select value={picker.typeFilter} onValueChange={picker.setTypeFilter}>
-          <SelectTrigger className="h-9" aria-label="Filter by type">
-            <SelectValue placeholder="All Types" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All Types</SelectItem>
-            {SORTED_GOAL_TYPES.map(type => (
-              <SelectItem key={type} value={type}>{goalTypeLabel(type)}</SelectItem>
-            ))}
-            {activeCustomTypes.map(ct => (
-              <SelectItem key={ct.id} value={`CUSTOM:${ct.id}`}>{ct.name} (custom)</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <MethodFilterSelect className="h-9" value={picker.methodFilter} onChange={picker.setMethodFilter} />
         <Select value={picker.categoryFilter} onValueChange={picker.setCategoryFilter}>
           <SelectTrigger className="h-9" aria-label="Filter by skill area">
             <SelectValue placeholder="All Skill Areas" />
@@ -54,6 +33,10 @@ export default function TemplatePickerFilters({ picker }: { picker: ReturnType<t
             ))}
           </SelectContent>
         </Select>
+        {/* The row keeps its height when the method has one use, so the goals below don't move. */}
+        <div className="col-span-2 h-9">
+          <UsedForFilterSelect className="h-9" method={picker.methodFilter} value={picker.useFilter} onChange={picker.setUseFilter} />
+        </div>
       </div>
     </div>
   );

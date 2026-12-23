@@ -1,5 +1,6 @@
+import { captureTypeOf } from './goal-constants/behavior';
 import { goalTypeLabel } from './helpers';
-import type { BUILT_IN_GOAL_TYPE_VALUES, GoalType } from './types';
+import type { BUILT_IN_GOAL_TYPE_VALUES, GoalTemplate, GoalType } from './types';
 
 // The goal type picker's choices (GoalTypeSelect): first how data is recorded, then, where one method serves
 // several kinds of goal, what it is used for. Every choice is one of the stored goal types, so picking one stores
@@ -161,6 +162,22 @@ export function captureChoiceLabel(type: string): string {
   if (!method) return goalTypeLabel(type);
   const use = [...method.uses, ...(method.retired ?? [])].find(u => u.type === type);
   return method.uses.length > 1 && use ? `${method.label}: ${use.label}` : method.label;
+}
+
+/**
+ * Whether a template passes the method filter (ALL, a capture method's id, or CUSTOM:<id>) and the Used for filter
+ * (ALL or a stored goal type). A template is found by how its data is recorded and also by its clinical type, when
+ * the two differ: an AAC goal recorded with Communication Trials is under both Accuracy and Communication trials.
+ * Used for compares the same two stored types. Sequenced Trials belongs to Trial grid but is none of its uses, so it
+ * shows only under All uses.
+ */
+export function matchesMethodFilter(t: Pick<GoalTemplate, 'type' | 'dataCaptureType' | 'customType'>, methodFilter: string, useFilter: string): boolean {
+  if (methodFilter === 'ALL') return true;
+  // A custom goal type: "CUSTOM:<id>" matches the templates made with that type.
+  if (methodFilter.startsWith('CUSTOM:')) return t.type === 'CUSTOM' && t.customType?.id === methodFilter.slice('CUSTOM:'.length);
+  const types = [captureTypeOf(t), t.type];
+  return types.some(type => captureMethodOf(type)?.id === methodFilter)
+    && (useFilter === 'ALL' || types.some(type => type === useFilter));
 }
 
 export interface CaptureSearchResult {

@@ -21,6 +21,7 @@ import { getHideBuiltInGoals, setHideBuiltInGoals } from '@/lib/builtin-goals';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { matchesMethodFilter } from '@/lib/capture-methods';
 import { formatGoalTarget, goalTypeLabel } from '@/lib/helpers';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -63,7 +64,13 @@ export default function GoalTemplatesPage() {
   } = useStudentData();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState<string>('ALL');
+  const [filterMethod, setMethod] = useState<string>('ALL');
+  const [filterUse, setFilterUse] = useState<string>('ALL');
+  // A use belongs to one method, so choosing another method starts again at all its uses.
+  const setFilterMethod = (method: string) => {
+    setMethod(method);
+    setFilterUse('ALL');
+  };
   const [filterCategory, setFilterCategory] = useState<string>('ALL');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [detailsTemplate, setDetailsTemplate] = useState<GoalTemplate | null>(null);
@@ -121,8 +128,8 @@ export default function GoalTemplatesPage() {
       return true;
     });
 
-    if (filterType !== 'ALL') {
-      templates = templates.filter((template) => template.type === filterType || template.dataCaptureType === filterType);
+    if (filterMethod !== 'ALL') {
+      templates = templates.filter((template) => matchesMethodFilter(template, filterMethod, filterUse));
     }
     if (filterCategory !== 'ALL') {
       templates = templates.filter((template) => template.category === filterCategory);
@@ -152,7 +159,7 @@ export default function GoalTemplatesPage() {
     });
 
     return templates;
-  }, [goalTemplates, activeTab, filterType, filterCategory, searchTerm, sortOrder]);
+  }, [goalTemplates, activeTab, filterMethod, filterUse, filterCategory, searchTerm, sortOrder]);
 
   // Only the skill areas of the goals visible in the current tab.
   const categories = useMemo(
@@ -177,7 +184,7 @@ export default function GoalTemplatesPage() {
   // Start again from the top when the list changes.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [activeTab, filterType, filterCategory, searchTerm, sortOrder]);
+  }, [activeTab, filterMethod, filterUse, filterCategory, searchTerm, sortOrder]);
 
   const handleTabChange = (tab: GoalTemplateTab) => {
     setActiveTab(tab);
@@ -187,7 +194,7 @@ export default function GoalTemplatesPage() {
 
   const resetFilters = () => {
     setSearchTerm('');
-    setFilterType('ALL');
+    setFilterMethod('ALL');
     setFilterCategory('ALL');
   };
 
@@ -260,7 +267,7 @@ export default function GoalTemplatesPage() {
     { id: 'archived', label: 'Archived', count: tabCounts.archived },
   ];
 
-  const hasFilters = Boolean(searchTerm.trim()) || filterType !== 'ALL' || filterCategory !== 'ALL';
+  const hasFilters = Boolean(searchTerm.trim()) || filterMethod !== 'ALL' || filterCategory !== 'ALL';
   const visibleTemplates = filteredAndSortedTemplates.slice(0, visibleCount);
 
   return (
@@ -428,8 +435,10 @@ export default function GoalTemplatesPage() {
           <GoalTemplateFilters
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
-            filterType={filterType}
-            setFilterType={setFilterType}
+            filterMethod={filterMethod}
+            setFilterMethod={setFilterMethod}
+            filterUse={filterUse}
+            setFilterUse={setFilterUse}
             filterCategory={filterCategory}
             setFilterCategory={setFilterCategory}
             categories={categories}

@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.7.0",
+    date: "2026-12-23",
+    title: "Filter Goals by Method",
+    summary: "Find goal templates by how their data is recorded, with the same methods as the goal type picker.",
+    changes: [
+      { category: "added", summary: "Filter Goal Templates by Method and Use", detail: "On the Goals page, in Assign Goals and in Edit Student Info, the goal type filter is now a list of data capture methods in groups. For a method with several uses, a second filter, Used for, narrows it, such as Accuracy to articulation. A goal is found by how its data is recorded and by its clinical category, so an AAC goal recorded with Communication Trials is under both. Sequenced Trials goals are under Trial grid. Your goal templates do not change." },
+      { category: "added", summary: "Custom Goal Types in the Goals Page Filter", detail: "Your own goal types are now listed in the Goals page filter, as they already were when assigning goals." },
+    ],
+  },
+  {
     version: "6.6.0",
     date: "2026-12-23",
     title: "Simpler Goal Type Picker",
