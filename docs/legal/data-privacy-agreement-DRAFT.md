@@ -1,0 +1,191 @@
+# Tallymetrics Data Processing / Data Privacy Agreement
+
+> **DRAFT — NOT FOR SIGNATURE.** This document is a draft prepared 2026-12-23 for Devin's review. It is not legally final, has not been reviewed by a lawyer, and is not certified or approved by any body. Do not sign, publish, or send it until the items marked [DECISION] and [LAWYER REVIEW] are resolved.
+>
+> Sources: repo master `docs/data-privacy-agreement-prep.md` (updated 2026-12-20, app v5.15.1), `docs/legal/README.md` and `docs/legal/terms-of-service.md` (repo master, fetched 2026-12-23), and the fixed legal drafts of 2026-12-22 in `tallymetrics-legal-review-2026-12-22/` (DECISIONS.md, privacy-policy-DRAFT.md, terms-of-service-DRAFT.md). Defaults from DECISIONS.md are prefilled and flagged. They are not settled.
+>
+> Correction 2026-12-23 at Devin's direction: HIPAA and FERPA are both treated as applicable for the populations this tool can be used for; earlier not-applicable framing removed.
+
+---
+
+This Data Processing Agreement ("DPA") is entered into between:
+
+- **District:** [blank — district / local education agency legal name] ("District," "LEA," or "Customer"), and
+- **Vendor:** [DECISION 1 — prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics] ("Vendor," "Tallymetrics," or "Provider"),
+
+and is incorporated into the Tallymetrics Terms of Service and any District order, quote, or purchase order for Tallymetrics (together, the "Agreement"). If this DPA conflicts with the Terms of Service for a District purchase, this DPA controls for student data matters. [LAWYER REVIEW — order-of-precedence wording; the Dec 22 legal README lists district order precedence as an open lawyer question.]
+
+**Effective date:** [DECISION 4 — left blank, to be set on signing / launch day]
+
+**App address:** [DECISION 4 — prefilled: https://tallymetrics.devinllewis-git.workers.dev]
+
+**Contact for privacy, security, and breach notices:** [DECISION 3 — prefilled, confirm or change: devinllewis+git@pm.me]
+
+---
+
+## 1. The central fact of this DPA
+
+1.1 **Vendor never receives Student Data.** Tallymetrics is a web app that runs in the browser (or as a Home Screen app) on the clinician's device. All Student Data is stored only in that browser's storage (IndexedDB and local storage) on the device where it was entered. Student Data is never sent to a Vendor server, a Vendor cloud database, or the developer. Vendor has no access to Student Data and cannot retrieve, view, export, correct, or delete it.
+
+1.2 Because of §1.1, most obligations in this DPA are written in two parts: (a) obligations that apply to the small set of License and Billing Data Vendor actually holds (Section 3), and (b) for Student Data, obligations of non-receipt, non-use, and support of the District's own control of its devices. Nothing in this DPA should be read as Vendor taking custody of Student Data.
+
+1.3 [LAWYER REVIEW — some districts, and the SDPC National Data Privacy Agreement (NDPA), assume a vendor that receives student data. Confirm this no-custody structure is acceptable as drafted, or whether the District's own DPA / the NDPA with the Oregon exhibit should be used instead. The prep doc notes many Oregon districts use the SDPC NDPA through the Oregon Student Privacy Alliance.]
+
+## 2. Definitions
+
+- **Student Data** (also "Student Information" or, where it qualifies, "Education Records"): any information entered into the app by District staff, including student names (which may be first name or initials only), IEP goal text and goal types, session data (trial and count results, prompt levels, ratings, attainment levels, behavior / ABC records, communication function tallies, language sample utterance lengths, vocabulary and item mastery results, activity descriptions and notes), IEP, annual review and re-evaluation dates, required service minutes, missed-session records and reasons, goal templates, student groups, and app settings entered by staff. All Student Data exists only on District devices.
+- **License and Billing Data:** the only data Vendor's license server receives or holds, listed exhaustively in Section 3.
+- **Personal Information / PII:** as defined under FERPA and applicable state student privacy law, to the extent it appears in Student Data (device-side only) or in License and Billing Data (checkout email).
+- **Subprocessor:** a third party Vendor uses to process data on its behalf. Current Subprocessors are listed in Section 10. No Subprocessor receives Student Data.
+- **Security Incident:** a confirmed unauthorized access to, or acquisition of, License and Billing Data held by Vendor. Security Incidents cannot include Student Data, because Vendor never holds it.
+
+## 3. What Vendor actually receives and holds
+
+3.1 **License checks.** To check a license, the app contacts Vendor's license server (Cloudflare Workers, records in Cloudflare D1). Each request carries only:
+
+- the license key entered;
+- a random ID the app generated for that device (not a hardware or advertising identifier);
+- the app version number;
+- just after an online purchase, Stripe's checkout reference, to fetch the new key.
+
+3.2 **License records kept.** For each license, the server keeps: a fingerprint (hash) of the key rather than the key itself; plan, status, and end date; the devices the license is active on (random device IDs, app version, first and last seen dates); for online purchases, Stripe's reference numbers and the email address given at checkout, so the key can be delivered and resent; and an encrypted copy of the key so a lost key can be reissued to the buyer (that copy can only be opened with a separate secret held on the separate license admin service, not on the license server). For a district license, it keeps the email address the District gave for the clinician and the same kind of encrypted key copy. It keeps no student names and no card details.
+
+3.3 **Payments.** Payments are handled by Stripe. Stripe collects the buyer's name, email address, and card details under Stripe's own privacy policy. Vendor and the license server never see or store card numbers.
+
+3.4 **Hosting visibility.** The app's code is served from Cloudflare hosting. Like any website host, Cloudflare sees the network (IP) address, time, and path requested on each app load and license check in order to answer it. The license server does not record IP addresses.
+
+3.5 **What the app does not collect.** No accounts or sign-in, no analytics, no advertising, no tracking, no third-party scripts. The only cookie records whether the sidebar is open ("true" or "false"). The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
+
+3.6 **Imports stay on the device.** Importing students (Settings → Import Students) reads a spreadsheet or an IEP at a Glance PDF on the device. The file is not uploaded or kept; only the names, IEP dates, service minutes, and goals the clinician confirms are saved, as if typed in.
+
+## 4. Roles; FERPA school official
+
+4.1 **District remains custodian and controller.** The District is the custodian of its students' Education Records at all times. Vendor is not the custodian of any Student Data, because it never holds any.
+
+4.2 **School official designation.** To the extent any Student Data is treated as disclosed to Vendor — for example, if a clinician shows Vendor a screen or sends Vendor a file for support — the District designates Vendor as a **school official with a legitimate educational interest** under FERPA, 34 CFR § 99.31(a)(1)(i)(B), and Vendor will be under the District's direct control with respect to the use and maintenance of Education Records, will use them only for the purpose described in §4.3, and will not redisclose them except as §99.31(a)(1) and §99.33 permit. [LAWYER REVIEW — confirm the school-official criteria wording against §99.31(a)(1)(i)(B)(1)–(3), including the requirement that Vendor be subject to §99.33(a) use and redisclosure limits, and that the District's annual FERPA notification criteria are met by the District.]
+
+4.3 **Purpose limitation.** Vendor will use Student Data (if any is ever in its hands under §4.2) and License and Billing Data only to provide, license, secure, and support Tallymetrics under the Agreement. No other purpose is permitted.
+
+4.4 **No sale, no advertising, no profiling, no AI training.** Vendor does not and will not: sell Student Data or License and Billing Data; use it for advertising or marketing to students or families; use it to build profiles of students; or use it to train artificial intelligence or machine learning models. This matches the app's Privacy Notice and Oregon's Student Information Protection Act (ORS 336.184). [LAWYER REVIEW — confirm ORS 336.184 citation and any Oregon-specific DPA terms the District requires.]
+
+4.5 **No redisclosure.** Vendor will not disclose Student Data to any third party. Vendor discloses License and Billing Data only to the Subprocessors in Section 10, or where legally compelled under §11.3.
+
+## 5. District obligations
+
+5.1 The District (through its clinicians) controls the devices, the browser storage, any passcode, and any backups or exports. The District is responsible for: device security and management; turning on Passcode Protection (Section 7.2) where its policies require encryption at rest; storing backups and CSV exports only in District-approved locations; and deleting Student Data from devices under Section 9.
+
+5.2 The District will enter only the student information the service requires, and will instruct staff not to enter medical diagnoses or other information the goals do not need (the app's Privacy Notice asks the same).
+
+## 6. Vendor obligations — general
+
+6.1 Vendor will provide the app and license server as described in the Terms of Service and Privacy Notice, and will not change the architecture so that Student Data leaves the device without first amending this DPA and obtaining the District's written agreement. [DECISION — confirm Vendor can commit to advance written notice (suggested: at least 30 days) before any architecture change that would send Student Data to a server.]
+
+6.2 Vendor will limit access to License and Billing Data to what is needed to operate licensing, deliver and resend keys, and handle support and accounting. [LAWYER REVIEW / FACT CHECK — Vendor is currently a sole operator. Do not add workforce, background-check, or training commitments that do not exist. If staff are ever added, this section needs named administrative safeguards.]
+
+6.3 Vendor will respond to District privacy questions and requests about License and Billing Data sent to the contact on page 1.
+
+## 7. Security measures that actually exist
+
+Vendor does not claim controls it does not have. The measures below are the complete list relied on for this DPA, scoped to where the data actually sits.
+
+### 7.1 License server and billing data (Vendor side)
+
+- License keys are stored as hashes; the recoverable copy kept for reissue is encrypted, and the secret that opens it is held on a separate admin service, not on the license server.
+- The license server does not record IP addresses.
+- The app allows only its own scripts to run (content security policy) and ships no third-party code; the PDF reader used for imports runs inside the app from the app's own files.
+- Payments are processed by Stripe; card data never touches Vendor systems.
+- Hosting and the license database run on Cloudflare (Workers and D1). [LAWYER REVIEW / FACT CHECK — no claim is made here about specific Cloudflare certifications, audit reports, encryption-in-transit configuration, or access logging beyond what is stated. If a district requires named controls (for example TLS versions, log retention, or SOC 2 reports), verify each against the actual Cloudflare account and Worker code before agreeing to it.]
+
+### 7.2 On-device Student Data (District / clinician side, provided by the app)
+
+- **Passcode Protection is opt-in encryption at rest.** New installs are asked to set a passcode at first open. With it on, student data is encrypted (AES-256; per the prep doc, AES-256-GCM with a random data key wrapped by a PBKDF2-SHA-256 key at 600,000 iterations and by a one-time 160-bit recovery key) and the app locks after a period without use (auto-lock 5–60 minutes). Encrypted coverage includes students, sessions, unsaved Data Entry work, goal templates, student groups, custom ABC lists, communication function lists, and custom goal types. A recovery key is shown once when the passcode is set; it is the only way back in if the passcode is forgotten. After 5 wrong passcodes the lock screen waits a minute, and longer after more failures (up to an hour).
+- **Without a passcode, on-device Student Data is unencrypted browser storage.** Vendor does not represent otherwise. Whether Passcode Protection is required is a District policy decision under §5.1.
+- Encrypted values are bound to their place in storage, so a record that is altered, moved, or swapped is refused (prep doc, since v5.0.0).
+- **Backups** are files the clinician saves and can be password-protected. A backup made without a password is plaintext; before creating one, the app warns and asks the user to type the word PLAINTEXT to confirm.
+- **CSV exports are not encrypted.** The app warns before export. A de-identified export option leaves out names, notes, and other written text.
+- The app asks the browser to keep its storage persistent rather than clear it when the device runs low on space.
+- The app works offline. Student data is not synced to other devices or backed up to any cloud by the app.
+
+7.3 **Lost device.** With Passcode Protection on, Student Data on a lost device stays encrypted and cannot be read without the passcode or recovery key. The District follows its own lost-device procedure. Vendor cannot wipe or recover device data.
+
+## 8. Breach and incident notice — license and purchase data only
+
+8.1 If Vendor discovers a breach or Security Incident affecting **License or Billing Data**, Vendor will notify affected buyers — and, for district licenses, the District contact — **by email within 72 hours of learning of it**, stating what data was affected, when it happened, and what Vendor has done about it. This is the same commitment as the in-app Privacy Notice and Terms of Service §7.
+
+8.2 Student Data cannot be affected by a server breach, because it never reaches a server. Incidents affecting only a District device (loss, theft, browser storage cleared) are the District's to handle under its own procedures; Vendor will cooperate with information about how the app stores data on request.
+
+8.3 [LAWYER REVIEW — confirm 72 hours is the commitment Vendor can keep as a sole operator, and whether the District requires notice to a named district role (for example a data privacy officer) rather than to individual buyers, plus any state breach-notification law interaction. Note the BAA draft uses the same 72-hour figure as a flagged decision; keep the two consistent or explain the difference.]
+
+## 9. Return and deletion
+
+9.1 **Student Data.** Vendor holds none, so there is nothing for Vendor to return or delete. Student Data is deleted device-side by the clinician: one student or session on the Students or Sessions page; students who have left via Settings → Delete Data → End-of-year clean-up; everything via Settings → Delete Data → Delete All Data. Removing the app or clearing the browser's website data also removes it. Deleted data can only be recovered from a backup the clinician saved.
+
+9.2 **License and Billing Data.** On termination or expiry of the Agreement, or on the District's written request, Vendor will delete or de-identify the District's License and Billing Data (checkout email, device random IDs, and the encrypted key copy) within [DECISION — number of days not yet set; suggest 30] of the request, **except** records Vendor must keep for tax and accounting rules, which are kept for as long as those rules require and then deleted. License records are otherwise kept while the license is active and afterwards for as long as tax and accounting rules require (per the Privacy Notice).
+
+9.3 On request, Vendor will confirm in writing what License and Billing Data was deleted and what was retained under §9.2 and why. [DECISION — confirm Vendor will offer this certification; it is not currently a documented process.]
+
+## 10. Subprocessors
+
+Vendor uses only the following Subprocessors, and only for license and billing functions. **No Subprocessor receives Student Data.**
+
+| Subprocessor | Function | Data it touches |
+| --- | --- | --- |
+| Cloudflare | App hosting; license server (Workers) and license database (D1) | App code requests (IP address, time, path, seen transiently to answer); license key, random device ID, app version, Stripe checkout reference; stored license records in §3.2 |
+| Stripe | Payment processing | Buyer name, email address, and card details, collected by Stripe under its own privacy policy. Vendor never sees card numbers. |
+
+Vendor will give the District notice of a new Subprocessor that would touch License and Billing Data before using it. [DECISION — notice period not set; suggest 30 days, with a District right to object or terminate the district order if it objects.] No Subprocessor may be engaged to process Student Data without a prior amendment to this DPA under §6.1.
+
+## 11. Requests, disclosure, and assistance
+
+11.1 **Parent / student requests.** Rights in Education Records (access, amendment, hearing) are exercised through the District as custodian. Because Vendor holds no Student Data, Vendor cannot fulfill such requests directly; if Vendor ever receives one, it will forward it to the District contact promptly and take no action on it unless the District directs otherwise in writing.
+
+11.2 **District assistance.** Vendor will provide reasonable information about the app's storage, license records, and security measures in Section 7 to support the District's FERPA and state-law compliance, data inventories (for example an SDPC / NDPA Exhibit B schedule of data — a prepared schedule exists in the repo prep doc), and its own vendor review.
+
+11.3 **Compelled disclosure.** If Vendor is legally compelled to disclose License and Billing Data, Vendor will tell the buyer / District first unless a court order forbids it (per the Privacy Notice).
+
+11.4 **Audit.** [LAWYER REVIEW / DECISION — districts often ask for audit or questionnaire rights. Vendor's realistic offer today is written answers and documentation (Privacy Notice, prep doc schedule of data, accessibility conformance report). Do not commit to on-site audits, penetration-test reports, or certifications that do not exist. No pen test report, SOC 2, or similar certification is claimed anywhere in this DPA.]
+
+## 12. HIPAA and FERPA
+
+Tallymetrics is used with populations and in settings where both HIPAA and FERPA can apply. This DPA is drafted to work alongside obligations under both. A Business Associate Agreement (BAA) draft is available as a companion document for customers that require one, and the DPA and BAA are intended to work together: this DPA covers student data, education records, and the License and Billing Data Vendor actually holds, and the BAA covers protected health information Vendor receives, creates, maintains, or transmits in connection with the services. The architecture facts in Section 1 stand on their own: Student Data stays on the clinician's device and is not sent to a Vendor server, and the license server holds only License and Billing Data. [LAWYER REVIEW — confirm how this DPA and the BAA interact for each customer type (school, clinic), which document controls for which data, and how the two regimes apply to the feeding and swallowing observation goal types noted in the prep doc schedule of data and to the instruction that staff not enter diagnoses.]
+
+## 13. Term and termination
+
+13.1 This DPA starts on the Effective Date and lasts while the District holds any Tallymetrics license, and afterwards for as long as Vendor retains License and Billing Data under §9.2.
+
+13.2 Either party may terminate this DPA with the underlying Agreement. Termination does not affect Student Data, which stays on District devices under District control. Sections 4.4, 8, 9, 11.3, and 14 survive termination.
+
+13.3 [LAWYER REVIEW — add termination-for-cause / cure language if the District requires it, and confirm interaction with the Terms §12 suspension rights. Not drafted, because no settled position exists on record.]
+
+## 14. General
+
+- **Governing law:** the laws of the State of [DECISION 2 — prefilled, confirm or change: Oregon], without regard to its conflict-of-law rules. [LAWYER REVIEW — public-agency buyers may require their own state's law; open in the Dec 22 legal README.]
+- **Entire student-data agreement:** for student data, this DPA plus the Privacy Notice describe the whole arrangement; if a District purchase order or District DPA conflicts, [LAWYER REVIEW — state which controls; Terms §13 currently says a signed order or DPA wins for district purchases].
+- **Amendments:** in writing, signed by both parties, except Subprocessor notice under Section 10.
+- **Notices:** to the contact on page 1 for Vendor, and to [blank — District notice contact] for the District.
+
+## Signatures
+
+**[DRAFT — NOT FOR SIGNATURE]**
+
+Vendor: [DECISION 1 — Devin Lewis, doing business as Tallymetrics]
+
+Signature: ______________________________  Name / title: ______________________________  Date: ____________
+
+District: [blank — legal name]
+
+Signature: ______________________________  Name / title: ______________________________  Date: ____________
+
+---
+
+## Exhibit A — Description of services (from repo prep doc, 2026-12-20)
+
+Tallymetrics is a web app that speech-language pathologists and special education staff use to record progress-monitoring data on students' IEP goals during sessions, to review that data in charts, written progress narratives and printable IEP progress reports, and to track IEP service minutes and session attendance. It runs in the browser or as a Home Screen app on a district device. All student data is stored only in that browser's storage (IndexedDB and local storage) on the device where it was entered. Staff can import a caseload from a spreadsheet or an IEP at a Glance PDF; the file is read on the device and is not uploaded or kept. Student data is never sent to a server, a cloud service, or the developer. The app has no accounts, sign-in, analytics, advertising, or third-party scripts, and it works offline. The app's code is served as static files from Cloudflare. A passcode, offered when the app first opens, encrypts the data on the device (AES-256-GCM), with a recovery key shown once. Backups are files the teacher saves and can protect with a password. CSV exports are files the teacher saves after a warning; a de-identified CSV option leaves out names, notes, and all free text.
+
+## Exhibit B — Schedule of data (summary; full table in repo prep doc)
+
+Held **only on the device**, entered by the teacher: student name (first name or initials is enough); IEP goal text, type, session target, target date, baseline, mastery criteria, task steps, item lists, Goal Attainment Scale level descriptions; IEP / annual review / re-evaluation dates; required service minutes; session data as defined in Section 2; ABC behavior records; missed therapy sessions and reasons; session notes and generated narratives.
+
+**Not collected at all:** local or state student ID numbers, dates of birth, addresses, photos, diagnoses / medications / medical records, parent or guardian names or contacts, test scores or grades, enrollment / schedule / transportation / demographic data, IP addresses, analytics, or device identifiers (other than the license random device ID in §3.1, which is never linked to a student).
+
+Held **by Vendor** (license server only): the License and Billing Data in Section 3, and nothing else.
