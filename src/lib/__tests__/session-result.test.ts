@@ -83,9 +83,9 @@ describe('goal lines, family D: structured types', () => {
     const g = goal({ type: 'TASK_ANALYSIS', sessionTargetValue: 80 });
     const data = { steps: [{ label: 'Wet hands', level: 'Independent' }, { label: 'Soap', level: 'Verbal' }, { label: 'Dry', level: 'NotDone' }] };
     expect(text(goalSessionLine(g, data, ctx))).toEqual([
-      'Result: % of steps independent: 50%. 1 of 2 steps scored was done independently. Steps not done: Dry.',
+      'Result: % of steps independent: 33.3%. 1 of 3 steps scored was done independently. Steps not done: Dry.',
       'Support: Steps done with support: Soap (verbal).',
-      'Target: 30 percentage points short of the session target (80%).',
+      'Target: 46.7 percentage points short of the session target (80%).',
     ]);
   });
 

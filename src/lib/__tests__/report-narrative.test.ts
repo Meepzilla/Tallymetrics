@@ -229,7 +229,7 @@ describe('communication functions narrative', () => {
 });
 
 describe('task analysis NotDone and same-day trend handling', () => {
-  it('excludes NotDone steps from task analysis narrative counts and support summary', () => {
+  it('counts NotDone steps in the task analysis narrative as not independent', () => {
     const ta = goal({ id: 'ta-1', name: 'Wash hands', type: 'TASK_ANALYSIS', sessionTargetValue: 80 });
     const text = buildNarrative({
       student,
@@ -252,8 +252,8 @@ describe('task analysis NotDone and same-day trend handling', () => {
         }),
       ],
     });
-    expect(text).toContain('did 2 of 2 steps independently.');
-    expect(text).not.toContain('Dry hands');
+    expect(text).toContain('did 2 of 3 steps independently.');
+    expect(text).toContain('The step most often not done independently was "Dry hands" (1 session).');
   });
 
   it('treats multiple ISO-timestamped sessions on the same local day as a stable trend', () => {

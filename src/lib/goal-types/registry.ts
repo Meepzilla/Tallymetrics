@@ -212,7 +212,7 @@ function builtInFormula(type: BuiltInGoalType, goal: MeasuredGoal): string {
     case 'COGNITIVE': return 'The 1–5 rating given in the session.';
     case 'GOAL_ATTAINMENT_SCALE': return 'The attainment level recorded in the session, -2 to +2; 0 is the expected outcome.';
     case 'PROMPTING': return 'Independent ÷ all prompt-level tallies × 100.';
-    case 'TASK_ANALYSIS': return 'Steps done independently ÷ steps scored × 100.';
+    case 'TASK_ANALYSIS': return 'Steps done independently ÷ steps scored × 100. Steps marked Not done count as not independent; steps left blank are left out.';
     case 'LANGUAGE_SAMPLE': return `Mean length of utterance: the ${sampleUnit(goal)} in all the utterances recorded in the session ÷ the number of utterances.`;
     case 'ITEM_MASTERY': return 'Items marked correct ÷ items tried in the session × 100. Items not tried are left out. An item counts as mastered once it is correct 3 sessions in a row.';
     case 'VOCABULARY_GROWTH': {
