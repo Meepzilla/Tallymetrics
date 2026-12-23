@@ -59,7 +59,7 @@ export default function TermsPage() {
 
       <Section title="2. Free trial">
         <p>
-          Each device gets a 30-day free trial with full features and no payment card. When it ends, the App becomes{' '}
+          Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes{' '}
           <strong>read-only</strong> until a license is entered: you can still view, print, export, back up, restore
           and delete your data, but you can’t add or change it. There is no grace period after a free trial.
           Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
@@ -68,8 +68,8 @@ export default function TermsPage() {
 
       <Section title="3. Licenses and plans">
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong>Solo plans.</strong> A monthly subscription at $29 per month or a yearly subscription at $249 per year, for one clinician, bought online.</li>
-          <li><strong>District plans.</strong> A yearly site license at $219 per teacher (clinician) per year, bought by quote and invoice. Pricing is per clinician, never per student. The order or quote sets the number of clinicians and the term.</li>
+          <li><strong>Solo plans.</strong> A monthly subscription at $24 per month or a yearly subscription at $219 per year, for one clinician, bought online.</li>
+          <li><strong>District plans.</strong> A yearly site license at $199 per teacher (clinician) per year, bought by quote and invoice. The order or quote sets the number of clinicians and the term.</li>
           <li><strong>License keys.</strong> A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians’ keys, up to the number of clinicians in the order.</li>
           <li><strong>Lifetime licenses</strong> are hand-issued only and are not for sale.</li>
           <li>There is no School tier.</li>
@@ -103,7 +103,7 @@ export default function TermsPage() {
       <Section title="6. When a license ends">
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Paid licenses only:</strong> when a paid license ends or is cancelled and not renewed, the App keeps working for a 30-day grace period, then becomes read-only (see section 2).</li>
-          <li><strong>Free trial:</strong> no grace period. When the 30-day trial ends, the App becomes read-only straight away.</li>
+          <li><strong>Free trial:</strong> no grace period. When the 60-day free trial ends, the App becomes read-only straight away.</li>
           <li><strong>Your data is never deleted or locked away by us</strong>: it stays on your device, and viewing, exporting, CSV export, backup, restore and deletion always work, in read-only mode and at every other stage. Exports are never locked.</li>
         </ul>
       </Section>

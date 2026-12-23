@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/helpers';
 import { licensingEnabled } from '@/lib/licensing/config';
 import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
 import type { Entitlement } from '@/lib/licensing/entitlement';
+import { TRIAL_DAYS } from '@/lib/licensing/trial';
 
 // Keeps the app's entitlement current and says, on every page, when the app is on its free trial, in a license's
 // grace period, or read-only. Renders nothing and runs nothing while licensing is off (lib/licensing/config.ts).
@@ -69,7 +70,7 @@ export function LicenseNotice({ entitlement }: { entitlement: Entitlement }) {
         <Lock className="h-4 w-4" aria-hidden />
         <AlertTitle>Read-only</AlertTitle>
         <AlertDescription>
-          {entitlement.trial ? 'The free trial has ended' : 'There is no current license on this device'}. You can still view,
+          {entitlement.trial ? `The ${TRIAL_DAYS}-day free trial has ended` : 'There is no current license on this device'}. You can still view,
           export, back up and delete your data. To record sessions or make changes, enter a license key in {toLicense}.
         </AlertDescription>
       </Alert>,
@@ -80,7 +81,7 @@ export function LicenseNotice({ entitlement }: { entitlement: Entitlement }) {
     return wrap(
       <Alert role="status">
         <Clock className="h-4 w-4" aria-hidden />
-        <AlertTitle>Free trial: {daysLeft} day{daysLeft === 1 ? '' : 's'} left</AlertTitle>
+        <AlertTitle>{TRIAL_DAYS}-day free trial: {daysLeft} day{daysLeft === 1 ? '' : 's'} left</AlertTitle>
         <AlertDescription>
           The trial ends on {formatDate(new Date(`${endsOn}T12:00:00`))}. After that the app is read-only until a license is
           entered in {toLicense}; your data stays and can always be exported.

@@ -1,6 +1,6 @@
 # Licensing
 
-Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 30-day trial, the License card and license checks, and Stripe live-mode payment links, webhook and customer portal are set up. With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
+Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 60-day free trial, the License card and license checks, and Stripe live-mode payment links, webhook and customer portal are set up. With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
 
 There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. The trial, grace and read-only states are exercised only in tests, which pass `enabled: true` (or mock the switch), and on the staging Worker below, whose app build comes from a branch that is never merged.
 
@@ -11,9 +11,9 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Plans and prices** (`src/lib/licensing/plans.ts`):
   | Plan | Price | Sold by |
   |---|---|---|
-  | `monthly` | $29 a month | Stripe checkout |
-  | `yearly` | $249 a year | Stripe checkout |
-  | `district_member` (district) | $219 per clinician per year | quote and invoice; one key per clinician, issued from the district's seat pool in the admin app or district portal |
+  | `monthly` | $24 a month | Stripe checkout |
+  | `yearly` | $219 a year | Stripe checkout |
+  | `district_member` (district) | $199 per clinician per year | quote and invoice; one key per clinician, issued from the district's seat pool in the admin app or district portal |
   | `site` | no longer offered | one shared key for a whole district (the older model); an existing key still works |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
@@ -36,7 +36,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - **Grace period**: a license keeps working for 30 days after its token expires.
   - **Refresh**: the app asks for a fresh token when online once its token is an hour old.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
-- **Free trial**: 30 days, no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. If that stored day is missing but the device already has students, the trial counts from the day the earliest was created (`src/lib/licensing/trial-data.ts`), so removing that one value doesn't start a new trial. A stored day later than the earliest student is moved back to it, on load and after a restore, so reinstalling the app and restoring a backup continues the old trial. This also means restoring a backup with older students (a colleague's, say) can shorten or end a trial. Clearing everything and starting over with no data does start a new trial: it is a courtesy, not a lock.
+- **60-day free trial**: no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. If that stored day is missing but the device already has students, the trial counts from the day the earliest was created (`src/lib/licensing/trial-data.ts`), so removing that one value doesn't start a new trial. A stored day later than the earliest student is moved back to it, on load and after a restore, so reinstalling the app and restoring a backup continues the old trial. This also means restoring a backup with older students (a colleague's, say) can shorten or end a trial. Clearing everything and starting over with no data does start a new trial: it is a courtesy, not a lock.
 - **Entitlement**: `src/lib/licensing/entitlement.ts` is the single place enforcement is decided. While licensing is off it always gives full access.
   - An active license gives full access, and a license in its grace period gives full access with a reminder.
   - Without one, the trial gives full access with a "days left" notice.
@@ -52,11 +52,11 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 
 ## Solo checkout is off
 
-Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. This only removes the buttons: a payment link still takes payments from anyone who has its address until it is deactivated in Stripe.
+Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. The payment links are also deactivated in Stripe, so they take no payments. The two below were made for the 2026-12-23 prices.
 
-To turn it back on, once the Terms, refund policy and support email are published, set `paymentLink` to:
-- Monthly ($29): `https://buy.stripe.com/7sYcN5grQ4KC6VX5Uv2Nq02`
-- Yearly ($249): `https://buy.stripe.com/7sY00j0sSb900xz82D2Nq03`
+To turn it back on, once the Terms, refund policy and support email are published, reactivate both links in Stripe, then set `paymentLink` to:
+- Monthly ($24): `https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04`
+- Yearly ($219): `https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05`
 
 ## Not built yet
 
@@ -89,7 +89,7 @@ This is how production was turned on, kept as the checklist for a fresh environm
    - `ADMIN_TOKEN`: another long random string, at least 32 characters, for issuing developer codes.
    - `STRIPE_WEBHOOK_SECRET`: from step 4.
 4. **Set up Stripe**:
-   - Make the two products ($29 a month, $249 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
+   - Make the two products ($24 a month, $219 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
    - Turn on the customer portal (Settings → Billing → Customer portal) and copy its login link.
    - Put the Payment Links, the portal link and a district contact (an email address or a quote page) in `src/lib/licensing/plans.ts`.
@@ -119,8 +119,8 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 2. `npm run build:static && npx wrangler deploy -c wrangler.staging.jsonc`
 
 **End-to-end checklist** (on the staging address; Stripe test card `4242 4242 4242 4242`):
-- [ ] **Trial**: a fresh browser shows "Free trial: 30 days left"; recording a session works.
-- [ ] **Trial ends**: set the device's date more than 30 days ahead and reload. The read-only notice shows; saving a session, a student edit, a goal and a group are refused; deleting a session, exporting CSV, a backup and a restore all work.
+- [ ] **Trial**: a fresh browser shows "60-day free trial: 60 days left"; recording a session works.
+- [ ] **Trial ends**: set the device's date more than 60 days ahead and reload. The read-only notice shows; saving a session, a student edit, a goal and a group are refused; deleting a session, exporting CSV, a backup and a restore all work.
 - [ ] **Buy**: Settings → License → Monthly. Pay with the test card. The purchase page shows the key; "Activate on this device" activates it and the notice goes.
 - [ ] **Activate elsewhere**: the same key on two more browsers works; a fourth is refused with the device limit. Removing it from one frees a place.
 - [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.

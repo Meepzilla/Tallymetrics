@@ -48,13 +48,13 @@ describe('license notices', () => {
   it('read-only after the trial, with what is still allowed', () => {
     const html = render(entitlementFor({ state: 'none' }, true, trialStatus('2020-01-01', '2026-12-19')));
     expect(html).toContain('Read-only');
-    expect(html).toContain('free trial has ended');
+    expect(html).toContain('60-day free trial has ended');
     expect(html).toMatch(/view,\s+export, back up and delete/);
     expect(html).toMatch(/href="\/settings\/?#license"/);
   });
 
   it('days left on the trial', () => {
-    expect(render(entitlementFor({ state: 'none' }, true, trialStatus('2026-12-10', '2026-12-19')))).toContain('Free trial: 21 days left');
+    expect(render(entitlementFor({ state: 'none' }, true, trialStatus('2026-12-10', '2026-12-19')))).toContain('60-day free trial: 51 days left');
   });
 
   it('a grace-period reminder', () => {

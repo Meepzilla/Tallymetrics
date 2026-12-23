@@ -14,12 +14,12 @@ Tallymetrics is an app for recording and reporting progress on IEP goals. It sto
 
 ## 2. Free trial
 
-Each device gets a 30-day free trial with full features and no payment card. When it ends, the App becomes **read-only** until a license is entered: you can still view, print, export, back up, restore and delete your data, but you can't add or change it. There is no grace period after a free trial. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
+Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes **read-only** until a license is entered: you can still view, print, export, back up, restore and delete your data, but you can't add or change it. There is no grace period after a free trial. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
 
 ## 3. Licenses and plans
 
-- **Solo plans.** A monthly subscription at $29 per month or a yearly subscription at $249 per year, for one clinician, bought online.
-- **District plans.** A yearly site license at $219 per teacher (clinician) per year, bought by quote and invoice. Pricing is per clinician, never per student. The order or quote sets the number of clinicians and the term.
+- **Solo plans.** A monthly subscription at $24 per month or a yearly subscription at $219 per year, for one clinician, bought online.
+- **District plans.** A yearly site license at $199 per teacher (clinician) per year, bought by quote and invoice. The order or quote sets the number of clinicians and the term.
 - **License keys.** A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians' keys, up to the number of clinicians in the order.
 - **Lifetime licenses** are hand-issued only and are not for sale.
 - There is no School tier.
@@ -41,7 +41,7 @@ See the Refund and Cancellation Policy, which is part of these terms.
 ## 6. When a license ends
 
 - **Paid licenses only:** when a paid license ends or is cancelled and not renewed, the App keeps working for a 30-day grace period, then becomes read-only (see section 2).
-- **Free trial:** no grace period. When the 30-day trial ends, the App becomes read-only straight away.
+- **Free trial:** no grace period. When the 60-day free trial ends, the App becomes read-only straight away.
 - **Your data is never deleted or locked away by us**: it stays on your device, and viewing, exporting, CSV export, backup, restore and deletion always work, in read-only mode and at every other stage. Exports are never locked.
 
 ## 7. Your data and privacy

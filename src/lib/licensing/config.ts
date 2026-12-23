@@ -1,5 +1,5 @@
 // The one switch for licensing in the app: LICENSING_ENABLED. It is on: the production license server is live, so the
-// app runs the 30-day trial, the License card, and license checks described in docs/licensing.md.
+// app runs the 60-day free trial, the License card, and license checks described in docs/licensing.md.
 //
 // There is deliberately no other way to turn licensing on or off: no environment variable, URL parameter,
 // localStorage value, special key or "developer mode". The app's code is public, so any such override would work for
