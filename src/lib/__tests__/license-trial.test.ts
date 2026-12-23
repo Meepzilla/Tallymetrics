@@ -90,6 +90,32 @@ describe('trial on the device', () => {
     expect(storage.getItem(client.TRIAL_START_KEY)).toBe('2027-03-01');
   });
 
+  it('moves a stored start back to an earlier student, so a reinstall and restore continues the old trial', () => {
+    const first = new Date('2027-01-05T10:00:00').getTime();
+    const options = { enabled: true, now: at('2027-02-20') };
+    // Reinstalled: a new trial starts on the empty device, then the old backup is restored.
+    expect(client.currentTrial({ ...options, earliestRecordAt: () => null })).toMatchObject({ state: 'active', daysLeft: 30 });
+    expect(client.currentTrial({ ...options, earliestRecordAt: () => first })).toMatchObject({ state: 'ended', startedOn: '2027-01-05' });
+    expect(storage.getItem(client.TRIAL_START_KEY)).toBe('2027-01-05');
+    // Deleting the restored students doesn't bring the new trial back.
+    expect(client.currentTrial({ ...options, earliestRecordAt: () => null })).toMatchObject({ state: 'ended' });
+  });
+
+  it('keeps the days left when the restored trial hasn\'t run out, and never moves the start forward', () => {
+    storage.setItem(client.TRIAL_START_KEY, '2027-02-20');
+    const restored = () => new Date('2027-02-10T10:00:00').getTime();
+    expect(client.currentTrial({ enabled: true, now: at('2027-02-20'), earliestRecordAt: restored })).toMatchObject({ state: 'active', daysLeft: 20 });
+    const later = () => new Date('2027-02-15T10:00:00').getTime();
+    expect(client.currentTrial({ enabled: true, now: at('2027-02-20'), earliestRecordAt: later })).toMatchObject({ startedOn: '2027-02-10' });
+  });
+
+  it('leaves a start in the future ended, whatever the students say', () => {
+    storage.setItem(client.TRIAL_START_KEY, '2030-01-01');
+    const earliest = () => new Date('2027-02-10T10:00:00').getTime();
+    expect(client.currentTrial({ enabled: true, now: at('2027-02-20'), earliestRecordAt: earliest })).toMatchObject({ state: 'ended' });
+    expect(storage.getItem(client.TRIAL_START_KEY)).toBe('2030-01-01');
+  });
+
   it('uses the students the data provider reported, and keeps nothing while licensing is off', async () => {
     const trialData = await import('../licensing/trial-data');
     trialData.noteLoadedStudents([{ createdAt: '2026-01-01T12:00:00' }], false);

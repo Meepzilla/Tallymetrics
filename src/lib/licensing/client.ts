@@ -244,19 +244,27 @@ export async function removeLicense(options: LicenseClientOptions = {}): Promise
  * created, not today: removing the stored day alone doesn't give a new trial. Until the data has loaded
  * (earliestRecordAt undefined) the trial counts from today but nothing is stored, so the start is fixed only once the
  * data can be checked.
+ *
+ * A stored start later than the earliest student is moved back to that student's day, so reinstalling the app and
+ * restoring a backup continues the old trial instead of getting a new one. It never moves forward, and a start in the
+ * future (a changed clock or an edited value) is left alone: it already counts as ended.
  */
 export function currentTrial(options: LicenseClientOptions = {}): TrialStatus | null {
   if (!isEnabled(options)) return null;
   const today = localDayKey(new Date((options.now ?? Date.now)()));
   let started = readLocal(TRIAL_START_KEY);
+  const earliest = (options.earliestRecordAt ?? earliestRecordAt)();
+  const firstDay = typeof earliest === 'number' ? localDayKey(new Date(earliest)) : null;
   if (started === null) {
-    const earliest = (options.earliestRecordAt ?? earliestRecordAt)();
     if (earliest === undefined) return trialStatus(today, today);
-    const firstDay = earliest === null ? today : localDayKey(new Date(earliest));
-    started = firstDay < today ? firstDay : today;
+    started = firstDay !== null && firstDay < today ? firstDay : today;
     writeLocal(TRIAL_START_KEY, started);
   }
   if (!isTrialDay(started)) return { state: 'ended', startedOn: today, endsOn: today, daysLeft: 0 };
+  if (firstDay !== null && isTrialDay(firstDay) && firstDay < started && started <= today) {
+    started = firstDay;
+    writeLocal(TRIAL_START_KEY, started);
+  }
   return trialStatus(started, today);
 }
 

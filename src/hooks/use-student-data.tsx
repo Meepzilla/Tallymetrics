@@ -141,12 +141,13 @@ const StudentDataContext = createContext<StudentDataContextType | undefined>(und
 
 
 
-// With licensing on, a device whose stored trial start is missing starts its trial from its earliest student
-// (licensing/trial-data.ts), so the trial is checked again once they have loaded. Nothing while licensing is off.
-function noteTrialStudents(students: Student[]) {
+// With licensing on, the trial never counts from later than the device's earliest student (licensing/trial-data.ts),
+// so it is checked again once they have loaded, and after a restore (`restored`: a check already running may have read
+// the students from before it, so a fresh one follows). Nothing while licensing is off.
+function noteTrialStudents(students: Student[], restored = false) {
   if (!licensingEnabled()) return;
   noteLoadedStudents(students);
-  void refreshEntitlement();
+  void refreshEntitlement({ afterChange: restored });
 }
 
 export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -593,6 +594,7 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (damaged.length > 0) setError(null);
     applyLists(next);
     setSelectedStudent(null);
+    noteTrialStudents(next.students, true);
     // Custom ABC lists and saved groups. The student data is restored even if the ABC lists don't fit.
     restoreBackupSettings(backup, mode, currentUser?.uid, error =>
       addErrorLog({ message: `Restoring ABC lists or student groups failed: ${error instanceof Error ? error.message : String(error)}`, source: 'storage', type: 'error' }));

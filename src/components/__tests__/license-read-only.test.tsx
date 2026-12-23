@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { AppBackup } from '@/lib/backup';
 import type { Goal, SessionData, Student } from '@/lib/types';
 
 // Read-only enforcement in the data provider (use-student-data.tsx), with licensing switched on for these tests only
@@ -49,6 +50,7 @@ vi.mock('@/lib/secure-store', async importOriginal => ({
   snapshotItemAsync: async (key: string) => copy(stored.get(key)),
   restoreItemAsync: async (key: string, snapshot: unknown) => { stored.set(key, copy(snapshot)); },
   readDurableList: async (key: string) => copy(stored.get(key)),
+  verifyStoredList: async (key: string, expected: unknown) => JSON.stringify(stored.get(key)) === JSON.stringify(expected),
   isListReadFailed: () => false,
 }));
 vi.mock('@/lib/storage-size', async importOriginal => ({
@@ -183,9 +185,28 @@ describe('licensing on, trial ended, no license', () => {
     act(() => root.unmount());
   });
 
+  it.each(['replace', 'merge'] as const)('continues the old trial when a backup is restored after a reinstall (%s)', async mode => {
+    flags.enabled = true;
+    stored.set(KEYS.students, []);
+    stored.set(KEYS.sessions, []);
+    const root = await mount();
+    // The empty device starts a new trial.
+    expect(localStorage.getItem(TRIAL_START_KEY)).toBe(localDayKey(new Date()));
+    expect(canEditNow()).toBe(true);
+    const backup = { data: { students: [student], goalTemplates: [], sessions: [session] } } as unknown as AppBackup;
+    await act(async () => { await api.restoreBackup(backup, mode); });
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    // The data is restored, and the trial counts from the restored student without reloading the app.
+    expect(api.students).toHaveLength(1);
+    expect(localStorage.getItem(TRIAL_START_KEY)).toBe(localDayKey(new Date(student.createdAt)));
+    expect(canEditNow()).toBe(false);
+    act(() => root.unmount());
+  });
+
   it('allows edits again once the trial is active', async () => {
     flags.enabled = true;
-    // Started today. (With no start stored, the trial would count from the device's earliest student, in January.)
+    // Started today, with a student added today. (An older student would move the start back to its own day.)
+    stored.set(KEYS.students, copy([{ ...student, createdAt: new Date().toISOString() }]));
     localStorage.setItem(TRIAL_START_KEY, localDayKey(new Date()));
     expect((await refreshEntitlement()).level).toBe('trial');
     const root = await mount();
