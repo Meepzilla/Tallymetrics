@@ -1,5 +1,5 @@
 // When the earliest student on this device was created, for the free trial (client.ts currentTrial): a device that
-// already has data starts a missing trial from that day, not today. Sessions aren't used: they carry only the day the
+// already has data starts a missing trial from that day, not today, and a stored start later than it moves back to it. Sessions aren't used: they carry only the day the
 // session was held, which can be long before it was recorded (imported or backdated history).
 //
 // The data provider (use-student-data.tsx) reports what it loaded; nothing here reads storage. While licensing is off
@@ -29,7 +29,7 @@ export function earliestCreatedAt(records: readonly Dated[]): number | null {
   return min;
 }
 
-/** Called by the data provider once the students have loaded. Does nothing while licensing is off. */
+/** Called by the data provider once the students have loaded, and after a backup is restored. Does nothing while licensing is off. */
 export function noteLoadedStudents(students: readonly Dated[], enabled: boolean = licensingEnabled()): void {
   if (!enabled) return;
   earliest = earliestCreatedAt(students);

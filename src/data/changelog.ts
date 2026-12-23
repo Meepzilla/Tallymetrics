@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.5.1",
+    date: "2026-12-23",
+    title: "Free Trial and Restored Backups",
+    summary: "Restoring a backup now continues the free trial it came from.",
+    changes: [
+      { category: "fixed", summary: "Trial Dates After a Restore", detail: "The 30-day free trial now counts from the day the earliest student on the device was added, including students restored from a backup. Reinstalling the app and restoring a backup no longer starts a new trial. Licenses are not affected, and viewing, exporting, backing up and restoring always work." },
+    ],
+  },
+  {
     version: "6.5.0",
     date: "2026-12-23",
     title: "Pick Your Own Colors",
