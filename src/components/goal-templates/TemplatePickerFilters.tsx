@@ -3,20 +3,18 @@
 import React from 'react';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { GOAL_TYPES } from '@/lib/goal-constants';
-import { goalTypeLabel } from '@/lib/helpers';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CAPTURE_METHOD_GROUPS, CAPTURE_METHODS } from '@/lib/capture-methods';
 import type { useTemplatePicker } from '@/hooks/use-template-picker';
 import { useAuth } from '@/hooks/use-auth';
 import { useCustomGoalTypes } from '@/hooks/use-custom-goal-types';
 
-const SORTED_GOAL_TYPES = Object.values(GOAL_TYPES).sort((a, b) => goalTypeLabel(a).localeCompare(goalTypeLabel(b)));
-
-/** Search box plus Type and Skill Area filters for a goal template picker. */
+/** Search box plus Method, Used for and Skill Area filters for a goal template picker. */
 export default function TemplatePickerFilters({ picker }: { picker: ReturnType<typeof useTemplatePicker> }) {
   const { currentUser } = useAuth();
   const { customTypes } = useCustomGoalTypes(currentUser?.uid);
   const activeCustomTypes = customTypes.filter(t => !t.isArchived);
+  const uses = CAPTURE_METHODS.find(m => m.id === picker.methodFilter)?.uses ?? [];
   return (
     <div className="space-y-2">
       <div className="relative">
@@ -29,14 +27,19 @@ export default function TemplatePickerFilters({ picker }: { picker: ReturnType<t
         />
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Select value={picker.typeFilter} onValueChange={picker.setTypeFilter}>
-          <SelectTrigger className="h-9" aria-label="Filter by type">
-            <SelectValue placeholder="All Types" />
+        <Select value={picker.methodFilter} onValueChange={picker.setMethodFilter}>
+          <SelectTrigger className="h-9" aria-label="Filter by method">
+            <SelectValue placeholder="All Methods" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All Types</SelectItem>
-            {SORTED_GOAL_TYPES.map(type => (
-              <SelectItem key={type} value={type}>{goalTypeLabel(type)}</SelectItem>
+            <SelectItem value="ALL">All Methods</SelectItem>
+            {CAPTURE_METHOD_GROUPS.map(group => (
+              <SelectGroup key={group.id}>
+                <SelectLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">{group.label}</SelectLabel>
+                {CAPTURE_METHODS.filter(m => m.group === group.id).map(m => (
+                  <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
+                ))}
+              </SelectGroup>
             ))}
             {activeCustomTypes.map(ct => (
               <SelectItem key={ct.id} value={`CUSTOM:${ct.id}`}>{ct.name} (custom)</SelectItem>
@@ -54,6 +57,22 @@ export default function TemplatePickerFilters({ picker }: { picker: ReturnType<t
             ))}
           </SelectContent>
         </Select>
+        {/* The row keeps its height when the method has one use, so the goals below don't move. */}
+        <div className="col-span-2 h-9">
+          {uses.length > 1 && (
+            <Select value={picker.useFilter} onValueChange={picker.setUseFilter}>
+              <SelectTrigger className="h-9" aria-label="Used for">
+                <SelectValue placeholder="All uses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All uses</SelectItem>
+                {uses.map(use => (
+                  <SelectItem key={use.type} value={use.type}>{use.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
       </div>
     </div>
   );
