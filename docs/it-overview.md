@@ -117,7 +117,7 @@ A fourth scan on 30 November 2026 (version 4.6.0) covered every page in all four
   - a "Skip to main content" link
   - every button, dropdown and field has a name that screen readers announce
   - progress bars report their value
-  - contrast meets AA in all five color themes (Dark, Light, High Contrast, Pastel, Pink), with a visible focus ring
+  - contrast meets AA in all five color themes (Dark, Light, High Contrast, Pastel, Pink), and the Custom theme adjusts the user's colors to keep text at AA, with a visible focus ring
   - full keyboard use, and a setting to turn off Data Entry's single-key shortcuts for speech-input or switch users
   - adjustable display size, a menu bar at the top or bottom, and buttons sized for touch (date picker days and month arrows are 44 points on touch screens)
 - **Partial:** the Reports charts have no text alternative and tell series apart by color, and their tooltips can't be dismissed with Escape. The same data is available as text on the Sessions page, in the narrative, in the At a glance table on Reports and in the CSV export; each attendance calendar day also reads out what happened that day and is marked ✓ or ✕ as well as by color.

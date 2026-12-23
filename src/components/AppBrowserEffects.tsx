@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useErrorLog } from '@/hooks/use-error-log';
 import { installGlobalErrorHandlers } from '@/lib/global-error-handler';
-import { THEME_KEY, applyTheme, getTheme } from '@/lib/theme';
+import { CUSTOM_THEME_KEY, THEME_KEY, applyTheme, getTheme } from '@/lib/theme';
 import { sweepShareCache } from '@/lib/save-file';
 
 /**
@@ -25,7 +25,7 @@ export default function AppBrowserEffects() {
   // follows a theme changed in another tab. The theme's classes are set before the first paint (display-scale.ts).
   useEffect(() => {
     applyTheme(getTheme());
-    const onStorage = (e: StorageEvent) => { if (e.key === THEME_KEY) applyTheme(getTheme()); };
+    const onStorage = (e: StorageEvent) => { if (e.key === THEME_KEY || e.key === CUSTOM_THEME_KEY) applyTheme(getTheme()); };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);

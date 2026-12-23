@@ -33,12 +33,20 @@ export function applyDisplayScale(scale?: number) {
     // The menu bar's position (menu-position.ts), set here too so the first paint already has it.
     if (scale === undefined) document.documentElement.classList.toggle('menu-bottom', window.localStorage.getItem(prefix + 'menu_position') === 'bottom');
     // The color theme (theme.ts): light, pastel and pink take off "dark"; high contrast adds "theme-contrast",
-    // pastel "theme-pastel" and pink "theme-pink". Only on the first
+    // pastel "theme-pastel" and pink "theme-pink"; custom sets the variables theme.ts saved. Only on the first
     // run (the page still has the default classes), so it isn't re-applied on every viewport change.
     if (scale === undefined && !(window as unknown as { __themeApplied?: boolean }).__themeApplied) {
       (window as unknown as { __themeApplied?: boolean }).__themeApplied = true;
       const theme = window.localStorage.getItem(prefix + 'theme');
-      document.documentElement.classList.toggle('dark', theme !== 'light' && theme !== 'pastel' && theme !== 'pink');
+      let customDark = true;
+      if (theme === 'custom') {
+        try {
+          const custom = JSON.parse(window.localStorage.getItem(prefix + 'custom_theme') || '{}');
+          for (const name of Object.keys(custom.vars)) document.documentElement.style.setProperty(name, custom.vars[name]);
+          customDark = custom.dark === true;
+        } catch { /* theme.ts applies it once the app starts */ }
+      }
+      document.documentElement.classList.toggle('dark', customDark && theme !== 'light' && theme !== 'pastel' && theme !== 'pink');
       document.documentElement.classList.toggle('theme-contrast', theme === 'contrast');
       document.documentElement.classList.toggle('theme-pastel', theme === 'pastel');
       document.documentElement.classList.toggle('theme-pink', theme === 'pink');

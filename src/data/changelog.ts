@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.5.0",
+    date: "2026-12-23",
+    title: "Pick Your Own Colors",
+    summary: "A new Custom theme lets you choose the app's accent color and background color.",
+    changes: [
+      { category: "added", summary: "Personalized Color Theme", detail: "In Settings, Interface, Theme, choose Custom and pick an accent color for buttons, links and highlights, and a background color for the page, cards and sidebar. Changes show right away and are saved on this device. If a color would make text hard to read, it is shown lighter or darker. Printed reports stay black on white." },
+    ],
+  },
+  {
     version: "6.4.3",
     date: "2026-12-22",
     title: "More Reliable App Updates",

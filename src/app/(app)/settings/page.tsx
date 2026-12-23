@@ -45,7 +45,7 @@ const CATEGORIES: CategoryDef[] = [
     count: 2,
     icon: SlidersHorizontal,
     keywords:
-      'interface display size theme light dark system menu bar position sidebar single-key shortcuts one tab at a time school district name school year first day last day reload license key activate buy remove devices plan update check for updates refresh app files',
+      'interface display size theme light dark system custom colors accent background menu bar position sidebar single-key shortcuts one tab at a time school district name school year first day last day reload license key activate buy remove devices plan update check for updates refresh app files',
   },
   {
     id: 'data',
