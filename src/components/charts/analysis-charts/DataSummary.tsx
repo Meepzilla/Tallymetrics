@@ -2,7 +2,8 @@
 
 import React, { useMemo } from 'react';
 import type { Student } from '@/lib/types';
-import { goalMeasure, withoutRunningTimers } from '@/lib/goal-measures';
+import { goalMeasure, isLatencyGoal, withoutRunningTimers } from '@/lib/goal-measures';
+import { summarizeLatency } from '@/lib/goal-constants';
 import { isSampleGoal, sessionMatchesGoalUnit } from '@/lib/language-sample';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Sigma, Percent, CheckCircle, XCircle, HelpCircle, Target } from 'lucide-react';
@@ -38,7 +39,7 @@ const DataSummary: React.FC<DataSummaryProps> = ({ studentSessions, selectedStud
             if (!raw) return false;
             const data = withoutRunningTimers(raw);
             if (isSampleGoal(selectedGoal) && !sessionMatchesGoalUnit(data, selectedGoal)) return false;
-            return goalMeasure(selectedGoal, data) !== null;
+            return goalMeasure(selectedGoal, data) !== null || (isLatencyGoal(selectedGoal) && summarizeLatency(data).trialCount > 0);
           }).length
         : studentSessions.length,
       avgAccuracy: parseFloat(avgAccuracy.toFixed(1)),

@@ -9,7 +9,7 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartToo
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { cn } from '@/lib/utils';
 import { formatDateOnly, plural } from '@/lib/helpers';
-import { formatMinutes, sessionMinutes } from '@/lib/student-overview';
+import { formatMinutes, sessionServiceTotal } from '@/lib/student-overview';
 import {
   MISSED_REASONS, MISSED_REASON_SHORT, attendanceByDay, attendanceByMonth, attendanceRates, attendanceSummary, calendarWeeks,
   sessionDayKey, type MissedReason,
@@ -201,7 +201,7 @@ export default function AttendanceCard({ sessions }: Props) {
                   <p className="font-medium">{formatDateOnly(selectedDay)}</p>
                   <ul className="text-muted-foreground">
                     {selected.map(s => {
-                      const minutes = s.missed ? null : sessionMinutes(s);
+                      const minutes = s.missed ? null : (sessionServiceTotal(s) || null);
                       return (
                         <li key={s.sessionId}>
                           {s.missed ? `Missed: ${MISSED_REASON_SHORT[s.missed.reason] ?? 'Other'}${s.missed.note ? ` (${s.missed.note})` : ''}` : `Held${minutes ? ` · ${formatMinutes(minutes)}` : ''}`}

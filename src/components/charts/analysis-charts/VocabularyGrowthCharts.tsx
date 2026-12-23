@@ -150,11 +150,15 @@ export function VocabularyGrowthCharts({ goal, recorded, studentHistory }: { goa
                     {w.promptedSessions > 0 ? <span className="text-muted-foreground"> (+{w.promptedSessions}P)</span> : null}
                   </td>
                   <td className="px-2.5 py-1.5">
-                    {w.generalized ? (
+                    {targetCat !== 'all' && !w.matchesGoal ? (
+                      <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-muted-foreground">
+                        Other type
+                      </span>
+                    ) : w.generalizedForGoal ? (
                       <span className="rounded-full border border-green-500/50 bg-green-500/15 px-2 py-0.5 font-semibold text-green-700 dark:text-green-400">
                         Generalized ({VOCAB_GENERALIZED_SESSIONS}+)
                       </span>
-                    ) : w.acquired ? (
+                    ) : w.countsForGoal ? (
                       <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 font-medium text-primary">
                         Acquired
                       </span>

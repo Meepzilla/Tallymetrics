@@ -1,7 +1,7 @@
-import { commTrials } from './communication-trials';
+import { commTrials, summarizeCommTrials } from './communication-trials';
 import type { Goal, PromptType, SessionData, TrialStatus } from './types';
 import {
-  captureTypeOf, commUsesMinimum, countsCommEmerging, measuresCommUses, scoreStory, summarizeCommunicationFunctions, summarizeIntervals, summarizeLatency, toolTypeOf,
+  captureTypeOf, commUsesMinimum, countsCommEmerging, goalDirection, measuresCommUses, scoreStory, summarizeAbc, summarizeCommunicationFunctions, summarizeIntervals, summarizeLatency, toolTypeOf,
 } from './goal-constants';
 import { fillNameBlanks } from './goal-blanks';
 import {
@@ -17,9 +17,11 @@ import { taskAnalysisSummary } from './task-analysis';
 import { itemHistory, itemMasterySummary, listItems, masteredOverTime, type ItemHistory } from './item-mastery';
 import { vocabularyGrowthHistory, type VocabularyGrowthHistory } from './vocabulary-growth';
 import { customIntervalSetup } from './goal-types/custom';
+import { criterionOf, trialRulesOf } from './goal-plan';
 import type { TimeGrouping } from './report-filters';
 
 const round = (n: number) => Math.round(n * 10) / 10;
+const roundForGoal = (goal: Goal, n: number) => (isSampleGoal(goal) ? Math.round(n * 100) / 100 : round(n));
 
 export const PROMPT_DISPLAY_LABELS: Record<PromptType, string> = {
   Independent: 'Independent',
@@ -70,7 +72,7 @@ export function collectRecordedGoalSessions(
     matched.push({
       session,
       data,
-      value: Number.isNaN(value) ? Number.NaN : round(value),
+      value: Number.isNaN(value) ? Number.NaN : roundForGoal(goal, value),
       date: parseDateOnly(session.date),
     });
   }
@@ -331,6 +333,19 @@ function goalValueWeight(goal: Goal, data: Record<string, any>): number {
   if (type === 'BEHAVIOR_INTERVAL') return summarizeIntervals(data).scored;
   if (type === 'CUSTOM' && goal.customType?.kind === 'interval') return summarizeIntervals(data, Date.now(), customIntervalSetup(goal.customType)).scored;
   if (type === 'STORY_ELEMENTS') return scoreStory(data).maxPoints;
+  if (type === 'COMMUNICATION_TRIALS') {
+    const criterion = criterionOf(goal);
+    if (criterion === 'frequency' || criterion === 'consistency') return 0;
+    const s = summarizeCommTrials(data, trialRulesOf(goal));
+    return criterion === 'repair' ? s.repaired + s.notYet : s.scored;
+  }
+  if (type === 'BEHAVIOR_ABC') {
+    return goalDirection(goal) === 'increase' ? summarizeAbc(data).incidents.length : 0;
+  }
+  if (type === 'CUSTOM' && goal.customType?.kind === 'counter' && goal.customType.counter?.perMinute) {
+    const mins = Number(data.observationMinutes);
+    return Number.isFinite(mins) && mins > 0 ? mins : 0;
+  }
   if (isLatencyGoal(goal)) {
     return summarizeLatency(data).respondedCount;
   }
@@ -386,7 +401,7 @@ export function groupGoalPoints(
           unknownEmerging: comm.unknown.emerging,
           unknownPrompted: comm.unknown.prompted,
         } : {}),
-        ...(aim ? { aim: round(aimValueAt(aim, r.session.date)) } : {}),
+        ...(aim ? { aim: roundForGoal(goal, aimValueAt(aim, r.session.date)) } : {}),
         promptsSummary: usesPromptCounters(goal) ? compactPromptSummary(promptTotals(r.data)) : '',
         notes: goalNotes(r.data),
       };
@@ -418,8 +433,8 @@ export function groupGoalPoints(
       const avgValue = isVocabGrowth
         ? items[items.length - 1].value
         : weightTotal > 0
-          ? round(weightedSum / weightTotal)
-          : round(items.reduce((sum, r) => sum + r.value, 0) / items.length);
+          ? roundForGoal(goal, weightedSum / weightTotal)
+          : roundForGoal(goal, items.reduce((sum, r) => sum + r.value, 0) / items.length);
       const metCount = target !== undefined
         ? items.filter(r => (isVocabGrowth ? meetsTarget(goal, r.value, target) : sessionMeetsTarget(goal, r.data, target))).length
         : 0;
@@ -495,7 +510,7 @@ export function groupGoalPoints(
           unknownEmerging: unknown.emerging,
           unknownPrompted: unknown.prompted,
         } : {}),
-        ...(aim ? { aim: round(aimValueAt(aim, lastSessionDate)) } : {}),
+        ...(aim ? { aim: roundForGoal(goal, aimValueAt(aim, lastSessionDate)) } : {}),
         promptsSummary: usesPromptCounters(goal) ? compactPromptSummary(aggPrompts) : '',
         notes: noteEntries.slice(-3).join(' · '),
       };
@@ -506,6 +521,8 @@ export interface CombinedChartRow {
   date: string;
   fullLabel: string;
   sessionCount: number;
+  trialSessionCount: number;
+  promptSessionCount: number;
   accuracy: number | null;
   weightedTrend: number | null;
   correct: number;
@@ -720,10 +737,15 @@ export function buildCombinedChartSeries(
     const dysfluentSyllables = stutteredSyllables + blocks + repetitions + prolongations + interjections;
     const fluencyPct = totalSyllables > 0 ? round((Math.max(0, totalSyllables - dysfluentSyllables) / totalSyllables) * 100) : null;
 
+    const trialSessionCount = bucket.items.filter(item => item.correct + item.incorrect + item.approximate > 0).length;
+    const promptSessionCount = bucket.items.filter(item => PROMPT_TYPES.some(pt => item.promptCounts[pt] > 0)).length;
+
     return {
       date: bucket.label,
       fullLabel: bucket.fullLabel,
       sessionCount: bucket.items.length,
+      trialSessionCount,
+      promptSessionCount,
       accuracy,
       weightedTrend: null as number | null,
       correct,

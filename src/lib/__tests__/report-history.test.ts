@@ -113,6 +113,17 @@ describe('vocabulary narrative', () => {
     // Without earlier sessions, nothing is taken off.
     expect(vocabularyTotalBefore(verbGoal, collectRecordedGoalSessions(verbGoal, period), period)).toBe(0);
   });
+
+  it('uses full history so previously acquired words logged as prompted are not called prompted-only and generalization spans periods', () => {
+    const earlier = [
+      used('2026-09-01', [{ word: 'jump', category: 'verb' }, { word: 'hop', category: 'verb' }]),
+      used('2026-09-08', [{ word: 'hop', category: 'verb' }]),
+    ];
+    const period = [used('2026-10-01', [{ word: 'jump', category: 'verb', prompted: true }, { word: 'hop', category: 'verb' }])];
+    const text = buildNarrative({ student, goals: [verbGoal], sessions: period, history: [...earlier, ...period] });
+    expect(text).toContain('used 2 unique unprompted verbs to date (1 generalized across 3+ sessions)');
+    expect(text).not.toContain('used only with a prompt');
+  });
 });
 
 describe('vocabulary "New vs. repeated" chart across report periods', () => {

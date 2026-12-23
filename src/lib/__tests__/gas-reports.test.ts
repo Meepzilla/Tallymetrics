@@ -167,3 +167,43 @@ describe.skipIf(!gas)('gasTScoresOverTime with start times', () => {
     expect(forSecond.tScore!).toBeCloseTo(60, 5);
   });
 });
+
+describe('custom GAS goal-level descriptions and narrative', () => {
+  it('uses goal-level descriptions over custom-type defaults in formatValue, accuracyText, and narrative', async () => {
+    const { makeCustomDef, defaultCustomGoalType } = await import('../goal-types/custom');
+    const ct = {
+      ...defaultCustomGoalType('ct-gas'),
+      name: 'Custom GAS',
+      kind: 'gas' as const,
+      gas: { levelDescriptions: ['Type -2', 'Type -1', 'Type 0', 'Type +1', 'Type +2'] },
+    };
+    const customGasGoal = {
+      id: 'cg-1',
+      name: 'Custom attainment',
+      type: 'CUSTOM',
+      dataCaptureType: 'CUSTOM',
+      customTypeId: ct.id,
+      customType: ct,
+      sessionTargetValue: 1,
+      gasLevelDescriptions: ['', '', 'Goal expected', 'Goal better', ''],
+      smartGoal: '',
+    } as unknown as Goal;
+    const def = makeCustomDef(ct);
+    expect(def.formatValue(customGasGoal, 0)).toBe('0 (Goal expected)');
+    expect(def.formatValue(customGasGoal, 1)).toBe('+1 (Goal better)');
+    expect(def.formatValue(customGasGoal, 2)).toBe('+2 (Type +2)');
+    expect(def.accuracyText?.({ gasLevel: 1 }, customGasGoal)).toBe('+1 (Goal better)');
+    const text = buildNarrative({
+      student,
+      goals: [customGasGoal],
+      sessions: [session('2026-11-02', { 'cg-1': 0 }), session('2026-11-03', { 'cg-1': 1 })],
+    });
+    expect(text).toContain('reached or exceeded the expected outcome (level 0) in 2 of 2 sessions');
+    const [progress] = buildProgressReport({
+      student,
+      goals: [customGasGoal],
+      sessions: [session('2026-11-02', { 'cg-1': 0 })],
+    });
+    expect(progress.latest).toBe('0 (Goal expected)');
+  });
+});

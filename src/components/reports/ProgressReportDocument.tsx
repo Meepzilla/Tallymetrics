@@ -6,6 +6,8 @@ import { APP_NAME } from '@/lib/appConstants';
 import { formatDate, formatDateOnly, goalStatement, plural } from '@/lib/helpers';
 import { PROGRESS_STATUS_LABELS, type GoalProgress, type ProgressStatus } from '@/lib/report-narrative';
 import { AIM_STATUS_LABELS } from '@/lib/aim-line';
+import { captureTypeOf } from '@/lib/goal-constants';
+import { masteryRuleText, masteryWindow } from '@/lib/goal-plan';
 import type { PeriodService } from '@/lib/student-overview';
 import { cn } from '@/lib/utils';
 import ProgressReportChart from './ProgressReportChart';
@@ -214,7 +216,9 @@ export default function ProgressReportDocument({ studentName, studentIep, period
                 {g.typeLabel}{g.targetLabel ? ` · Target ${g.targetLabel}` : ''}
                 {g.goal.targetDate && !onTargetDate ? ` by ${formatDateOnly(g.goal.targetDate)}` : ''}
                 {g.baseline ? ` · Baseline ${g.baseline}${g.goal.baselineDate ? ` (${formatDateOnly(g.goal.baselineDate)})` : ''}` : ''}
-                {g.targetLabel ? ` · Mastery: target met in ${plural(g.mastery, 'session')} in a row` : ''}
+                {g.targetLabel && !(captureTypeOf(g.goal) === 'VOCABULARY_GROWTH' && g.mastery <= 1)
+                  ? ` · Mastery: target met in ${masteryWindow(g.goal, g.mastery) !== null ? `${masteryRuleText(g.goal, g.mastery)} sessions` : `${plural(g.mastery, 'session')} in a row`}`
+                  : ''}
               </p>
               {onTargetDate && (
                 <label className="mt-1 flex items-center gap-2 text-xs print:hidden">

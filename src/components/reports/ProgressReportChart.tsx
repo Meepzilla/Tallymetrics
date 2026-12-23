@@ -39,8 +39,13 @@ export default function ProgressReportChart({ progress }: { progress: GoalProgre
   // Emerging is drawn beside it either way.
   const countsEmerging = countsCommEmerging(goal);
   const emergingLabel = countsEmerging ? 'Emerging (counted)' : 'Emerging (not counted)';
-  const min = isGas ? -2 : 0;
-  const top = isGas ? 2 : (max ?? niceMax(Math.max(...points.map(p => p.value), target ?? 0, aim?.start.value ?? 0) * 1.1));
+  const min = isGas ? -2 : (progress.min ?? 0);
+  const emergingValues = isCommFunctions ? points.map(p => p.emerging ?? 0) : [];
+  const top = isGas
+    ? 2
+    : max !== undefined
+      ? (isCommFunctions ? Math.max(max, ...points.map(p => p.value), ...emergingValues, target ?? 0) : max)
+      : niceMax(Math.max(...points.map(p => p.value), ...emergingValues, target ?? 0, aim?.start.value ?? 0) * 1.1);
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
   // Placed by date along the aim line's span when there is one and every date parses; otherwise evenly.
@@ -57,7 +62,7 @@ export default function ProgressReportChart({ progress }: { progress: GoalProgre
   const x = (i: number) => useAimScale ? xTime(times[i]) : PAD.left + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW);
   const span = top - min || 1;
   const y = (v: number) => PAD.top + innerH - ((Math.min(Math.max(v, min), top) - min) / span) * innerH;
-  const ticks = isGas ? [-2, 0, 2] : [0, top / 2, top];
+  const ticks = isGas ? [-2, 0, 2] : [min, (min + top) / 2, top];
   const label = (v: number) => `${Number(v.toFixed(1))}${unit.trim() === '%' ? '%' : ''}`;
   const pathOf = (get: (p: GoalProgress['points'][number]) => number) =>
     points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(get(p)).toFixed(1)}`).join(' ');

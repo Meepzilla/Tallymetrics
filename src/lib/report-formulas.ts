@@ -5,11 +5,16 @@ import { getGoalTypeDef } from './goal-types';
 import { AIM_RULE_SESSIONS, aimValueAt, type AimLine } from './aim-line';
 import { masteryWindow } from './goal-plan';
 import { formatDate, formatDateOnly, formatGoalTarget } from './helpers';
+import { isSampleGoal } from './language-sample';
 
 // How each figure on the Reports page is worked out, in words and with the numbers behind it, for the
 // explanation shown when a figure is tapped or hovered.
 
 const round = (n: number) => Math.round(n * 10) / 10;
+const roundTo = (n: number, decimals: number) => {
+  const factor = 10 ** decimals;
+  return Math.round(n * factor) / factor;
+};
 /** At most this many session values are listed in a sum; more are given as their total. */
 const LISTED_VALUES = 8;
 
@@ -30,11 +35,11 @@ export function responsesWorking(r: { correct: number; incorrect: number; approx
 }
 
 /** "(80 + 70 + 90) ÷ 3 = 80%", or with many sessions "640 (8 sessions added up) ÷ 8 = 80%". */
-export function averageWorking(values: number[], unit: string): string | null {
+export function averageWorking(values: number[], unit: string, decimals = 1): string | null {
   if (values.length === 0) return null;
   const sum = values.reduce((a, b) => a + b, 0);
-  const average = round(sum / values.length);
-  const added = values.length <= LISTED_VALUES ? `(${values.join(' + ')})` : `${round(sum)} (the ${values.length} sessions added up)`;
+  const average = roundTo(sum / values.length, decimals);
+  const added = values.length <= LISTED_VALUES ? `(${values.join(' + ')})` : `${roundTo(sum, decimals)} (the ${values.length} sessions added up)`;
   return `${added} ÷ ${values.length} = ${average}${unit}`;
 }
 
@@ -67,7 +72,8 @@ export function goalStatExplanations(
   const label = info.label.charAt(0).toLowerCase() + info.label.slice(1);
   const lastResponses = last ? goalResponses(goal, last.data) : null;
   const working = lastResponses ? responsesWorking(lastResponses, type === 'INTELLIGIBILITY' ? 'intelligibility' : type === 'FEEDING_SWALLOWING') : null;
-  const average = averageWorking(values, info.unit);
+  const decimals = isSampleGoal(goal) ? 2 : 1;
+  const average = averageWorking(values, info.unit, decimals);
   const isVocabGrowth = type === 'VOCABULARY_GROWTH';
   const met = target === undefined
     ? 0
@@ -78,11 +84,11 @@ export function goalStatExplanations(
   if (aim) {
     const startDate = formatDate(new Date(aim.start.time));
     const endDate = formatDate(new Date(aim.end.time));
-    aimText = `The aim line runs from the baseline (${round(aim.start.value)}${info.unit} on ${startDate}) to the target `
-      + `(${round(aim.end.value)}${info.unit} by ${endDate}): where the ${label} needs to be on each date to meet the goal on time. `
+    aimText = `The aim line runs from the baseline (${roundTo(aim.start.value, decimals)}${info.unit} on ${startDate}) to the target `
+      + `(${roundTo(aim.end.value, decimals)}${info.unit} by ${endDate}): where the ${label} needs to be on each date to meet the goal on time. `
       + `Behind when the last ${AIM_RULE_SESSIONS} sessions are all ${direction === 'decrease' ? 'above' : 'below'} it; otherwise on track.`;
     if (last) {
-      const expected = round(aimValueAt(aim, last.date));
+      const expected = roundTo(aimValueAt(aim, last.date), decimals);
       aimText += ` In the latest session the aim line was at ${expected}${info.unit} and the ${label} was ${last.value}${info.unit}.`;
     }
   }

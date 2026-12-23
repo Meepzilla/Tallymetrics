@@ -27,7 +27,7 @@ const VIEWS = [
 ] as const;
 type ViewId = typeof VIEWS[number]['id'];
 
-const dateText = (iso: string) => formatDate(new Date(iso));
+const dateText = (iso: string) => formatDate(iso);
 const TABLE_SESSIONS = 12;
 
 function Region({ label, children }: { label: string; children: React.ReactNode }) {
@@ -159,7 +159,13 @@ function PromptFading({ goal, recorded }: { goal: Goal; recorded: RecordedGoalSe
   const ranked = points.filter(p => p.rank !== null);
   if (!ranked.length) return <p className="text-xs text-muted-foreground">No successful opportunity with a support level yet (R, repair, is not a level).</p>;
   const direction = fadingDirection(points);
-  const data = points.map(p => ({ label: dateText(p.date), rank: p.rank, code: p.code }));
+  const seenDates: Record<string, number> = {};
+  const data = points.map(p => {
+    const base = dateText(p.date);
+    seenDates[base] = (seenDates[base] || 0) + 1;
+    const label = seenDates[base] > 1 ? `${base} (${seenDates[base]})` : base;
+    return { label, rank: p.rank, code: p.code };
+  });
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
