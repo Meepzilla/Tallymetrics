@@ -6,7 +6,7 @@ import type { Student } from '@/lib/types';
 
 // With licensing on, a device with no stored trial start starts its trial from its earliest student. When the students
 // could not be loaded (hydration threw, or the list couldn't be read), the provider used to report an empty list, so
-// the trial start was stored as today: a fresh 30-day trial on a device that may have years of data. Now nothing is
+// the trial start was stored as today: a fresh 60-day free trial on a device that may have years of data. Now nothing is
 // reported then, so the trial counts from today without being stored, and is fixed once the students do load.
 
 const flags = vi.hoisted(() => ({ hydrateThrows: false, studentsUnreadable: false }));

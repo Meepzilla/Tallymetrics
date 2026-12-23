@@ -12,7 +12,7 @@ import { currentEntitlement, refreshLicense, type LicenseClientOptions } from '.
 
 /** Shown when a change is refused because the app is read-only. */
 export const READ_ONLY_MESSAGE =
-  'Tallymetrics is read-only because the free trial or license has ended. You can still view, export, back up and delete your data. To make changes, enter a license key in Settings → License.';
+  'Tallymetrics is read-only because the 60-day free trial or license has ended. You can still view, export, back up and delete your data. To make changes, enter a license key in Settings → License.';
 
 let current: Entitlement = UNRESTRICTED;
 const listeners = new Set<() => void>();

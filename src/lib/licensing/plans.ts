@@ -1,6 +1,6 @@
 // What Tallymetrics costs and where to buy it. Shown in Settings → License (LicenseCard).
 //
-// The prices were re-settled 2026-12-21 ($29/mo, $249/yr, district $219). Solo checkout is off since 2026-12-22: both
+// The prices were re-settled 2026-12-23 ($24/mo, $219/yr, district $199). Solo checkout is off since 2026-12-22: both
 // payment links are null until the Terms of Service, refund policy and support email are published (docs/legal/). The
 // links to put back then are in docs/licensing.md, "Solo checkout is off". The customer portal link is shared across
 // prices. The district quote contact was set 2026-12-21 (Devin's pick, the same address the landing page uses), so
@@ -18,7 +18,7 @@ import type { LicensePlan } from './token';
 export interface SoloPlan {
   plan: Extract<LicensePlan, 'monthly' | 'yearly'>;
   name: string;
-  /** Display price, e.g. "$29". */
+  /** Display price, e.g. "$24". */
   price: string;
   /** What the price is per, e.g. "per month". */
   per: string;
@@ -31,8 +31,8 @@ export interface SoloPlan {
 }
 
 export const SOLO_PLANS: readonly SoloPlan[] = [
-  { plan: 'monthly', name: 'Solo monthly', price: '$29', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: null },
-  { plan: 'yearly', name: 'Solo yearly', price: '$249', per: 'per year', summary: 'One clinician. $99 less than paying monthly.', paymentLink: null },
+  { plan: 'monthly', name: 'Solo monthly', price: '$24', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: null },
+  { plan: 'yearly', name: 'Solo yearly', price: '$219', per: 'per year', summary: 'One clinician. $69 less than paying monthly.', paymentLink: null },
 ];
 
 export interface DistrictOffer {
@@ -45,7 +45,7 @@ export interface DistrictOffer {
 }
 
 export const DISTRICT_OFFERS: readonly DistrictOffer[] = [
-  { plan: 'district_member', name: 'District', price: '$219', per: 'per clinician per year', summary: 'Each clinician gets their own key, for up to 3 devices.' },
+  { plan: 'district_member', name: 'District', price: '$199', per: 'per clinician per year', summary: 'Each clinician gets their own key, for up to 3 devices.' },
 ];
 
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */

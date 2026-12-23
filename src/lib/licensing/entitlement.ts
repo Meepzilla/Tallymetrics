@@ -3,7 +3,7 @@
 //
 // The rules, the same on every plan:
 // - a valid license, or one within its 30-day grace period, gives full access;
-// - without one, the 30-day free trial (no card) gives full access;
+// - without one, the 60-day free trial (no card) gives full access;
 // - otherwise the app is read-only: no new sessions and no changes to students, goals or other data.
 // Viewing, backing up, exporting, printing and deleting one's own data are always allowed: a lapsed license must
 // never hold anyone's student records hostage.

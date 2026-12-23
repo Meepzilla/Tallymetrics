@@ -1,4 +1,4 @@
-// The free trial: 30 days of full access, no card and no sign-up. It starts on this device the first time the app
+// The 60-day free trial: full access, no card and no sign-up. It starts on this device the first time the app
 // checks its license with licensing on, and is kept as that day (YYYY-MM-DD) in local storage.
 //
 // Without a server a trial can't be tied to a person. If the stored day is missing but the device already has students,
@@ -9,7 +9,7 @@
 // a backup file, isn't detected. A start day in the future (a clock set back, or an edited value) counts as an ended trial, so it
 // can't be used to stretch the trial out.
 
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 60;
 
 export interface TrialStatus {
   state: 'active' | 'ended';

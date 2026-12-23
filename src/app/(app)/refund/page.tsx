@@ -41,7 +41,7 @@ export default function RefundPage() {
             draft documents are confirmed.
           </p>
           <p className="mt-3">
-            Every device gets a <strong>30-day free trial with no card</strong>, so you can try {APP_NAME} fully
+            Every device gets a <strong>60-day free trial with no card</strong>, so you can try {APP_NAME} fully
             before paying. Because of that, refunds are limited to the cases below.
           </p>
         </CardContent>
@@ -61,9 +61,9 @@ export default function RefundPage() {
 
       <Section title="Refunds">
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong>Monthly ($29).</strong> No partial-month refunds: no refund for a month already started. Cancel before the next renewal to avoid the next charge.</li>
-          <li><strong>Yearly ($249).</strong> A full refund if you ask within <strong>30 days</strong> of the first purchase or of a yearly renewal. After 30 days, no refund; the license runs to the end of the year.</li>
-          <li><strong>District ($219 per teacher per year).</strong> As set out in the quote or invoice.</li>
+          <li><strong>Monthly ($24).</strong> No partial-month refunds: no refund for a month already started. Cancel before the next renewal to avoid the next charge.</li>
+          <li><strong>Yearly ($219).</strong> A full refund if you ask within <strong>30 days</strong> of the first purchase or of a yearly renewal. After 30 days, no refund; the license runs to the end of the year.</li>
+          <li><strong>District ($199 per teacher per year).</strong> As set out in the quote or invoice.</li>
         </ul>
         <p>We’ll also refund, whatever the plan:</p>
         <ul className="list-disc space-y-1 pl-5">

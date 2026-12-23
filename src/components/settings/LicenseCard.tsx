@@ -16,6 +16,7 @@ import {
 import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
 import { PLAN_LABELS, type LicenseStatus } from '@/lib/licensing/status';
+import { TRIAL_DAYS } from '@/lib/licensing/trial';
 import {
   CUSTOMER_PORTAL_URL, DISTRICT_OFFERS, SITE_QUOTE_CONTACT, SOLO_PLANS, isContactLink, isStripeLink,
 } from '@/lib/licensing/plans';
@@ -146,8 +147,8 @@ function LicenseCardBody() {
         {status && status.state !== 'active' && status.state !== 'grace' && entitlement.trial && (
           <p className="text-sm">
             {entitlement.trial.state === 'active'
-              ? `Free trial: ${entitlement.trial.daysLeft} day${entitlement.trial.daysLeft === 1 ? '' : 's'} left. No card needed.`
-              : 'The free trial has ended; the app is read-only until a license is entered.'}
+              ? `${TRIAL_DAYS}-day free trial: ${entitlement.trial.daysLeft} day${entitlement.trial.daysLeft === 1 ? '' : 's'} left. No card needed.`
+              : `The ${TRIAL_DAYS}-day free trial has ended; the app is read-only until a license is entered.`}
           </p>
         )}
         {savedKey && <p className="text-sm text-muted-foreground">Key: <span className="font-mono">{maskLicenseKey(savedKey)}</span></p>}

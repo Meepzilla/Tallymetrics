@@ -6,7 +6,7 @@
 
 Effective [DECISION 4 - prefilled, confirm or change: effective date left blank, to be set to the launch day]
 
-Every device gets a **30-day free trial with no card**, so you can try Tallymetrics fully before paying. Because of that, refunds are limited to the cases below.
+Every device gets a **60-day free trial with no card**, so you can try Tallymetrics fully before paying. Because of that, refunds are limited to the cases below.
 
 ## Cancelling
 
@@ -18,9 +18,9 @@ Every device gets a **30-day free trial with no card**, so you can try Tallymetr
 
 | Plan | Refund |
 |---|---|
-| **Monthly** ($29) | No partial-month refunds: no refund for a month already started. Cancel before the next renewal to avoid the next charge. |
-| **Yearly** ($249) | A full refund if you ask within **30 days** of the first purchase or of a yearly renewal. After 30 days, no refund; the license runs to the end of the year. |
-| **District** ($219 per teacher per year) | As set out in the quote or invoice. |
+| **Monthly** ($24) | No partial-month refunds: no refund for a month already started. Cancel before the next renewal to avoid the next charge. |
+| **Yearly** ($219) | A full refund if you ask within **30 days** of the first purchase or of a yearly renewal. After 30 days, no refund; the license runs to the end of the year. |
+| **District** ($199 per teacher per year) | As set out in the quote or invoice. |
 
 We'll also refund, whatever the plan:
 - a charge made in error (for example a duplicate charge, or a renewal after you cancelled);
