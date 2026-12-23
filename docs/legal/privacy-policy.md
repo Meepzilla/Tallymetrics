@@ -53,7 +53,7 @@ The license server keeps a record of each license: a fingerprint (hash) of its k
 
 **On this device** the app also keeps the license key, the signed license it was given, the device's random ID and the day the free trial started. Removing the license in Settings → License deletes the key and the signed license from this device and frees its place on the license.
 
-License records are kept while the license is active and afterwards for as long as tax and accounting rules require. To ask what is held about a license, to have the email address on it removed, or to have a device's record removed, contact [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me]. If we are ever legally compelled to disclose license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. Student data cannot be affected by a server breach, because it never reaches a server.
+License records are kept while the license is active and afterwards for as long as tax and accounting rules require. To ask what is held about a license, to have the email address on it removed, or to have a device's record removed, contact [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me]. If we are ever legally compelled to disclose license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. Student data cannot be affected by a server breach, because it never reaches a server.
 
 ## Who can see it
 
@@ -85,4 +85,4 @@ If a change affects what happens to student or license information, we will note
 
 ## Questions
 
-Contact [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me], or your district's technology or data privacy office, or the staff member who provided Tallymetrics. See also Help and Settings in the app.
+Contact [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me], or your district's technology or data privacy office, or the staff member who provided Tallymetrics. See also Help and Settings in the app.

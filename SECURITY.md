@@ -6,7 +6,7 @@ The live app at https://tallymetrics.devinllewis-git.workers.dev (built from `ma
 
 ## Reporting a vulnerability
 
-Email devinllewis+git@pm.me with a description of the problem, the steps to reproduce it, and the version or date of the build you tested. Include screenshots or a short recording if they help.
+Email devinllewis+tallymetrics@pm.me with a description of the problem, the steps to reproduce it, and the version or date of the build you tested. Include screenshots or a short recording if they help.
 
 Do not include real student data in a report. Use invented names and example goals.
 
