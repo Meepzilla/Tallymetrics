@@ -12,23 +12,24 @@ import CommMeasureFields from './CommMeasureFields';
 import { Textarea } from '@/components/ui/textarea';
 import { tagSettings } from '@/lib/goal-templates';
 import { GoalTextPreview, PlaceholderChips } from '@/components/goal-templates/PlaceholderChips';
-import GoalTypeSelect from '@/components/goal-templates/GoalTypeSelect';
+import TemplateMethodFields from '@/components/goal-templates/TemplateMethodFields';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentData } from '@/hooks/use-student-data';
 import type { GoalType, GoalTemplate } from '@/lib/types';
 import { GoalTemplateSchema } from '@/lib/schemas';
-import { GOAL_TYPES, GOAL_TYPE_FIELDS } from '@/lib/goal-constants';
+import { CAPTURE_METHODS } from '@/lib/capture-methods';
 import TargetDirectionField from '@/components/goal-templates/TargetDirectionField';
 import GasLevelDescriptionsField from '@/components/goal-templates/GasLevelDescriptionsField';
 import GoalChangeSummary from '@/components/goal-templates/GoalChangeSummary';
 import { goalTemplateChanges } from '@/lib/goal-changes';
-import { goalTypeLabel } from '@/lib/helpers';
 import { goalMeasureInfo } from '@/lib/goal-measures';
 import { GOAL_WORD_CATEGORIES, VOCAB_CATEGORY_META } from '@/lib/vocabulary-growth';
 import { tidiedUpdate } from '@/lib/goal-type-fields';
 
 type EditGoalTemplateFormData = z.infer<typeof GoalTemplateSchema>;
+
+const DEFAULT_TYPE: GoalType = CAPTURE_METHODS[0].uses[0].type;
 
 interface EditGoalTemplateModalProps {
   templateToEdit: GoalTemplate | null;
@@ -54,8 +55,8 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
     resolver: zodResolver(GoalTemplateSchema) as Resolver<EditGoalTemplateFormData>,
     defaultValues: {
       name: '',
-      type: Object.keys(GOAL_TYPES)[0] as GoalType,
-      dataCaptureType: Object.keys(GOAL_TYPE_FIELDS)[0] as GoalType,
+      type: DEFAULT_TYPE,
+      dataCaptureType: DEFAULT_TYPE,
       customType: undefined,
       category: '',
       smartGoalPrompt: '',
@@ -67,7 +68,6 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
     },
   });
   
-  const sortedDataCaptureTypes = React.useMemo(() => Object.keys(GOAL_TYPE_FIELDS).sort((a, b) => a.localeCompare(b)), []);
 
 
   const templateId = currentTemplate?.id;
@@ -125,8 +125,6 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
 
   if (!currentTemplate) return null;
 
-  const isCustomType = form.watch('type') === 'CUSTOM';
-
   return (
     <GenericModal
       isOpen={!!currentTemplate}
@@ -161,63 +159,7 @@ export default function EditGoalTemplateModal({ templateToEdit }: EditGoalTempla
             )}
           />
 
-          <div className={isCustomType ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-4'}>
-            <FormField
-              control={form.control}
-              name="type"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Clinical Goal Category</FormLabel>
-                  <FormControl>
-                    <GoalTypeSelect
-                      type={field.value}
-                      customType={form.watch('customType')}
-                      onChange={(nextType, nextCustom) => {
-                        field.onChange(nextType);
-                        form.setValue('customType', nextCustom, { shouldDirty: true, shouldValidate: true });
-                        if (nextType === 'CUSTOM' && nextCustom) {
-                          form.setValue('dataCaptureType', 'CUSTOM', { shouldDirty: true });
-                          if (nextCustom.defaultTarget !== undefined) {
-                            form.setValue('sessionTargetValue', nextCustom.defaultTarget, { shouldDirty: true });
-                          }
-                          form.setValue('targetDirection', nextCustom.direction, { shouldDirty: true });
-                        } else if (form.getValues('dataCaptureType') === 'CUSTOM') {
-                          form.setValue('dataCaptureType', nextType, { shouldDirty: true });
-                        }
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {!isCustomType && (
-              <FormField
-                control={form.control}
-                name="dataCaptureType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Data Capture Method</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a data capture method" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {sortedDataCaptureTypes.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {goalTypeLabel(type)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-          </div>
+          <TemplateMethodFields form={form} idPrefix="edit-template" savedType={currentTemplate.type} />
 
           <FormField
             control={form.control}

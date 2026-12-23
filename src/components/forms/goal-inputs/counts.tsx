@@ -16,13 +16,13 @@ export function CorrectIncorrectInputs({ ctx }: { ctx: GoalInputContext }) {
     <>
       <div className="grid grid-cols-2 gap-1">
         <FormItem>
-          <FormLabel htmlFor={`target-sound-${goal.id}`}>Target Sound/Word</FormLabel>
+          <FormLabel htmlFor={`target-sound-${goal.id}`}>Target / Context (optional)</FormLabel>
           <Input
             id={`target-sound-${goal.id}`}
             type="text"
             value={data.targetSound || ''}
             onChange={(e) => handleChange('targetSound', e.target.value)}
-            placeholder="e.g., /s/, 'sun'"
+            placeholder="e.g., /s/, sun, request help"
             className="h-8 text-sm"
             disabled={isArchived || isLocked}
           />
