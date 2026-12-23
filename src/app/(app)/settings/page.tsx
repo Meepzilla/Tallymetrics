@@ -265,6 +265,16 @@ export default function SettingsPage() {
             <InterfaceSettingsCard />
             {/* Renders nothing until licensing is turned on in the build (lib/licensing/config.ts). */}
             <LicenseCard />
+            <Card className="p-4 shadow-sm text-sm">
+              <p className="font-medium">Legal</p>
+              <p className="mt-1 text-muted-foreground">
+                <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link>
+                {' · '}
+                <Link href="/refund" className="underline hover:text-primary">Refund and Cancellation Policy</Link>
+                {' · '}
+                <Link href="/privacy" className="underline hover:text-primary">Privacy Notice</Link>
+              </p>
+            </Card>
           </div>
 
           <div className={showSection('data') ? 'space-y-4' : 'hidden'}>
