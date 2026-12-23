@@ -9,6 +9,20 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.5.2",
+    date: "2026-12-23",
+    title: "More Accurate Reports and Charts",
+    summary: "Reports, charts and progress summaries now reflect recorded session data more accurately across goal types, attendance and grouped views.",
+    changes: [
+      { category: "fixed", summary: "Custom GAS Goals in Reports", detail: "Custom attainment-scale (GAS) goals now appear in the Goal Attainment Scaling section, use each goal's own level descriptions ahead of the type's defaults in tables, charts and tooltips, and include the expected-outcome sentence in narratives when the target is not 0." },
+      { category: "fixed", summary: "Grouped Averages and Combined Trial Charts", detail: "Weekly and monthly averages now pool by the real denominator for Communication Trials (percent, support and repair criteria), ABC replacement-skill goals and custom per-minute counters, while frequency and consistency stay unweighted. Trial Accuracy Trend and Response Volume leave out non-trial sessions, and grouped tooltips show the matching count of trial or prompt sessions." },
+      { category: "fixed", summary: "Dates and Labels on Communication Views", detail: "Communication Trials views now read date-only session dates in local time so dates do not shift a day earlier, and Prompt Fading labels multiple sessions on the same day separately. On Communication Functions goals, charts scale to include emerging uses and values above the default maximum, and Unknown uses are left out of Uses by function since they have their own chart." },
+      { category: "fixed", summary: "Attendance, Vocabulary and Behavior Timing Accuracy", detail: "Attendance totals and calendar day details now honor explicit service-minute splits (even when start/end times are missing). Vocabulary Growth narratives use the student's full history so previously acquired words logged as prompted are not called prompted-only and generalization counts across period boundaries, while the Word Bank marks non-matching word types as Other type. Behavior timing now falls back to total seconds for imported duration records and weights occurrence counts and exact-time share by the number of occurrences recorded." },
+      { category: "fixed", summary: "Two-Decimal MLU and Unscored Session Handling", detail: "Language sample (MLU) values, grouped averages, formulas and target comparisons now consistently round to two decimal places. Data Summary counts latency sessions with recorded trials even when no response occurred, and Communication Trials cards show a clearer message when attempts were recorded but none could be scored." },
+      { category: "improved", summary: "Clearer Labels, Axes and Mastery Rules", detail: "Feeding goals use Accepted and Refused labels (hiding Approximate unless older records contain it), and custom accuracy goals use their own labels and Approximate setting. Custom goal charts respect minimum axis bounds and allow decimal ticks for MLU, custom timer and per-minute counter goals. Printed progress reports respect observation-window mastery rules and omit one-session mastery wording for Vocabulary Growth. GAS bar view now shows the green-bar target caption, and GAS T-score charts note when dates are still shown per session." },
+    ],
+  },
+  {
     version: "6.5.1",
     date: "2026-12-23",
     title: "Free Trial and Restored Backups",
