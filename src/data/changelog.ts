@@ -18,6 +18,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       { category: "improved", summary: "Goal Template Category", detail: "In the goal template editors, the Data Capture Method comes first and the Clinical Goal Category follows it unless you choose another, such as an AAC goal recorded with Communication Trials." },
       { category: "improved", summary: "Sequenced Trials Is No Longer Offered for New Goals", detail: "Use Trial grid instead, which records trials the same way. Goals that already use Sequenced Trials keep it, with the same data entry, charts and reports." },
       { category: "improved", summary: "Target / Context on Articulation and AAC Goals", detail: "The Target Sound/Word box in Data Entry is now called Target / Context (optional), so it fits AAC targets as well as sounds and words. What you entered before still shows there." },
+      { category: "fixed", summary: "Settings Tabs on Phones", detail: "The category tabs at the top of Settings no longer overlap on a phone or small tablet: they wrap onto more rows, so every tab can be read and tapped." },
     ],
   },
   {

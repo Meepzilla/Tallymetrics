@@ -190,7 +190,7 @@ export default function SettingsPage() {
 
             <nav
               aria-label="Settings categories"
-              className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0"
+              className="flex flex-wrap lg:flex-col lg:flex-nowrap gap-1"
             >
               {CATEGORIES.map((category) => {
                 const Icon = category.icon;
@@ -203,7 +203,7 @@ export default function SettingsPage() {
                     onClick={() => handleSelectTab(category.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'flex w-auto lg:w-full min-w-0 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors text-left',
+                      'flex w-auto lg:w-full shrink-0 lg:min-w-0 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors text-left',
                       category.danger && 'lg:mt-2 lg:pt-2.5 lg:border-t lg:rounded-t-none',
                       isActive && !category.danger && 'bg-primary text-primary-foreground',
                       isActive && category.danger && 'bg-destructive text-destructive-foreground lg:rounded-md lg:border-t-transparent',
