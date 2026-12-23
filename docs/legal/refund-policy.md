@@ -10,7 +10,7 @@ Every device gets a **60-day free trial with no card**, so you can try Tallymetr
 
 ## Cancelling
 
-- Cancel any time in Settings → License → **Manage subscription**, or by writing to [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me].
+- Cancel any time in Settings → License → **Manage subscription**, or by writing to [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me].
 - Cancelling stops the next renewal. You keep full access until the end of the period you already paid for, then a 30-day grace period, then the app is read-only. The grace period applies to paid licenses only: a free trial goes straight to read-only when it ends, with no grace period.
 - Your data is never deleted: viewing, exporting, CSV export, backups, restore and deletion keep working at every stage. Exports are never locked.
 
@@ -27,7 +27,7 @@ We'll also refund, whatever the plan:
 - a renewal at a new price we didn't tell you about in advance;
 - where the law requires it.
 
-To ask for a refund, write to [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me] from the email on the receipt, or include the receipt number. Refunds go back to the original payment method through Stripe, usually within 5–10 business days. A refunded license is cancelled when the refund is made.
+To ask for a refund, write to [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me] from the email on the receipt, or include the receipt number. Refunds go back to the original payment method through Stripe, usually within 5–10 business days. A refunded license is cancelled when the refund is made.
 
 > **District silent-quote fallback: intentionally not included in this draft.** The landing page currently adds a sentence the repo draft does not have: where a quote or invoice is silent, the Solo annual terms apply to that order. Both variants are written out as Decision 5 in DECISIONS.md. Add the sentence here only if Devin picks that variant.
 

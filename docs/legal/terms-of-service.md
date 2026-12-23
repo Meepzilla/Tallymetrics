@@ -30,7 +30,7 @@ Each device gets a 60-day free trial with full features and no payment card. Whe
 
 - **Solo subscriptions renew automatically** at the end of each month or year, at the price shown when you bought, until you cancel. We'll tell you before any price change takes effect, and you can cancel before it applies.
 - Payments are handled by Stripe. We never see or store your card number.
-- **Cancel any time** through the "Manage subscription" link in Settings → License, or by writing to [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me]. Cancelling stops the next renewal. The App keeps working until the end of the period you paid for.
+- **Cancel any time** through the "Manage subscription" link in Settings → License, or by writing to [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me]. Cancelling stops the next renewal. The App keeps working until the end of the period you paid for.
 - District licenses are invoiced and do not renew automatically unless the order says so.
 - Prices don't include taxes, which are added where required.
 
@@ -79,4 +79,4 @@ You can stop using the App at any time. We may suspend or end a license that bre
 - **Governing law:** the laws of the State of [DECISION 2 - prefilled, confirm or change: Oregon], without regard to its conflict-of-law rules. *(Lawyer: public-agency buyers may require their own state's law. Carried over from the source draft, still open.)*
 - **Changes:** we may update these terms. We'll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don't, cancel and ask for a pro-rated refund of any prepaid period.
 - **Order of precedence:** for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.
-- **Contact:** [DECISION 1 - prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics], [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me].
+- **Contact:** [DECISION 1 - prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics], [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me].
