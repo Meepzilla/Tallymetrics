@@ -183,6 +183,7 @@ const BackupTemplateSchema = z.object({
   wordCategory: z.enum(['all', 'verb', 'noun', 'descriptive', 'preposition', 'pronoun', 'core', 'other']).optional(),
   gasLevelDescriptions: z.array(z.string()).optional(),
   defaultKey: z.string().optional(),
+  defaultMeasure: z.string().optional(),
   deleted: z.boolean().optional(),
   // Checked after parsing (see withCheckedCustomType): a damaged definition is left out with a warning, keeping
   // the goal, instead of rejecting the whole backup.
@@ -270,7 +271,7 @@ function extractSettings(raw: unknown): { settings?: BackupSettings; droppedSett
 const KNOWN_KEYS: Record<string, Set<string>> = {
   student: new Set(['id', 'name', 'goals', 'createdAt', 'updatedAt', 'userId', 'isArchived', 'iep', 'commModes']),
   goal: new Set(['fixedOpportunities', 'id', 'name', 'type', 'dataCaptureType', 'category', 'smartGoal', 'sessionTargetValue', 'sessionTargetUses', 'commMeasure', 'commCountsEmerging', 'targetDirection', 'isArchived', 'templateId', 'targetDate', 'baseline', 'baselineDate', 'masterySessions', 'taskSteps', 'listItems', 'sampleUnit', 'wordCategory', 'blankFills', 'gasLevelDescriptions', 'customType', 'plan']),
-  template: new Set(['id', 'name', 'type', 'dataCaptureType', 'smartGoalPrompt', 'generatedSmartGoal', 'sessionTargetValue', 'sessionTargetUses', 'commMeasure', 'commCountsEmerging', 'createdAt', 'isDefault', 'userId', 'isArchived', 'category', 'source', 'bankId', 'targetDirection', 'retired', 'baseline', 'taskSteps', 'listItems', 'sampleUnit', 'wordCategory', 'defaultKey', 'deleted', 'gasLevelDescriptions', 'customType']),
+  template: new Set(['id', 'name', 'type', 'dataCaptureType', 'smartGoalPrompt', 'generatedSmartGoal', 'sessionTargetValue', 'sessionTargetUses', 'commMeasure', 'commCountsEmerging', 'createdAt', 'isDefault', 'userId', 'isArchived', 'category', 'source', 'bankId', 'targetDirection', 'retired', 'baseline', 'taskSteps', 'listItems', 'sampleUnit', 'wordCategory', 'defaultKey', 'defaultMeasure', 'deleted', 'gasLevelDescriptions', 'customType']),
   session: new Set(['sessionId', 'studentId', 'studentName', 'date', 'time', 'endTime', 'activity', 'notes', 'goals', 'originalGoalHeaders', 'missed', 'serviceMinutes', 'accessBarriers', 'userId']),
   sessionGoal: new Set(['goalId', 'goalName', 'goalType', 'data']),
   iep: new Set(['iepDate', 'annualReviewDate', 'reevaluationDate', 'serviceMinutes', 'servicePer', 'services']),

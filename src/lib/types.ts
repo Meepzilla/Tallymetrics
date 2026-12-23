@@ -236,6 +236,8 @@ export interface GoalTemplate {
   sampleUnit?: 'words' | 'morphemes'; // Language sample templates: the unit copied to a student's goal
   wordCategory?: 'all' | 'verb' | 'noun' | 'descriptive' | 'preposition' | 'pronoun' | 'core' | 'other'; // Vocabulary growth templates: the target word type copied to a student's goal
   defaultKey?: string; // Built-in templates: the name they were added under, kept if the user renames them
+  /** Built-in templates: the default "type|data capture method" this copy was last brought up to (withDefaultMeasure). */
+  defaultMeasure?: string;
   deleted?: boolean; // Built-in templates: deleted by the user. Kept so they aren't added back; restorable in Settings (builtin-goals.ts)
   /** CUSTOM templates: a copy of the user's custom goal type, copied to the assigned goal (goalFromTemplate). */
   customType?: CustomGoalType;

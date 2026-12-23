@@ -660,7 +660,10 @@ def with_reviewed_type(template, override):
     The goal text is not changed; a target or direction is given only where the capture method measures on another scale."""
     if not override:
         return template
-    changed = {**template, **{('sessionTargetValue' if k == 'target' else k): v for k, v in override.items()}}
+    # A capture method from an earlier review goes when this one doesn't name one (--retype starts from the imported
+    # templates), so it gives the same result as a full import.
+    kept = {k: v for k, v in template.items() if k != 'dataCaptureType'}
+    changed = {**kept, **{('sessionTargetValue' if k == 'target' else k): v for k, v in override.items()}}
     if changed.get('dataCaptureType') == changed['type']:
         changed.pop('dataCaptureType', None)
     capture = changed.get('dataCaptureType') or changed['type']
