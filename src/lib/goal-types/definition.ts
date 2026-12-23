@@ -2,7 +2,7 @@ import type { CustomGoalType, Goal, GoalType, TargetDirection } from '../types';
 import type { GoalMeasureInfo } from '../goal-measures';
 
 /** The goal fields measuring and formatting need; goals are measured by the type their data was entered as. */
-export type MeasuredGoal = Pick<Goal, 'type' | 'targetDirection' | 'dataCaptureType' | 'sessionTargetUses' | 'commMeasure' | 'commCountsEmerging' | 'customType' | 'sampleUnit' | 'wordCategory'> & Partial<Pick<Goal, 'plan' | 'masterySessions'>>;
+export type MeasuredGoal = Pick<Goal, 'type' | 'targetDirection' | 'dataCaptureType' | 'sessionTargetUses' | 'commMeasure' | 'commCountsEmerging' | 'customType' | 'sampleUnit' | 'wordCategory'> & Partial<Pick<Goal, 'plan' | 'masterySessions' | 'gasLevelDescriptions'>>;
 
 /**
  * Everything the app needs to know about a goal type in one place: how its session data starts and is finalized on

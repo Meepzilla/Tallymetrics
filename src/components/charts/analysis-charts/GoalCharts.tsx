@@ -9,7 +9,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLe
 import { LineChart, Line, CartesianGrid, XAxis, YAxis, ReferenceLine, BarChart, Bar, ComposedChart, Cell } from 'recharts';
 import { customChartShown, customChartStyle, withCustomGasDescriptions } from '@/lib/goal-types/custom';
 import {
-  BEHAVIOR_GOAL_TYPES, commFunctionsFor, captureTypeOf, countsCommEmerging, measuresCommUses, toolTypeOf, goalDirection, summarizeAbc, scoreStory, averageStoryPart, STORY_PARTS, STORY_LINKING_WORDS, linkingWordField,
+  BEHAVIOR_GOAL_TYPES, commFunctionsFor, captureTypeOf, countsCommEmerging, isUnknownCommFunction, measuresCommUses, toolTypeOf, goalDirection, summarizeAbc, scoreStory, averageStoryPart, STORY_PARTS, STORY_LINKING_WORDS, linkingWordField,
   type AbcIncident,
 } from '@/lib/goal-constants';
 import { goalMeasureInfo, goalResponses, goalNotes, isLatencyGoal, meetsTarget, sessionMeetsTarget, promptTotals, usesPromptCounters } from '@/lib/goal-measures';
@@ -32,6 +32,7 @@ import ViewModeToggle from './ViewModeToggle';
 import { Button } from '@/components/ui/button';
 import { goalHasNotes } from '@/lib/report-notes';
 import { intelligibilitySummary, sessionIntelligibilitySettings } from '@/lib/intelligibility';
+import { isSampleGoal } from '@/lib/language-sample';
 
 // A report card for each goal: its measure per session (or week/month) against the target, switchable between
 // Line, Bars, and Table views, plus summary numbers and breakdowns that fit the goal type.
@@ -169,6 +170,7 @@ const GoalBreakdowns: React.FC<{ goal: Goal; recorded: Recorded[]; history?: Ses
   }
   if (type === 'COMMUNICATION_FUNCTIONS') {
     const rows = commFunctionsFor(data)
+      .filter(f => !isUnknownCommFunction(f.key))
       .map(f => ({
         name: f.label,
         spontaneous: sum(d => Math.max(0, Number(d[`${f.key}Spontaneous`]) || 0)),
@@ -371,8 +373,9 @@ const GoalChartCard: React.FC<{
   // Vocabulary: the words this period added (the running total counts every word ever used, so words known before
   // the period are taken off), per session.
   const vocabBefore = useMemo(() => (isVocabGrowth ? vocabularyTotalBefore(goal, recorded, history) : 0), [isVocabGrowth, goal, recorded, history]);
+  const roundAvg = (n: number) => (isSampleGoal(goal) ? Math.round(n * 100) / 100 : round(n));
   const average = values.length
-    ? (isVocabGrowth ? round(((latestNumeric ?? 0) - vocabBefore) / values.length) : round(values.reduce((a, b) => a + b, 0) / values.length))
+    ? (isVocabGrowth ? round(((latestNumeric ?? 0) - vocabBefore) / values.length) : roundAvg(values.reduce((a, b) => a + b, 0) / values.length))
     : null;
   const metCount = target === undefined
     ? null
@@ -380,7 +383,57 @@ const GoalChartCard: React.FC<{
   const isGas = isGasGoal(goal);
   // The level descriptions a custom attainment-scale goal reads (its own, else its type's); a built-in goal's own.
   const gasGoal = withCustomGasDescriptions(goal);
-  const yMax = info.max ?? Math.ceil(Math.max(...values, ...points.map(p => p.value), target ?? 0, aim?.start.value ?? 0, aim?.end.value ?? 0, 1) * 1.1);
+  const emergingValues = isCommFunctions ? points.map(p => p.emergingFunctions ?? 0) : [];
+  const yMin = info.min ?? 0;
+  const yMax = info.max !== undefined
+    ? (isCommFunctions ? Math.max(info.max, ...values, ...emergingValues, target ?? 0) : info.max)
+    : Math.ceil(Math.max(...values, ...points.map(p => p.value), ...emergingValues, target ?? 0, aim?.start.value ?? 0, aim?.end.value ?? 0, 1) * 1.1);
+  const isFeeding = type === 'FEEDING_SWALLOWING';
+  const customAcc = type === 'CUSTOM' && goal.customType?.kind === 'accuracy' ? goal.customType.accuracy : undefined;
+  const hasApproxData = points.some(p => (p.approximate ?? 0) > 0);
+  const responseMeta = isIntelligibility
+    ? {
+        tableHeader: 'Understood',
+        chartPrefix: 'Judged ',
+        correct: 'Understood',
+        approximate: 'Partly understood',
+        incorrect: 'Not understood',
+        approxShort: 'partly',
+        errShort: 'not understood',
+        showApprox: true,
+      }
+    : isFeeding
+      ? {
+          tableHeader: 'Trials',
+          chartPrefix: 'Trials ',
+          correct: 'Accepted',
+          approximate: 'Approximate',
+          incorrect: 'Refused',
+          approxShort: 'approx',
+          errShort: 'refused',
+          showApprox: hasApproxData,
+        }
+      : customAcc
+        ? {
+            tableHeader: 'Responses',
+            chartPrefix: 'Responses ',
+            correct: customAcc.correctLabel || 'Correct',
+            approximate: 'Approximate',
+            incorrect: customAcc.incorrectLabel || 'Incorrect',
+            approxShort: 'approx',
+            errShort: (customAcc.incorrectLabel || 'Incorrect').toLowerCase(),
+            showApprox: customAcc.approximate !== false || hasApproxData,
+          }
+        : {
+            tableHeader: 'Responses',
+            chartPrefix: 'Responses ',
+            correct: 'Correct',
+            approximate: 'Approximate',
+            incorrect: 'Incorrect',
+            approxShort: 'approx',
+            errShort: 'err',
+            showApprox: true,
+          };
   const notes = allSessions.map(r => ({ date: r.session.date, text: goalNotes(r.data) })).filter(n => n.text).slice(-3).reverse();
   const storyWords = type === 'STORY_ELEMENTS' ? recorded.reduce((total, r) => total + scoreStory(r.data).linkingWords, 0) : null;
 
@@ -472,7 +525,9 @@ const GoalChartCard: React.FC<{
           <p className="text-sm text-muted-foreground">
             {allSessions.length > 0
               ? 'Trials were recorded in the selected date range, but there were no responses with a time to chart.'
-              : 'No data recorded for this goal in the selected date range.'}
+              : type === 'COMMUNICATION_TRIALS' && breakdownRecorded.length > 0
+                ? 'Opportunities were recorded in the selected date range, but none could be scored (declined, inaccessible, or in another mode).'
+                : 'No data recorded for this goal in the selected date range.'}
           </p>
         ) : activeView === 'table' ? (
           <div className="space-y-2">
@@ -488,7 +543,7 @@ const GoalChartCard: React.FC<{
                     <TableHead>{grouping === 'session' ? 'Session' : grouping === 'week' ? 'Week' : 'Month'}</TableHead>
                     <TableHead>{info.label}</TableHead>
                     {target !== undefined && <TableHead>Target</TableHead>}
-                    {hasResponses && <TableHead>{isIntelligibility ? 'Understood' : 'Responses'}</TableHead>}
+                    {hasResponses && <TableHead>{responseMeta.tableHeader}</TableHead>}
                     {hasAnyTablePrompts && <TableHead>Prompts</TableHead>}
                     {hasAnyTableNotes && <TableHead>Notes</TableHead>}
                   </TableRow>
@@ -526,8 +581,8 @@ const GoalChartCard: React.FC<{
                             <>
                               <span className="font-medium text-foreground">{pt.correct ?? 0}/{pt.opportunities}</span>
                               <span className="text-muted-foreground">
-                                {pt.approximate ? ` · ${pt.approximate} ${isIntelligibility ? 'partly' : 'approx'}` : ''}
-                                {pt.incorrect ? ` · ${pt.incorrect} ${isIntelligibility ? 'not understood' : 'err'}` : ''}
+                                {pt.approximate ? ` · ${pt.approximate} ${responseMeta.approxShort}` : ''}
+                                {pt.incorrect ? ` · ${pt.incorrect} ${responseMeta.errShort}` : ''}
                               </span>
                             </>
                           ) : '—'}
@@ -549,7 +604,7 @@ const GoalChartCard: React.FC<{
           <div className={hasResponses || hasCommUsesChart ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : ''}>
             <div>
               {isCommFunctions && <p className="text-sm font-medium mb-1">{commCountsEmerging ? (commByUses ? 'Uses without a prompt, all functions' : 'Functions used without a prompt') : (commByUses ? 'Spontaneous uses, all functions' : 'Functions used spontaneously')} ({PERIOD_UNIT_LABEL[grouping]})</p>}
-              {asBars && target !== undefined && !isGas && (
+              {asBars && target !== undefined && (
                 <p className="mb-1 text-xs text-muted-foreground">
                   Green bars met the target ({formatGoalTarget(goal, target, goal.targetDirection, goal.sessionTargetUses)}).
                 </p>
@@ -559,10 +614,10 @@ const GoalChartCard: React.FC<{
                   <ProgressChart data={points} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={!asBars} />
                     <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis domain={[info.min ?? 0, yMax]} unit={info.unit === '%' ? '%' : undefined} tickLine={false} axisLine={false} tickMargin={8}
-                      ticks={isGas ? [...GAS_LEVELS] : (info.max !== undefined && info.max <= 10 ? Array.from({ length: info.max + 1 }, (_, i) => i) : undefined)}
+                    <YAxis domain={[yMin, yMax]} unit={info.unit === '%' ? '%' : undefined} tickLine={false} axisLine={false} tickMargin={8}
+                      ticks={isGas ? [...GAS_LEVELS] : (info.max !== undefined && info.max - yMin <= 10 ? Array.from({ length: info.max - yMin + 1 }, (_, i) => yMin + i) : undefined)}
                       tickFormatter={isGas ? gasTick : undefined}
-                      allowDecimals={grouping !== 'session' || toolTypeOf(type) === 'BEHAVIOR_DURATION' || isLatency || type === 'LANGUAGE_SAMPLE'} />
+                      allowDecimals={grouping !== 'session' || toolTypeOf(type) === 'BEHAVIOR_DURATION' || isLatency || isSampleGoal(goal) || (type === 'CUSTOM' && (goal.customType?.kind === 'timer' || (goal.customType?.kind === 'counter' && !!goal.customType.counter?.perMinute)))} />
                     {isGas ? (
                       <ChartTooltip
                         content={({ active, payload }: any) => {
@@ -636,14 +691,14 @@ const GoalChartCard: React.FC<{
             {hasResponses && (
               <div>
                 <p className="text-sm font-medium mb-1">
-                  {isIntelligibility ? 'Judged ' : 'Responses '}{grouping === 'session' ? 'per session' : grouping === 'week' ? 'per week' : 'per month'}
+                  {responseMeta.chartPrefix}{grouping === 'session' ? 'per session' : grouping === 'week' ? 'per week' : 'per month'}
                 </p>
                 <div className="h-[240px] w-full">
                   <ChartContainer
                     config={{
-                      correct: { label: isIntelligibility ? 'Understood' : 'Correct', color: 'hsl(var(--chart-2))' },
-                      approximate: { label: isIntelligibility ? 'Partly understood' : 'Approximate', color: 'hsl(var(--chart-4))' },
-                      incorrect: { label: isIntelligibility ? 'Not understood' : 'Incorrect', color: 'hsl(var(--chart-5))' },
+                      correct: { label: responseMeta.correct, color: 'hsl(var(--chart-2))' },
+                      ...(responseMeta.showApprox ? { approximate: { label: responseMeta.approximate, color: 'hsl(var(--chart-4))' } } : {}),
+                      incorrect: { label: responseMeta.incorrect, color: 'hsl(var(--chart-5))' },
                     }}
                     className="h-full w-full"
                   >
@@ -654,7 +709,7 @@ const GoalChartCard: React.FC<{
                       <ChartTooltip content={<ChartTooltipContent />} />
                       <ChartLegend content={<ChartLegendContent />} />
                       <Bar dataKey="correct" stackId="r" fill="var(--color-correct)" />
-                      <Bar dataKey="approximate" stackId="r" fill="var(--color-approximate)" />
+                      {responseMeta.showApprox && <Bar dataKey="approximate" stackId="r" fill="var(--color-approximate)" />}
                       <Bar dataKey="incorrect" stackId="r" fill="var(--color-incorrect)" />
                     </BarChart>
                   </ChartContainer>

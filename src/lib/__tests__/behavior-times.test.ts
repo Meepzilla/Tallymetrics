@@ -72,3 +72,23 @@ describe('a session dated with a date-only string', () => {
     expect(patterns.peakWeekday?.name).toBe('Wed');
   });
 });
+
+describe('imported duration totals and hand-entered frequency counts', () => {
+  it('falls back to totalSeconds when episodeSeconds is absent on duration data', () => {
+    const start = sessionStart({ date: '2026-10-28', time: '09:00' });
+    const events = behaviorEvents('BEHAVIOR_DURATION', { totalSeconds: 180 }, start);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ exact: false, amount: 3, detail: '3 min episode' });
+  });
+
+  it('weights eventCount and exactShare by occurrence count for frequency goals', () => {
+    const patterns = timePatterns('BEHAVIOR_FREQUENCY', [
+      {
+        session: { date: '2026-10-28', time: '09:00', endTime: '09:30' },
+        data: { count: 4, occurrenceTimes: [at(2026, 10, 28, 9, 10)] }, // 1 exact, 3 lumped fallback
+      },
+    ]);
+    expect(patterns.eventCount).toBe(4);
+    expect(patterns.exactShare).toBeCloseTo(0.25, 5);
+  });
+});

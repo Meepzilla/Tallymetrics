@@ -73,6 +73,22 @@ describe('attendance by month and day', () => {
     expect(attendanceRates(attendanceSummary([]))).toEqual({ overall: null, student: null });
     expect(attendanceRates(attendanceSummary([missed('2026-09-01', 'no-school')]))).toEqual({ overall: 0, student: null });
   });
+
+  it('uses explicit serviceMinutes splits when present, even without start/end times', () => {
+    const splitSessions = [
+      // Start-to-end is 30 min, but explicit split totals 45 min.
+      session({ date: '2026-10-05', time: '09:00', endTime: '09:30', serviceMinutes: { related: 30, aac: 15 } }),
+      // Untimed, but has an explicit split totaling 20 min.
+      session({ date: '2026-10-06', time: undefined, endTime: undefined, serviceMinutes: { related: 20 } }),
+      // Missed session with a stray split still adds 0.
+      session({ date: '2026-10-07', missed: { reason: 'student-absent' }, serviceMinutes: { related: 30 } }),
+    ];
+    expect(attendanceByMonth(splitSessions)[0].minutes).toBe(65);
+    const days = attendanceByDay(splitSessions);
+    expect(days.get('2026-10-05')?.minutes).toBe(45);
+    expect(days.get('2026-10-06')?.minutes).toBe(20);
+    expect(days.get('2026-10-07')?.minutes).toBe(0);
+  });
 });
 
 describe('calendar weeks', () => {

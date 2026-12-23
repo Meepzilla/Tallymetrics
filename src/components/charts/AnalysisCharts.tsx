@@ -5,7 +5,7 @@ import { AlertTriangle, CalendarDays, CheckSquare, HandHelping, StickyNote, Targ
 import type { Student, SessionData, Goal } from '@/lib/types';
 import { captureTypeOf } from '@/lib/goal-constants';
 import { goalMeasure, pooledTrialResponses, withoutRunningTimers } from '@/lib/goal-measures';
-import { GAS_LEVELS } from '@/lib/gas';
+import { GAS_LEVELS, isGasGoal } from '@/lib/gas';
 import { buildCombinedChartSeries } from '@/lib/report-chart-views';
 import type { NotesFilter } from '@/lib/report-notes';
 import {
@@ -186,15 +186,15 @@ const AnalysisCharts: React.FC<AnalysisChartsProps> = ({
   );
 
   const hasGasGoals = useMemo(
-    () => goalsInView.some(g => captureTypeOf(g) === 'GOAL_ATTAINMENT_SCALE'),
+    () => goalsInView.some(g => isGasGoal(g)),
     [goalsInView],
   );
   const gasGoals = useMemo(
-    () => goalsInView.filter(g => captureTypeOf(g) === 'GOAL_ATTAINMENT_SCALE'),
+    () => goalsInView.filter(g => isGasGoal(g)),
     [goalsInView],
   );
   const allGasGoals = useMemo(
-    () => activeStudentGoals.filter(g => captureTypeOf(g) === 'GOAL_ATTAINMENT_SCALE'),
+    () => activeStudentGoals.filter(g => isGasGoal(g)),
     [activeStudentGoals],
   );
 
@@ -334,7 +334,7 @@ const AnalysisCharts: React.FC<AnalysisChartsProps> = ({
                 </div>
                 <LazyBoundary label="GAS T-score chart">
                   <Suspense fallback={<ChartSuspenseFallback />}>
-                    <GasTScoreLineChart sessions={studentSessions} history={studentHistory} goals={allGasGoals} />
+                    <GasTScoreLineChart sessions={studentSessions} history={studentHistory} goals={allGasGoals} grouping={grouping} />
                   </Suspense>
                 </LazyBoundary>
                 <LazyBoundary label="GAS summary table">

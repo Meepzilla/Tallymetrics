@@ -54,5 +54,7 @@ describe('Reports card for a Communication Trials goal', () => {
   it('shows the views when the only session had nothing scored', () => {
     const el = render(<GoalCharts studentSessions={[trials('2026-10-08', [t('declined'), t('inaccessible')])]} goals={[ct]} />);
     expect(el.querySelector('[data-testid="comm-trials-views"]')!.textContent).toContain('Inaccessible');
+    expect(el.textContent).toContain('Opportunities were recorded in the selected date range, but none could be scored');
+    expect(el.textContent).toContain('Oct 8, 2026');
   });
 });

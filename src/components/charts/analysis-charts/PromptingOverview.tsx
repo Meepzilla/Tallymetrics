@@ -186,9 +186,12 @@ const PromptingOverview: React.FC<PromptingOverviewProps> = ({
                           labelFormatter={(_, payload) => {
                             const row = payload?.[0]?.payload as CombinedChartRow | undefined;
                             if (!row) return '';
-                            return grouping !== 'session' && row.sessionCount > 1
-                              ? `${row.fullLabel} · ${row.sessionCount} sessions`
-                              : row.fullLabel;
+                            const count = row.promptSessionCount ?? row.sessionCount;
+                            return grouping !== 'session' && count > 1
+                              ? `${row.fullLabel} · ${count} sessions`
+                              : grouping !== 'session' && count === 1
+                                ? `${row.fullLabel} · 1 session`
+                                : row.fullLabel;
                           }}
                         />
                       }

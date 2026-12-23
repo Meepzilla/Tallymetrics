@@ -285,7 +285,7 @@ describe('reports accuracy fixes (C1, C2, C5)', () => {
     const recorded = collectRecordedGoalSessions(mluGoal, sessions);
     const byWeek = groupGoalPoints(mluGoal, recorded, 'week', null);
     expect(byWeek).toHaveLength(1);
-    expect(byWeek[0].value).toBe(2.1); // (10 + 99 x 2) / 100 pooled, not the mean of 10 and 2
+    expect(byWeek[0].value).toBe(2.08); // (10 + 99 x 2) / 100 pooled, not the mean of 10 and 2
   });
 
   it('C5: ignores prompt fields carried on goals that do not use prompt counters', () => {
@@ -384,5 +384,100 @@ describe('Communication Trials sessions with nothing scored', () => {
     const sessions = [s('2026-10-01', ['correct', 'incorrect']), s('2026-10-08', ['declined', 'declined']), s('2026-10-15', [])];
     expect(collectRecordedGoalSessions(goal, sessions).map(r => r.value)).toEqual([50]);
     expect(collectRecordedGoalSessions(goal, sessions, true).map(r => r.value)).toEqual([50, Number.NaN]);
+  });
+});
+
+describe('combined chart session counts and ratio denominator pooling', () => {
+  it('tracks trialSessionCount and promptSessionCount separately in grouped buckets', () => {
+    const artic: Goal = goal({ id: 'g-a', name: 'Artic', type: 'ARTICULATION', sessionTargetValue: 80 });
+    const behav: Goal = goal({ id: 'g-b', name: 'Behav', type: 'BEHAVIOR_FREQUENCY', targetDirection: 'decrease', sessionTargetValue: 2 });
+    const sessions = [
+      makeSession('s1', '2026-10-05', [{ goalId: 'g-a', data: { correct: 8, incorrect: 2, Independent: 8 } }]),
+      makeSession('s2', '2026-10-06', [{ goalId: 'g-a', data: { correct: 0, incorrect: 0, Visual: 2 } }]),
+      makeSession('s3', '2026-10-07', [{ goalId: 'g-b', data: { count: 3 } }]),
+    ];
+    const weekly = buildCombinedChartSeries(sessions, [artic, behav], 'week');
+    expect(weekly).toHaveLength(1);
+    expect(weekly[0].sessionCount).toBe(3);
+    expect(weekly[0].trialSessionCount).toBe(1);
+    expect(weekly[0].promptSessionCount).toBe(2);
+  });
+
+  it('pools COMMUNICATION_TRIALS percent, support, and repair by denominator, keeping frequency unweighted', () => {
+    const ctPercent = { id: 'g-ctp', name: 'CT %', type: 'COMMUNICATION_TRIALS', smartGoal: '', plan: { criterion: 'percent' } } as unknown as Goal;
+    const ctSupport = { id: 'g-cts', name: 'CT support', type: 'COMMUNICATION_TRIALS', smartGoal: '', plan: { criterion: 'support', criterionSupport: 'V' } } as unknown as Goal;
+    const ctRepair = { id: 'g-ctr', name: 'CT repair', type: 'COMMUNICATION_TRIALS', smartGoal: '', plan: { criterion: 'repair' } } as unknown as Goal;
+    const ctFreq = { id: 'g-ctf', name: 'CT freq', type: 'COMMUNICATION_TRIALS', smartGoal: '', plan: { criterion: 'frequency' } } as unknown as Goal;
+    const mk = (id: string, date: string, gid: string, trials: { mode: string; support: string; outcome: string }[]) =>
+      makeSession(id, date, [{ goalId: gid, data: { trials } }]);
+
+    const sPercent = [
+      mk('s1', '2026-10-05', 'g-ctp', [{ mode: 'aac', support: 'I', outcome: 'correct' }]), // 1/1 = 100%
+      mk('s2', '2026-10-06', 'g-ctp', Array.from({ length: 9 }, (_, i) => ({ mode: 'aac', support: 'I', outcome: i < 4 ? 'correct' : 'incorrect' }))), // 4/9
+    ];
+    expect(groupGoalPoints(ctPercent, collectRecordedGoalSessions(ctPercent, sPercent), 'week', null)[0].value).toBe(50);
+
+    const sSupport = [
+      mk('s1', '2026-10-05', 'g-cts', [{ mode: 'aac', support: 'I', outcome: 'correct' }]), // 1/1
+      mk('s2', '2026-10-06', 'g-cts', [
+        { mode: 'aac', support: 'I', outcome: 'correct' },
+        { mode: 'aac', support: 'P', outcome: 'correct' },
+        { mode: 'aac', support: 'P', outcome: 'correct' },
+        { mode: 'aac', support: 'P', outcome: 'correct' },
+      ]), // 1/4 at V or less -> pooled 2/5 = 40%
+    ];
+    expect(groupGoalPoints(ctSupport, collectRecordedGoalSessions(ctSupport, sSupport), 'week', null)[0].value).toBe(40);
+
+    const sRepair = [
+      mk('s1', '2026-10-05', 'g-ctr', [{ mode: 'aac', support: 'R', outcome: 'repaired' }]), // 1/1
+      mk('s2', '2026-10-06', 'g-ctr', [
+        { mode: 'aac', support: 'R', outcome: 'repaired' },
+        { mode: 'aac', support: 'I', outcome: 'incorrect' },
+        { mode: 'aac', support: 'I', outcome: 'incorrect' },
+        { mode: 'aac', support: 'I', outcome: 'incorrect' },
+      ]), // 1/4 -> pooled 2/5 = 40%
+    ];
+    expect(groupGoalPoints(ctRepair, collectRecordedGoalSessions(ctRepair, sRepair), 'week', null)[0].value).toBe(40);
+
+    const sFreq = [
+      mk('s1', '2026-10-05', 'g-ctf', [{ mode: 'aac', support: 'I', outcome: 'correct' }]), // 1
+      mk('s2', '2026-10-06', 'g-ctf', Array.from({ length: 5 }, () => ({ mode: 'aac', support: 'I', outcome: 'correct' }))), // 5
+    ];
+    expect(groupGoalPoints(ctFreq, collectRecordedGoalSessions(ctFreq, sFreq), 'week', null)[0].value).toBe(3);
+  });
+
+  it('pools BEHAVIOR_ABC increase by incident count and CUSTOM per-minute counter by observationMinutes', async () => {
+    const { ABC_REPLACEMENT_BEHAVIOR } = await import('../goal-constants');
+    const abcInc: Goal = goal({ id: 'g-abc', name: 'Replacement skill', type: 'BEHAVIOR_ABC', targetDirection: 'increase', sessionTargetValue: 80 });
+    const abcSessions = [
+      makeSession('s1', '2026-10-05', [{ goalId: 'g-abc', data: { incidents: [{ id: '1', behavior: ABC_REPLACEMENT_BEHAVIOR }] } }]), // 1/1 = 100%
+      makeSession('s2', '2026-10-06', [{ goalId: 'g-abc', data: { incidents: [
+        { id: '2', behavior: ABC_REPLACEMENT_BEHAVIOR },
+        { id: '3', behavior: 'Aggression' },
+        { id: '4', behavior: 'Aggression' },
+        { id: '5', behavior: 'Aggression' },
+      ] } }]), // 1/4 -> pooled 2/5 = 40%
+    ];
+    expect(groupGoalPoints(abcInc, collectRecordedGoalSessions(abcInc, abcSessions), 'week', null)[0].value).toBe(40);
+
+    const ct = {
+      ...defaultCustomGoalType('ct-rate'),
+      name: 'Words per minute',
+      kind: 'counter' as const,
+      counter: { label: 'Words', perMinute: true },
+    };
+    const rateGoal = { id: 'g-rate', name: 'Rate', type: 'CUSTOM', customType: ct } as unknown as Goal;
+    const rateSessions = [
+      makeSession('s1', '2026-10-05', [{ goalId: 'g-rate', data: { count: 10, observationMinutes: 1 } }]), // 10/min
+      makeSession('s2', '2026-10-06', [{ goalId: 'g-rate', data: { count: 9, observationMinutes: 9 } }]), // 1/min -> pooled 19/10 = 1.9/min
+    ];
+    expect(groupGoalPoints(rateGoal, collectRecordedGoalSessions(rateGoal, rateSessions), 'week', null)[0].value).toBe(1.9);
+  });
+
+  it('compares MLU targets to 2 decimal places', async () => {
+    const { meetsTarget } = await import('../goal-measures');
+    const mluGoal: Goal = goal({ id: 'g-mlu', name: 'MLU', type: 'LANGUAGE_SAMPLE', sampleUnit: 'words', sessionTargetValue: 3.0 } as Partial<Goal>);
+    expect(meetsTarget(mluGoal, 2.96, 3.0)).toBe(false);
+    expect(meetsTarget(mluGoal, 2.996, 3.0)).toBe(true);
   });
 });

@@ -3,6 +3,7 @@ import {
   captureTypeOf, commCountedUses, commUsesMinimum, goalDirection, summarizeCommunicationFunctions, toolTypeOf,
 } from './goal-constants';
 import { PROMPT_TYPES } from './promptConstants';
+import { isSampleGoal } from './language-sample';
 import { getGoalTypeDef, type MeasuredGoal } from './goal-types';
 
 // The one number each goal is measured by in a session, so every goal type can be charted against its
@@ -72,10 +73,10 @@ export function goalMeasure(goal: MeasuredGoal, data: Record<string, any> = {}):
 
 /**
  * Whether a session's measure meets the goal's target (at or below it for decrease goals). The measure is
- * compared as it is shown (to 0.1), so a value shown as "5" never reads as missing a target of 5.
+ * compared as it is shown (to 0.01 for MLU goals, 0.1 otherwise), so a value shown as "5" never reads as missing a target of 5.
  */
 export function meetsTarget(goal: MeasuredGoal, value: number, target: number): boolean {
-  const shown = Math.round(value * 10) / 10;
+  const shown = isSampleGoal(goal) ? Math.round(value * 100) / 100 : Math.round(value * 10) / 10;
   return goalDirection(goal) === 'decrease' ? shown <= target : shown >= target;
 }
 

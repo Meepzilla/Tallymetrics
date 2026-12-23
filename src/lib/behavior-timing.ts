@@ -1,5 +1,5 @@
 import type { SessionData } from './types';
-import { isReplacementIncident, summarizeIntervals, toolTypeOf, type AbcIncident } from './goal-constants';
+import { isReplacementIncident, summarizeDuration, summarizeIntervals, toolTypeOf, type AbcIncident } from './goal-constants';
 import { parseDateOnly } from './helpers';
 
 // When behavior happened, for time-of-day, day-of-week and within-session patterns.
@@ -71,15 +71,20 @@ export function behaviorEvents(rawType: string, data: Record<string, any> = {}, 
     times.forEach(at => (at ? events.push({ at, exact: true, amount: 1 }) : fallback(1)));
     fallback(count - times.length);
   } else if (type === 'BEHAVIOR_DURATION') {
-    const seconds: number[] = Array.isArray(data.episodeSeconds) ? data.episodeSeconds.map(Number) : [];
-    const starts: unknown[] = Array.isArray(data.episodeStarts) ? data.episodeStarts : [];
-    seconds.forEach((s, i) => {
-      if (!(s > 0)) return;
-      const at = validDate(starts[i]);
-      const detail = `${Math.round(s / 6) / 10} min episode`;
-      if (at) events.push({ at, exact: true, amount: s / 60, detail });
-      else fallback(s / 60, detail);
-    });
+    if (!Array.isArray(data.episodeSeconds)) {
+      const s = summarizeDuration(data);
+      if (s.totalSeconds > 0) fallback(s.totalSeconds / 60, `${Math.round(s.totalSeconds / 6) / 10} min episode`);
+    } else {
+      const seconds: number[] = data.episodeSeconds.map(Number);
+      const starts: unknown[] = Array.isArray(data.episodeStarts) ? data.episodeStarts : [];
+      seconds.forEach((s, i) => {
+        if (!(s > 0)) return;
+        const at = validDate(starts[i]);
+        const detail = `${Math.round(s / 6) / 10} min episode`;
+        if (at) events.push({ at, exact: true, amount: s / 60, detail });
+        else fallback(s / 60, detail);
+      });
+    }
   } else if (type === 'BEHAVIOR_ABC') {
     const incidents: AbcIncident[] = Array.isArray(data.incidents) ? data.incidents : [];
     incidents.filter(i => !isReplacementIncident(i)).forEach(incident => {
@@ -209,11 +214,13 @@ export function timePatterns(type: string, sessions: { session: Pick<SessionData
     return withData.filter(b => b.value === best.value).length > 1 ? null : best;
   };
 
-  const exactCount = all.filter(e => e.exact).length;
+  const weight = (e: BehaviorEvent) => (measure === 'count' ? e.amount : 1);
+  const eventCount = all.reduce((sum, e) => sum + weight(e), 0);
+  const exactCount = all.reduce((sum, e) => sum + (e.exact ? weight(e) : 0), 0);
   return {
     measure,
-    eventCount: all.length,
-    exactShare: all.length ? exactCount / all.length : 0,
+    eventCount,
+    exactShare: eventCount ? exactCount / eventCount : 0,
     byHour,
     byWeekday,
     byMinuteIntoSession,

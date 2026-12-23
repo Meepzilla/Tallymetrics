@@ -1,5 +1,5 @@
 import type { SessionData } from './types';
-import { sessionMinutes } from './helpers';
+import { sessionServiceTotal } from './service-minutes';
 
 // Missed sessions (Data Entry → a student card's Missed button): a session that didn't happen is saved with a
 // reason and no goal data, so attendance can be reported (sessions held and missed, and why) while the progress
@@ -73,7 +73,7 @@ export function attendanceText(summary: AttendanceSummary): string {
 
 // ---- Attendance over time: by month (chart) and by day (calendar) ----
 
-type DatedSession = Pick<SessionData, 'missed' | 'date' | 'time' | 'endTime'>;
+type DatedSession = Pick<SessionData, 'missed' | 'date' | 'time' | 'endTime'> & Partial<Pick<SessionData, 'serviceMinutes'>>;
 
 /** A session's local day as YYYY-MM-DD ('' when its date can't be read). A date-only value is that day. */
 export function sessionDayKey(date: string): string {
@@ -88,8 +88,8 @@ export interface AttendanceMonth {
   month: string;
   held: number;
   missed: number;
-  /** Minutes of the month's held sessions, from their start and end times. A held session with no usable
-   *  times adds none, so this is the timed minutes, not a guess at the untimed ones. */
+  /** Minutes of the month's held sessions, from their service-minute split when set or start and end times.
+   *  A held session with neither adds none, so this is the timed minutes, not a guess at the untimed ones. */
   minutes: number;
   byReason: Record<MissedReason, number>;
   /** Held ÷ (held + missed) × 100, to a whole number. */
@@ -113,7 +113,7 @@ export function attendanceByMonth(sessions: DatedSession[]): AttendanceMonth[] {
       row.byReason[MISSED_REASONS.includes(s.missed.reason) ? s.missed.reason : 'other']++;
     } else {
       row.held++;
-      row.minutes += sessionMinutes(s) ?? 0;
+      row.minutes += sessionServiceTotal(s);
     }
     months.set(key, row);
   }
@@ -124,7 +124,7 @@ export function attendanceByMonth(sessions: DatedSession[]): AttendanceMonth[] {
 
 export interface AttendanceDay {
   held: number;
-  /** Minutes of the day's held sessions, from their start and end times (untimed held sessions add none). */
+  /** Minutes of the day's held sessions, from their service-minute split when set or start and end times (untimed held sessions add none). */
   minutes: number;
   /** The reason of each missed session that day. */
   missed: MissedReason[];
@@ -140,7 +140,7 @@ export function attendanceByDay(sessions: DatedSession[]): Map<string, Attendanc
     if (s.missed) day.missed.push(MISSED_REASONS.includes(s.missed.reason) ? s.missed.reason : 'other');
     else {
       day.held++;
-      day.minutes += sessionMinutes(s) ?? 0;
+      day.minutes += sessionServiceTotal(s);
     }
     days.set(key, day);
   }

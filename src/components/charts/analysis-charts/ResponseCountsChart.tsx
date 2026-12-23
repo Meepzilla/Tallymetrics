@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { Goal } from '@/lib/types';
 import type { TimeGrouping } from '@/lib/report-filters';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -20,6 +20,7 @@ const ResponseCountsChart: React.FC<ResponseCountsChartProps> = ({
   activeStudentGoals,
   grouping = 'session',
 }) => {
+  const rows = useMemo(() => chartData.filter(r => (r.opportunities ?? 0) > 0), [chartData]);
   const config = {
     correct: { label: 'Correct', color: 'hsl(var(--chart-2))' },
     approximate: { label: 'Approximate', color: 'hsl(var(--chart-4))' },
@@ -41,7 +42,7 @@ const ResponseCountsChart: React.FC<ResponseCountsChartProps> = ({
       </CardHeader>
       <CardContent className="h-[300px] w-full">
         <ChartContainer config={config} className="h-full w-full">
-          <BarChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+          <BarChart data={rows} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
             <YAxis tickLine={false} axisLine={false} tickMargin={8} allowDecimals={false} />

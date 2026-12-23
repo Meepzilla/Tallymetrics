@@ -350,7 +350,7 @@ export function makeCustomDef(ct: CustomGoalType): GoalTypeDefinition {
 
     responses,
 
-    accuracyText: (data: Record<string, any> = {}) => {
+    accuracyText: (data: Record<string, any> = {}, goal?: MeasuredGoal) => {
       switch (ct.kind) {
         case 'accuracy': {
           const r = responses(data)!;
@@ -415,7 +415,9 @@ export function makeCustomDef(ct: CustomGoalType): GoalTypeDefinition {
           return s.percent === null ? 'N/A (no intervals scored)' : `${s.percent.toFixed(1)}% of intervals (${s.occurred}/${s.scored})`;
         }
         case 'gas':
-          return isGasLevel(data.gasLevel) ? gasLevelText(gasGoal, data.gasLevel) : 'N/A (no level selected)';
+          return isGasLevel(data.gasLevel)
+            ? gasLevelText(goal ? withCustomGasDescriptions({ ...goal, customType: ct }) : gasGoal, data.gasLevel)
+            : 'N/A (no level selected)';
         case 'items': {
           const s = itemMasterySummary(data);
           return s.percent === null ? 'N/A (no items tried)' : `${s.percent.toFixed(1)}% (${s.correct}/${s.tried} items)`;
@@ -623,7 +625,7 @@ export function makeCustomDef(ct: CustomGoalType): GoalTypeDefinition {
       }
     },
 
-    formatValue: (_goal: MeasuredGoal, value: number) => {
+    formatValue: (goal: MeasuredGoal, value: number) => {
       const v = round(value);
       switch (ct.kind) {
         case 'accuracy':
@@ -636,7 +638,9 @@ export function makeCustomDef(ct: CustomGoalType): GoalTypeDefinition {
         case 'opportunities':
           return `${v}%`;
         case 'gas':
-          return Number.isInteger(v) ? gasLevelText(gasGoal, v) : gasLevelLabel(v);
+          return Number.isInteger(v)
+            ? gasLevelText(withCustomGasDescriptions({ ...goal, customType: ct }), v)
+            : gasLevelLabel(v);
         case 'latency':
           return `${v} ${v === 1 ? 'second' : 'seconds'}`;
         case 'utterances':

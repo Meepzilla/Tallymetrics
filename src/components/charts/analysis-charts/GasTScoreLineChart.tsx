@@ -4,13 +4,15 @@ import React, { useMemo } from 'react';
 import type { Goal, SessionData } from '@/lib/types';
 import { parseDateOnly } from '@/lib/helpers';
 import { gasTScoresOverTime, gasLevelText } from '@/lib/gas';
+import { withCustomGasDescriptions } from '@/lib/goal-types/custom';
+import type { TimeGrouping } from '@/lib/report-filters';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { LineChart, Line, CartesianGrid, XAxis, YAxis, ReferenceLine } from 'recharts';
 
 const formatLevel = (goal: Goal | undefined, level: number) => {
   if (!goal) return level > 0 ? `+${level}` : String(level);
-  return gasLevelText(goal, level);
+  return gasLevelText(withCustomGasDescriptions(goal), level);
 };
 
 const shortDate = (time: number) => new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -20,6 +22,7 @@ interface GasTScoreLineChartProps {
   /** All the student's sessions: a goal's last level from before the range still counts in the composite. */
   history?: SessionData[];
   goals: Goal[]; // the student's GAS goals in view
+  grouping?: TimeGrouping;
 }
 
 interface TScorePoint {
@@ -34,7 +37,7 @@ interface TScorePoint {
  * straight rescale of its levels; with several goals it is the composite. T-scores sit
  * roughly in 20-80 for the level range -2 to +2.
  */
-const GasTScoreLineChart: React.FC<GasTScoreLineChartProps> = ({ sessions, history, goals }) => {
+const GasTScoreLineChart: React.FC<GasTScoreLineChartProps> = ({ sessions, history, goals, grouping }) => {
   const points = useMemo<TScorePoint[]>(() => {
     // gasTScoresOverTime returns one point per session date with levels by goal id; dates with
     // no level recorded yet (tScore null) have no dot.
@@ -67,6 +70,7 @@ const GasTScoreLineChart: React.FC<GasTScoreLineChartProps> = ({ sessions, histo
         <CardTitle>GAS T-score over time</CardTitle>
         <CardDescription>
           Composite T-score across the student&apos;s GAS goals (50 is the expected outcome). One dot per session date, connected in order; levels carry forward from the last session where each goal was recorded.
+          {grouping && grouping !== 'session' ? ` Always shown per session date (not grouped by ${grouping}).` : ''}
         </CardDescription>
       </CardHeader>
       <CardContent className="h-[300px] w-full">

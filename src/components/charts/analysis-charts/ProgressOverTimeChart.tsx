@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { Goal } from '@/lib/types';
 import type { TimeGrouping } from '@/lib/report-filters';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -39,6 +39,7 @@ const ProgressOverTimeChart: React.FC<ProgressOverTimeChartProps> = ({
   activeStudentGoals,
   grouping = 'session',
 }) => {
+  const trialRows = useMemo(() => chartData.filter(r => (r.opportunities ?? 0) > 0), [chartData]);
   const bucketPlural = grouping === 'session' ? 'sessions' : grouping === 'week' ? 'weeks' : 'months';
   const accuracyChartConfig = {
     accuracy: { label: 'Accuracy (%)', color: 'hsl(var(--primary))' },
@@ -58,7 +59,7 @@ const ProgressOverTimeChart: React.FC<ProgressOverTimeChartProps> = ({
       </CardHeader>
       <CardContent className="h-[300px] w-full">
         <ChartContainer config={accuracyChartConfig} className="h-full w-full">
-          <LineChart data={chartData} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
+          <LineChart data={trialRows} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} allowDuplicatedCategory={false} />
             <YAxis unit="%" domain={[0, 100]} tickLine={false} axisLine={false} tickMargin={8} />
@@ -67,10 +68,11 @@ const ProgressOverTimeChart: React.FC<ProgressOverTimeChartProps> = ({
                 <ChartTooltipContent
                   indicator="line"
                   labelFormatter={(_, payload) => {
-                    const row = payload?.[0]?.payload as { fullLabel?: string; sessionCount?: number } | undefined;
+                    const row = payload?.[0]?.payload as { fullLabel?: string; sessionCount?: number; trialSessionCount?: number } | undefined;
                     if (!row?.fullLabel) return '';
-                    return grouping !== 'session' && row.sessionCount && row.sessionCount > 1
-                      ? `${row.fullLabel} · ${row.sessionCount} sessions`
+                    const count = row.trialSessionCount ?? row.sessionCount;
+                    return grouping !== 'session' && count && count > 1
+                      ? `${row.fullLabel} · ${count} sessions`
                       : row.fullLabel;
                   }}
                   formatter={(value, name, item) => {

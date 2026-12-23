@@ -12,10 +12,10 @@ import { timePatterns, TIMING_MEASURE_LABELS, WEEKDAY_NAMES } from './behavior-t
 import { formatGasLevel, isGasGoal } from './gas';
 import { formatSampleLength, goalSampleUnit, isSampleGoal, sessionMatchesGoalUnit, sessionSampleUnit, summarizeSample, utteranceLengths } from './language-sample';
 import { ITEM_MASTERY_RUN, itemHistory, listItems, type ItemHistory } from './item-mastery';
-import { VOCAB_GENERALIZED_SESSIONS, goalWordCategory, vocabUnitWord, vocabularyGrowthHistory } from './vocabulary-growth';
+import { VOCAB_GENERALIZED_SESSIONS, goalWordCategory, vocabUnitWord, vocabularyGrowthHistory, type VocabularyGrowthHistory } from './vocabulary-growth';
 import type { TaskStepScore } from './task-analysis';
 import { trendWeight } from './trial-weights';
-import { aimStartDate, itemMasteryThroughPeriod, itemsNeedingPractice, vocabularyTotals } from './report-chart-views';
+import { aimStartDate, itemMasteryThroughPeriod, itemsNeedingPractice, vocabularyPeriodHistory, vocabularyTotals } from './report-chart-views';
 import { AIM_RULE_SESSIONS, aimLine, aimStatus, aimValueAt, masterySessions, type AimLine, type AimStatus } from './aim-line';
 import { masteryReached, masteryRuleText, masteryWindow, trialRulesOf } from './goal-plan';
 import {
@@ -95,6 +95,8 @@ interface GoalAnalysis {
   status: GoalStatus;
   /** Item mastery goals: each item, mastered or not, counting the sessions before the period too. */
   items?: ItemHistory[];
+  /** Vocabulary growth goals: word bank and generalization state counting sessions before the period too. */
+  vocabHistory?: VocabularyGrowthHistory;
   /** Latency data with trials but no measure (no response in any trial). */
   unmeasured: Record<string, any>[];
   /** Dates of the sessions in `unmeasured`. */
@@ -233,6 +235,9 @@ function analyzeGoal(goal: Goal, number: number, sessions: SessionData[], histor
     mastery, aim, aimStatus: aimStatus(goal, aim, points),
     excludedSampleCount,
     items: isItemMasteryGoal(goal) ? itemMasteryThroughPeriod(goal, recorded, history).items : undefined,
+    vocabHistory: isVocabGrowth && recorded.length > 0
+      ? vocabularyPeriodHistory(goal, recorded.map(r => ({ ...r, label: r.session.date })), history)
+      : undefined,
     goal, number, recorded, values, target, streak, trend, status, unmeasured, unscored,
     unscoredSessions: unscoredRows.map(r => r.session),
     unmeasuredDates: unmeasuredRows.map(r => r.session.date),
@@ -360,13 +365,14 @@ function itemMasterySentence(name: string, goal: Goal, data: Record<string, any>
   return lines.join(' ');
 }
 
-function vocabularyGrowthSentence(name: string, goal: Goal, data: Record<string, any>[]): string | null {
-  const history = vocabularyGrowthHistory(
+function vocabularyGrowthSentence(name: string, goal: Goal, data: Record<string, any>[], vocabHistory?: VocabularyGrowthHistory): string | null {
+  const history = vocabHistory ?? vocabularyGrowthHistory(
     goal,
     data.map((d, i) => ({ date: String(i), data: d })),
   );
   if (history.wordBank.length === 0) return null;
   const targetCat = goalWordCategory(goal);
+  const hasEarlier = Boolean(vocabHistory && vocabHistory.perSession.length > 0 && vocabHistory.perSession[0].sessionIndex > 0);
   // The words the goal's measure counts: used unprompted in the goal's category (see countsForGoal).
   const acquired = history.wordBank.filter(w => w.countsForGoal);
   const generalized = acquired.filter(w => w.generalizedForGoal);
@@ -374,7 +380,7 @@ function vocabularyGrowthSentence(name: string, goal: Goal, data: Record<string,
   if (acquired.length > 0) {
     const sample = acquired.slice(-6).map(w => `"${w.word}"`).join(', ');
     lines.push(
-      `${name} used ${acquired.length} unique unprompted ${vocabUnitWord(targetCat, acquired.length)} across the period${generalized.length ? ` (${generalized.length} generalized across ${VOCAB_GENERALIZED_SESSIONS}+ sessions)` : ''}, including ${sample}.`,
+      `${name} used ${acquired.length} unique unprompted ${vocabUnitWord(targetCat, acquired.length)}${hasEarlier ? ' to date' : ' across the period'}${generalized.length ? ` (${generalized.length} generalized across ${VOCAB_GENERALIZED_SESSIONS}+ sessions)` : ''}, including ${sample}.`,
     );
   }
   if (history.totalPromptedOnly > 0) {
@@ -625,7 +631,7 @@ export function abcIncidentsSentence(name: string, data: Record<string, any>[]):
 }
 
 /** Extra sentences that fit the goal's type, over the sessions with data. */
-function detailSentences(name: string, goal: Goal, data: Record<string, any>[], excludedSampleCount = 0, items?: ItemHistory[], modes: CommMode[] = studentModes()): string[] {
+function detailSentences(name: string, goal: Goal, data: Record<string, any>[], excludedSampleCount = 0, items?: ItemHistory[], modes: CommMode[] = studentModes(), vocabHistory?: VocabularyGrowthHistory): string[] {
   const type = captureTypeOf(goal);
   // Communication goals recorded with a behavior tool get the tool's figures, in their own words.
   const tool = toolTypeOf(type);
@@ -635,7 +641,7 @@ function detailSentences(name: string, goal: Goal, data: Record<string, any>[], 
   if (type === 'TASK_ANALYSIS') push(taskAnalysisSentence(name, data));
   if (isSampleGoal(goal)) push(languageSampleSentence(name, goal, data, excludedSampleCount));
   if (isItemMasteryGoal(goal)) push(itemMasterySentence(name, goal, data, items));
-  if (type === 'VOCABULARY_GROWTH') push(vocabularyGrowthSentence(name, goal, data));
+  if (type === 'VOCABULARY_GROWTH') push(vocabularyGrowthSentence(name, goal, data, vocabHistory));
   if (type === 'COMMUNICATION_TRIALS') lines.push(...commTrialsSentences(name, goal, data, modes));
   if (type === 'INTELLIGIBILITY') lines.push(...intelligibilitySentences(name, goal, data));
   push(responsesSentence(name, goal, data));
@@ -643,7 +649,7 @@ function detailSentences(name: string, goal: Goal, data: Record<string, any>[], 
   if (type === 'STORY_ELEMENTS') lines.push(...storySentences(name, data));
   if (type === 'COMMUNICATION_FUNCTIONS') lines.push(...commFunctionsSentences(name, goal, data));
 
-  if (type === 'GOAL_ATTAINMENT_SCALE') {
+  if (isGasGoal(goal)) {
     // The T-score is a per-student composite over all GAS goals, so it is not computed here; the
     // GAS section of the analysis report shows it. This branch names the per-goal picture.
     // The latest level, and how many sessions met the target, are already stated with every goal type's
@@ -751,7 +757,7 @@ function goalParagraph(name: string, a: GoalAnalysis, options: Required<Narrativ
     const n = a.unmeasured.length;
     sentences.push(`In ${n === 1 ? '1 more session' : `${n} more sessions`} (${a.unmeasuredDates.map(d => formatDateOnly(d)).join(', ')}), ${name} did not respond in any trial; ${n === 1 ? 'it is' : 'they are'} not included in the average time.`);
   }
-  sentences.push(...detailSentences(name, goal, [...a.recorded.map(r => r.data), ...a.unmeasured, ...a.unscored], a.excludedSampleCount, a.items, modes));
+  sentences.push(...detailSentences(name, goal, [...a.recorded.map(r => r.data), ...a.unmeasured, ...a.unscored], a.excludedSampleCount, a.items, modes, a.vocabHistory));
   const barriers = accessBarrierSentence(goal, [...a.recorded.map(r => r.session), ...a.unscoredSessions]);
   if (barriers) sentences.push(barriers);
   if (BEHAVIOR_GOAL_TYPES.includes(toolTypeOf(type))) {
@@ -892,6 +898,7 @@ export interface GoalProgress {
   /** The measure's name, unit and scale, for the chart. */
   measureLabel: string;
   unit: string;
+  min?: number;
   max?: number;
 }
 
@@ -956,6 +963,7 @@ export function buildProgressReport({ student, goals, sessions, history }: Omit<
       aimStatus: a.aimStatus,
       measureLabel: info.label,
       unit: info.unit,
+      min: info.min,
       max: info.max,
     };
   });

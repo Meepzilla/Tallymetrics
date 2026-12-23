@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import type { Goal, SessionData } from '@/lib/types';
 import { gasLevelShortLabel, gasTScoresOverTime } from '@/lib/gas';
+import { withCustomGasDescriptions } from '@/lib/goal-types/custom';
 import { goalMeasure, withoutRunningTimers } from '@/lib/goal-measures';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -20,7 +21,8 @@ function LevelCell({ goal, level }: { goal: Goal; level: number | null }) {
   if (level === null || !Number.isFinite(level)) return <>—</>;
   const signed = level > 0 ? `+${round1(level)}` : String(round1(level));
   if (!Number.isInteger(level)) return <>{signed}</>;
-  const custom = goal.gasLevelDescriptions?.[level + 2]?.trim();
+  const gasGoal = withCustomGasDescriptions(goal);
+  const custom = gasGoal.gasLevelDescriptions?.[level + 2]?.trim();
   if (custom) {
     return (
       <>
