@@ -1,20 +1,21 @@
 # Legal drafts
 
-Drafts of the documents Tallymetrics needs before it takes payment. **None is in effect, and none is shown in the app.** They are written to match what the code does, but they are not legal advice: have a lawyer review them before launch, especially the parts flagged in each file.
+Drafts of the documents Tallymetrics needs before it takes payment. **None is in effect.** Updated 2026-12-22 from the legal consistency review: the Terms, Refund and Privacy drafts in this folder carry the fixed wording from that review, and draft Terms and Refund pages are added in the app on the same branch, linked from Settings → License. Every document is still marked **DRAFT, not in effect**, because the six decisions in the review's DECISIONS.md are prefilled but not yet confirmed by Devin, and the placeholders flagged inline as `[DECISION n - prefilled, confirm or change]` are not final. They are written to match what the code does, but they are not legal advice: have a lawyer review them before launch, especially the parts flagged in each file.
 
 | Document | File | Where it goes at launch |
 |---|---|---|
 | Terms of Service | [terms-of-service.md](terms-of-service.md) | A Terms page in the app, linked from Settings → License and the checkout |
 | Refund and cancellation policy | [refund-policy.md](refund-policy.md) | Part of the Terms, also linked on its own from Settings → License |
-| Privacy Notice | `src/app/(app)/privacy/page.tsx` | Already in the app. Its licensing section appears only while `LICENSING_ENABLED` is on |
+| Privacy Notice | [privacy-policy.md](privacy-policy.md) | The Privacy page in the app (`src/app/(app)/privacy/page.tsx`). Its licensing section appears only while `LICENSING_ENABLED` is on |
 
 ## Fill in before launch
 
-Every `[BRACKETED]` value is a placeholder:
-- `[BUSINESS NAME]`: the legal name that sells Tallymetrics (an LLC, or your name if you trade as a sole proprietor).
-- `[STATE]`: where the business is registered, and whose law governs the Terms (Oregon is assumed below).
-- `[SUPPORT EMAIL]`: the address customers write to for help, refunds and privacy requests.
-- `[EFFECTIVE DATE]`: the day the Terms are published.
+The bracketed placeholders from the first drafts are prefilled from the review's DECISIONS.md and flagged inline as `[DECISION n - prefilled, confirm or change]`. None is final until Devin confirms it:
+- Business legal name: prefilled as Devin Lewis, doing business as Tallymetrics (sole proprietor, per the Stripe account record).
+- Governing law state: prefilled as Oregon.
+- Support email: prefilled as devinllewis+git@pm.me, the district quote contact. Confirm before it becomes the published support, refund and privacy address.
+- Effective date: left blank in each document, to be set to the launch day.
+- District refund fallback (where a quote or invoice is silent) and the DPA wording are open decisions; the drafts use the defaults recorded in DECISIONS.md.
 
 ## Questions for the lawyer
 
