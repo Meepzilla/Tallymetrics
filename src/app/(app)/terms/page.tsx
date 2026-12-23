@@ -84,8 +84,8 @@ export default function TermsPage() {
           <li>Payments are handled by Stripe. We never see or store your card number.</li>
           <li>
             <strong>Cancel any time</strong> through the “Manage subscription” link in Settings → License, or by
-            writing to devinllewis+git@pm.me.
-            {/* [DECISION 3 - prefilled, confirm or change: devinllewis+git@pm.me] */}
+            writing to Devinllewis+tallymetrics@pm.me.
+            {/* [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me] */}
             {' '}Cancelling stops the next renewal. The App keeps working until the end of the period you paid for.
           </li>
           <li>District licenses are invoiced and do not renew automatically unless the order says so.</li>
@@ -188,7 +188,7 @@ export default function TermsPage() {
           <li><strong>Changes:</strong> we may update these terms. We’ll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don’t, cancel and ask for a pro-rated refund of any prepaid period.</li>
           <li><strong>Order of precedence:</strong> for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.</li>
           <li>
-            <strong>Contact:</strong> Devin Lewis, doing business as {APP_NAME}, devinllewis+git@pm.me.
+            <strong>Contact:</strong> Devin Lewis, doing business as {APP_NAME}, Devinllewis+tallymetrics@pm.me.
             {/* [DECISION 1 and DECISION 3 - prefilled, confirm or change] */}
           </li>
         </ul>

@@ -49,7 +49,7 @@ export const DISTRICT_OFFERS: readonly DistrictOffer[] = [
 ];
 
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */
-export const SITE_QUOTE_CONTACT: string | null = 'mailto:devinllewis+git@pm.me';
+export const SITE_QUOTE_CONTACT: string | null = 'mailto:Devinllewis+tallymetrics@pm.me';
 
 /** Stripe's customer portal login link (https://billing.stripe.com/p/login/…), where subscribers cancel or change cards. */
 export const CUSTOMER_PORTAL_URL: string | null = 'https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00';
