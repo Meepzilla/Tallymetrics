@@ -51,8 +51,8 @@ export default function RefundPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>
             Cancel any time in Settings → License → <strong>Manage subscription</strong>, or by writing to
-            Devinllewis+tallymetrics@pm.me.
-            {/* [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me] */}
+            devinllewis+tallymetrics@pm.me.
+            {/* [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me] */}
           </li>
           <li>Cancelling stops the next renewal. You keep full access until the end of the period you already paid for, then a 30-day grace period, then the app is read-only. The grace period applies to paid licenses only: a free trial goes straight to read-only when it ends, with no grace period.</li>
           <li>Your data is never deleted: viewing, exporting, CSV export, backups, restore and deletion keep working at every stage. Exports are never locked.</li>
@@ -72,7 +72,7 @@ export default function RefundPage() {
           <li>where the law requires it.</li>
         </ul>
         <p>
-          To ask for a refund, write to Devinllewis+tallymetrics@pm.me from the email on the receipt, or include the receipt
+          To ask for a refund, write to devinllewis+tallymetrics@pm.me from the email on the receipt, or include the receipt
           number. Refunds go back to the original payment method through Stripe, usually within 5–10 business days.
           A refunded license is cancelled when the refund is made.
         </p>

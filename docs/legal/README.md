@@ -13,7 +13,7 @@ Drafts of the documents Tallymetrics needs before it takes payment. **None is in
 The bracketed placeholders from the first drafts are prefilled from the review's DECISIONS.md and flagged inline as `[DECISION n - prefilled, confirm or change]`. None is final until Devin confirms it:
 - Business legal name: prefilled as Devin Lewis, doing business as Tallymetrics (sole proprietor, per the Stripe account record).
 - Governing law state: prefilled as Oregon.
-- Support email: prefilled as Devinllewis+tallymetrics@pm.me, the district quote contact. Confirm before it becomes the published support, refund and privacy address.
+- Support email: prefilled as devinllewis+tallymetrics@pm.me, the district quote contact. Confirm before it becomes the published support, refund and privacy address.
 - Effective date: left blank in each document, to be set to the launch day.
 - District refund fallback (where a quote or invoice is silent) and the DPA wording are open decisions; the drafts use the defaults recorded in DECISIONS.md.
 

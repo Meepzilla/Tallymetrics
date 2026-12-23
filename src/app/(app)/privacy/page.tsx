@@ -62,8 +62,8 @@ function LicenseSection() {
       <p>
         License records are kept while the license is active and afterwards for as long as tax and accounting rules
         require. To ask what is held about a license, to have the email address on it removed, or to have a
-        device&apos;s record removed, contact Devinllewis+tallymetrics@pm.me.
-        {/* [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me as the published contact] */}
+        device&apos;s record removed, contact devinllewis+tallymetrics@pm.me.
+        {/* [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me as the published contact] */}
         If we are ever legally compelled to disclose
         license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach
         affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning
@@ -206,8 +206,8 @@ export default function PrivacyPage() {
 
       <Section title="Questions">
         <p>
-          Contact Devinllewis+tallymetrics@pm.me,
-          {/* [DECISION 3 - prefilled, confirm or change: Devinllewis+tallymetrics@pm.me as the published contact] */}
+          Contact devinllewis+tallymetrics@pm.me,
+          {/* [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me as the published contact] */}
           or your district&apos;s technology or data privacy office, or the staff member who provided {APP_NAME}.
           See also <Link href="/help" className="underline hover:text-primary">Help</Link> and{' '}
           <Link href="/settings" className="underline hover:text-primary">Settings</Link>.
