@@ -28,6 +28,9 @@ import goalBankTypeUpdates from './goal-bank-type-updates.json';
 // earlier names.
 import goalBankTextUpdates from './goal-bank-text-updates.json';
 import goalBankRenames from './goal-bank-renames.json';
+// Built-in templates whose clinical `type` was never their default before it was separated from the data capture
+// method. A copy stored with that type for both is one the user retyped, not an earlier default.
+import newClinicalTypes from './new-clinical-types.json';
 import builtInTextUpdates from './built-in-text-updates.json';
 import { tagSettings } from '../goal-templates';
 import { builtInGoalStatement } from './built-in-statements';
@@ -136,10 +139,11 @@ export const DEFAULT_TEMPLATE_UPDATES: { name: string; fromType: GoalType }[] = 
   ...(goalBankTypeUpdates as { name: string; fromType: GoalType }[]),
 ];
 
-// Types whose target is a percentage.
+// Types whose target is a percentage of responses, so a target carries over between them. Not STORY_ELEMENTS: its
+// target is a percentage of story grammar points, where 80 asks far more than 80% accuracy does.
 const PERCENT_TYPES = new Set<GoalType>(['DISCRETE_TRIALS', 'COMMUNICATION_OPPORTUNITIES', 'AAC', 'ARTICULATION', 'LANGUAGE_COMPREHENSION',
   'LANGUAGE_EXPRESSION', 'FEEDING_SWALLOWING', 'FLUENCY_SYLLABLE_STUTTER', 'PHONOLOGICAL_PROCESSES', 'ITEM_MASTERY', 'TASK_ANALYSIS',
-  'COMMUNICATION_TRIALS', 'PROMPTING', 'STORY_ELEMENTS', 'INTELLIGIBILITY']);
+  'COMMUNICATION_TRIALS', 'PROMPTING', 'INTELLIGIBILITY']);
 
 // Goal bank templates measured by total uses ("at least 3 times per instructional period"). They were measured by
 // the number of different functions before 5.12.2; stored copies still on that default are updated below.
@@ -148,6 +152,22 @@ const BANK_TEMPLATES_MEASURED_BY_USES = new Map(
 );
 
 const DEFAULT_TEMPLATES_BY_NAME = new Map(DEFAULT_GOAL_TEMPLATES.map(t => [t.name, t]));
+
+const NEW_CLINICAL_TYPES = new Set<string>(newClinicalTypes);
+
+/** A template's category and data capture method, as kept in GoalTemplate.defaultMeasure. */
+const defaultMeasureKey = (t: Pick<GoalTemplate, 'type' | 'dataCaptureType'>) => `${t.type}|${t.dataCaptureType || t.type}`;
+
+/**
+ * Marks a built-in template as brought up to its current default, once every update has run, so the updates for
+ * earlier versions never run on it again and undo what the user changes later.
+ */
+export function withDefaultMeasure<T extends GoalTemplate>(template: T): T {
+  const current = template.isDefault ? DEFAULT_TEMPLATES_BY_NAME.get(defaultTemplateKey(template)) : undefined;
+  if (!current) return template;
+  const defaultMeasure = defaultMeasureKey(current);
+  return template.defaultMeasure === defaultMeasure ? template : { ...template, defaultMeasure };
+}
 
 export function applyDefaultTemplateUpdates<T extends GoalTemplate>(templates: T[]): { templates: T[]; changed: boolean } {
   let changed = false;
@@ -166,41 +186,53 @@ export function applyDefaultTemplateUpdates<T extends GoalTemplate>(templates: T
     if (!current) return next;
     const currentCapture = current.dataCaptureType || current.type;
     const templateCapture = next.dataCaptureType || next.type;
-    const update = DEFAULT_TEMPLATE_UPDATES.find(u => u.name === key && u.fromType === next.type);
-    if (update && current.type !== next.type) {
-      changed = true;
-      // Case 1: stored `type` matches a recorded migration and differs from current clinical `type`.
-      // A copy whose data capture type the user changed keeps it, and with it the target, direction and wording
-      // chosen for it. Only its clinical category (`type`) moves on, so the update isn't offered again.
-      if (templateCapture !== update.fromType) {
-        next = { ...next, type: current.type };
-      } else {
-        const keepTarget = PERCENT_TYPES.has(templateCapture) && PERCENT_TYPES.has(currentCapture) && next.sessionTargetValue !== undefined;
-        next = {
-          ...next,
-          type: current.type,
-          dataCaptureType: currentCapture,
-          // Goal bank descriptions are updated by their earlier wording (applyDefaultTemplateTextUpdates), so one
-          // the user edited is kept.
-          ...(next.bankId ? {} : { smartGoalPrompt: current.smartGoalPrompt }),
-          sessionTargetValue: keepTarget ? next.sessionTargetValue : current.sessionTargetValue,
-          targetDirection: current.targetDirection,
-          ...(current.taskSteps && !next.taskSteps?.length ? { taskSteps: [...current.taskSteps] } : {}),
-          ...(current.wordCategory && !next.wordCategory ? { wordCategory: current.wordCategory } : {}),
-        };
-      }
-    } else if (next.type === current.type && next.dataCaptureType === undefined && currentCapture !== current.type) {
-      // Case 2: pre-6.4.0 stored copy whose clinical `type` is already right, without a `dataCaptureType` yet.
-      changed = true;
-      const keepTarget = PERCENT_TYPES.has(next.type) && PERCENT_TYPES.has(currentCapture) && next.sessionTargetValue !== undefined;
-      next = {
-        ...next,
+    // The current default's data capture method, with the target, direction and settings measured by it.
+    const moveCapture = () => {
+      const keepTarget = PERCENT_TYPES.has(templateCapture) && PERCENT_TYPES.has(currentCapture) && next.sessionTargetValue !== undefined;
+      return {
         dataCaptureType: currentCapture,
         sessionTargetValue: keepTarget ? next.sessionTargetValue : current.sessionTargetValue,
         targetDirection: current.targetDirection,
         ...(current.taskSteps && !next.taskSteps?.length ? { taskSteps: [...current.taskSteps] } : {}),
         ...(current.wordCategory && !next.wordCategory ? { wordCategory: current.wordCategory } : {}),
       };
+    };
+
+    // A copy already brought up to a default (see defaultMeasureKey) only follows when that default changes, and
+    // only while it is still on it: any other category, method or skill area is the user's choice.
+    if (next.defaultMeasure) {
+      if (next.defaultMeasure === defaultMeasureKey(current) || defaultMeasureKey(next) !== next.defaultMeasure) return next;
+      changed = true;
+      return { ...next, type: current.type, ...(templateCapture === currentCapture ? { dataCaptureType: currentCapture } : moveCapture()) };
+    }
+
+    const update = DEFAULT_TEMPLATE_UPDATES.find(u => u.name === key && u.fromType === next.type);
+    if (update && current.type !== next.type) {
+      // Case 1: stored `type` matches a recorded migration and differs from current clinical `type`.
+      changed = true;
+      if (templateCapture !== update.fromType) {
+        // A copy whose data capture type the user changed keeps it, and with it the target, direction and wording
+        // chosen for it. Only its clinical category (`type`) moves on.
+        next = { ...next, type: current.type };
+      } else if (templateCapture === currentCapture) {
+        // Measured the same way as before: the target, direction and description stay as the user has them.
+        next = { ...next, type: current.type, dataCaptureType: currentCapture };
+      } else {
+        next = {
+          ...next,
+          ...moveCapture(),
+          type: current.type,
+          // Goal bank descriptions are updated by their earlier wording (applyDefaultTemplateTextUpdates), so one
+          // the user edited is kept.
+          ...(next.bankId ? {} : { smartGoalPrompt: current.smartGoalPrompt }),
+        };
+      }
+    } else if (next.type === current.type && currentCapture !== current.type
+      && (next.dataCaptureType === undefined || (next.dataCaptureType === next.type && !NEW_CLINICAL_TYPES.has(key)))) {
+      // Case 2: pre-6.4.0 stored copy whose clinical `type` is already right, still captured by that type. The
+      // template editor saves the capture type even when it is the same as `type`, so an edited copy has it set.
+      changed = true;
+      next = { ...next, ...moveCapture() };
     }
     // Case 3: backfill Skill Area (`category`) when the stored built-in template doesn't have one yet.
     if (current.category && !next.category) {

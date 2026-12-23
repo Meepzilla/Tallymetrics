@@ -4,7 +4,7 @@ import { linkGoalsToTemplates } from './goal-templates';
 import { defaultTemplateKey } from './goal-constants';
 import {
   DEFAULT_GOAL_TEMPLATES, applyAssignedGoalRenames, applyDefaultTemplateRenames,
-  applyDefaultTemplateRetirements, applyDefaultTemplateUpdates, applyDefaultTemplateTextUpdates, applyAssignedGoalStatements,
+  applyDefaultTemplateRetirements, applyDefaultTemplateUpdates, applyDefaultTemplateTextUpdates, applyAssignedGoalStatements, withDefaultMeasure,
 } from './goal-constants/seed-bank';
 import { byName } from './data-store';
 import { withFieldsForCaptureType } from './goal-type-fields';
@@ -51,7 +51,8 @@ export function prepareLoadedData(rawStudents: Student[], rawTemplates: GoalTemp
   let keysAdded = false;
   let templatesTidied = false;
   const localTemplates = retiredTemplates.map(stored => {
-    const t = withFieldsForCaptureType(stored);
+    // Marked as up to date with its default, so later loads keep what the user changes (withDefaultMeasure).
+    const t = withDefaultMeasure(withFieldsForCaptureType(stored));
     if (t !== stored) templatesTidied = true;
     if (!t.isDefault || t.defaultKey) return t;
     keysAdded = true;
@@ -62,7 +63,7 @@ export function prepareLoadedData(rawStudents: Student[], rawTemplates: GoalTemp
   const existingDefaultNames = new Set(localTemplates.filter(t => t.isDefault).map(defaultTemplateKey));
   const missingDefaultTemplates = DEFAULT_GOAL_TEMPLATES
     .filter(defaultTemplate => !existingDefaultNames.has(defaultTemplate.name))
-    .map(t => ({ ...t, defaultKey: t.name, id: generateUUID(), createdAt: new Date(), userId: userId || 'local-user' }));
+    .map(t => withDefaultMeasure<GoalTemplate>({ ...t, defaultKey: t.name, id: generateUUID(), createdAt: new Date(), userId: userId || 'local-user' }));
   const templates = [...localTemplates, ...missingDefaultTemplates].sort(byName);
   const templatesChanged = missingDefaultTemplates.length > 0 || templatesRenamed || typesUpdated || textUpdated || templatesRetired || keysAdded || templatesTidied;
 

@@ -251,13 +251,13 @@ export function planSessionImport(currentStudents: Student[], currentSessions: S
   const resolvedByFileId = new Map<Student, Map<string, Goal>>();
   // Lookups into each student's goals (and the goals this import adds for them), kept up to date as goals are
   // added, so a file with many goals isn't slowed by searching the whole list for each one.
-  interface GoalIndex { all: Set<Goal>; ids: Set<string>; byId: Map<string, Goal[]>; byName: Map<string, Goal[]> }
+  interface GoalIndex { all: Set<Goal>; ids: Set<string>; byId: Map<string, Goal[]>; byName: Map<string, Goal[]>; byCapture: Map<string, Goal[]> }
   const indexes = new Map<Student, GoalIndex>();
   const nameTypeKey = (name: string, type: string) => `${nameKey(name)}\u0000${type}`;
   const indexOf = (student: Student): GoalIndex => {
     let index = indexes.get(student);
     if (!index) {
-      index = { all: new Set(), ids: new Set(), byId: new Map(), byName: new Map() };
+      index = { all: new Set(), ids: new Set(), byId: new Map(), byName: new Map(), byCapture: new Map() };
       for (const g of student.goals) addToIndex(index, g);
       indexes.set(student, index);
     }
@@ -272,6 +272,7 @@ export function planSessionImport(currentStudents: Student[], currentSessions: S
     index.ids.add(goal.id);
     push(index.byId, goal.id, goal);
     push(index.byName, nameTypeKey(goal.name, goal.type), goal);
+    push(index.byCapture, nameTypeKey(goal.name, goal.dataCaptureType || goal.type), goal);
   }
   for (const { sourceSessionId, ...s } of toImport) {
     const student = findStudent(s as ImportedSession);
@@ -289,7 +290,7 @@ export function planSessionImport(currentStudents: Student[], currentSessions: S
     let resolved = resolvedByFileId.get(student);
     if (!resolved) { resolved = new Map<string, Goal>(); resolvedByFileId.set(student, resolved); }
     const goalIndex = indexOf(student);
-    const byId = sessionGoals.map(g => {
+    const matched = sessionGoals.map(g => {
       if (!g.goalId) return undefined;
       const prev = resolved.get(g.goalId);
       const match = (prev && !used.has(prev) ? prev : undefined)
@@ -304,12 +305,19 @@ export function planSessionImport(currentStudents: Student[], currentSessions: S
       const fileId = claimed ?? sg.id;
       return !!goalId && fileId !== goalId && fileIds.has(fileId);
     };
+    // Then by name and type, and last by name and data capture method: a built-in goal's type can differ between
+    // the app version that wrote the file and this one while it is measured the same way.
+    const matchByName = (map: Map<string, Goal[]>, typeOf: (g: ImportedSessionGoal) => string) => sessionGoals.forEach((g, index) => {
+      if (matched[index] || !nameKey(g.goalName)) return;
+      const match = (map.get(nameTypeKey(g.goalName, typeOf(g))) ?? [])
+        .find(sg => goalIndex.all.has(sg) && !used.has(sg) && !isOtherFileGoal(sg, g.goalId));
+      if (match) { used.add(match); matched[index] = match; }
+    });
+    matchByName(goalIndex.byName, g => g.goalType);
+    matchByName(goalIndex.byCapture, g => g.dataCaptureType || g.goalType);
     const goals: SessionGoalData[] = sessionGoals.map((g, index) => {
       const { dataCaptureType, customType, ...goalFields } = g;
-      const gNameKey = nameKey(goalFields.goalName);
-      let goal = byId[index]
-        ?? (gNameKey ? (goalIndex.byName.get(nameTypeKey(goalFields.goalName, goalFields.goalType)) ?? []).find(sg => goalIndex.all.has(sg) && !used.has(sg)
-          && !isOtherFileGoal(sg, goalFields.goalId)) : undefined);
+      let goal = matched[index];
       if (!goal) {
         const baseKey = pendingKey(student.id, g);
         // A pending goal this session already uses: the file's goal id tells this one apart.

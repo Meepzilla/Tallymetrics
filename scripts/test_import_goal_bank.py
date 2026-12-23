@@ -209,6 +209,9 @@ def check_reviewed_type_capture():
     out = mod.with_reviewed_type({**base, 'dataCaptureType': 'COMMUNICATION_COUNT'}, {'type': 'ARTICULATION', 'dataCaptureType': 'ARTICULATION'})
     assert out['type'] == 'ARTICULATION' and 'dataCaptureType' not in out
     assert 'targetDirection' not in out and 'commMeasure' not in out
+    # A dataCaptureType left from an earlier review is dropped when the override no longer names one.
+    out = mod.with_reviewed_type({'type': 'AAC', 'dataCaptureType': 'COMMUNICATION_FUNCTIONS', 'sessionTargetValue': 3, 'commMeasure': 'uses'}, {'type': 'AAC', 'target': 80})
+    assert out == {'type': 'AAC', 'sessionTargetValue': 80}, out
     print('PASS: with_reviewed_type handles separate clinical type and dataCaptureType.')
 
 
