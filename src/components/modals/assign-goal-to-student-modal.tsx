@@ -97,7 +97,7 @@ export default function AssignGoalToStudentModal({ student, isOpen, onClose }: A
         <TabsContent value="templates" className="mt-3">
         <div className="space-y-3 flex flex-col">
           <p className="text-xs text-muted-foreground">
-            Search by skill or sound (such as &quot;/s/&quot;, &quot;wh- questions&quot; or &quot;AAC&quot;) or filter by goal type and skill area,
+            Search by skill or sound (such as &quot;/s/&quot;, &quot;wh- questions&quot; or &quot;AAC&quot;) or filter by method and skill area,
             then tick goals and assign them. Can&apos;t find it? Use <span className="font-medium">Write a custom goal</span>.
           </p>
           <TemplatePickerFilters picker={picker} />

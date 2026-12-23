@@ -3,25 +3,8 @@
 import { useMemo, useState } from 'react';
 import type { GoalTemplate, Student } from '@/lib/types';
 import { templateMatchesSearch } from '@/lib/helpers';
-import { captureMethodOf } from '@/lib/capture-methods';
-import { captureTypeOf } from '@/lib/goal-constants/behavior';
+import { matchesMethodFilter } from '@/lib/capture-methods';
 import { getRecentTemplateIds, hasTemplateGoal } from '@/lib/goal-templates';
-
-/**
- * Whether a template passes the method filter (ALL, a capture method's id, or CUSTOM:<id>) and the Used for filter
- * (ALL or a stored goal type). A template is found by how its data is recorded and also by its clinical type, when
- * the two differ: an AAC goal recorded with Communication Trials is under both Accuracy and Communication trials.
- * Used for compares the same two stored types. Sequenced Trials belongs to Trial grid but is none of its uses, so it
- * shows only under All uses.
- */
-function matchesMethod(t: GoalTemplate, methodFilter: string, useFilter: string): boolean {
-  if (methodFilter === 'ALL') return true;
-  // A custom goal type: "CUSTOM:<id>" matches the templates made with that type.
-  if (methodFilter.startsWith('CUSTOM:')) return t.type === 'CUSTOM' && t.customType?.id === methodFilter.slice('CUSTOM:'.length);
-  const types = [captureTypeOf(t), t.type];
-  return types.some(type => captureMethodOf(type)?.id === methodFilter)
-    && (useFilter === 'ALL' || types.some(type => type === useFilter));
-}
 
 /**
  * Search and filters for choosing goal templates to give a student: matches the name, full goal text and
@@ -58,7 +41,8 @@ export function useTemplatePicker(goalTemplates: GoalTemplate[], student: Pick<S
     const group = (t: GoalTemplate) => (!noFilters ? 0 : !t.isDefault ? 0 : !t.source && !t.bankId ? 1 : 2);
     return goalTemplates
       .filter(t => !t.isArchived
-        && matchesMethod(t, methodFilter, useFilter)
+        // By capture type or clinical type: see matchesMethodFilter.
+        && matchesMethodFilter(t, methodFilter, useFilter)
         && (categoryFilter === 'ALL' || t.category === categoryFilter)
         && templateMatchesSearch(t, search)
         && !(student && hasTemplateGoal(student, t)))

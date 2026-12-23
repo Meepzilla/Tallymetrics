@@ -20,6 +20,8 @@ vi.mock('@/hooks/use-student-data', () => ({
     updateGoalTemplate: async () => true, deleteGoalTemplate: async () => {},
   }),
 }));
+// The method filter lists the signed-in user's custom goal types.
+vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ currentUser: { uid: 'u' } }) }));
 
 import GoalTemplatesPage from '@/app/(app)/goal-templates/page';
 
