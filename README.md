@@ -57,7 +57,7 @@ It runs entirely on the device: there is no account, no server and no AI. Studen
 
 **Privacy and safety**
 - Optional passcode protection: student data, goal templates, groups, behavior and communication function lists and custom goal types are encrypted on the device (AES-256-GCM, with a key from PBKDF2-SHA-256 at 600,000 rounds), with a recovery key shown once when the passcode is set. Repeated wrong passcodes lock the screen for 1 to 60 minutes.
-- Backups to a file, optionally password-protected; restoring can merge or replace.
+- Backups to a file, optionally password-protected; restoring can merge or replace. Quick Backup makes a protected backup with one press, using a password chosen once (the key made from it is stored, encrypted when passcode protection is on; the password is not).
 - A Student Access Lock with a PIN.
 - A strict Content Security Policy: only the app's own scripts can run.
 - A [Privacy Notice](src/app/(app)/privacy/page.tsx) page in the app.

@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import BackupFileStep from './BackupFileStep';
 import { useBackup } from '@/hooks/use-backup';
 import { MIN_PASSCODE_LENGTH } from '@/lib/secure-store';
 import { isPlaintextBackupAcknowledged, PLAINTEXT_BACKUP_ACKNOWLEDGEMENT } from '@/lib/backup-constants';
@@ -15,8 +16,8 @@ import { isPlaintextBackupAcknowledged, PLAINTEXT_BACKUP_ACKNOWLEDGEMENT } from 
 // a password can still be saved, but only after ticking the box AND typing PLAINTEXT, so an unencrypted backup
 // is a deliberate choice. Password protection is the default: the password fields are shown unless that box is ticked.
 
-export default function BackUpNowButton({ size }: { size?: ButtonProps['size'] }) {
-  const { backUpNow, isBackingUp } = useBackup();
+export default function BackUpNowButton({ size, variant }: Pick<ButtonProps, 'size' | 'variant'>) {
+  const { backUpNow, isBackingUp, pendingStage, savePending, confirmPending, discardPending } = useBackup();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -24,7 +25,7 @@ export default function BackUpNowButton({ size }: { size?: ButtonProps['size'] }
   const [plaintextAck, setPlaintextAck] = useState('');
   const [error, setError] = useState('');
 
-  const close = () => { setOpen(false); setPassword(''); setConfirm(''); setNoPassword(false); setPlaintextAck(''); setError(''); };
+  const close = () => { discardPending(); setOpen(false); setPassword(''); setConfirm(''); setNoPassword(false); setPlaintextAck(''); setError(''); };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,17 +38,28 @@ export default function BackUpNowButton({ size }: { size?: ButtonProps['size'] }
       if (password.length < MIN_PASSCODE_LENGTH) { setError(`Use at least ${MIN_PASSCODE_LENGTH} characters.`); return; }
       if (password !== confirm) { setError("The passwords don't match."); return; }
     }
-    if (await backUpNow(noPassword ? undefined : password)) close();
+    if (await backUpNow(noPassword ? undefined : password) === 'saved') close();
   };
 
   return (
     <>
-      <Button size={size} onClick={() => setOpen(true)} disabled={isBackingUp}>
+      <Button size={size} variant={variant} onClick={() => setOpen(true)} disabled={isBackingUp}>
         {isBackingUp ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <DatabaseBackup className="mr-2 h-4 w-4" />}
         Back Up Now
       </Button>
       <Dialog open={open} onOpenChange={o => { if (!o) close(); }}>
         <DialogContent className="sm:max-w-md">
+          {pendingStage ? (
+            <div className="space-y-4">
+              <DialogHeader>
+                <DialogTitle>Finish saving the backup</DialogTitle>
+                <DialogDescription>The backup isn&apos;t counted as saved until this is done.</DialogDescription>
+              </DialogHeader>
+              <BackupFileStep stage={pendingStage} busy={isBackingUp}
+                onSave={async () => { if (await savePending() === 'saved') close(); }}
+                onConfirm={() => { confirmPending(); close(); }} />
+            </div>
+          ) : (
           <form onSubmit={save} className="space-y-4">
             <DialogHeader>
               <DialogTitle>Protect the backup with a password</DialogTitle>
@@ -96,6 +108,7 @@ export default function BackUpNowButton({ size }: { size?: ButtonProps['size'] }
               </Button>
             </DialogFooter>
           </form>
+          )}
         </DialogContent>
       </Dialog>
     </>

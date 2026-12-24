@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.0",
+    date: "2026-12-24",
+    title: "Quick Backup",
+    summary: "Back up with one press, and the app no longer says a backup was saved when it can't tell.",
+    changes: [
+      { category: "added", summary: "One-Press Quick Backup", detail: "Choose a backup password once, and Quick Backup in Settings and on the Dashboard's backup reminder then makes a protected backup with one press. On an iPad the share screen opens next: choose Save to Files. On a computer the file downloads. Keep the password somewhere other than this device: you need it to restore, and it can't be recovered. You can change it or turn Quick Backup off in Settings, Backup & Restore. Back Up Now works as before, with a password each time." },
+      { category: "fixed", summary: "Backups Marked as Saved When They Might Not Be", detail: "If a tablet or phone couldn't open the share screen, the app could say Backup saved without knowing whether a file was kept. It now asks you to tap once more, or to check that the file is there, before it counts the backup and stops reminding you." },
+    ],
+  },
+  {
     version: "6.8.0",
     date: "2026-12-24",
     title: "Baseline Notes on Goals",

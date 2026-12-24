@@ -11,6 +11,7 @@ import { useBackup } from '@/hooks/use-backup';
 import { useStorageSize } from '@/hooks/use-storage-size';
 import { DATA_WARN_BYTES, formatBytes } from '@/lib/storage-size';
 import BackUpNowButton from './BackUpNowButton';
+import QuickBackupButton from './QuickBackupButton';
 
 const REMIND_AFTER_DAYS = 7;
 
@@ -52,7 +53,8 @@ export default function BackupReminder() {
           Data is stored only on this device, so a backup is the only way to recover it if the device is lost or reset.
         </p>
         <div className="flex flex-wrap gap-2">
-          <BackUpNowButton size="sm" />
+          <QuickBackupButton size="sm" />
+          <BackUpNowButton size="sm" variant="outline" />
           <Button size="sm" variant="outline" asChild>
             <Link href="/settings">Backup Settings</Link>
           </Button>
