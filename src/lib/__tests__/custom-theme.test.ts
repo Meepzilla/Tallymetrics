@@ -39,7 +39,7 @@ describe('custom theme colors', () => {
       }
     }
     expect(failures).toEqual([]);
-  });
+  }, 20_000); // 15,625 color pairs: just over the 5s default on a CI runner
 
   it('are the ones picked when they already read well', () => {
     expect(buildCustomTheme(DEFAULT_CUSTOM_COLORS)).toMatchObject({ dark: false, shown: DEFAULT_CUSTOM_COLORS });

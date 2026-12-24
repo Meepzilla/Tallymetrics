@@ -3,6 +3,10 @@
 > **DRAFT — NOT FOR SIGNATURE.** Working draft prepared 2026-12-23 for Devin's review. Not legally final, not lawyer reviewed, not certified or approved. Do not sign, publish, or send until every [DECISION] and [LAWYER REVIEW] item is resolved.
 >
 > Correction 2026-12-23 at Devin's direction: HIPAA and FERPA are both treated as applicable for the populations this tool can be used for; earlier not-applicable framing removed.
+>
+> Update 2026-12-23 at Devin's direction: settled facts applied and their DECISION flags removed. Governing law is Oregon. Contact is devinllewis+tallymetrics@pm.me, the customer-facing address (email switch merged in PR #377 and #378; the +git address is the admin and sign-in identity only and does not belong in a customer document). All other DECISION and LAWYER REVIEW items remain open.
+>
+> Second update 2026-12-23 at Devin's direction: questions answerable from Devin's recorded intentions were answered and their flags removed. Business Associate is Tallymetrics LLC, sole member Devin Lewis, effective January 1, 2027 (filing not yet made, sign only after it completes). Section 3.3 amend-before-ship is committed. Breach notice is 72 hours, matching the DPA Section 8.1, Privacy Notice, and Terms Section 7 commitment, and Section 5.2 follows the same timeline. Still open, because no intention is on record or a lawyer is required: the day counts in Sections 7.1 to 7.3, the cure period and reciprocal right in Section 10.2, the HIPAA/FERPA interaction in Section 11.3, and every LAWYER REVIEW gap item.
 
 ## Scope note — read first, in plain language
 
@@ -17,12 +21,12 @@ The architecture facts are these, and they stand on their own. All student data 
 This Business Associate Agreement ("BAA") is entered into between:
 
 - **Covered Entity / Customer:** [blank — customer legal name] ("Covered Entity"), and
-- **Business Associate:** [DECISION 1 — entity name pending LLC filing; Dec 22 drafts used: Devin Lewis, doing business as Tallymetrics. Newer record: Tallymetrics LLC, sole member Devin Lewis, planned effective January 1, 2027, IP assigned to the LLC, nothing filed or paid yet. This draft names the party as:] **Tallymetrics LLC** ("Business Associate" or "Vendor"),
+- **Business Associate:** **Tallymetrics LLC** ("Business Associate" or "Vendor"), a single-member Oregon limited liability company, sole member Devin Lewis, effective January 1, 2027, with the Tallymetrics IP assigned to it. [NOTE — the LLC is not filed yet, nothing filed or paid as of this draft. Do not sign this BAA until the filing is complete. If a BAA must be signed before the filing, the Business Associate party is Devin Lewis, doing business as Tallymetrics.]
 
 and is incorporated into the Tallymetrics Terms of Service, any DPA between the parties, and any order between them (together, the "Underlying Agreement"). If this BAA conflicts with the Underlying Agreement about PHI, this BAA controls for PHI.
 
 **Effective date:** [blank — to be set on signing]
-**Contact:** [DECISION 3 — prefilled, confirm or change: devinllewis+git@pm.me]
+**Contact:** devinllewis+tallymetrics@pm.me
 
 ## 1. Definitions (45 CFR §§160.103, 164.502, 164.504(e))
 
@@ -50,7 +54,7 @@ and is incorporated into the Tallymetrics Terms of Service, any DPA between the 
 
 3.2 **Security Rule safeguards for ePHI.** Where Business Associate creates, receives, maintains, or transmits ePHI, it will implement administrative, physical, and technical safeguards that reasonably and appropriately protect the confidentiality, integrity, and availability of that ePHI, per 45 CFR Part 164, Subpart C. [LAWYER REVIEW / GAP — the following are **not** in place today as Vendor systems or documents and are not claimed: server-side encryption of PHI at rest or in transit on Vendor systems (the only encryption that exists in the product today is opt-in, on-device Passcode Protection of student data in the clinician's browser, AES-256, controlled by the clinician, not by Vendor), server audit logs for PHI access, server access controls or unique user IDs for PHI systems, workforce training records, a written risk analysis, or any workforce beyond the sole operator. Meeting Subpart C duties in full requires building and documenting these. A lawyer and a security review are needed before this section can be signed without the flags.]
 
-3.3 Nothing in this section converts the on-device app architecture into a Vendor-hosted system. If a future feature changes where data is stored, this BAA and the DPA must be amended first, before the feature ships. [DECISION — confirm Vendor will commit to amend-before-ship.]
+3.3 Nothing in this section converts the on-device app architecture into a Vendor-hosted system. If a future feature changes where data is stored, this BAA and the DPA must be amended first, before the feature ships. Business Associate commits to that amend-before-ship order.
 
 ## 4. Subcontractors
 
@@ -62,9 +66,9 @@ and is incorporated into the Tallymetrics Terms of Service, any DPA between the 
 
 ## 5. Reporting: breaches, impermissible uses, and security incidents
 
-5.1 **Breach of Unsecured PHI.** Business Associate will report to Covered Entity any Breach of Unsecured PHI, as required by 45 CFR §164.410, **without unreasonable delay and in no case later than [DECISION — prefilled: 72 hours after discovery, to match the DPA's 72-hour license-data notice. Flag for Devin and lawyer: HIPAA's outer limit for a business associate is 60 days after discovery (45 CFR §164.410(b)); 72 hours is far stricter and is a sole operator's commitment to keep during illness, travel, or outage. Pick the number deliberately, do not inherit it silently.]** The report will identify, to the extent known: each Individual whose Unsecured PHI was breached; the types of identifiers and PHI involved; what happened and when; and the mitigation in §6. [ARCHITECTURE NOTE — under the current design, student data is held on the customer's device, not on Vendor servers; this clause governs any PHI Vendor handles in connection with the services. Device-side incidents are handled by Covered Entity / the District as the holder of the device.]
+5.1 **Breach of Unsecured PHI.** Business Associate will report to Covered Entity any Breach of Unsecured PHI, as required by 45 CFR §164.410, **without unreasonable delay and in no case later than 72 hours after discovery.** This matches the 72-hour notice Business Associate already gives for license and billing data in the DPA (Section 8.1), the Privacy Notice, and Terms of Service Section 7, and the two documents are kept consistent on purpose. The report will identify, to the extent known: each Individual whose Unsecured PHI was breached; the types of identifiers and PHI involved; what happened and when; and the mitigation in §6. [ARCHITECTURE NOTE — under the current design, student data is held on the customer's device, not on Vendor servers; this clause governs any PHI Vendor handles in connection with the services. Device-side incidents are handled by Covered Entity / the District as the holder of the device.]
 
-5.2 **Other impermissible use or disclosure.** Business Associate will report any use or disclosure of PHI not provided for by this BAA, on the same timeline as §5.1. [DECISION — confirm same timeline applies; some BAAs use a shorter or longer period for non-Breach incidents.]
+5.2 **Other impermissible use or disclosure.** Business Associate will report any use or disclosure of PHI not provided for by this BAA, on the same timeline as §5.1.
 
 5.3 **Security Incidents.** Business Associate will report successful Security Incidents involving ePHI on the same timeline as §5.1. For **attempted** Security Incidents that are unsuccessful — including pings, port scans, unsuccessful log-on attempts, denial-of-service attempts that do not result in access, and similar routine attempts — this section serves as standing notice that such attempts occur, and no separate notice is required for each one, provided no PHI was accessed. This carve-out is standard BAA language for "attempted unsuccessful" incidents. [LAWYER REVIEW — confirm the carve-out wording. ARCHITECTURE NOTE / GAP — Vendor does not keep server security logs of the kind this clause assumes beyond what Cloudflare provides, and cannot report on logs it does not have.]
 
@@ -118,16 +122,16 @@ Business Associate will make its internal practices, books, and records relating
 - **Amendment.** The parties agree to amend this BAA as needed for Covered Entity to comply with the HIPAA Rules. No amendment is effective unless written and signed, except a regulatory amendment under the prior sentence. [LAWYER REVIEW — automatic-amendment clauses are commonly negotiated; confirm.]
 - **Interpretation.** This BAA is interpreted in a manner consistent with the HIPAA Rules; ambiguities are resolved to permit compliance.
 - **No third-party beneficiaries.** There are no third-party beneficiaries of this BAA, except Individuals as to their own rights under the HIPAA Rules. [LAWYER REVIEW — confirm.]
-- **Governing law:** the laws of the State of [DECISION 2 — prefilled, confirm or change: Oregon]. Federal HIPAA requirements control where they conflict with state law, except where state law is more stringent. [LAWYER REVIEW.]
+- **Governing law:** the laws of the State of Oregon. Federal HIPAA requirements control where they conflict with state law, except where state law is more stringent. [LAWYER REVIEW.]
 - **Survival.** Sections 3, 5, 6, 8, and 9 survive termination for as long as Business Associate retains any PHI.
 
 ## Signatures
 
 **[DRAFT — NOT FOR SIGNATURE]**
 
-Business Associate: [DECISION 1 — Tallymetrics LLC, name pending LLC filing; Dec 22 drafts used Devin Lewis, doing business as Tallymetrics]
+Business Associate: Tallymetrics LLC [NOTE — sign only after the LLC filing is complete; before then, the party is Devin Lewis, doing business as Tallymetrics]
 
-Signature: ______________________________  Devin Lewis, [title — DECISION: sole member / owner]  Date: ____________
+Signature: ______________________________  Devin Lewis, Sole Member  Date: ____________
 
 Covered Entity: [blank — legal name]
 
