@@ -3,6 +3,8 @@
 > **DRAFT — NOT FOR SIGNATURE.** Working draft prepared 2026-12-23 for Devin's review. Not legally final, not lawyer reviewed, not certified or approved. Do not sign, publish, or send until every [DECISION] and [LAWYER REVIEW] item is resolved.
 >
 > Correction 2026-12-23 at Devin's direction: HIPAA and FERPA are both treated as applicable for the populations this tool can be used for; earlier not-applicable framing removed.
+>
+> Update 2026-12-23 at Devin's direction: settled facts applied and their DECISION flags removed. Governing law is Oregon. Contact is devinllewis+tallymetrics@pm.me, the customer-facing address (email switch merged in PR #377 and #378; the +git address is the admin and sign-in identity only and does not belong in a customer document). All other DECISION and LAWYER REVIEW items remain open.
 
 ## Scope note — read first, in plain language
 
@@ -22,7 +24,7 @@ This Business Associate Agreement ("BAA") is entered into between:
 and is incorporated into the Tallymetrics Terms of Service, any DPA between the parties, and any order between them (together, the "Underlying Agreement"). If this BAA conflicts with the Underlying Agreement about PHI, this BAA controls for PHI.
 
 **Effective date:** [blank — to be set on signing]
-**Contact:** [DECISION 3 — prefilled, confirm or change: devinllewis+git@pm.me]
+**Contact:** devinllewis+tallymetrics@pm.me
 
 ## 1. Definitions (45 CFR §§160.103, 164.502, 164.504(e))
 
@@ -118,7 +120,7 @@ Business Associate will make its internal practices, books, and records relating
 - **Amendment.** The parties agree to amend this BAA as needed for Covered Entity to comply with the HIPAA Rules. No amendment is effective unless written and signed, except a regulatory amendment under the prior sentence. [LAWYER REVIEW — automatic-amendment clauses are commonly negotiated; confirm.]
 - **Interpretation.** This BAA is interpreted in a manner consistent with the HIPAA Rules; ambiguities are resolved to permit compliance.
 - **No third-party beneficiaries.** There are no third-party beneficiaries of this BAA, except Individuals as to their own rights under the HIPAA Rules. [LAWYER REVIEW — confirm.]
-- **Governing law:** the laws of the State of [DECISION 2 — prefilled, confirm or change: Oregon]. Federal HIPAA requirements control where they conflict with state law, except where state law is more stringent. [LAWYER REVIEW.]
+- **Governing law:** the laws of the State of Oregon. Federal HIPAA requirements control where they conflict with state law, except where state law is more stringent. [LAWYER REVIEW.]
 - **Survival.** Sections 3, 5, 6, 8, and 9 survive termination for as long as Business Associate retains any PHI.
 
 ## Signatures
