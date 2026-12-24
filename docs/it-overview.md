@@ -4,7 +4,7 @@ Last updated: December 23, 2026 · Tallymetrics 6.7.2
 
 ## Summary
 
-Tallymetrics keeps all student data on the teacher's own device: there is no server, database, user account, analytics or AI service, so no student data is sent to the developer or any third party.
+Tallymetrics keeps all student data on the teacher's own device: no student data is sent to the developer or any third party, and there is no analytics, advertising or AI service. Licensing is on (see Licensing, below): a license server at the app's own address holds only license and billing data, never student data.
 
 - **What it is:** a web app for speech-language and special-education staff to record session data on IEP-style goals, track service minutes and attendance, import a caseload from IEP files, and print IEP progress reports. It runs offline as an iPad Home Screen app.
 - **Where data lives:** in the browser storage (IndexedDB) of the device it is used on. The website only delivers the app's code.
@@ -25,15 +25,15 @@ Tallymetrics is used by an individual clinician or teacher to collect progress-m
 
 ## Where student data lives
 
-Student data is created, stored and read only on the device; the website's one job is to deliver the app's code, and it receives nothing back.
+Student data is created, stored and read only on the device; the website's job is to deliver the app's code, and it receives no student data back. (The license check-ins described under Licensing go to the same address and carry no student data.)
 
-*(Diagram in the online version: where student data lives · one device, no server.)*
+*(Diagram in the online version: where student data lives · one device, student data never reaches a server.)*
 
-There is no server-side database, login, analytics, advertising or AI service. The only copies that leave the app are backup and CSV files the teacher saves on purpose. Students, goal templates and sessions are kept in the browser's IndexedDB database (one record per row) and smaller items in local storage; the app asks the browser for persistent storage so the device doesn't clear it when space runs low. Student and goal IDs are kept out of web addresses, so they don't end up in browser history, bookmarks or server logs; the open student is handed over on the device instead.
+For student data there is no server-side database, login, analytics, advertising or AI service: students never sign in, and no student data is held on a server. The only copies of student data that leave the app are backup and CSV files the teacher saves on purpose. What does leave the device is the license traffic described under Licensing: to activate and check a license, the app sends the license key, a random device ID and the app version to the license server at the app's own address, and just after an online purchase, Stripe's checkout reference, to fetch the new key. Students, goal templates and sessions are kept in the browser's IndexedDB database (one record per row) and smaller items in local storage; the app asks the browser for persistent storage so the device doesn't clear it when space runs low. Student and goal IDs are kept out of web addresses, so they don't end up in browser history, bookmarks or server logs; the open student is handed over on the device instead.
 
 ## What data is stored
 
-The app stores only what staff type or tap in; it collects nothing automatically about students or the device.
+The app stores only what staff type or tap in; it collects nothing automatically about students or the device. The table below covers what is held on the device, plus one record held off it: the license and billing record in the last row, held by the license server (see Licensing).
 
 | Data | Examples | Student data? | Encrypted with passcode protection |
 | --- | --- | --- | --- |
@@ -42,8 +42,9 @@ The app stores only what staff type or tap in; it collects nothing automatically
 | Unsaved Data Entry work | Entries in progress before Save | Yes | Yes |
 | Goal templates | Goal names and goal text (no student information) | No | Yes |
 | Settings | Display size, the One Tab at a Time choice, color theme, menu position, sidebar, behavior lists, school year dates, school or district name, last backup time, saved student groups (a group name and internal IDs, no student names); on Reports, the student, date range and goal last chosen, each goal's interval recording setup and the student whose profile is open (internal IDs and dates, no names or session data); custom goal types and the edited communication functions list (names, labels and targets, no student information) | No | Groups, behavior lists, the communication functions list and custom goal types: yes. The Reports choices, interval setups and open student are kept in memory only (not saved) while passcode protection is on. Display settings: no |
+| License and billing record (held by the license server, not on the device) | A hash of the license key, its plan, status and end date and seat limit; the random IDs of the devices using it, with app version and first and last seen times; Stripe reference numbers; the buyer's checkout email for an individual purchase, or the clinician's email for a district license (entered by whoever issues the key); and, where the vault is set up, an encrypted copy of the key that only the private admin app can read | No | Held on the license server, not on the device; where the vault is set up, the key copy is encrypted |
 
-**Not collected:** student logins, email addresses, birth dates, ID numbers, photos or location, and no analytics or tracking. The only cookie is one the interface sets to remember whether the sidebar is open; it holds only true or false. Staff should avoid typing other identifiers (for example ID numbers or diagnoses) into free-text notes unless district practice allows it.
+**Not collected:** student logins or student email addresses (students never sign in), birth dates, ID numbers, photos or location, and no analytics or tracking. Staff email addresses are collected, for licensing and sign-in only: the buyer's checkout email for an individual purchase, the clinician's email for a district license (entered by whoever issues the key), and email sign-in for the district portal and the admin app, which send a sign-in link by email (the district portal is in staging only; there is no production portal yet). The only cookie is one the interface sets to remember whether the sidebar is open; it holds only true or false. Staff should avoid typing other identifiers (for example ID numbers or diagnoses) into free-text notes unless district practice allows it.
 
 ## Security controls
 
@@ -77,7 +78,7 @@ The teacher controls every copy of the data: backups and exports are files they 
 
 ## Hosting, updates and maintenance
 
-The app is a set of static files (HTML, JavaScript, CSS) with no server code, so it can be hosted on any static web host, including a district one.
+The app itself is a set of static files (HTML, JavaScript, CSS) with no server code of its own; the only server code is the license server, which runs on the app's own Cloudflare Worker (see Licensing). The app files can be hosted on any static web host, including a district one.
 
 - **Current hosting:** Cloudflare (static assets) at tallymetrics.devinllewis-git.workers.dev, under the developer's personal Cloudflare account. A small Cloudflare Worker runs first on every request and redirects plain HTTP to HTTPS. Cloudflare also builds a preview copy of each proposed change. There is one Worker, tallymetrics; the earlier pilot Worker (ascended-pilot) has been retired, and pilot devices use the main address.
 - **Source code:** in a GitHub repository (Meepzilla/Tallymetrics). Every change goes through a pull request. Automated checks run on each one: GitHub CodeQL security scanning, type checking, code linting, more than 1,800 unit tests in about 180 files (covering encryption, tamper detection and passcode recovery, saving across open tabs and the One Tab at a Time setting, storage, the hosting setup and HTTPS redirect, backups, session merging, reports, attendance, GAS T-scores, service minutes, goal text, student import, the dashboard, custom goal types and how updates are applied) and the full static build with its security check (the Checks workflow, on every pull request and every push to master; the Android workflow also builds the app). A change is released only after it passes. The build workflows use third-party actions pinned to exact versions and run with a read-only token, and checks on proposed changes never have access to the Android signing key.
