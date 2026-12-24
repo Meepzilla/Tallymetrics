@@ -371,8 +371,8 @@ function SchoolYearSetting() {
 
 /** Settings → Interface card grouping all device-local appearance and UI preferences. */
 export default function InterfaceSettingsCard() {
-  // Null until the stored value is read on mount: initialising to a guessed `true` painted the
-  // switch on for one frame when the sidebar was stored off (review finding B4). The switch is
+  // Null until the stored value is read on mount: initialising to a guess painted the
+  // switch in the wrong position for one frame (review finding B4). The switch is
   // rendered only once the real value is known; a same-size placeholder holds its place.
   const [isSidebarEnabled, setIsSidebarEnabled] = useState<boolean | null>(null);
   const { toast } = useToast();
@@ -382,7 +382,7 @@ export default function InterfaceSettingsCard() {
       const storedSidebarSetting = window.localStorage.getItem(SIDEBAR_ENABLED_KEY);
       setIsSidebarEnabled(readSidebarEnabled(storedSidebarSetting));
     } catch {
-      setIsSidebarEnabled(true);
+      setIsSidebarEnabled(false);
     }
   }, []);
 

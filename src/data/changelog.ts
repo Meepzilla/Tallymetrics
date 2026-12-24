@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.7.2",
+    date: "2026-12-23",
+    title: "Student Sidebar Off by Default",
+    summary: "The student sidebar is now off unless you turn it on.",
+    changes: [
+      { category: "improved", summary: "Sidebar Off by Default", detail: "The student sidebar is now hidden unless you turn it on in Settings, Interface, Enable Student Sidebar, then reload. If you have set that switch before, your choice is kept." },
+    ],
+  },
+  {
     version: "6.7.1",
     date: "2026-12-23",
     title: "Task Analysis Scores Count Steps Not Done",
