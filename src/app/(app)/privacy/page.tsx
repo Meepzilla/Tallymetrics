@@ -45,7 +45,9 @@ function LicenseSection() {
         email address given at checkout, so your key can be delivered and resent. For a license bought online it also
         keeps an encrypted copy of the key, so a lost key can be reissued to the buyer; the copy can only be opened with
         a separate secret held on the license admin service, not on this server. For a license from your district, it
-        keeps the email address your district gave for you and the same kind of encrypted copy. It keeps no names or card details. Like
+        keeps the email address your district gave for you and the same kind of encrypted copy. For a license we issue to
+        you directly, it keeps the email address given for that license and the same kind of encrypted copy. It keeps no
+        names or card details. Like
         any website, Cloudflare sees the network (IP) address, the time, and the path requested on each app load and
         license check in order to answer it; the license server does not record IP addresses.
       </p>
