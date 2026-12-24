@@ -24,6 +24,10 @@ describe('license plans', () => {
     expect(SITE_QUOTE_CONTACT === null || isContactLink(SITE_QUOTE_CONTACT)).toBe(true);
   });
 
+  it('link to the live account\'s customer portal (its login_page.url, checked in Stripe 2026-12-24)', () => {
+    expect(CUSTOMER_PORTAL_URL).toBe('https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00');
+  });
+
   it('accept Stripe https links and refuse look-alikes', () => {
     expect(isStripeLink('https://buy.stripe.com/test_abc')).toBe(true);
     expect(isStripeLink('https://billing.stripe.com/p/login/abc')).toBe(true);

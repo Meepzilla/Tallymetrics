@@ -8,7 +8,8 @@ import { parseCustomGoalTypesImport } from '../custom-goal-types-import';
 import { parseSessionCsvRows } from '../session-import';
 import { buildSessionsCsv, parseServiceMinutesByType, sessionsCsvFileName, unescapeCsvFormula } from '../session-csv';
 import {
-  classifyGoal, goalDirectionFor, goalName, goalTarget, goalTargetDate, iepGlanceRows, MAX_TEXT_READ, parseDate,
+  classifyGoal, goalDirectionFor, goalName, goalTarget, goalTargetDate, iepGlanceRows, MAX_IMPORT_GOAL_LENGTH,
+  MAX_IMPORT_GOALS, MAX_IMPORT_NAME_LENGTH, MAX_IMPORT_STUDENTS, MAX_TEXT_READ, parseDate,
   parseService, readStudentRows, splitGoals, vocabCategoryFor,
 } from '../student-import';
 import { MAX_IMPORT_FILE_BYTES } from '../helpers';
@@ -510,6 +511,48 @@ describe('hostile CSV files', () => {
     expect(parseServiceMinutesByType('Related Service :  20 ; AAC: 10')).toEqual({ related: 20, aac: 10 });
     expect(goalTarget('COMMUNICATION_FUNCTIONS', 'Sam will use 3 (or more) different  communicative\nfunctions')).toBe(3);
     expect(goalTarget('COMMUNICATION_FUNCTIONS', 'Sam will use 4 different functions')).toBe(4);
+  });
+
+  it('never reads a number too long to hold as Infinity or NaN, and caps very large ones', () => {
+    const huge = '9'.repeat(310);
+    expect(parseService(`${huge} min/week`)).toEqual({});
+    expect(parseService('0 min/week')).toEqual({});
+    expect(parseService('99999999999 min/week')).toEqual({ serviceMinutes: 527_040, servicePer: 'week' });
+    expect(goalTarget('BEHAVIOR_FREQUENCY', `reduce hitting to no more than ${huge} times`)).toBe(2);
+    expect(goalTarget('BEHAVIOR_FREQUENCY', `request at least ${huge} times per session`)).toBe(3);
+    expect(goalTarget('BEHAVIOR_DURATION', `stay seated for ${huge} minutes`)).toBe(5);
+    expect(goalTarget('RESPONSE_TIME', `respond within ${huge} seconds`)).toBe(5);
+    expect(goalTarget('ARTICULATION', `say /s/ in ${huge} of ${huge} words`)).toBe(80);
+    expect(goalTarget('ARTICULATION', `say /s/ in ${huge}/${huge} trials`)).toBe(80);
+    for (const [type, text] of [['BEHAVIOR_FREQUENCY', 'no more than 5000 times'], ['BEHAVIOR_FREQUENCY', 'at least 5000 times'], ['BEHAVIOR_DURATION', 'for 5000 minutes'], ['RESPONSE_TIME', 'within 5000 seconds']] as const) {
+      expect(goalTarget(type, text), text).toBe(1000);
+    }
+    // 0 is a real target for a behavior to stop.
+    expect(goalTarget('BEHAVIOR_FREQUENCY', 'reduce hitting to 0 times per day')).toBe(0);
+  });
+
+  it('limits the students, goals and text one import adds, and says what it left out', () => {
+    const header = ['Student Name', 'Goals'];
+    const many = readStudentRows([header, ...Array.from({ length: MAX_IMPORT_STUDENTS + 7 }, (_, i) => [`Student ${i}`, null])]);
+    expect(many.students).toHaveLength(MAX_IMPORT_STUDENTS);
+    expect(many.warnings).toEqual([expect.stringMatching(/first 500 students.*7 more rows/)]);
+
+    const goals = Array.from({ length: MAX_IMPORT_GOALS + 3 }, (_, i) => `Use plurals in ${i} sentences`).join(' | ');
+    const big = readStudentRows([header, ['Sam', goals], ['N'.repeat(5_000), 'g'.repeat(50_000)]]);
+    expect(big.students[0].goals).toHaveLength(MAX_IMPORT_GOALS);
+    expect(big.students[1].name).toHaveLength(MAX_IMPORT_NAME_LENGTH);
+    expect(big.students[1].goals[0].smartGoal).toHaveLength(MAX_IMPORT_GOAL_LENGTH);
+    expect(big.warnings).toEqual([
+      'Row 2: only the first 50 of 53 goals were read.',
+      'Row 3: the student name was cut to 200 characters.',
+      'Row 3: a goal was cut to 10,000 characters.',
+    ]);
+  });
+
+  it('warns about names and goals shorter than the app\'s forms accept, and still imports them', () => {
+    const { students, warnings } = readStudentRows([['Student Name', 'Goals'], ['J', 'Use AAC']]);
+    expect(students.map(s => [s.name, s.goals.length])).toEqual([['J', 1]]);
+    expect(warnings).toEqual([expect.stringMatching(/^Row 2: the student name "J"/), expect.stringMatching(/^Row 2: a goal has fewer than 10/)]);
   });
 
   it('still reads a goal and its service minutes in full when they are within the limit', () => {

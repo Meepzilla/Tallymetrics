@@ -35,6 +35,9 @@ let inFlight: Promise<Entitlement> | null = null;
 /** The check queued behind the running one by an activation or removal (see `afterChange`). */
 let followUp: Promise<Entitlement> | null = null;
 
+/** When the last check finished, whatever its outcome; null before the first. */
+let lastCheckedAt: number | null = null;
+
 function startCheck(options: LicenseClientOptions): Promise<Entitlement> {
   const run = (async () => {
     await refreshLicense(options);
@@ -43,26 +46,39 @@ function startCheck(options: LicenseClientOptions): Promise<Entitlement> {
     return next;
   })();
   inFlight = run;
-  const clear = () => { if (inFlight === run) inFlight = null; };
+  const clear = () => {
+    lastCheckedAt = (options.now ?? Date.now)();
+    if (inFlight === run) inFlight = null;
+  };
   run.then(clear, clear);
   return run;
 }
 
 /**
  * Re-reads the license and trial, asking the license server about the stored key every time (no token-age gate), so a
- * revoked or deleted key reaches the device at its next check. A call made while a check is running gets that check's
+ * revoked key reaches the device at its next check. A call made while a check is running gets that check's
  * result instead of starting another. Does nothing while licensing is off.
  *
  * `afterChange`: the caller has just activated or removed a license. A check already running began before that and may
  * have read the old license (the banner would keep saying "trial" until the next check), so wait for it to finish and
  * run a fresh one. Callers that pass it at the same time share that one fresh check.
+ *
+ * `cooldownMs`: skip the check, keeping the current entitlement, when the last one finished less than this long ago.
  */
 export function refreshEntitlement(
-  options: LicenseClientOptions & { enabled?: boolean; afterChange?: boolean } = {},
+  options: LicenseClientOptions & { enabled?: boolean; afterChange?: boolean; cooldownMs?: number } = {},
 ): Promise<Entitlement> {
   const enabled = options.enabled ?? licensingEnabled();
   if (!enabled) return Promise.resolve(UNRESTRICTED);
-  if (!options.afterChange) return inFlight ?? startCheck(options);
+  if (!options.afterChange) {
+    if (inFlight) return inFlight;
+    if (options.cooldownMs !== undefined && lastCheckedAt !== null) {
+      const since = (options.now ?? Date.now)() - lastCheckedAt;
+      // A clock set back gives a negative time: check rather than wait for it to catch up.
+      if (since >= 0 && since < options.cooldownMs) return Promise.resolve(current);
+    }
+    return startCheck(options);
+  }
   if (!inFlight) return startCheck(options);
   if (followUp) return followUp;
   const settle = () => undefined;
@@ -89,6 +105,7 @@ export function resetEntitlementForTests() {
   current = UNRESTRICTED;
   inFlight = null;
   followUp = null;
+  lastCheckedAt = null;
   listeners.clear();
 }
 

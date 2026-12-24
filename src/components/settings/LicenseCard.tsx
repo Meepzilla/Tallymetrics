@@ -144,7 +144,7 @@ function LicenseCardBody() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p aria-live="polite">{status ? statusLine(status, suspended) : 'Checking license…'}</p>
-        {status && status.state !== 'active' && status.state !== 'grace' && entitlement.trial && (
+        {status && status.state !== 'active' && status.state !== 'grace' && !suspended && !entitlement.districtSuspended && entitlement.trial && (
           <p className="text-sm">
             {entitlement.trial.state === 'active'
               ? `${TRIAL_DAYS}-day free trial: ${entitlement.trial.daysLeft} day${entitlement.trial.daysLeft === 1 ? '' : 's'} left. No card needed.`

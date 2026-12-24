@@ -51,7 +51,11 @@ export const DISTRICT_OFFERS: readonly DistrictOffer[] = [
 /** Where schools and districts ask for a quote (billed by invoice; purchase orders accepted): mailto: or https:. Null until there is one. */
 export const SITE_QUOTE_CONTACT: string | null = 'mailto:devinllewis+tallymetrics@pm.me';
 
-/** Stripe's customer portal login link (https://billing.stripe.com/p/login/…), where subscribers cancel or change cards. */
+/**
+ * Stripe's customer portal login link (https://billing.stripe.com/p/login/…), where subscribers cancel or change cards.
+ * Its ID is the same as the first Solo monthly payment link's, which looks like a paste mistake but isn't: checked
+ * 2026-12-24 against the live account, whose portal configuration gives exactly this address (login_page.url).
+ */
 export const CUSTOMER_PORTAL_URL: string | null = 'https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00';
 
 const STRIPE_HOSTS = ['buy.stripe.com', 'billing.stripe.com', 'checkout.stripe.com'];

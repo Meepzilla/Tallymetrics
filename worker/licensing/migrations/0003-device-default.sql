@@ -16,7 +16,10 @@
 -- Apply once, at a quiet moment, with:
 --   npx wrangler d1 export tallymetrics-licenses --remote --output backup-before-0003.sql     (always, first)
 --   npx wrangler d1 execute tallymetrics-licenses --remote --file worker/licensing/migrations/0003-device-default.sql
--- The first two statements drop the working tables, so the file can be run again after a failed first run.
+-- The first two statements drop the working tables, so the file can be run again if it failed BEFORE `DROP TABLE licenses`
+-- (or finished). If it stopped after that line, DO NOT run it again: licenses_new and activations_backup may then hold the
+-- only copy of the rows, and those first two statements would delete them. Finish the remaining statements by hand, or
+-- restore the export.
 --
 -- Rows are kept. Dropping the old table would delete its activations through ON DELETE CASCADE, so they are copied
 -- aside first and put back after.

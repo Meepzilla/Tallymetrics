@@ -40,17 +40,47 @@ const loadPdfJs = createCachedLoader(async (): Promise<PdfJs> => {
   return lib;
 });
 
+/** How long one step (opening the file, or reading one page) may take before the PDF is given up on. */
+export const PDF_STEP_TIMEOUT_MS = 60_000;
+
+export interface ReadPdfOptions {
+  /** Stops the reading when aborted. */
+  signal?: AbortSignal;
+  stepTimeoutMs?: number;
+}
+
+/** Why reading was stopped, as opposed to pdf.js failing to read the file. */
+class PdfStoppedError extends Error {}
+
+/** One pdf.js step, given up on when it takes too long or the reading is cancelled. */
+function step<T>(work: Promise<T>, { signal, stepTimeoutMs = PDF_STEP_TIMEOUT_MS }: ReadPdfOptions): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const cancel = () => reject(new PdfStoppedError('Reading the PDF was cancelled.'));
+    const timer = setTimeout(() => reject(new PdfStoppedError('This PDF took too long to read. Try exporting it again, or a smaller group at a time.')), stepTimeoutMs);
+    signal?.addEventListener('abort', cancel);
+    if (signal?.aborted) cancel();
+    work.then(resolve, reject).finally(() => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', cancel);
+    });
+  });
+}
+
 /** Lines of text on each page. Throws if the file isn't a PDF or has no text (a scan). */
-export async function readPdfLines(data: Uint8Array): Promise<string[][]> {
+export async function readPdfLines(data: Uint8Array, options: ReadPdfOptions = {}): Promise<string[][]> {
   checkImportFileSize(data.length);
   const lib = await loadPdfJs();
-  // A copy: pdf.js takes over the buffer it is given.
-  const task = lib.getDocument({ data: data.slice(), useSystemFonts: false, disableFontFace: true });
+  // A copy: pdf.js takes over the buffer it is given. XFA forms are never read. (pdf.js 6 has no isEvalSupported option:
+  // it no longer builds code from a PDF at all, and the site's CSP wouldn't run it.)
+  const task = lib.getDocument({ data: data.slice(), useSystemFonts: false, disableFontFace: true, enableXfa: false });
+  // Not waited for, and a failure to clean up is ignored: it must not replace the result or go unhandled.
+  const close = () => { task.destroy().catch(() => {}); };
   let doc;
   try {
-    doc = await task.promise;
-  } catch {
-    void task.destroy();
+    doc = await step(task.promise, options);
+  } catch (error) {
+    close();
+    if (error instanceof PdfStoppedError) throw error;
     throw new Error('This file couldn\'t be read as a PDF.');
   }
   try {
@@ -60,8 +90,8 @@ export async function readPdfLines(data: Uint8Array): Promise<string[][]> {
     const pages: string[][] = [];
     let itemCount = 0;
     for (let n = 1; n <= doc.numPages; n++) {
-      const page = await doc.getPage(n);
-      const content = await page.getTextContent();
+      const page = await step(doc.getPage(n), options);
+      const content = await step(page.getTextContent(), options);
       itemCount += content.items.length;
       if (itemCount > MAX_PDF_TEXT_ITEMS) {
         throw new Error('This PDF holds too much text to import. Export just the students\' pages, or a smaller group at a time.');
@@ -73,7 +103,7 @@ export async function readPdfLines(data: Uint8Array): Promise<string[][]> {
     return pages;
   } finally {
     // pdf.js 6 closes a document through its loading task (PDFDocumentProxy.destroy was removed).
-    void task.destroy();
+    close();
   }
 }
 
@@ -88,6 +118,9 @@ export function toLines(items: Pick<TextItem, 'str' | 'transform' | 'width'>[]):
     if (!item.str) continue;
     const x = item.transform[4];
     const y = item.transform[5];
+    // A broken position fits no line: every such piece would start a row of its own in one band, each checked against
+    // all the others.
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     const band = Math.floor(y / 2);
     let row: Row | undefined;
     for (const near of [band - 1, band, band + 1]) {

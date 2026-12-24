@@ -82,6 +82,8 @@ export function useBackup() {
   const saveMade = useCallback(async (made: PreparedBackup, askForTap = true): Promise<BackUpResult> => {
     const outcome = await saveFile(made.fileName, made.text, 'application/json', { askForTap });
     if (outcome === 'saved') { finish(made); return 'saved'; }
+    // A pending backup stays pending when its share sheet is cancelled, on purpose: the dialog stays open so the same
+    // file can be tried again. Closing the dialog discards it (discardPending).
     if (outcome === 'cancelled') return 'not-saved';
     setPending({ ...made, stage: outcome });
     return 'pending';
