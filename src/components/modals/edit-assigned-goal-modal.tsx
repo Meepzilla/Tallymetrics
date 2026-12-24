@@ -106,6 +106,7 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
         wordCategory: goalToEdit.wordCategory ?? 'all',
         baseline: goalToEdit.baseline ?? ('' as unknown as number),
         baselineDate: goalToEdit.baselineDate ?? '',
+        baselineNote: goalToEdit.baselineNote ?? '',
         gasLevelDescriptions: Array.from({ length: 5 }, (_, i) => goalToEdit.gasLevelDescriptions?.[i] ?? ''),
         masterySessions: goalToEdit.masterySessions ?? ('' as unknown as number),
         blankFills: goalToEdit.blankFills ?? [],
@@ -122,12 +123,12 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
 
   // What changed, old to new, so the editor says plainly what saving will change. Compared against
   // the goal as it was, not against the form's dirty flags, so only real differences are listed.
-  const watched = form.watch(['name', 'smartGoal', 'sessionTargetValue', 'targetDate', 'taskSteps', 'baseline', 'baselineDate', 'gasLevelDescriptions', 'masterySessions', 'blankFills', 'targetDirection', 'isArchived', 'dataCaptureType', 'sessionTargetUses', 'listItems', 'sampleUnit', 'customType', 'commMeasure', 'wordCategory', 'commCountsEmerging', 'plan', 'category']);
+  const watched = form.watch(['name', 'smartGoal', 'sessionTargetValue', 'targetDate', 'taskSteps', 'baseline', 'baselineDate', 'gasLevelDescriptions', 'masterySessions', 'blankFills', 'targetDirection', 'isArchived', 'dataCaptureType', 'sessionTargetUses', 'listItems', 'sampleUnit', 'customType', 'commMeasure', 'wordCategory', 'commCountsEmerging', 'plan', 'category', 'baselineNote']);
   const changes = React.useMemo(() => assignedGoalChanges(goalToEdit, {
     name: watched[0], smartGoal: watched[1], sessionTargetValue: watched[2], targetDate: watched[3],
     taskSteps: watched[4], baseline: watched[5], baselineDate: watched[6], gasLevelDescriptions: watched[7],
     masterySessions: watched[8], blankFills: watched[9], targetDirection: watched[10], isArchived: watched[11],
-    dataCaptureType: watched[12], sessionTargetUses: watched[13], listItems: watched[14], sampleUnit: watched[15], customType: watched[16], commMeasure: watched[17], wordCategory: watched[18], commCountsEmerging: watched[19] === true, plan: watched[20], category: watched[21],
+    dataCaptureType: watched[12], sessionTargetUses: watched[13], listItems: watched[14], sampleUnit: watched[15], customType: watched[16], commMeasure: watched[17], wordCategory: watched[18], commCountsEmerging: watched[19] === true, plan: watched[20], category: watched[21], baselineNote: watched[22],
   }), [goalToEdit, watched]);
 
   const captureBefore = goalToEdit?.dataCaptureType || goalToEdit?.type;
@@ -565,6 +566,22 @@ export default function EditAssignedGoalModal({ isOpen, onClose, studentId, goal
             mastered when the target is met in the set number of sessions in a row (3 if left blank), or in that many of
             the last observations when the goal plan below sets an observation window.
           </p>
+          <FormField
+            control={form.control}
+            name="baselineNote"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Baseline Note (Optional)</FormLabel>
+                <FormControl>
+                  <Textarea rows={3} placeholder="e.g., 4 of 10 correct in a 10-minute probe, with verbal prompts" {...field} value={field.value ?? ''} />
+                </FormControl>
+                <FormDescription>
+                  How the baseline was measured or what you saw. Shown with this goal on the student&apos;s profile, not on reports.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <GoalPlanFields
             plan={form.watch('plan')}

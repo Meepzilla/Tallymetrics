@@ -121,6 +121,11 @@ export default function ProfileGoalCard({ goal, student, summary, onEdit, onDupl
               )}
             </>
           )}
+          {goal.baselineNote && (
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">Baseline note:</span> {goal.baselineNote}
+            </p>
+          )}
         </div>
         <div className="flex min-w-0 items-center gap-3 sm:flex-col sm:items-stretch sm:gap-1">
           <p className="shrink-0">

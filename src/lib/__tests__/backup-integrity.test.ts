@@ -42,6 +42,13 @@ describe('backup checksum', () => {
     expect(s.goals[0].id).toBe('g1');
   });
 
+  it('keeps a goal\'s baseline note', async () => {
+    const noted = student('ava', ['g1']);
+    noted.goals = [{ ...noted.goals[0], baselineNote: '4 of 10 in a probe' }];
+    const parsed = parseBackup(await backupFileText(createBackup({ students: [noted], goalTemplates: [], sessions: [] })));
+    expect(parsed.data.students[0].goals[0].baselineNote).toBe('4 of 10 in a probe');
+  });
+
   it('accepts a backup written with a checksum', async () => {
     const parsed = parseBackup(await backupFileText(createBackup(data())));
     expect(parsed.data.students[0].id).toBe('ava');

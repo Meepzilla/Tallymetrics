@@ -95,6 +95,7 @@ export interface AssignedGoalFormValues {
   wordCategory?: string;
   baseline?: number | string;
   baselineDate?: string;
+  baselineNote?: string;
   gasLevelDescriptions?: string[];
   masterySessions?: number | string;
   blankFills?: string[];
@@ -190,6 +191,7 @@ export function assignedGoalChanges(original: Goal, values: AssignedGoalFormValu
   if (values.baselineDate !== undefined && formatDate(values.baselineDate) !== formatDate(original.baselineDate)) {
     changes.push({ label: 'Baseline date', from: formatDate(original.baselineDate), to: formatDate(values.baselineDate) });
   }
+  if (values.baselineNote !== undefined) push(changes, textChange('Baseline note', original.baselineNote ?? '', values.baselineNote));
   if (values.masterySessions !== undefined && toNumber(values.masterySessions) !== toNumber(original.masterySessions)) {
     const from = toNumber(original.masterySessions);
     const to = toNumber(values.masterySessions);

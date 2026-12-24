@@ -114,7 +114,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Student names (a first name or initials is enough).</li>
           <li>IEP details you add: IEP, annual review and re-evaluation dates, and required service minutes.</li>
-          <li>Each student&apos;s goals: the goal text, type, session target, target date, baseline, mastery criteria, task steps, item lists and, for Goal Attainment Scale goals, the five level descriptions.</li>
+          <li>Each student&apos;s goals: the goal text, type, session target, target date, baseline, baseline note, mastery criteria, task steps, item lists and, for Goal Attainment Scale goals, the five level descriptions.</li>
           <li>Session data: dates and times, trial and count results, prompt levels, ratings, attainment levels, behavior records (ABC incidents and the times of behaviors), communication functions used, utterance lengths for language samples, words logged for vocabulary goals, item results for item mastery goals, activity descriptions and notes.</li>
           <li>Missed sessions and their reason (for example student absent), used for therapy attendance and service minutes. This is not the school&apos;s daily attendance.</li>
           <li>Goal templates, saved student groups (a name and the students in it), custom ABC lists, your communication functions list, the custom goal types you build (their names, labels and targets), and app settings such as the school or district name for printed reports, school-year dates, theme and display size.</li>

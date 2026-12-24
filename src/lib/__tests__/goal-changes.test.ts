@@ -66,6 +66,14 @@ describe('assignedGoalChanges', () => {
     ]);
   });
 
+  it('lists an added, changed or cleared baseline note, and nothing when it is the same', () => {
+    const original = assigned({ baselineNote: '4 of 10 in a probe' });
+    expect(assignedGoalChanges(assigned(), { baselineNote: '' })).toEqual([]);
+    expect(assignedGoalChanges(original, { baselineNote: '4 of 10 in a probe ' })).toEqual([]);
+    expect(assignedGoalChanges(assigned(), { baselineNote: 'New' })).toEqual([{ label: 'Baseline note', from: '(blank)', to: 'New' }]);
+    expect(assignedGoalChanges(original, { baselineNote: '' })).toEqual([{ label: 'Baseline note', from: '4 of 10 in a probe', to: '(blank)' }]);
+  });
+
   it('counts task steps and flags a rewording with the same count', () => {
     const original = assigned({ taskSteps: ['Turn on water', 'Wet hands'] });
     expect(assignedGoalChanges(original, { taskSteps: 'Turn on water\nWet hands\nGet soap' })).toEqual([

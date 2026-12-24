@@ -175,6 +175,9 @@ export const GoalTemplateSchema = z.object({
   checkAgainstScale(ctx, effectiveType, template.customType, template.sessionTargetValue, 'sessionTargetValue', 'Target', template.commMeasure);
 });
 
+/** The longest baseline note, in characters. */
+export const MAX_BASELINE_NOTE = 1000;
+
 export const AssignedGoalEditSchema = z.object({
   name: z.string().min(3, { message: "Goal name must be at least 3 characters." }),
   smartGoal: z.string().min(10, { message: "SMART goal text must be at least 10 characters." }),
@@ -205,6 +208,10 @@ export const AssignedGoalEditSchema = z.object({
   baselineDate: z.preprocess(
     (val) => (val === '' || val === null ? undefined : val),
     z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a valid date.').optional()
+  ),
+  baselineNote: z.preprocess(
+    (val) => (typeof val === 'string' ? val.trim() || undefined : val ?? undefined),
+    z.string().max(MAX_BASELINE_NOTE, `Keep the baseline note to ${MAX_BASELINE_NOTE} characters or fewer.`).optional()
   ),
   taskSteps: z.preprocess(
     (val) => (typeof val === 'string' ? val.split('\n').map(s => s.trim()).filter(Boolean) : val),
