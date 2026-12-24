@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { matchesMethodFilter } from '@/lib/capture-methods';
 import { formatGoalTarget, goalTypeLabel } from '@/lib/helpers';
+import { compareDevelopmentalOrder, getDevelopmentalStage } from '@/lib/goal-development';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -72,6 +73,7 @@ export default function GoalTemplatesPage() {
     setFilterUse('ALL');
   };
   const [filterCategory, setFilterCategory] = useState<string>('ALL');
+  const [filterStage, setFilterStage] = useState<string>('ALL');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [detailsTemplate, setDetailsTemplate] = useState<GoalTemplate | null>(null);
   const [viewMode, setViewMode] = useState<GoalViewMode>('cards');
@@ -134,6 +136,9 @@ export default function GoalTemplatesPage() {
     if (filterCategory !== 'ALL') {
       templates = templates.filter((template) => template.category === filterCategory);
     }
+    if (filterStage !== 'ALL') {
+      templates = templates.filter((template) => getDevelopmentalStage(template)?.id === filterStage);
+    }
 
     // Keyword filter: every word must appear in the name, goal text or skill area.
     if (searchTerm.trim()) {
@@ -146,6 +151,8 @@ export default function GoalTemplatesPage() {
 
     templates.sort((a, b) => {
       switch (sortOrder) {
+        case 'developmental':
+          return compareDevelopmentalOrder(a, b);
         case 'date-asc':
           return getSafeTimestamp(a.createdAt) - getSafeTimestamp(b.createdAt);
         case 'name-asc':
@@ -159,7 +166,7 @@ export default function GoalTemplatesPage() {
     });
 
     return templates;
-  }, [goalTemplates, activeTab, filterMethod, filterUse, filterCategory, searchTerm, sortOrder]);
+  }, [goalTemplates, activeTab, filterMethod, filterUse, filterCategory, filterStage, searchTerm, sortOrder]);
 
   // Only the skill areas of the goals visible in the current tab.
   const categories = useMemo(
@@ -184,7 +191,7 @@ export default function GoalTemplatesPage() {
   // Start again from the top when the list changes.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [activeTab, filterMethod, filterUse, filterCategory, searchTerm, sortOrder]);
+  }, [activeTab, filterMethod, filterUse, filterCategory, filterStage, searchTerm, sortOrder]);
 
   const handleTabChange = (tab: GoalTemplateTab) => {
     setActiveTab(tab);
@@ -196,6 +203,7 @@ export default function GoalTemplatesPage() {
     setSearchTerm('');
     setFilterMethod('ALL');
     setFilterCategory('ALL');
+    setFilterStage('ALL');
   };
 
   // The dialog gets the template as it is: its title and button read the current state ("Archive" for a visible
@@ -267,7 +275,7 @@ export default function GoalTemplatesPage() {
     { id: 'archived', label: 'Archived', count: tabCounts.archived },
   ];
 
-  const hasFilters = Boolean(searchTerm.trim()) || filterMethod !== 'ALL' || filterCategory !== 'ALL';
+  const hasFilters = Boolean(searchTerm.trim()) || filterMethod !== 'ALL' || filterCategory !== 'ALL' || filterStage !== 'ALL';
   const visibleTemplates = filteredAndSortedTemplates.slice(0, visibleCount);
 
   return (
@@ -442,6 +450,8 @@ export default function GoalTemplatesPage() {
             filterCategory={filterCategory}
             setFilterCategory={setFilterCategory}
             categories={categories}
+            filterStage={filterStage}
+            setFilterStage={setFilterStage}
             sortOrder={sortOrder}
             setSortOrder={setSortOrder}
             resultCount={filteredAndSortedTemplates.length}
