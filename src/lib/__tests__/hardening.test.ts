@@ -81,13 +81,13 @@ describe('a stored PIN with an impossible iteration count or length (audit L1)',
 });
 
 describe('the student sidebar setting (audit M11)', () => {
-  it('reads true or false, and anything else as on, without throwing', () => {
-    expect(readSidebarEnabled(null)).toBe(true);
+  it('reads true or false, and anything else as off, without throwing', () => {
+    expect(readSidebarEnabled(null)).toBe(false);
     expect(readSidebarEnabled('true')).toBe(true);
     expect(readSidebarEnabled('false')).toBe(false);
-    expect(readSidebarEnabled('{not json')).toBe(true);
-    expect(readSidebarEnabled('"no"')).toBe(true);
-    expect(readSidebarEnabled('0')).toBe(true);
+    expect(readSidebarEnabled('{not json')).toBe(false);
+    expect(readSidebarEnabled('"no"')).toBe(false);
+    expect(readSidebarEnabled('0')).toBe(false);
   });
 });
 

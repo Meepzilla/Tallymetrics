@@ -25,14 +25,14 @@ export function setOrganizationName(name: string) {
 
 export const SIDEBAR_ENABLED_KEY = 'sidebar_enabled';
 
-/** Whether the sidebar is on: the stored true/false, or on (the default) when nothing usable is stored. */
+/** Whether the sidebar is on: the stored true/false, or off (the default) when nothing usable is stored. */
 export function readSidebarEnabled(stored: string | null): boolean {
-  if (stored === null) return true;
+  if (stored === null) return false;
   try {
     const value: unknown = JSON.parse(stored);
-    return typeof value === 'boolean' ? value : true;
+    return value === true;
   } catch {
-    return true;
+    return false;
   }
 }
 

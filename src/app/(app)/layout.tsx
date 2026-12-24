@@ -51,7 +51,7 @@ export default function AppLayout({
     const page = PAGE_TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1];
     document.title = page ? `${page} | ${APP_NAME}` : APP_NAME;
   }, [pathname]);
-  const [isSidebarEnabled, setIsSidebarEnabled] = useState(true);
+  const [isSidebarEnabled, setIsSidebarEnabled] = useState(false);
 
   // Settings → Menu bar position. At the bottom, the menu bar is part of the page, just above the footer (see the
   // layout below). Read from the class set on <html> before the first paint (menu-position.ts), so it doesn't jump;
@@ -105,7 +105,7 @@ export default function AppLayout({
         const storedSetting = window.localStorage.getItem(SIDEBAR_ENABLED_KEY);
         setIsSidebarEnabled(readSidebarEnabled(storedSetting));
       } catch {
-        setIsSidebarEnabled(true);
+        setIsSidebarEnabled(false);
       }
     }
   }, []);
@@ -151,7 +151,7 @@ export default function AppLayout({
   }
 
   return (
-    <SidebarProvider defaultOpen={isSidebarEnabled} className="h-full min-h-0">
+    <SidebarProvider className="h-full min-h-0">
       <KeyboardShortcutInitializer />
       {/* The app fills the screen exactly: the header stays at the top as part of the layout and only <main>
           scrolls (iPad Safari could leave a position: sticky header drawn hazy after a dialog closed).
