@@ -54,6 +54,21 @@ describe('an install whose lists moved to IndexedDB', () => {
     expect(onboarding.needsPasscodeOffer()).toBe(true);
   });
 
+  it.each([false, true])('counts the stored data after reopening, not only after a save (passcode: %s)', async passcode => {
+    if (passcode) await store.enablePasscode('passcode1');
+    const rows = await allRows();
+    await load(rows);
+    if (passcode) await store.unlock('passcode1');
+    expect(store.getPersistedListBytes()).toBe(0);
+    await dataStore.hydrateLists(keys);
+    const size = (list: { k: string; v: string }[]) => list.reduce((sum, r) => sum + r.k.length + r.v.length, 0);
+    expect(store.getCurrentKeyBytes(S)).toBe(size(rows.students));
+    expect(store.getPersistedListBytes()).toBe(size(rows.students) + size(rows.sessions));
+    // Saving the same list again leaves the count as it was.
+    await store.setItemAsync(S, store.getItem(S)!);
+    expect(store.getCurrentKeyBytes(S)).toBe(size(rows.students));
+  }, 30000);
+
   it('turning protection on before the lists are loaded encrypts every row, which still opens after unlocking', async () => {
     await store.enablePasscode('passcode1');
     const rows = await allRows();

@@ -39,11 +39,12 @@ export interface StorageEstimate {
   source: 'estimate' | 'fallback';
 }
 
-/** "1.5 MB", "832 KB", "42 B". */
+/** "38.40 GB", "1.50 MB", "832 KB", "42 B". */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  if (bytes < 1024 ** 3) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 }
 
 /** warn at 70% of quota, critical at 90%; 'ok' when no quota is known. */

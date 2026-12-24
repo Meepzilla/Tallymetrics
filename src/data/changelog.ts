@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.2",
+    date: "2026-12-24",
+    title: "Correct Data Size in Settings",
+    summary: "Settings now shows the real size of your data, separately from the app's own files.",
+    changes: [
+      { category: "fixed", summary: "Data Size Was Too Small After Reopening", detail: "Settings, Backup & Restore counted your students, sessions and goal templates only when they were saved, so after the app was closed and opened again it could show a few KB instead of a few MB. No data was missing. The reminder to back up when your data gets large uses the same count, so it now works after reopening too." },
+      { category: "improved", summary: "Clearer Storage Sizes", detail: "Your student data and goals, and the app's own offline files, are now on separate lines. The offline files go up and down with updates and are never part of a backup. A backup file won't match the size of your data exactly, because it is packaged differently." },
+    ],
+  },
+  {
     version: "6.9.1",
     date: "2026-12-24",
     title: "Import Students Explains Full IEPs",

@@ -17,23 +17,29 @@ import { formatBytes, type StorageEstimate } from '@/lib/storage-size';
 export function StorageUsageLine({ estimate }: { estimate: StorageEstimate | null }) {
   const percent: number | null = estimate?.percent ?? null;
 
+  // The browser reports one total for the site; what isn't the app's own data is the offline copy of the app.
+  const dataBytes = estimate?.source === 'fallback' ? estimate.bytes : estimate?.dataBytes;
+  const appBytes = estimate?.source === 'estimate' && dataBytes !== undefined ? estimate.bytes - dataBytes : 0;
+
   return (
     <>
-      <p aria-live="polite">
-        {estimate === null
-          ? 'Measuring storage…'
-          : estimate.source === 'estimate'
-            ? <>
-              {estimate.dataBytes !== undefined && estimate.dataBytes > 0 && (
-                <>Your data: about <strong>{formatBytes(estimate.dataBytes)}</strong> · </>
-              )}
-              Browser storage (data + offline app): <strong>{formatBytes(estimate.bytes)}</strong>
+      <div aria-live="polite" className="space-y-1">
+        {estimate === null ? <p>Measuring storage…</p> : (
+          <>
+            {dataBytes !== undefined && dataBytes > 0 && (
+              <p>Your student data and goals: about <strong>{formatBytes(dataBytes)}</strong></p>
+            )}
+            {appBytes > 0 && (
+              <p>App and offline files: about <strong>{formatBytes(appBytes)}</strong> (goes up and down with updates)</p>
+            )}
+            <p>
               {estimate.quota !== null && percent !== null
-                ? <> of about {formatBytes(estimate.quota)} available ({percent.toFixed(0)}% used)</>
-                : ' (this browser does not report a storage quota)'}
-            </>
-            : <>Your data: about <strong>{formatBytes(estimate.bytes)}</strong> (this browser does not report a storage quota)</>}
-      </p>
+                ? <>Storage used: {formatBytes(estimate.bytes)} of about {formatBytes(estimate.quota)} available ({percent.toFixed(0)}%)</>
+                : 'This browser does not report how much storage is available.'}
+            </p>
+          </>
+        )}
+      </div>
       {estimate !== null && estimate.quota !== null && percent !== null && (
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar"
           aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}
