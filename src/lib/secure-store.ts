@@ -124,7 +124,7 @@ export function listStoreName(key: string): idb.ListStoreName | null {
 const listBackends = new Map<string, 'idb' | 'localstorage'>();
 /** List keys whose cache has been filled from durable storage by hydrateLists. */
 const hydratedLists = new Set<string>();
-/** Last persisted size in bytes per list key (for the storage-size estimate). */
+/** Stored size in bytes per list key, as last read or saved (for the storage-size estimate). */
 const persistedBytes = new Map<string, number>();
 
 function migrationFlags(): Record<string, boolean> {
@@ -319,7 +319,7 @@ export async function refreshFromStorage(storageKey: string): Promise<boolean> {
   return true;
 }
 
-/** Bytes this key last persisted (IndexedDB lists) or holds now (localStorage keys). */
+/** Bytes this key holds as last read or saved (IndexedDB lists) or holds now (localStorage keys). */
 export function getCurrentKeyBytes(key: string): number {
   if (isListKey(key) && getListBackend(key) === 'idb') return persistedBytes.get(key) ?? 0;
   try {
@@ -1128,6 +1128,8 @@ export async function readDurableListResult(storageKey: string): Promise<{ ok: t
       }
     }
     if (rows === null) return { ok: false, reason: 'read-failed' };
+    // Counted when read, not only when saved: otherwise the size of the data started at zero each time the app opened.
+    persistedBytes.set(storageKey, rows.reduce((sum, row) => sum + row.v.length + row.k.length, 0));
     try {
       const values: unknown[] = [];
       // Rows stored the way a save would store them now are remembered (knownRows), so the next save rewrites only
