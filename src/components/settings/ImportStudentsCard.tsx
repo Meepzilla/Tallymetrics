@@ -172,6 +172,10 @@ export default function ImportStudentsCard() {
           not work: IEP forms differ, so details can be missing or wrong. Check everything against the IEP before you
           import. Scanned or photographed IEPs and Word files can&apos;t be read.
         </p>
+        <p className="text-sm text-muted-foreground">
+          <strong>Your file stays private.</strong> It is read on this device only and is never uploaded. The app
+          doesn&apos;t keep a copy: only the details you confirm in the review are saved.
+        </p>
       </CardHeader>
       <CardContent>
         <input ref={inputRef} type="file" accept=".xlsx,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/pdf"
