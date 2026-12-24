@@ -13,6 +13,7 @@ import {
 import { useStudentData } from '@/hooks/use-student-data';
 import { useBackup } from '@/hooks/use-backup';
 import BackUpNowButton from './BackUpNowButton';
+import QuickBackupButton, { QuickBackupOptions } from './QuickBackupButton';
 import { StorageFullWarning, StorageUsageLine } from './StorageUsage';
 import { useStorageSize } from '@/hooks/use-storage-size';
 import { useToast } from '@/hooks/use-toast';
@@ -130,8 +131,9 @@ export default function BackupRestoreCard() {
 
         <StorageFullWarning estimate={storageEstimate} />
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <BackUpNowButton />
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          <QuickBackupButton />
+          <BackUpNowButton variant="outline" />
           <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
             <Upload className="mr-2 h-4 w-4" />
             Restore from Backup
@@ -144,6 +146,11 @@ export default function BackupRestoreCard() {
             onChange={handleFileChosen}
           />
         </div>
+        <QuickBackupOptions />
+        <p className="text-xs text-muted-foreground">
+          <strong>Quick Backup</strong> uses a password you choose once, so it takes one press here. On an iPad, the
+          share screen then opens: choose Save to Files. <strong>Back Up Now</strong> asks for a password each time.
+        </p>
         <p className="text-xs text-muted-foreground">
           Backing up saves a file you can keep in Files, Google Drive, or email to yourself. It contains student
           information, so protect it with a password (you&apos;ll be asked) and keep it somewhere secure.

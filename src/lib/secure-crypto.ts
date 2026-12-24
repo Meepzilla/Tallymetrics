@@ -133,3 +133,23 @@ export async function decryptWithPassword(payload: PasswordProtected, password: 
   const k = await deriveKey(password, unb64(payload.salt), payload.iterations);
   return decryptWith(k, payload.data);
 }
+
+/**
+ * The key a password gives for one salt, kept so files can be encrypted without typing the password again (Quick
+ * Backup). It opens files made with it, so it is stored like student data. The password can't be read back from it.
+ */
+export interface PasswordFileKey { v: 1; salt: string; iterations: number; key: string }
+
+/** Derives a password's file key: the same key deriveKey makes, so files made with it open with the password. */
+export async function createPasswordFileKey(password: string): Promise<PasswordFileKey> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: ITERATIONS, hash: 'SHA-256' }, material, 256);
+  return { v: 1, salt: b64(salt), iterations: ITERATIONS, key: b64(new Uint8Array(bits)) };
+}
+
+/** encryptWithPassword with a key made earlier: the same file format, opened with the password. */
+export async function encryptWithFileKey(text: string, fileKey: PasswordFileKey): Promise<PasswordProtected> {
+  const k = await crypto.subtle.importKey('raw', unb64(fileKey.key), 'AES-GCM', false, ['encrypt']);
+  return { v: 1, salt: fileKey.salt, iterations: fileKey.iterations, data: await encryptWith(k, text) };
+}

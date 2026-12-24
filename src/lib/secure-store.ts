@@ -82,9 +82,10 @@ export const PASSCODE_ERASED_KEY = ERASED_KEY;
  * own wording. The built-ins themselves are public content shipped in the app, so encrypting them
  * buys uniformity rather than secrecy — the point is that no custom template can leak through a
  * plaintext list. Student groups (student IDs), custom ABC lists (behavior wording), communication
- * functions, and custom goal types are in too. Display settings stay as they are.
+ * functions, and custom goal types are in too, and so is the Quick Backup key (quick-backup.ts), which opens
+ * backup files. Display settings stay as they are.
  */
-const SENSITIVE = new RegExp(`^${KEY_PREFIX}(students_v2|sessions_v2|data_entry_draft_v1|goal_templates_v2|student_groups_v1|abc_lists|comm_functions|custom_goal_types_v1)(_|$)`);
+const SENSITIVE = new RegExp(`^${KEY_PREFIX}(students_v2|sessions_v2|data_entry_draft_v1|goal_templates_v2|student_groups_v1|abc_lists|comm_functions|custom_goal_types_v1|quick_backup_v1)(_|$)`);
 export const isSensitiveKey = (key: string) => SENSITIVE.test(key);
 
 /**
@@ -1036,6 +1037,7 @@ export function labelForStorageKey(storageKey: string): string {
   if (storageKey === `${KEY_PREFIX}abc_lists`) return 'ABC lists';
   if (storageKey === `${KEY_PREFIX}comm_functions`) return 'Communication functions';
   if (storageKey.startsWith(`${KEY_PREFIX}custom_goal_types_v1_`)) return 'Custom goal types';
+  if (storageKey === `${KEY_PREFIX}quick_backup_v1`) return 'Quick Backup password';
   return storageKey;
 }
 

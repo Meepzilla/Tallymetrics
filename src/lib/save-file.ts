@@ -17,6 +17,22 @@ import { KEY_PREFIX } from './storage-names';
  * Returns false if the user cancelled the share sheet.
  */
 export async function saveTextFile(fileName: string, text: string, mimeType = 'application/json'): Promise<boolean> {
+  return (await saveFile(fileName, text, mimeType)) !== 'cancelled';
+}
+
+/**
+ * How a save ended:
+ * - 'saved': the share sheet finished, or a desktop browser was given the download.
+ * - 'cancelled': the share sheet was closed without choosing anything.
+ * - 'needs-tap': (only with `askForTap`) the browser won't open the share sheet because the tap that started this is
+ *   too old. Nothing was saved: call again straight from a new tap.
+ * - 'unconfirmed': a download was started on a phone or tablet, where it can silently do nothing (iPad Home Screen
+ *   apps). The app can't tell whether a file was saved, so it must not say so.
+ */
+export type SaveFileOutcome = 'saved' | 'cancelled' | 'needs-tap' | 'unconfirmed';
+
+/** saveTextFile, saying how the save ended. Backups use this: a backup must never be reported saved when it may not be. */
+export async function saveFile(fileName: string, text: string, mimeType = 'application/json', options: { askForTap?: boolean } = {}): Promise<SaveFileOutcome> {
   const safeFileName = (fileName.replace(/[/\\?%*:|"<>]/g, '_').replace(/^\.+/, '_') || 'export.txt');
   // Loaded on demand, so in a tab left on an earlier version after another tab updated the app this is the
   // first thing to fail: say so plainly (every export goes through here, whatever its caller shows).
@@ -47,9 +63,9 @@ export async function saveTextFile(fileName: string, text: string, mimeType = 'a
     }
     try {
       await Share.share({ title: fileName, files: [uri] });
-      return true;
+      return 'saved';
     } catch (error) {
-      if (isShareCancel(error)) return false;
+      if (isShareCancel(error)) return 'cancelled';
       throw error;
     } finally {
       // Delete the cache file however the share ended (shared, cancelled, or failed). A failed delete
@@ -65,12 +81,17 @@ export async function saveTextFile(fileName: string, text: string, mimeType = 'a
   const file = new File([text], fileName, { type: mimeType });
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
   if (isTouchDevice && navigator.canShare?.({ files: [file] })) {
+    // Read before sharing, which uses the tap up. Undefined in browsers that don't report it.
+    const tapIsFresh = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive;
+    if (options.askForTap && tapIsFresh === false) return 'needs-tap';
     try {
       await navigator.share({ files: [file], title: fileName });
-      return true;
+      return 'saved';
     } catch (error) {
-      if (isShareCancel(error)) return false;
-      // Not allowed to share (see above): download it instead.
+      if (isShareCancel(error)) return 'cancelled';
+      // Refused, and the tap may have been too old: a new tap can still open the share sheet.
+      if (options.askForTap && tapIsFresh === undefined) return 'needs-tap';
+      // Refused with a fresh tap (a file type this browser won't share, see above): download it instead.
     }
   }
 
@@ -86,7 +107,7 @@ export async function saveTextFile(fileName: string, text: string, mimeType = 'a
   } catch (error) {
     throw new Error(`The file could not be downloaded: ${toSafeErrorMessage(error)}`);
   }
-  return true;
+  return isTouchDevice ? 'unconfirmed' : 'saved';
 }
 
 /**

@@ -10,7 +10,7 @@ import { getStudentGroups, isStudentGroupsDamaged } from './student-groups';
 import { getCustomGoalTypes, isCustomGoalTypesDamaged } from './custom-goal-types';
 import { hydrateLists, readList, storageKeys } from './data-store';
 import { defaultTemplateKey } from './goal-constants';
-import { decryptWithPassword, encryptWithPassword, type PasswordProtected } from './secure-crypto';
+import { decryptWithPassword, encryptWithFileKey, encryptWithPassword, type PasswordFileKey, type PasswordProtected } from './secure-crypto';
 import { LAST_BACKUP_KEY, MAX_BACKUP_FILE_BYTES, PLAINTEXT_BACKUP_ACKNOWLEDGEMENT, isPlaintextBackupAcknowledged } from './backup-constants';
 import { isRealDate, isReservedKey } from './helpers';
 import { withoutInvalidGasLevel } from './gas';
@@ -450,8 +450,8 @@ export async function computeBackupChecksum(data: BackupData, settings?: BackupS
 // what is needed to decrypt it with the password.
 export interface ProtectedBackupFile { app: BackupAppName; protected: PasswordProtected }
 
-/** The text of a backup file, encrypted with the password when one is given. */
-export async function backupFileText(backup: AppBackup, password?: string): Promise<string> {
+/** The text of a backup file, encrypted with the password (or a key made from one, for Quick Backup) when given. */
+export async function backupFileText(backup: AppBackup, protection?: string | PasswordFileKey): Promise<string> {
   // The checksum covers the plaintext payload, so it is checked after decryption.
   const withChecksum: AppBackup = { ...backup, checksum: await computeBackupChecksum(backup.data, backup.settings) };
   // Compact, not indented: indenting roughly doubled the file, and the restore limit is on the file's size.
@@ -459,8 +459,9 @@ export async function backupFileText(backup: AppBackup, password?: string): Prom
   if (new TextEncoder().encode(json).length > MAX_BACKUP_FILE_BYTES) {
     throw new Error(`This backup would be too large to restore (${TOO_LARGE}), so it was not saved. Use Settings → Delete Data to remove students who have left, then back up again.`);
   }
-  if (!password) return json;
-  const file: ProtectedBackupFile = { app: BACKUP_APP, protected: await encryptWithPassword(json, password) };
+  if (!protection) return json;
+  const encrypted = typeof protection === 'string' ? await encryptWithPassword(json, protection) : await encryptWithFileKey(json, protection);
+  const file: ProtectedBackupFile = { app: BACKUP_APP, protected: encrypted };
   const fileText = JSON.stringify(file);
   // Encryption expands the payload by about a third (base64), so the size
   // limit has to be checked on the final file text, not only the plaintext.

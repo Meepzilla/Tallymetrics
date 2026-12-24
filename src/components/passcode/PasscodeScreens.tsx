@@ -20,11 +20,15 @@ import {
 } from '@/lib/passcode-onboarding';
 import { useAuth } from '@/hooks/use-auth';
 import { LAST_BACKUP_KEY, isPlaintextBackupAcknowledged, PLAINTEXT_BACKUP_ACKNOWLEDGEMENT } from '@/lib/backup-constants';
-import { saveTextFile } from '@/lib/save-file';
+import { saveFile } from '@/lib/save-file';
+import BackupFileStep, { type BackupFileStage } from '@/components/settings/BackupFileStep';
 import { getLockoutRemainingMs } from '@/lib/attempt-lockout';
 
 // Passcode setup, first-run offer, and lock screens. PasscodeGate imports this statically: a lazy chunk
 // that failed to load would lock the user out of passcode entry entirely (see PasscodeGate.tsx).
+
+/** A backup file made during setup; `stage` is set while it is not known to be saved. */
+interface MadeBackup { fileName: string; text: string; exportedAt: string; incomplete: boolean; stage?: BackupFileStage }
 
 export interface PasscodeScreensProps {
   mode: 'setup' | 'offer' | 'locked';
@@ -61,6 +65,8 @@ function SetPasscodeForm({ onEnabled }: { onEnabled: () => void }) {
   const [plaintextAck, setPlaintextAck] = useState('');
   const [backupDeclined, setBackupDeclined] = useState(false);
   const [backupIncomplete, setBackupIncomplete] = useState(false);
+  // A backup file that is made but not known to be saved yet (see SaveFileOutcome).
+  const [madeBackup, setMadeBackup] = useState<MadeBackup | null>(null);
   // Recovery step: generated once here, shown once, passed to enablePasscode at the end.
   const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
   const [recoverySaved, setRecoverySaved] = useState(false);
@@ -83,6 +89,37 @@ function SetPasscodeForm({ onEnabled }: { onEnabled: () => void }) {
     else goRecovery();
   }, [passcode, confirm, busy, goRecovery]);
 
+  /** The backup is saved: records it, or warns first when part of the data couldn't be read. */
+  const backupSaved = useCallback((made: MadeBackup) => {
+    setMadeBackup(null);
+    if (made.incomplete) {
+      // Not recorded as a good backup, and the warning is shown here before going on (it used to flash past).
+      setBackupIncomplete(true);
+      return;
+    }
+    try {
+      window.localStorage.setItem(LAST_BACKUP_KEY, made.exportedAt);
+    } catch {
+      // Backup file already saved on disk; don't block onboarding if localStorage is full.
+    }
+    setBackupIncomplete(false);
+    goRecovery();
+  }, [goRecovery]);
+
+  const saveMadeBackup = useCallback(async (made: MadeBackup) => {
+    setBusy(true);
+    setError('');
+    try {
+      const outcome = await saveFile(made.fileName, made.text, 'application/json', { askForTap: !made.stage });
+      if (outcome === 'saved') backupSaved(made);
+      else if (outcome !== 'cancelled') setMadeBackup({ ...made, stage: outcome });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The backup file could not be saved.');
+    } finally {
+      setBusy(false);
+    }
+  }, [backupSaved]);
+
   const exportBackup = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -100,26 +137,14 @@ function SetPasscodeForm({ onEnabled }: { onEnabled: () => void }) {
     try {
       const { backupFileName, backupFileText, buildBackupFromStorage } = await import('@/lib/backup');
       const { backup, incomplete } = await buildBackupFromStorage(currentUser?.uid);
-      const saved = await saveTextFile(backupFileName(), await backupFileText(backup, noBackupPassword ? undefined : backupPassword));
-      if (!saved) { setBusy(false); return; }
-      if (incomplete) {
-        // Not recorded as a good backup, and the warning is shown here before going on (it used to flash past).
-        setBackupIncomplete(true);
-        return;
-      }
-      try {
-        window.localStorage.setItem(LAST_BACKUP_KEY, backup.exportedAt);
-      } catch {
-        // Backup file already saved on disk; don't block onboarding if localStorage is full.
-      }
-      setBackupIncomplete(false);
-      goRecovery();
+      const text = await backupFileText(backup, noBackupPassword ? undefined : backupPassword);
+      await saveMadeBackup({ fileName: backupFileName(), text, exportedAt: backup.exportedAt, incomplete });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The backup file could not be saved.');
     } finally {
       setBusy(false);
     }
-  }, [backupPassword, backupConfirm, noBackupPassword, plaintextAck, busy, currentUser, goRecovery]);
+  }, [backupPassword, backupConfirm, noBackupPassword, plaintextAck, busy, currentUser, saveMadeBackup]);
 
   const declineBackup = useCallback(() => {
     recordBackupDeclinedBeforePasscode();
@@ -156,6 +181,16 @@ function SetPasscodeForm({ onEnabled }: { onEnabled: () => void }) {
       // Clipboard unavailable: the key is in a selectable box below, so it can still be copied by hand.
     }
   }, [recoveryKey]);
+
+  if (step === 'backup' && madeBackup?.stage) {
+    return (
+      <div className="space-y-3">
+        <BackupFileStep stage={madeBackup.stage} busy={busy} onSave={() => saveMadeBackup(madeBackup)} onConfirm={() => backupSaved(madeBackup)} />
+        {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+        <Button type="button" variant="ghost" className="w-full" onClick={() => setMadeBackup(null)} disabled={busy}>Back</Button>
+      </div>
+    );
+  }
 
   if (step === 'backup') {
     return (
