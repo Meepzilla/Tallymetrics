@@ -487,7 +487,13 @@ export function goalName(text: string): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Goal';
 }
 
-const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** Lower case, with everything but letters (of any alphabet, with their accents) and digits as single spaces. */
+const wordsOnly = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+/**
+ * A name or goal text for comparing. Text with no letters or digits at all is compared as written: it must never become
+ * '', which would make any two such names the same student.
+ */
+const normalize = (s: string) => wordsOnly(s) || s.trim();
 
 // --- Reading the sheet ---
 
@@ -706,7 +712,7 @@ const MIN_SIMILARITY_WORDS = 3;
 
 /** The share of the shorter goal's words (3 letters or more) that are also in the other one; 0 when it has too few to tell. */
 export function goalSimilarity(a: string, b: string): number {
-  const words = (t: string) => new Set(t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3));
+  const words = (t: string) => new Set(wordsOnly(t).split(' ').filter(w => w.length >= 3));
   const A = words(a), B = words(b);
   if (Math.min(A.size, B.size) < MIN_SIMILARITY_WORDS) return 0;
   let shared = 0;
