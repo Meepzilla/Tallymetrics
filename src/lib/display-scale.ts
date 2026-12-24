@@ -40,10 +40,20 @@ export function applyDisplayScale(scale?: number) {
       const theme = window.localStorage.getItem(prefix + 'theme');
       let customDark = true;
       if (theme === 'custom') {
+        // Light unless the saved theme says dark: with none saved (or a damaged one) the app starts from its default
+        // custom colors, which are light, so staying dark here would flash.
+        customDark = false;
         try {
           const custom = JSON.parse(window.localStorage.getItem(prefix + 'custom_theme') || '{}');
-          for (const name of Object.keys(custom.vars)) document.documentElement.style.setProperty(name, custom.vars[name]);
           customDark = custom.dark === true;
+          // Only color variables holding an "h s% l%" color, as custom-theme.ts writes them: an edited value must not
+          // set any other style (display, background-image…).
+          const vars = custom.vars && typeof custom.vars === 'object' ? custom.vars : {};
+          for (const name of Object.keys(vars)) {
+            if (/^--[a-z-]+$/.test(name) && typeof vars[name] === 'string' && /^\d+(?:\.\d+)? \d+(?:\.\d+)?% \d+(?:\.\d+)?%$/.test(vars[name])) {
+              document.documentElement.style.setProperty(name, vars[name]);
+            }
+          }
         } catch { /* theme.ts applies it once the app starts */ }
       }
       document.documentElement.classList.toggle('dark', customDark && theme !== 'light' && theme !== 'pastel' && theme !== 'pink');

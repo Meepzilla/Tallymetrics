@@ -95,23 +95,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** A two-digit year: 69-99 is 19xx, 00-68 is 20xx (so 99 is 1999, not 2099). */
 const twoDigitYear = (yy: number) => (yy >= 69 ? 1900 + yy : 2000 + yy);
 
-/** A date cell as YYYY-MM-DD: already that form (from an .xlsx), M/D/YYYY or M/D/YY, or a written date. */
+/** The years a date in a file may have; anything else ("by Oct 0000") is a typing or reading mistake. */
+const isPlausibleYear = (year: number) => year >= 1900 && year <= 2100;
+const isImportDate = (year: number, month: number, day: number) => isPlausibleYear(year) && isRealDate(year, month, day);
+
+/** A date cell as YYYY-MM-DD: already that form (from an .xlsx, or with a time after it), M/D/YYYY or M/D/YY, or a written date. */
 export function parseDate(value: CellValue): string | undefined {
   if (value === null || value === undefined || value === '') return undefined;
   const text = String(value).trim();
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text);
-  if (m) return isRealDate(+m[1], +m[2], +m[3]) ? `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` : undefined;
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.exec(text);
+  if (m) return isImportDate(+m[1], +m[2], +m[3]) ? `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` : undefined;
   m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(text);
   if (m) {
     const year = m[3].length === 2 ? twoDigitYear(+m[3]) : +m[3];
-    return isRealDate(year, +m[1], +m[2]) ? `${year}-${pad(+m[1])}-${pad(+m[2])}` : undefined;
+    return isImportDate(year, +m[1], +m[2]) ? `${year}-${pad(+m[1])}-${pad(+m[2])}` : undefined;
   }
   // "1-Aug-26" or "29-Oct-2025": how Excel (en-US) saves a written date such as the sessions export's "Aug 1, 2026".
   m = /^(\d{1,2})-([a-z]{3,9})-(\d{2}|\d{4})$/i.exec(text);
   if (m) {
     const monthIndex = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase());
     const fullYear = m[3].length === 2 ? twoDigitYear(+m[3]) : +m[3];
-    return monthIndex >= 0 && isRealDate(fullYear, monthIndex + 1, +m[1]) ? `${fullYear}-${pad(monthIndex + 1)}-${pad(+m[1])}` : undefined;
+    return monthIndex >= 0 && isImportDate(fullYear, monthIndex + 1, +m[1]) ? `${fullYear}-${pad(monthIndex + 1)}-${pad(+m[1])}` : undefined;
   }
   // "Oct 29, 2025", "October 29 2025" or "29 Oct 2025": read here, since browsers parse written dates differently.
   m = /^([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(text) ?? null;
@@ -123,9 +127,9 @@ export function parseDate(value: CellValue): string | undefined {
     if (!dayFirst) return undefined;
     month = MONTHS.indexOf(dayFirst[2].slice(0, 3).toLowerCase());
     year = +dayFirst[3];
-    return month >= 0 && isRealDate(year, month + 1, +dayFirst[1]) ? `${year}-${pad(month + 1)}-${pad(+dayFirst[1])}` : undefined;
+    return month >= 0 && isImportDate(year, month + 1, +dayFirst[1]) ? `${year}-${pad(month + 1)}-${pad(+dayFirst[1])}` : undefined;
   }
-  return month >= 0 && isRealDate(year, month + 1, day) ? `${year}-${pad(month + 1)}-${pad(day)}` : undefined;
+  return month >= 0 && isImportDate(year, month + 1, day) ? `${year}-${pad(month + 1)}-${pad(day)}` : undefined;
 }
 
 /**
@@ -133,18 +137,36 @@ export function parseDate(value: CellValue): string | undefined {
  * read. Many of them search with unanchored patterns (/\d+\s+…/) whose time grows with the square of a run of
  * digits or spaces, so a cell or PDF line holding a long run would freeze the page while it imports. The longest
  * goal in the built-in goal bank is under 500 characters, so this leaves ample room for any real text. Only the
- * reading is limited: the goal itself is kept in full.
+ * reading is limited: the goal itself is kept (up to MAX_IMPORT_GOAL_LENGTH).
  */
 export const MAX_TEXT_READ = 2_000;
+
+/** Limits on what one import adds, far above any real caseload or IEP; what is over them is left out, with a warning. */
+export const MAX_IMPORT_STUDENTS = 500;
+export const MAX_IMPORT_GOALS = 50;
+export const MAX_IMPORT_NAME_LENGTH = 200;
+export const MAX_IMPORT_GOAL_LENGTH = 10_000;
+/** The most service minutes read: every minute of a year. */
+const MAX_SERVICE_MINUTES = 366 * 24 * 60;
+/** The highest count, minutes or seconds a goal's target can be (AssignedGoalEditSchema's limit). */
+const MAX_TARGET = 1000;
+
+/** Digits from a file as a number of at least 1 and at most `cap`, or null: a run of 309 digits or more reads as Infinity. */
+const boundedNumber = (digits: string, cap: number): number | null => {
+  const n = Number(digits);
+  return Number.isFinite(n) && n > 0 ? Math.min(cap, n) : null;
+};
+
 const readable = (text: string) => (text.length > MAX_TEXT_READ ? text.slice(0, MAX_TEXT_READ) : text);
 
 /** The first "N min/week|month|year" in a service description ("120 min/month Related + 240 min/year …"). */
 export function parseService(value: CellValue): Pick<StudentIep, 'serviceMinutes' | 'servicePer'> {
   const m = /(\d+)\s*(?:min(?:ute)?s?)\.?\s*(?:\/|per|a|each)\s*(week|wk|month|mo|year|yr)/i.exec(readable(String(value ?? '')));
-  if (!m) return {};
+  const minutes = m && boundedNumber(m[1], MAX_SERVICE_MINUTES);
+  if (!m || minutes === null) return {};
   const unit = m[2].toLowerCase();
   const per: ServicePer = unit.startsWith('w') ? 'week' : unit.startsWith('m') ? 'month' : 'year';
-  return { serviceMinutes: Number(m[1]), servicePer: per };
+  return { serviceMinutes: minutes, servicePer: per };
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -193,6 +215,7 @@ export function goalTargetDate(text: string): string | undefined {
   if (!m) return undefined;
   const month = MONTHS.indexOf(m[1].toLowerCase());
   const year = Number(m[2]);
+  if (!isPlausibleYear(year)) return undefined;
   return `${year}-${pad(month + 1)}-${pad(new Date(year, month + 1, 0).getDate())}`;
 }
 
@@ -388,19 +411,22 @@ export function goalTarget(type: GoalType, text: string): number {
     case 'BEHAVIOR_FREQUENCY': {
       if (/\b(no more than|fewer than|reduce|decrease)\b/.test(t)) {
         const m = /(?:no more than|fewer than|to)\s+(\d+)/.exec(t);
-        return m ? Number(m[1]) : 2;
+        // 0 is a real target here ("reduce hitting to 0 times").
+        if (m && Number(m[1]) === 0) return 0;
+        return (m && boundedNumber(m[1], MAX_TARGET)) ?? 2;
       }
-      return timesCount(t) ?? 3;
+      const times = timesCount(t);
+      return times !== null && Number.isFinite(times) ? Math.min(MAX_TARGET, times) : 3;
     }
     case 'COMMUNICATION_DURATION':
     case 'BEHAVIOR_DURATION': {
       const m = /for (\d+) (?:consecutive )?minutes/.exec(t);
-      return m ? Number(m[1]) : 5;
+      return (m && boundedNumber(m[1], MAX_TARGET)) ?? 5;
     }
     case 'RESPONSE_TIME': {
       // "within 5 seconds"; 5 when the text gives no time.
       const m = /within (?:an average of )?(\d+) seconds/.exec(t);
-      return m ? Number(m[1]) : 5;
+      return (m && boundedNumber(m[1], MAX_TARGET)) ?? 5;
     }
     case 'QUALITATIVE_OBSERVATION':
     case 'COGNITIVE':
@@ -420,9 +446,9 @@ export function goalTarget(type: GoalType, text: string): number {
       const percent = lastMatch(/(\d{1,3})\s*%/g, t);
       if (percent) return Math.min(100, Number(percent[1]));
       const ratio = lastMatch(/(\d+)\s+(?:out\s+)?of\s+(\d+)/g, t);
-      if (ratio && Number(ratio[2]) > 0 && Number(ratio[1]) <= Number(ratio[2])) return Math.round((Number(ratio[1]) / Number(ratio[2])) * 100);
+      if (ratio && Number(ratio[2]) > 0 && Number.isFinite(Number(ratio[2])) && Number(ratio[1]) <= Number(ratio[2])) return Math.round((Number(ratio[1]) / Number(ratio[2])) * 100);
       const trials = lastMatch(/(\d+)\s*\/\s*(\d+)\s+(?:trials|opportunit|attempts)/g, t);
-      if (trials && Number(trials[2]) > 0 && Number(trials[1]) <= Number(trials[2])) return Math.round((Number(trials[1]) / Number(trials[2])) * 100);
+      if (trials && Number(trials[2]) > 0 && Number.isFinite(Number(trials[2])) && Number(trials[1]) <= Number(trials[2])) return Math.round((Number(trials[1]) / Number(trials[2])) * 100);
       return 80;
     }
   }
@@ -477,10 +503,18 @@ export function readStudentRows(rows: CellValue[][]): ImportPreview {
 
   const students: ImportStudent[] = [];
   const warnings: string[] = [];
+  let overLimit = 0;
   rows.slice(headerIndex + 1).forEach((row, i) => {
     const rowNumber = headerIndex + i + 2;
     if (!row.some(value => value !== null && String(value).trim() !== '')) return;
-    const name = String(cell(row, 'name') ?? '').replace(/\s+/g, ' ').trim();
+    if (students.length >= MAX_IMPORT_STUDENTS) { overLimit++; return; }
+    let name = String(cell(row, 'name') ?? '').replace(/\s+/g, ' ').trim();
+    if (name.length > MAX_IMPORT_NAME_LENGTH) {
+      name = name.slice(0, MAX_IMPORT_NAME_LENGTH).trim();
+      warnings.push(`Row ${rowNumber}: the student name was cut to ${MAX_IMPORT_NAME_LENGTH} characters.`);
+    }
+    // Shorter than the app's own forms accept: imported, but it has to be lengthened before the student can be edited.
+    if (name.length === 1) warnings.push(`Row ${rowNumber}: the student name "${name}" is only one character. Check it against the file.`);
     if (!name) { warnings.push(`Row ${rowNumber} was skipped: it has no student name.`); return; }
 
     const start = parseDate(cell(row, 'iepDate'));
@@ -494,7 +528,14 @@ export function readStudentRows(rows: CellValue[][]): ImportPreview {
       ...(reevaluation ? { reevaluationDate: reevaluation } : {}),
       ...parseService(cell(row, 'service')),
     };
-    const goalTexts = (columns.get('goals') ?? []).flatMap(index => splitGoals(row[index] ?? null));
+    const allGoals = (columns.get('goals') ?? []).flatMap(index => splitGoals(row[index] ?? null));
+    if (allGoals.length > MAX_IMPORT_GOALS) warnings.push(`Row ${rowNumber}: only the first ${MAX_IMPORT_GOALS} of ${allGoals.length} goals were read.`);
+    const goalTexts = allGoals.slice(0, MAX_IMPORT_GOALS);
+    if (goalTexts.some(g => g.text.length > MAX_IMPORT_GOAL_LENGTH)) {
+      warnings.push(`Row ${rowNumber}: a goal was cut to ${MAX_IMPORT_GOAL_LENGTH.toLocaleString('en-US')} characters.`);
+      for (const g of goalTexts) g.text = g.text.slice(0, MAX_IMPORT_GOAL_LENGTH).trim();
+    }
+    if (goalTexts.some(g => g.text.length < 10)) warnings.push(`Row ${rowNumber}: a goal has fewer than 10 characters. Check it against the file.`);
     const names = new Map<string, number>();
     const goals = goalTexts.map(({ area, text }): ImportGoal => {
       const { type, wordCategory } = classifyGoal(text, area);
@@ -513,14 +554,19 @@ export function readStudentRows(rows: CellValue[][]): ImportPreview {
     });
     students.push({ row: rowNumber, name, iep, goals, ...(!end && annualReview ? { annualReviewDerived: true } : {}) });
   });
+  if (overLimit) warnings.push(`Only the first ${MAX_IMPORT_STUDENTS} students were read; ${overLimit} more rows were left out. Import the rest from a separate file.`);
 
-  // Two rows with the same name are different students: the later ones are numbered so they can be told apart.
+  // Two rows with the same name are different students: the later ones are numbered so they can be told apart,
+  // with a number no other row has ("Sam", "Sam (2)", "Sam" gives "Sam (3)").
+  const used = new Set<string>();
   const counts = new Map<string, number>();
   for (const s of students) {
-    const key = normalize(s.name);
-    const n = (counts.get(key) ?? 0) + 1;
+    const base = s.name;
+    const key = normalize(base);
+    let n = counts.get(key) ?? 1;
+    while (used.has(normalize(s.name))) s.name = `${base} (${++n})`;
     counts.set(key, n);
-    if (n > 1) s.name = `${s.name} (${n})`;
+    used.add(normalize(s.name));
   }
   return { students, warnings };
 }
@@ -530,6 +576,10 @@ export function readStudentRows(rows: CellValue[][]): ImportPreview {
 const PDF_HEADINGS = ['Student Name', 'IEP Start Date', 'IEP End Date', 'Re-evaluation Date', 'Service Time(s)', 'Goals'];
 /** Page headers and footers, and the form's other sections, which aren't imported. */
 const PDF_SKIP = /^(iep at a glance|student information:?|©|slp ?toolkit$)|copyright \d{4}|\bpage \d+ of \d+$/i;
+/** A header field other than the name: on the "Name:" line or just below it, it shows that line starts a student. */
+const PDF_HEADER_FIELD = /\b(?:eligibility|iep (?:start |end )?date|meeting date|annual review(?: date)?|re-?evaluation(?: date)?|triennial(?: date)?|case manager|grade|school|dob|date of birth)\s*:|^(?:service(?: time)?(?:\(s\))?s?|goals?)\s*:/i;
+/** How many lines below "Name:" are looked at for one. */
+const PDF_HEADER_LINES = 3;
 const PDF_SECTION_END = /^(this student has|testing accommodations|classroom accommodations|equipment needed|case manager|accommodations|notes?:)/i;
 
 /**
@@ -550,8 +600,21 @@ export function iepGlanceRows(pages: string[][]): CellValue[][] {
     return m ? m[1].trim() : null;
   };
 
-  for (const line of lines) {
-    const name = /^(?:student )?name\s*:/i.test(line) ? field(line, /^(?:student )?name/) : null;
+  const isNameLine = (line: string) => /^(?:student )?name\s*:/i.test(line);
+  // Whether another header field is on this "Name:" line or just below it (before any other "Name:" line).
+  const hasHeaderField = (index: number) => {
+    for (let i = index; i <= index + PDF_HEADER_LINES && i < lines.length; i++) {
+      if (i > index && isNameLine(lines[i])) return false;
+      if (PDF_HEADER_FIELD.test(readable(lines[i]))) return true;
+    }
+    return false;
+  };
+
+  for (const [index, line] of lines.entries()) {
+    // Among a student's goals, "Name: 5 objects" can be a line of a goal, so there it takes another header field to start
+    // the next student.
+    const startsStudent = isNameLine(line) && (!inGoals || hasHeaderField(index));
+    const name = startsStudent ? field(line, /^(?:student )?name/) : null;
     if (name !== null) {
       current = { name, start: '', end: '', reeval: '', service: '', goals: [] };
       entries.push(current);
@@ -581,7 +644,8 @@ export function iepGlanceRows(pages: string[][]): CellValue[][] {
     const goals = /^goals?\s*:\s*(.*)$/i.exec(line);
     if (goals) { inGoals = true; if (goals[1]) current.goals.push(goals[1].replace(/^1[.)]\s+/, '')); }
   }
-  return [PDF_HEADINGS, ...entries.map(e => [e.name, e.start, e.end, e.reeval, e.service, e.goals.join(' | ')])];
+  // Goals are joined with "|", so one inside a goal ("yes | no cards") becomes "/" rather than splitting it in two.
+  return [PDF_HEADINGS, ...entries.map(e => [e.name, e.start, e.end, e.reeval, e.service, e.goals.map(g => g.replaceAll('|', '/')).join(' | ')])];
 }
 
 /**
@@ -637,11 +701,14 @@ function findExistingStudent<T extends Pick<Student, 'name' | 'iep'>>(s: ImportS
 /** Goals with this much of the shorter one's wording in common are the same goal, written out more or less fully. */
 const SAME_GOAL = 0.78;
 
-/** The share of the shorter goal's words (3 letters or more) that are also in the other one. */
+/** With fewer words than this, a goal ("Requesting") is found in nearly any other, so only the same wording matches it. */
+const MIN_SIMILARITY_WORDS = 3;
+
+/** The share of the shorter goal's words (3 letters or more) that are also in the other one; 0 when it has too few to tell. */
 export function goalSimilarity(a: string, b: string): number {
   const words = (t: string) => new Set(t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 3));
   const A = words(a), B = words(b);
-  if (!A.size || !B.size) return 0;
+  if (Math.min(A.size, B.size) < MIN_SIMILARITY_WORDS) return 0;
   let shared = 0;
   A.forEach(w => { if (B.has(w)) shared++; });
   return shared / Math.min(A.size, B.size);

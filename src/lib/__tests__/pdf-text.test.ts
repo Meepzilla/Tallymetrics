@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCachedLoader, toLines } from '../pdf-text';
 
 // pdf-text.ts: a failed pdf.js load used to stay rejected forever for the session, because the
@@ -67,5 +67,47 @@ describe('toLines', () => {
     expect(performance.now() - start).toBeLessThan(300);
     expect(lines).toHaveLength(20_000);
     expect(lines[0]).toBe('x19999');
+  });
+  it('leaves out pieces with a broken position, without taking time that grows with the square of their number', () => {
+    const good = { str: 'Name: Ava', transform: [1, 0, 0, 1, 10, 100], width: 30 };
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      const items = Array.from({ length: 30_000 }, () => ({ str: 'x', transform: [1, 0, 0, 1, 0, bad], width: 10 }));
+      const start = performance.now();
+      expect(toLines([...items, good])).toEqual(['Name: Ava']);
+      expect(performance.now() - start).toBeLessThan(300);
+      expect(toLines([{ str: 'x', transform: [1, 0, 0, 1, bad, 100], width: 10 }, good])).toEqual(['Name: Ava']);
+    }
+  });
+});
+
+describe('readPdfLines when pdf.js never answers', () => {
+  const PDF_JS = 'pdfjs-dist/legacy/build/pdf.mjs';
+  afterEach(() => { vi.doUnmock(PDF_JS); vi.resetModules(); });
+
+  const hung = () => new Promise<never>(() => {});
+  async function withPdfJs(promise: () => Promise<unknown>) {
+    const destroy = vi.fn(() => Promise.reject(new Error('worker is gone'))); // must not go unhandled
+    vi.resetModules();
+    vi.doMock(PDF_JS, () => ({ GlobalWorkerOptions: {}, getDocument: () => ({ promise: promise(), destroy }) }));
+    return { destroy, readPdfLines: (await import('../pdf-text')).readPdfLines };
+  }
+
+  it('gives up on opening the file, or on a page, after the time limit, and closes it', async () => {
+    const page = { getTextContent: hung, cleanup: () => {} };
+    for (const opened of [hung, async () => ({ numPages: 1, getPage: async () => page })]) {
+      const { destroy, readPdfLines } = await withPdfJs(opened);
+      await expect(readPdfLines(new Uint8Array(4), { stepTimeoutMs: 20 })).rejects.toThrow(/took too long/);
+      expect(destroy).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('stops when cancelled, before or during the reading', async () => {
+    const { destroy, readPdfLines } = await withPdfJs(hung);
+    await expect(readPdfLines(new Uint8Array(4), { signal: AbortSignal.abort() })).rejects.toThrow(/cancelled/);
+    const controller = new AbortController();
+    const reading = readPdfLines(new Uint8Array(4), { signal: controller.signal });
+    setTimeout(() => controller.abort(), 5);
+    await expect(reading).rejects.toThrow(/cancelled/);
+    expect(destroy).toHaveBeenCalledTimes(2);
   });
 });

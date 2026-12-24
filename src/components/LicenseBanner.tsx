@@ -15,6 +15,8 @@ import { TRIAL_DAYS } from '@/lib/licensing/trial';
 
 /** How often the license is checked with the server while the app is open. */
 export const RECHECK_MS = 5 * 60 * 1000;
+/** Coming back to the app doesn't check again this soon after the last check, so switching windows doesn't flood the server. */
+export const RETURN_COOLDOWN_MS = 45 * 1000;
 
 export default function LicenseBanner() {
   if (!licensingEnabled()) return null;
@@ -22,19 +24,23 @@ export default function LicenseBanner() {
 }
 
 /**
- * Checks the license with the server at launch, on every window focus, whenever the page becomes visible, and every
- * RECHECK_MS while open, whatever the token's age (refreshEntitlement shares one request among overlapping checks).
- * Returns the teardown. Exported for tests.
+ * Checks the license with the server at launch and every RECHECK_MS while open (`check`), and on window focus or when
+ * the page becomes visible (`checkOnReturn`, at most once per RETURN_COOLDOWN_MS), whatever the token's age
+ * (refreshEntitlement shares one request among overlapping checks). Returns the teardown. Exported for tests.
  */
-export function startLicenseChecks(check: () => void = () => { void refreshEntitlement(); }): () => void {
-  const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+export function startLicenseChecks(
+  check: () => void = () => { void refreshEntitlement(); },
+  checkOnReturn: () => void = () => { void refreshEntitlement({ cooldownMs: RETURN_COOLDOWN_MS }); },
+): () => void {
+  const onFocus = () => checkOnReturn();
+  const onVisible = () => { if (document.visibilityState === 'visible') checkOnReturn(); };
   check();
   const timer = setInterval(check, RECHECK_MS);
-  window.addEventListener('focus', check);
+  window.addEventListener('focus', onFocus);
   document.addEventListener('visibilitychange', onVisible);
   return () => {
     clearInterval(timer);
-    window.removeEventListener('focus', check);
+    window.removeEventListener('focus', onFocus);
     document.removeEventListener('visibilitychange', onVisible);
   };
 }

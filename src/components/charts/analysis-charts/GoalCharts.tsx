@@ -615,7 +615,7 @@ const GoalChartCard: React.FC<{
                     <CartesianGrid strokeDasharray="3 3" vertical={!asBars} />
                     <XAxis dataKey="label" name="Session" tickLine={false} axisLine={false} tickMargin={8} />
                     <YAxis domain={[yMin, yMax]} unit={info.unit === '%' ? '%' : undefined} tickLine={false} axisLine={false} tickMargin={8}
-                      ticks={isGas ? [...GAS_LEVELS] : (info.max !== undefined && info.max - yMin <= 10 ? Array.from({ length: info.max - yMin + 1 }, (_, i) => yMin + i) : undefined)}
+                      ticks={isGas ? [...GAS_LEVELS] : (info.max !== undefined && yMax - yMin <= 10 ? Array.from({ length: yMax - yMin + 1 }, (_, i) => yMin + i) : undefined)}
                       tickFormatter={isGas ? gasTick : undefined}
                       allowDecimals={grouping !== 'session' || toolTypeOf(type) === 'BEHAVIOR_DURATION' || isLatency || isSampleGoal(goal) || (type === 'CUSTOM' && (goal.customType?.kind === 'timer' || (goal.customType?.kind === 'counter' && !!goal.customType.counter?.perMinute)))} />
                     {isGas ? (

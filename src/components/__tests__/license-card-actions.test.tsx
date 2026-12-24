@@ -33,15 +33,18 @@ vi.mock('@/lib/licensing/client', async importOriginal => ({
   ...client,
 }));
 
+const held = vi.hoisted(() => ({ entitlement: {} as unknown }));
 const store = vi.hoisted(() => ({ refreshEntitlement: vi.fn() }));
 vi.mock('@/lib/licensing/entitlement-store', async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/licensing/entitlement-store')>()),
   refreshEntitlement: store.refreshEntitlement,
+  useEntitlement: () => held.entitlement,
 }));
 
 import LicenseCard from '@/components/settings/LicenseCard';
 import LicensePurchasedPage from '@/app/(app)/license-purchased/page';
-import { LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY } from '@/lib/licensing/client';
+import { LICENSE_ERROR_MESSAGES, LICENSE_KEY_KEY, LICENSE_SUSPENDED_KEY, LICENSE_TOKEN_KEY } from '@/lib/licensing/client';
+import { UNRESTRICTED, entitlementFor } from '@/lib/licensing/entitlement';
 
 const KEY = 'TM-ABCD-EFGH-JKLM-NPQR';
 let root: Root | null = null;
@@ -77,6 +80,7 @@ async function submit() {
 
 beforeEach(() => {
   localStorage.clear();
+  held.entitlement = UNRESTRICTED;
   for (const fn of [...Object.values(client), ...Object.values(store)]) fn.mockReset();
   client.getDeviceId.mockReturnValue('device-1');
   client.refreshLicenseIfDue.mockResolvedValue({ state: 'none' });
@@ -130,6 +134,23 @@ describe('Settings → License', () => {
     await submit();
     expect(client.activateLicense).toHaveBeenCalledTimes(1);
     await act(async () => { finish({ ok: false, error: 'offline' }); });
+  });
+
+  it('doesn\'t offer the trial while the district is paused, which makes the app read-only', async () => {
+    const trial = { state: 'active' as const, startedOn: '2026-12-01', endsOn: '2027-01-29', daysLeft: 30 };
+    held.entitlement = entitlementFor({ state: 'none' }, true, trial);
+    await render(<LicenseCard />);
+    expect(container.textContent).toContain('30 days left');
+    await act(async () => { root!.unmount(); });
+    container.remove();
+    localStorage.setItem(LICENSE_KEY_KEY, KEY);
+    localStorage.setItem(LICENSE_SUSPENDED_KEY, '1');
+    client.storedLicenseKey.mockReturnValue(KEY);
+    held.entitlement = entitlementFor({ state: 'none' }, true, trial, true);
+    expect(held.entitlement).toMatchObject({ canEdit: false });
+    await render(<LicenseCard />);
+    expect(container.textContent).toContain('currently paused');
+    expect(container.textContent).not.toContain('days left');
   });
 
   it('clears an earlier activation error when the license is removed', async () => {

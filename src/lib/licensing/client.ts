@@ -179,17 +179,20 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
   return { ok: true, status: await currentLicenseStatus(options) };
 }
 
-/** Server refusals that mean the key itself is gone: revoked, or deleted so the server no longer knows it. */
-const KEY_GONE_ERRORS: readonly LicenseError[] = ['revoked', 'unknown_key'];
+/**
+ * Server refusals that mean the key itself is gone. Not 'unknown_key': a server with the wrong LICENSE_KEY_SECRET or
+ * database would say that of every key, and one bad deploy would wipe the license from every device that was online.
+ */
+const KEY_GONE_ERRORS: readonly LicenseError[] = ['revoked'];
 
 /**
  * Gets a fresh token for the stored key when the current one is due for it (see shouldRefresh), so a renewal,
- * cancellation or refund reaches the device. When the server explicitly refuses the key as revoked or unknown
- * (deleted), the key and token are removed from the device, so it drops to unlicensed (read-only once any trial is
- * over) at once. When it says the key's district is suspended (org_inactive), only the token is removed: the device drops
- * to unlicensed the same way, but keeps the key and asks again at each check, so it recovers by itself once the district
- * is reactivated. Offline, or on any other error (server_error, device_limit, bad_token, bad_format), the key and token
- * on the device are kept as they are.
+ * cancellation or refund reaches the device. When the server explicitly refuses the key as revoked, the key and token
+ * are removed from the device, so it drops to unlicensed (read-only once any trial is over) at once. When it says the
+ * key's district is suspended (org_inactive), only the token is removed: the device is read-only (even during a trial),
+ * but keeps the key and asks again at each check, so it recovers by itself once the district is reactivated. Offline, or
+ * on any other error (unknown_key, server_error, device_limit, bad_token, bad_format), the key and token on the device
+ * are kept as they are, so a deleted key works until its token and grace period run out.
  */
 export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
   return checkLicense(options, true);
@@ -197,8 +200,8 @@ export async function refreshLicenseIfDue(options: LicenseClientOptions = {}): P
 
 /**
  * Asks the server about the stored key now, however fresh the token is: the app's event-driven check (launch, window
- * focus, returning to the tab, and every few minutes while open). Same outcomes as refreshLicenseIfDue: a revoked or
- * unknown key is removed from the device; offline or any other error leaves the key and token as they are.
+ * focus, returning to the tab, and every few minutes while open). Same outcomes as refreshLicenseIfDue: a revoked
+ * key is removed from the device; offline or any other error leaves the key and token as they are.
  */
 export async function refreshLicense(options: LicenseClientOptions = {}): Promise<LicenseStatus> {
   return checkLicense(options, false);

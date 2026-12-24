@@ -133,6 +133,13 @@ export default function ImportStudentsCard() {
   // added by name, so it adds nothing, but it repeats the work and its message).
   const importingRef = useRef(false);
   const [importing, setImporting] = useState(false);
+  /** Closes the review and forgets the file. Not while the import runs: it would look cancelled but still save. */
+  const closeReview = () => {
+    if (importingRef.current) return;
+    setRows(null);
+    setWarnings([]);
+    setFileName('');
+  };
   const runImport = async () => {
     if (importingRef.current) return;
     importingRef.current = true;
@@ -148,7 +155,7 @@ export default function ImportStudentsCard() {
       setImporting(false);
     }
     if (!result) return;
-    setRows(null);
+    closeReview();
     const parts = [result.added && `${plural(result.added, 'student')} added`, result.updated && `${plural(result.updated, 'student')} updated`].filter(Boolean);
     toast({ title: 'Students imported', description: `${parts.join(', ')}, with ${plural(result.goals, 'goal')}.` });
   };
@@ -187,14 +194,14 @@ export default function ImportStudentsCard() {
 
       <GenericModal
         isOpen={rows !== null}
-        onClose={() => setRows(null)}
+        onClose={closeReview}
         title="Review Import"
         description={`${fileName}: ${plural(included.length, 'student')} and ${plural(goalCount, 'goal')} selected. Check each goal's type; it decides how data is recorded for the goal.`}
         size="2xl"
         initialFocus="window"
         footerContent={(
           <>
-            <Button type="button" variant="outline" onClick={() => setRows(null)}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={closeReview} disabled={importing}>Cancel</Button>
             <Button type="button" onClick={runImport} disabled={included.length === 0 || importing}>
               {importing ? 'Importing…' : `Import ${plural(included.length, 'Student')}`}
             </Button>

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage } from './helpers';
+import { localDayKey } from '../helpers';
 import { testServer } from '../../../worker/__tests__/test-server';
 
 // The app's license client against a real license server (in memory), with an in-memory localStorage.
@@ -159,14 +160,31 @@ describe('license client', () => {
       expect(client.isLicenseSuspended()).toBe(false);
     });
 
-    it('clears the key and token and reports unlicensed when the key was deleted (unknown_key)', async () => {
-      const { s, options } = await licensedDevice();
+    it('keeps the key and token when the server doesn\'t know the key (unknown_key), which a misconfigured server says of every key', async () => {
+      const { s, options, key, token } = await licensedDevice();
+      const licenses = new Map(s.store.licenses);
       s.store.licenses.clear();
       s.clock.now += HOUR;
-      expect(await client.refreshLicenseIfDue(options)).toEqual({ state: 'none' });
-      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBeNull();
-      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
-      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false });
+      expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
+      expect(storage.getItem(client.LICENSE_KEY_KEY)).toBe(key);
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(token);
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'licensed', canEdit: true });
+      // Once the server is put right, the next check gets a fresh token.
+      for (const [id, license] of licenses) s.store.licenses.set(id, license);
+      expect((await client.refreshLicenseIfDue(options)).state).toBe('active');
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).not.toBe(token);
+    });
+
+    it('is read-only while the district is suspended even during the free trial, until the key is removed', async () => {
+      const { s, options } = await licensedDevice();
+      storage.setItem(client.TRIAL_START_KEY, localDayKey(new Date(s.clock.now)));
+      const [license] = [...s.store.licenses.values()];
+      s.store.licenses.set(license.id, { ...license, plan: 'district_member', org_id: 'org-1' });
+      s.store.organizations.set('org-1', { status: 'suspended', term_end: null });
+      await client.refreshLicense(options);
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'limited', canEdit: false, districtSuspended: true });
+      await client.removeLicense(options);
+      expect(await client.currentEntitlement(options)).toMatchObject({ level: 'trial', canEdit: true });
     });
 
     it('keeps the key and token and stays licensed when offline, even for a revoked key', async () => {
@@ -189,7 +207,7 @@ describe('license client', () => {
 
     describe('event-driven checks (launch, focus, visibility, every 5 minutes), with no token-age gate', () => {
       /** Stubs window and document as event targets, and starts the banner's checks against this test's server. */
-      async function startChecks(options: Parameters<typeof client.refreshLicense>[0]) {
+      async function startChecks(options: Parameters<typeof client.refreshLicense>[0], cooldown = false) {
         const win = Object.assign(new EventTarget(), { localStorage: storage });
         const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' });
         vi.stubGlobal('window', win);
@@ -197,7 +215,10 @@ describe('license client', () => {
         const store = await import('../licensing/entitlement-store');
         const banner = await import('../../components/LicenseBanner');
         const runs: Promise<unknown>[] = [];
-        const stop = banner.startLicenseChecks(() => { runs.push(store.refreshEntitlement({ ...options, enabled: true })); });
+        const stop = banner.startLicenseChecks(
+          () => { runs.push(store.refreshEntitlement({ ...options, enabled: true })); },
+          () => { runs.push(store.refreshEntitlement({ ...options, enabled: true, ...(cooldown ? { cooldownMs: banner.RETURN_COOLDOWN_MS } : {}) })); },
+        );
         const settle = () => Promise.all(runs);
         return { win, doc, store, banner, runs, stop, settle };
       }
@@ -248,6 +269,51 @@ describe('license client', () => {
         } finally {
           vi.useRealTimers();
         }
+      });
+
+      it('checks on focus or visibility only once the cooldown since the last check has passed', async () => {
+        const { s, options } = await licensedDevice();
+        const { win, doc, store, banner, stop, settle } = await startChecks(options, true);
+        await settle();
+        const afterLaunch = s.requests.length;
+        s.clock.now += banner.RETURN_COOLDOWN_MS - 1;
+        win.dispatchEvent(new Event('focus'));
+        doc.dispatchEvent(new Event('visibilitychange'));
+        await settle();
+        expect(s.requests.length).toBe(afterLaunch);
+        expect(store.getEntitlement()).toMatchObject({ level: 'licensed' });
+        s.clock.now += 1;
+        win.dispatchEvent(new Event('focus'));
+        await settle();
+        expect(s.requests.length).toBe(afterLaunch + 1);
+        // The timer, an activation and a removal check at once, however recent the last check.
+        await store.refreshEntitlement(options);
+        await store.refreshEntitlement({ ...options, afterChange: true });
+        expect(s.requests.length).toBe(afterLaunch + 3);
+        // A failed check counts too, so an offline device doesn't retry at every window switch.
+        s.clock.now += banner.RETURN_COOLDOWN_MS;
+        const failing = vi.fn(offline);
+        for (let i = 0; i < 2; i++) await store.refreshEntitlement({ ...options, fetchImpl: failing, cooldownMs: banner.RETURN_COOLDOWN_MS });
+        expect(failing).toHaveBeenCalledTimes(1);
+        stop();
+      });
+
+      it('uses the cooldown for focus in the app itself, and not for the launch check', async () => {
+        vi.stubGlobal('window', Object.assign(new EventTarget(), { localStorage: storage }));
+        vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }));
+        const store = await import('../licensing/entitlement-store');
+        const banner = await import('../../components/LicenseBanner');
+        const fetchSpy = vi.fn(async (..._args: unknown[]) => new Response('{}', { status: 500 }));
+        vi.stubGlobal('fetch', fetchSpy);
+        storage.setItem(client.LICENSE_KEY_KEY, 'TM-ABCD-EFGH-JKMN-PQRS');
+        const stop = banner.startLicenseChecks();
+        await store.refreshEntitlement(); // joins the launch check
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        window.dispatchEvent(new Event('focus'));
+        document.dispatchEvent(new Event('visibilitychange'));
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        stop();
       });
 
       it('shares one request among overlapping checks', async () => {

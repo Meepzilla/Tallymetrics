@@ -284,6 +284,9 @@ export async function handleLicenseRoute(request: Request, server: LicenseServer
  * Whether this address has sent too many license requests. Stripe's webhook is never limited (it is signed, and a refused
  * delivery would only be sent again). If the limiter is missing or fails, requests go through: keys can't be guessed, so
  * the limit only protects the database and signing from load, and must never lock out a paying user.
+ *
+ * Cloudflare sets cf-connecting-ip on every request at its edge, so 'unknown' (one shared count) is only reached in
+ * environments without it, such as local development.
  */
 async function overLimit(request: Request, env: LicenseEnv): Promise<boolean> {
   if (!env.LICENSE_LIMITER || new URL(request.url).pathname === '/api/license/stripe-webhook') return false;

@@ -18,6 +18,7 @@ export function StorageUsageLine({ estimate }: { estimate: StorageEstimate | nul
   const percent: number | null = estimate?.percent ?? null;
 
   // The browser reports one total for the site; what isn't the app's own data is the offline copy of the app.
+  // Approximate: dataBytes counts characters, not stored bytes (see use-storage-size.ts).
   const dataBytes = estimate?.source === 'fallback' ? estimate.bytes : estimate?.dataBytes;
   const appBytes = estimate?.source === 'estimate' && dataBytes !== undefined ? estimate.bytes - dataBytes : 0;
 

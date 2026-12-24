@@ -3,6 +3,7 @@
 //
 // The rules, the same on every plan:
 // - a valid license, or one within its 30-day grace period, gives full access;
+// - a district key whose district is paused is read-only, even during the free trial, until it is reactivated or removed;
 // - without one, the 60-day free trial (no card) gives full access;
 // - otherwise the app is read-only: no new sessions and no changes to students, goals or other data.
 // Viewing, backing up, exporting, printing and deleting one's own data are always allowed: a lapsed license must
@@ -61,7 +62,7 @@ export function entitlementFor(
   if (!enabled) return UNRESTRICTED;
   const licenseState = status?.state ?? 'none';
   const withTrial = trial ? { trial } : {};
-  if (licenseState !== 'active' && licenseState !== 'grace' && trial?.state === 'active') {
+  if (licenseState !== 'active' && licenseState !== 'grace' && !districtSuspended && trial?.state === 'active') {
     return { level: 'trial', licenseState, canEdit: true, showReminder: true, ...withTrial, ...ALWAYS };
   }
   switch (licenseState) {

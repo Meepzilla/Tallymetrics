@@ -131,4 +131,13 @@ describe('readXlsx', () => {
     });
     expect(() => readXlsx(xlsx)).toThrow(/outside the range Excel dates can hold/);
   });
+  it('reads single-quoted attributes, and never text inside another attribute\'s value or a longer name', () => {
+    const xlsx = zipSync({
+      'xl/workbook.xml': strToU8("<workbook><workbookPr date1904='1'/><sheets><sheet name='a r:id=\"rId9\"' sheetId='1' r:id='rId1'/></sheets></workbook>"),
+      'xl/_rels/workbook.xml.rels': strToU8("<Relationships><Relationship Type='x' Id='rId1' Target='worksheets/sheet1.xml'/></Relationships>"),
+      'xl/styles.xml': strToU8("<styleSheet><cellXfs><xf numFmtId='14'/></cellXfs></styleSheet>"),
+      'xl/worksheets/sheet1.xml': strToU8("<sheetData><row r='1'><c x:r=\"D1\" r='B1' s='0'><v>1</v></c><c r = 'C1' t='str'><v>ok</v></c></row></sheetData>"),
+    });
+    expect(readXlsx(xlsx)).toEqual([[null, '1904-01-02', 'ok']]);
+  });
 });

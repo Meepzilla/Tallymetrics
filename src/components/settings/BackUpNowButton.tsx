@@ -29,6 +29,8 @@ export default function BackUpNowButton({ size, variant }: Pick<ButtonProps, 'si
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Enter can submit the form again before the disabled button stops it; one backup at a time.
+    if (isBackingUp) return;
     if (noPassword) {
       if (!isPlaintextBackupAcknowledged(plaintextAck)) {
         setError(`To save without a password, type ${PLAINTEXT_BACKUP_ACKNOWLEDGEMENT} in the box below.`);

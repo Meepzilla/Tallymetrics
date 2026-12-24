@@ -113,7 +113,16 @@ function withoutElements(xml: string, name: string): string {
 /** All the text in an element, joining rich-text runs (<r><t>…</t></r>) and leaving out phonetic hints (<rPh>). */
 const textOf = (xml: string) => [...elements(withoutElements(xml, 'rPh'), 't')].map(t => decode(t.body)).join('');
 
-const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
+/**
+ * An attribute's value, in double or single quotes. The attributes are read one after another, so text inside another
+ * attribute's value, or the end of a longer name ("x:r" for "r"), is never taken for it.
+ */
+function attr(tag: string, name: string): string | undefined {
+  for (const [, found, double, single] of tag.matchAll(/([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"?|'([^']*)'?))?/g)) {
+    if (found === name) return double ?? single;
+  }
+  return undefined;
+}
 
 /** Excel's own limit on a number format code. A longer one in a file is read only this far. */
 const MAX_FORMAT_CODE_LENGTH = 255;
@@ -212,7 +221,7 @@ export function readXlsx(data: Uint8Array): CellValue[][] {
   const sheet = read(sheetPath);
   if (!sheet) throw new Error('The workbook has no worksheet to read.');
 
-  const date1904 = [...openTags(workbook, 'workbookPr')].some(tag => /\bdate1904="(1|true)"/.test(tag));
+  const date1904 = [...openTags(workbook, 'workbookPr')].some(tag => ['1', 'true'].includes(attr(tag, 'date1904') ?? ''));
   const shared = [...elements(read('xl/sharedStrings.xml') ?? '', 'si')].map(si => textOf(si.body));
   const dates = dateStyles(read('xl/styles.xml'));
 

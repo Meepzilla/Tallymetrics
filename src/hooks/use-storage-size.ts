@@ -7,6 +7,11 @@ import { estimateStorage, type StorageEstimate } from '@/lib/storage-size';
 // How much this origin has stored (IndexedDB + localStorage), from the browser estimate when it
 // reports one, else from what the app can count itself. Refreshes when refreshKey changes (the
 // caller passes something that changes when the data does, such as the record counts).
+//
+// The data's own size is approximate: it counts UTF-16 characters (.length), while the browser's estimate counts bytes
+// as it stores them (one or two per character, plus overhead). The app-files figure in StorageUsage.tsx is the
+// difference of the two, so it is approximate too. An edit that leaves the counts the same isn't re-measured until the
+// next change or visit.
 
 function fallbackBytes(): number {
   let total = 0;

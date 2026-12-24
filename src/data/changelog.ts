@@ -9,6 +9,20 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.3",
+    date: "2026-12-24",
+    title: "Safer Imports and License Checks",
+    summary: "Import Students handles damaged and unusual files better, and license checks are steadier.",
+    changes: [
+      { category: "fixed", summary: "Import Students With Unusual Files", detail: "A damaged PDF can no longer freeze the app, and one that can't be read in time is given up on with a message. Impossible numbers and dates are ignored. A goal containing the | character stays one goal, a goal line that starts with Name: no longer starts a new student, and very short goals are no longer mistaken for ones a student already has. The review can't be closed while the import is saving." },
+      { category: "improved", summary: "Import Limits and Warnings", detail: "One import reads up to 500 students with up to 50 goals each. Anything left out, cut short or suspiciously short is listed in the review before you save." },
+      { category: "fixed", summary: "License Kept Through Server Problems", detail: "A license key the server doesn't recognize is no longer removed from your device by itself, so a problem on the server can't take your license away. Only a key that has been ended is removed." },
+      { category: "improved", summary: "Fewer License Checks", detail: "Switching between windows no longer checks the license every time, only if the last check was more than 45 seconds ago." },
+      { category: "fixed", summary: "Paused District Licenses", detail: "While a district's license is paused, the app is now read-only even if the device's free trial hasn't ended, as Settings already said. Remove the key in Settings, License to use the rest of the trial." },
+      { category: "fixed", summary: "Custom Theme and Charts", detail: "The Custom theme no longer flashes dark at startup when its saved colors are missing, and only colors are read from it. Communication Functions charts now number the whole scale when a value is above the usual top." },
+    ],
+  },
+  {
     version: "6.9.2",
     date: "2026-12-24",
     title: "Correct Data Size in Settings",

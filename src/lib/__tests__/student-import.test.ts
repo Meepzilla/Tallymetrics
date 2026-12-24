@@ -432,3 +432,41 @@ describe('import target and frequency fixes', () => {
     expect(parseDate('12/1/26')).toBe('2026-12-01');
   });
 });
+
+describe('import review fixes (6.9.3)', () => {
+  it('refuses implausible years and text after a date', () => {
+    for (const bad of ['0000-01-01', '1899-12-31', '2101-01-01', '1/1/0000', 'Jan 1, 0000', '2026-05-12 or later', '2026-05-123']) expect(parseDate(bad), bad).toBeUndefined();
+    for (const ok of ['2026-05-12', '2026-5-12', '2026-05-12T00:00:00.000Z', '2026-05-12 08:30']) expect(parseDate(ok), ok).toBe('2026-05-12');
+    expect(goalTargetDate('by Oct 0000')).toBeUndefined();
+    expect(goalTargetDate('by Oct 2026')).toBe('2026-10-31');
+  });
+
+  it('keeps a PDF goal holding "|" as one goal', () => {
+    const rows = iepGlanceRows([['Name: Pat Lee', 'Goals: 1. Sort yes | no cards in 4 of 5 trials', '2. Use plurals in sentences']]);
+    expect(readStudentRows(rows).students[0].goals.map(g => g.smartGoal)).toEqual(['Sort yes / no cards in 4 of 5 trials', 'Use plurals in sentences']);
+  });
+
+  it('gives every student a different name when the file already has a numbered one', () => {
+    const names = (...list: string[]) => readStudentRows([['Student Name'], ...list.map(n => [n])]).students.map(s => s.name);
+    expect(names('Sam', 'Sam (2)', 'Sam')).toEqual(['Sam', 'Sam (2)', 'Sam (3)']);
+    expect(names('Sam', 'Sam', 'sam', 'Sam')).toEqual(['Sam', 'Sam (2)', 'sam (3)', 'Sam (4)']);
+    const tricky = names('Sam', 'Sam', 'Sam (2)', 'Sam (2)');
+    expect(new Set(tricky).size).toBe(4);
+  });
+
+  it('doesn\'t take a one- or two-word goal for part of a longer one', () => {
+    expect(goalSimilarity('Requesting', 'Requesting help from a peer in class')).toBe(0);
+    expect(goalSimilarity('Requesting help', 'Requesting help from a peer in class')).toBe(0);
+    expect(goalSimilarity('Requesting help from peer', 'Requesting help from a peer in class')).toBe(1);
+  });
+
+  it('reads "Name:" among goals as part of the goal unless another header field follows', () => {
+    const rows = iepGlanceRows([[
+      'Name: Pat Lee Eligibility: SLI', 'Goals:', '1. Expressive language task.', 'Name: 5 objects in a picture', 'Name: Quinn Moss', 'IEP Start Date: 2 Mar 2026', 'Goals:', '1. Use plurals',
+      'Name: Ria Fox Grade: 2', 'Goals: 1. Answer questions',
+    ]]);
+    expect(rows.slice(1).map(r => [r[0], r[5]])).toEqual([
+      ['Pat Lee', 'Expressive language task. Name: 5 objects in a picture'], ['Quinn Moss', 'Use plurals'], ['Ria Fox', 'Answer questions'],
+    ]);
+  });
+});
