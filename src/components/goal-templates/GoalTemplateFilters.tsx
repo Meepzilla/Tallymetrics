@@ -4,12 +4,13 @@ import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MethodFilterSelect, UsedForFilterSelect } from '@/components/goal-templates/MethodFilterSelects';
-import { ListFilter, Search, ArrowUpDown, Layers, X } from 'lucide-react';
+import { ListFilter, Search, ArrowUpDown, Layers, TrendingUp, X } from 'lucide-react';
 import { CAPTURE_METHODS } from '@/lib/capture-methods';
 import { useAuth } from '@/hooks/use-auth';
 import { useCustomGoalTypes } from '@/hooks/use-custom-goal-types';
+import { DEVELOPMENTAL_STAGES } from '@/lib/goal-development';
 
-export type GoalTemplateSortOrder = 'date-desc' | 'date-asc' | 'name-asc' | 'name-desc';
+export type GoalTemplateSortOrder = 'date-desc' | 'date-asc' | 'name-asc' | 'name-desc' | 'developmental';
 export type GoalTemplateTab = 'all' | 'custom' | 'builtin' | 'archived';
 export type GoalViewMode = 'cards' | 'compact' | 'list';
 
@@ -25,6 +26,8 @@ interface GoalTemplateFiltersProps {
   filterCategory: string;
   setFilterCategory: (value: string) => void;
   categories: string[];
+  filterStage: string;
+  setFilterStage: (value: string) => void;
   sortOrder: GoalTemplateSortOrder;
   setSortOrder: (value: GoalTemplateSortOrder) => void;
   resultCount: number;
@@ -41,6 +44,8 @@ const GoalTemplateFilters: React.FC<GoalTemplateFiltersProps> = ({
   filterCategory,
   setFilterCategory,
   categories,
+  filterStage,
+  setFilterStage,
   sortOrder,
   setSortOrder,
   resultCount,
@@ -52,11 +57,16 @@ const GoalTemplateFilters: React.FC<GoalTemplateFiltersProps> = ({
   const methodLabel = method?.label ?? customTypes.find((t) => `CUSTOM:${t.id}` === filterMethod)?.name ?? 'Custom';
   const useLabel = method?.uses.find((u) => u.type === filterUse)?.label;
 
-  const hasFilters = Boolean(searchTerm.trim()) || filterMethod !== 'ALL' || filterCategory !== 'ALL';
+  const activeStageLabel = React.useMemo(
+    () => DEVELOPMENTAL_STAGES.find((stage) => stage.id === filterStage)?.shortLabel ?? filterStage,
+    [filterStage]
+  );
+
+  const hasFilters = Boolean(searchTerm.trim()) || filterMethod !== 'ALL' || filterCategory !== 'ALL' || filterStage !== 'ALL';
 
   return (
     <div className="space-y-2.5 pb-4 mb-4 border-b">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.8fr)_repeat(4,minmax(145px,1fr))] gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(200px,1.6fr)_repeat(5,minmax(135px,1fr))] gap-2">
         <div className="relative sm:col-span-2 lg:col-span-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden />
           <Input
@@ -68,6 +78,20 @@ const GoalTemplateFilters: React.FC<GoalTemplateFiltersProps> = ({
             aria-label="Search goal templates"
           />
         </div>
+        <Select value={filterStage} onValueChange={setFilterStage}>
+          <SelectTrigger className="w-full" aria-label="Filter by developmental stage">
+            <TrendingUp className="mr-2 h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+            <SelectValue placeholder="All stages" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All developmental stages</SelectItem>
+            {DEVELOPMENTAL_STAGES.map((stage) => (
+              <SelectItem key={stage.id} value={stage.id}>
+                {stage.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <MethodFilterSelect
           className="w-full"
           allLabel="All methods"
@@ -97,6 +121,7 @@ const GoalTemplateFilters: React.FC<GoalTemplateFiltersProps> = ({
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="developmental">Sort: Developmental order</SelectItem>
             <SelectItem value="name-asc">Sort: Name (A–Z)</SelectItem>
             <SelectItem value="name-desc">Sort: Name (Z–A)</SelectItem>
             <SelectItem value="date-desc">Sort: Newest first</SelectItem>
@@ -122,6 +147,19 @@ const GoalTemplateFilters: React.FC<GoalTemplateFiltersProps> = ({
                 type="button"
                 onClick={() => setSearchTerm('')}
                 aria-label="Clear search filter"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          )}
+          {filterStage !== 'ALL' && (
+            <span className="inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2.5 py-0.5 text-foreground">
+              Stage: {activeStageLabel}
+              <button
+                type="button"
+                onClick={() => setFilterStage('ALL')}
+                aria-label="Clear developmental stage filter"
                 className="text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3 w-3" />

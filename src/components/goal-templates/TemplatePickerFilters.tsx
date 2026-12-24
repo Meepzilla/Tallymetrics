@@ -5,9 +5,10 @@ import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MethodFilterSelect, UsedForFilterSelect } from '@/components/goal-templates/MethodFilterSelects';
-import type { useTemplatePicker } from '@/hooks/use-template-picker';
+import type { TemplatePickerSortOrder, useTemplatePicker } from '@/hooks/use-template-picker';
+import { DEVELOPMENTAL_STAGES } from '@/lib/goal-development';
 
-/** Search box plus Method, Used for and Skill Area filters for a goal template picker. */
+/** Search box plus Method, Used for, Skill Area, Developmental Stage and Sort filters for a goal template picker. */
 export default function TemplatePickerFilters({ picker }: { picker: ReturnType<typeof useTemplatePicker> }) {
   return (
     <div className="space-y-2">
@@ -31,6 +32,26 @@ export default function TemplatePickerFilters({ picker }: { picker: ReturnType<t
             {picker.categories.map(category => (
               <SelectItem key={category} value={category}>{category}</SelectItem>
             ))}
+          </SelectContent>
+        </Select>
+        <Select value={picker.stageFilter} onValueChange={picker.setStageFilter}>
+          <SelectTrigger className="h-9" aria-label="Filter by developmental stage">
+            <SelectValue placeholder="All Stages" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All Developmental Stages</SelectItem>
+            {DEVELOPMENTAL_STAGES.map(stage => (
+              <SelectItem key={stage.id} value={stage.id}>{stage.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={picker.sortOrder} onValueChange={(v) => picker.setSortOrder(v as TemplatePickerSortOrder)}>
+          <SelectTrigger className="h-9" aria-label="Sort templates">
+            <SelectValue placeholder="Order" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default">Default Order</SelectItem>
+            <SelectItem value="developmental">Developmental Order</SelectItem>
           </SelectContent>
         </Select>
         {/* The row keeps its height when the method has one use, so the goals below don't move. */}
