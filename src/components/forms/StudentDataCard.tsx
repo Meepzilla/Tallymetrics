@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { freshGoalData } from '@/lib/data-entry-session';
+import SessionStudentLink from '@/components/sessions/SessionStudentLink';
 import SessionNotePreview from '@/components/sessions/SessionNotePreview';
 import MissedSessionDialog from '@/components/data-entry/MissedSessionDialog';
 import ServiceMinutesField from '@/components/ServiceMinutesField';
@@ -126,21 +127,30 @@ const StudentDataCard: React.FC<StudentDataCardProps> = ({
             >
               <Users className="h-5 w-5 text-primary" />
             </Button>
-            <Select value={student.id} disabled={isStudentAccessLocked} onValueChange={(newStudentId) => handleStudentSelect(newStudentId, slotIndex)}>
-              <SelectTrigger className="flex-grow truncate" aria-label={`Student in slot ${slotIndex + 1}`}>
-                <SelectValue placeholder="Select Student" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={student.id} key={student.id} disabled={dataEntrySelectedStudentIds.includes(student.id) && student.id !== student.id}>
-                  {student.name}
-                </SelectItem>
-                {availableStudentsForDropdown.map(s => (
-                  <SelectItem value={s.id} key={s.id}>
-                    {s.name}
+            {/* One box, as before: the name opens the student's profile, the arrow changes the student in the slot.
+                While access is locked the name is plain text, as the arrow is disabled. */}
+            <div className="flex min-w-0 flex-grow items-center rounded-md border border-input bg-background">
+              {isStudentAccessLocked ? (
+                <span className="min-w-0 flex-grow truncate px-3 py-2 text-sm opacity-50">{student.name}</span>
+              ) : (
+                <SessionStudentLink studentId={student.id} name={student.name} className="min-w-0 flex-grow truncate px-3 py-2 text-sm" />
+              )}
+              <Select value={student.id} disabled={isStudentAccessLocked} onValueChange={(newStudentId) => handleStudentSelect(newStudentId, slotIndex)}>
+                <SelectTrigger className="w-11 flex-shrink-0 justify-center border-0 bg-transparent" aria-label={`Student in slot ${slotIndex + 1}`}>
+                  <div className="sr-only"><SelectValue placeholder="Select Student" /></div>
+                </SelectTrigger>
+                <SelectContent align="end">
+                  <SelectItem value={student.id} key={student.id} disabled={dataEntrySelectedStudentIds.includes(student.id) && student.id !== student.id}>
+                    {student.name}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  {availableStudentsForDropdown.map(s => (
+                    <SelectItem value={s.id} key={s.id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="flex items-center">
             <MissedSessionDialog

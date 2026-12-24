@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 interface GenericModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title: React.ReactNode;
   description?: string;
   children: React.ReactNode;
   footerContent?: React.ReactNode;

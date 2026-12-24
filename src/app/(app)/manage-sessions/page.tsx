@@ -13,6 +13,7 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/compon
 import { useFillScreenHeight } from '@/hooks/use-fill-screen-height';
 import { Edit, Trash2, Search, Info, Eye, FileText, Merge } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import SessionStudentLink from '@/components/sessions/SessionStudentLink';
 import { mergeProblem } from '@/lib/session-merge';
 import { compareSessionsOldestFirst, formatDate, sessionInDateRange, sessionMinutes } from '@/lib/helpers';
 
@@ -54,6 +55,7 @@ export default function ManageSessionsPage() {
   // Ticked session ids (records of one session saved in parts, to merge). What counts as selected is worked out
   // from the sessions on screen below, not from this set alone.
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const studentIds = useMemo(() => new Set(students.map(s => s.id)), [students]);
   const [isMergeOpen, setIsMergeOpen] = useState(false);
   const toggleSelected = (id: string, on: boolean) => setSelectedIds(prev => {
     const next = new Set(prev);
@@ -256,7 +258,12 @@ export default function ManageSessionsPage() {
                           disabled={!!session.missed}
                         />
                       </TableCell>
-                      <TableCell className="font-medium">{session.studentName}</TableCell>
+                      <TableCell className="font-medium">
+                        {/* A session whose student is no longer in the app has no profile to open. */}
+                        {studentIds.has(session.studentId)
+                          ? <SessionStudentLink studentId={session.studentId} name={session.studentName} />
+                          : session.studentName}
+                      </TableCell>
                       <TableCell>{formatDate(session.date)}</TableCell>
                       <TableCell>{session.time}</TableCell>
                       <TableCell>{session.endTime || 'N/A'}</TableCell>

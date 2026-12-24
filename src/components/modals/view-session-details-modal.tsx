@@ -5,6 +5,7 @@ import { barrierLabel, cleanBarriers, studentModes } from '@/lib/communication-t
 import { firstName, goalSessionLine, wholeSessionNote } from '@/lib/session-result';
 import type { Goal } from '@/lib/types';
 import { CopySessionNoteButton, GoalNoteLines, WholeSessionNoteView } from '@/components/sessions/SessionNoteView';
+import SessionStudentLink from '@/components/sessions/SessionStudentLink';
 import SoapNoteForm from '@/components/sessions/SoapNoteForm';
 import { useStudentData } from '@/hooks/use-student-data';
 import React from 'react';
@@ -60,9 +61,10 @@ export default function ViewSessionDetailsModal({ session, isOpen, onClose }: Vi
     <GenericModal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Session Details: ${session.studentName}`}
+      title={<>Session Details: {student ? <SessionStudentLink studentId={student.id} name={session.studentName} /> : session.studentName}</>}
       description={`Review the recorded data for the session on ${formatDate(session.date)} at ${session.time}. `}
       size="xl"
+      initialFocus="window"
     >
       <div>
         {/* The outer ScrollArea was removed. The GenericModal itself provides scrolling for its content. */}
