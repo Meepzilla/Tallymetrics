@@ -166,6 +166,12 @@ export default function ImportStudentsCard() {
           Students already here get the IEP dates from the file and any goals they don&apos;t have yet (a name such as
           &quot;Sam&quot; is matched to &quot;Sam Pemberton&quot; when their IEPs started the same day).
         </CardDescription>
+        <p className="text-sm text-muted-foreground">
+          <strong>Beta: full IEP documents.</strong> You can also choose a student&apos;s full IEP saved as a PDF, and the
+          app will try to read the name, IEP dates, service time and goals from it. This feature is still in beta and may
+          not work: IEP forms differ, so details can be missing or wrong. Check everything against the IEP before you
+          import. Scanned or photographed IEPs and Word files can&apos;t be read.
+        </p>
       </CardHeader>
       <CardContent>
         <input ref={inputRef} type="file" accept=".xlsx,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/pdf"

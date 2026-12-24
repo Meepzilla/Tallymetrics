@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.1",
+    date: "2026-12-24",
+    title: "Import Students Explains Full IEPs",
+    summary: "Import Students now says that you can try a full IEP document, and that this is still in beta.",
+    changes: [
+      { category: "improved", summary: "Import Students Description", detail: "Settings, Import Students now explains that a student's full IEP saved as a PDF can be tried as well as an IEP at a Glance PDF or a spreadsheet. This is still in beta and may not work, so check every detail against the IEP before you import. How files are read has not changed." },
+    ],
+  },
+  {
     version: "6.9.0",
     date: "2026-12-24",
     title: "Quick Backup",
