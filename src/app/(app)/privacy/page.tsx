@@ -130,8 +130,8 @@ export default function PrivacyPage() {
           &ldquo;false&rdquo;). Please don&apos;t enter medical diagnoses or other information the goals don&apos;t need.
         </p>
         <p>
-          <strong>Importing students</strong> (Settings → Import Students) reads a spreadsheet or an IEP at a Glance PDF on
-          the device. The file is not uploaded or kept: only the names, IEP dates, service minutes and goals you confirm in
+          <strong>Importing students</strong> (Settings → Import Students) reads a spreadsheet, an IEP at a Glance PDF or
+          a full IEP saved as a PDF (beta) on the device. The file is not uploaded or kept: only the names, IEP dates, service minutes and goals you confirm in
           the review are saved, as if typed in. Other details in the file are ignored.
         </p>
       </Section>
