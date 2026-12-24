@@ -120,7 +120,9 @@ export default function TermsPage() {
           The license server also keeps an <strong>encrypted, recoverable copy of your license key</strong>, so a lost
           key can be reissued to the buyer. The copy is encrypted and can only be opened with a separate secret held
           on the license admin service. For a district license, the server keeps the email address the district gave
-          for the clinician and the same kind of encrypted copy. The license server never receives student data. Our
+          for the clinician and the same kind of encrypted copy. For a license we issue to you directly, it keeps the
+          email address given for that license and the same kind of encrypted copy. The license server never receives
+          student data. Our
           hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load and
           license check in order to answer it; the license server does not record IP addresses.
         </p>

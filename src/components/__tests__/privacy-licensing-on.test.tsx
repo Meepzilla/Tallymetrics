@@ -40,6 +40,10 @@ describe('Privacy Notice with licensing on', () => {
     expect(html).toContain('an encrypted copy of the key');
   });
 
+  it('discloses the email kept for a license issued directly', () => {
+    expect(html).toMatch(/For a license we issue to\s+you directly, it keeps the email address given for that license/);
+  });
+
   it('promises 72-hour breach notice for license data and a change notice', () => {
     expect(html).toContain('within 72 hours of learning');
     expect(html).toContain('Changes to this notice');
