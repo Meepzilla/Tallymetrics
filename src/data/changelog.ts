@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.8.0",
+    date: "2026-12-24",
+    title: "Baseline Notes on Goals",
+    summary: "Add a note about the baseline to any goal assigned to a student.",
+    changes: [
+      { category: "added", summary: "Baseline Note", detail: "Edit Goal and Write a custom goal now have an optional Baseline Note, for how the baseline was measured or what you saw. It belongs to that student's goal only and shows with the goal on the student's profile. It is included in backups and is not printed on reports." },
+    ],
+  },
+  {
     version: "6.7.2",
     date: "2026-12-23",
     title: "Student Sidebar Off by Default",

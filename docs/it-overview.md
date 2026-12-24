@@ -1,6 +1,6 @@
 # Tallymetrics — IT Overview
 
-Last updated: December 23, 2026 · Tallymetrics 6.7.2
+Last updated: December 24, 2026 · Tallymetrics 6.8.0
 
 ## Summary
 
@@ -37,7 +37,7 @@ The app stores only what staff type or tap in; it collects nothing automatically
 
 | Data | Examples | Student data? | Encrypted with passcode protection |
 | --- | --- | --- | --- |
-| Students | Name as entered by staff; assigned goals with targets, target dates, baselines and (for GAS goals) level descriptions; IEP dates and required service minutes | Yes | Yes |
+| Students | Name as entered by staff; assigned goals with targets, target dates, baselines, baseline notes and (for GAS goals) level descriptions; IEP dates and required service minutes | Yes | Yes |
 | Sessions | Date, start/end time, activity, notes, tallies, timings, behavior times and attainment levels per goal; service minutes split by type; missed sessions with their reason (for attendance); words logged for vocabulary goals, utterance lengths for language samples and item results for item mastery goals | Yes | Yes |
 | Unsaved Data Entry work | Entries in progress before Save | Yes | Yes |
 | Goal templates | Goal names and goal text (no student information) | No | Yes |
@@ -82,7 +82,7 @@ The app itself is a set of static files (HTML, JavaScript, CSS) with no server c
 
 - **Current hosting:** Cloudflare (static assets) at tallymetrics.devinllewis-git.workers.dev, under the developer's personal Cloudflare account. A small Cloudflare Worker runs first on every request and redirects plain HTTP to HTTPS. Cloudflare also builds a preview copy of each proposed change. There is one Worker, tallymetrics; the earlier pilot Worker (ascended-pilot) has been retired, and pilot devices use the main address.
 - **Source code:** in a GitHub repository (Meepzilla/Tallymetrics). Every change goes through a pull request. Automated checks run on each one: GitHub CodeQL security scanning, type checking, code linting, more than 1,800 unit tests in about 180 files (covering encryption, tamper detection and passcode recovery, saving across open tabs and the One Tab at a Time setting, storage, the hosting setup and HTTPS redirect, backups, session merging, reports, attendance, GAS T-scores, service minutes, goal text, student import, the dashboard, custom goal types and how updates are applied) and the full static build with its security check (the Checks workflow, on every pull request and every push to master; the Android workflow also builds the app). A change is released only after it passes. The build workflows use third-party actions pinned to exact versions and run with a read-only token, and checks on proposed changes never have access to the Android signing key.
-- **Releases:** merging a change rebuilds and publishes the site automatically. Installed copies download the new version in the background. It starts by itself while the lock screen is showing (or, without a passcode, when the app is reopened), never in the middle of a session or over an open dialog, a half-typed form or unsaved Progress Report choices, and only when no other Tallymetrics tab is open; otherwise an "App updated" notice offers Reload, and Update all tabs when other tabs are open. Data on the device is kept. Safari and the Home Screen app each update separately. The version number (6.7.2 on 23 December 2026) is shown in Settings and What's New, which lists every release.
+- **Releases:** merging a change rebuilds and publishes the site automatically. Installed copies download the new version in the background. It starts by itself while the lock screen is showing (or, without a passcode, when the app is reopened), never in the middle of a session or over an open dialog, a half-typed form or unsaved Progress Report choices, and only when no other Tallymetrics tab is open; otherwise an "App updated" notice offers Reload, and Update all tabs when other tabs are open. Data on the device is kept. Safari and the Home Screen app each update separately. The version number (6.8.0 on 24 December 2026) is shown in Settings and What's New, which lists every release.
 - **Offline:** a service worker stores the app's files on the device, so it works without internet after the first visit.
 - **Maintenance:** currently maintained by the developer. The district may want its own copy of the code and hosting access (see Open items).
 

@@ -53,6 +53,15 @@ describe('Write a custom goal', () => {
     expect(addButton().disabled).toBe(false);
   });
 
+  it('saves the baseline note, trimmed, with the goal', async () => {
+    render();
+    type('customGoalSmartText', 'Ava will follow 2-step directions with 80% accuracy.');
+    type('customGoalName', 'Follow directions');
+    type('customGoalBaselineNote', ' 4 of 10 in a probe ');
+    await act(async () => { addButton().click(); });
+    expect(assignGoalToStudent).toHaveBeenCalledWith('s1', expect.objectContaining({ baselineNote: '4 of 10 in a probe' }));
+  });
+
   it('refuses a goal name under 3 characters, with a hint', () => {
     render();
     type('customGoalSmartText', 'Ava will follow 2-step directions with 80% accuracy.');

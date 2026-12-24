@@ -49,6 +49,7 @@ export default function CustomGoalForm({ student, disabled }: { student: Student
   const [overrides, setOverrides] = useState<Overrides>({});
   const [baseline, setBaseline] = useState('');
   const [baselineDate, setBaselineDate] = useState('');
+  const [baselineNote, setBaselineNote] = useState('');
   const [mastery, setMastery] = useState('3');
   const [saveTemplate, setSaveTemplate] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -85,9 +86,10 @@ export default function CustomGoalForm({ student, disabled }: { student: Student
       ...(BEHAVIOR(type) ? { targetDirection: direction } : {}),
       sessionTargetValue: targetNumber,
       baseline: baselineNumber,
+      baselineNote,
       masterySessions: mastery === '' ? undefined : masteryNumber,
     });
-    const errors: Partial<Record<'name' | 'smartGoal' | 'sessionTargetValue' | 'baseline' | 'masterySessions', string>> = {};
+    const errors: Partial<Record<'name' | 'smartGoal' | 'sessionTargetValue' | 'baseline' | 'baselineNote' | 'masterySessions', string>> = {};
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const field = issue.path[0] as keyof typeof errors;
@@ -96,13 +98,13 @@ export default function CustomGoalForm({ student, disabled }: { student: Student
       }
     }
     return errors;
-  }, [name, text, type, customType, direction, targetNumber, baselineNumber, mastery, masteryNumber]);
+  }, [name, text, type, customType, direction, targetNumber, baselineNumber, baselineNote, mastery, masteryNumber]);
   const masteryError = mastery === '' ? 'Enter a whole number from 1 to 20.' : fieldErrors.masterySessions;
   const canSave = !!text.trim() && !!name.trim() && !targetError && !masteryError && Object.keys(fieldErrors).length === 0;
 
   const reset = () => {
     savedTemplateRef.current = null;
-    setText(''); setOverrides({}); setBaseline(''); setBaselineDate(''); setMastery('3'); setSaveTemplate(false);
+    setText(''); setOverrides({}); setBaseline(''); setBaselineDate(''); setBaselineNote(''); setMastery('3'); setSaveTemplate(false);
   };
 
   const save = async () => {
@@ -135,6 +137,7 @@ export default function CustomGoalForm({ student, disabled }: { student: Student
         ...(targetDate ? { targetDate } : {}),
         ...(baselineNumber !== undefined && !Number.isNaN(baselineNumber) ? { baseline: baselineNumber } : {}),
         ...(baselineDate ? { baselineDate } : {}),
+        ...(baselineNote.trim() ? { baselineNote: baselineNote.trim() } : {}),
         ...(masteryNumber !== 3 ? { masterySessions: masteryNumber } : {}),
         ...(template ? { templateId: template.id } : {}),
       };
@@ -237,6 +240,12 @@ export default function CustomGoalForm({ student, disabled }: { student: Student
           <Label htmlFor="customGoalBaselineDate">Baseline date (optional)</Label>
           <Input id="customGoalBaselineDate" type="date" value={baselineDate} onChange={e => setBaselineDate(e.target.value)} disabled={busy} />
         </div>
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="customGoalBaselineNote">Baseline note (optional)</Label>
+        <Textarea id="customGoalBaselineNote" rows={2} value={baselineNote} onChange={e => setBaselineNote(e.target.value)} disabled={busy}
+          placeholder="e.g. 4 of 10 correct in a 10-minute probe, with verbal prompts" aria-invalid={!!fieldErrors.baselineNote} />
+        {fieldErrors.baselineNote && <p className="text-xs text-destructive">{fieldErrors.baselineNote}</p>}
       </div>
 
       <GoalTextPreview studentName={student.name} studentIep={student.iep}

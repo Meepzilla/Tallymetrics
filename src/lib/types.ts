@@ -73,6 +73,8 @@ export interface Goal {
   baseline?: number;
   /** When the baseline was taken (YYYY-MM-DD); the aim line starts here (or at the first session). */
   baselineDate?: string;
+  /** A note about the baseline (how it was measured, what was seen). Shown on the profile and in Edit Goal, not on reports. */
+  baselineNote?: string;
   /** Mastery: the target met in this many sessions in a row (3 when not set). */
   masterySessions?: number;
   /** Goal Attainment Scaling: the five level descriptions, one per level from -2 to +2
