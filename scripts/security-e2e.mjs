@@ -194,6 +194,8 @@ const SEED = {
   tallymetrics_report_preparer: long('preparer'),
   tallymetrics_report_student: JSON.stringify(STUDENT_ID),
   tallymetrics_open_student: JSON.stringify(STUDENT_ID),
+  // The sidebar is off unless turned on; on here, so the hostile student names are rendered in it on every page.
+  sidebar_enabled: 'true',
 };
 
 // ---------------------------------------------------------------------------------------------------------
