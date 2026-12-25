@@ -16,7 +16,7 @@ VPAT® is a registered trademark of the Information Technology Industry Council 
 | Report date | December 23, 2026 |
 | Vendor | Tallymetrics LLC, a single-member Oregon limited liability company, sole member Devin Lewis, effective January 1, 2027, IP assigned to the LLC. The LLC is not filed yet (nothing filed or paid); do not sign against this VPAT until the filing completes. If signed before then, the vendor is Devin Lewis, doing business as Tallymetrics. |
 | Contact | devinllewis+tallymetrics@pm.me |
-| Product URL | https://tallymetrics.devinllewis-git.workers.dev |
+| Product URL | https://tallymetrics.app (planned; until it is in use, https://tallymetrics.devinllewis-git.workers.dev) |
 | Accessibility statement | The app carries an Accessibility statement page dated December 21, 2026 (per Devin's record). On 2026-12-23, a request to `/accessibility/` on the live site returned HTTP 404 status with the app shell, and no standalone accessibility route was found in the local checkout's `src/app/` routes — **[OPEN: confirm the statement's actual location and URL before publishing this VPAT.]** The detailed conformance record in the repo is `docs/accessibility-conformance-report.md` (the ACR summarized here). |
 
 ## Applicable standards
