@@ -122,6 +122,35 @@ describe('Settings → License', () => {
     expect(container.textContent).not.toContain('Buy a license');
   });
 
+  it('tells a solo subscriber how to stop the renewal, and that removing the license doesn\'t', async () => {
+    client.refreshLicenseIfDue.mockResolvedValue({ state: 'active', plan: 'yearly', expiresAt: Date.now() + 1000 });
+    client.storedLicenseKey.mockReturnValue(KEY);
+    await render(<LicenseCard />);
+    const section = container.querySelector('section[aria-labelledby="license-renewal"]');
+    expect(section?.textContent).toContain('Stop automatic renewal');
+    expect(section?.textContent).toContain('doesn\'t stop the payments');
+    expect(section?.querySelector('a')?.getAttribute('href')).toBe('https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00');
+  });
+
+  it('doesn\'t promise an end to charges when the last payment may have failed', async () => {
+    client.refreshLicenseIfDue.mockResolvedValue({ state: 'grace', plan: 'monthly', expiresAt: Date.now() - 1000, graceEndsAt: Date.now() + 1000 });
+    client.storedLicenseKey.mockReturnValue(KEY);
+    await render(<LicenseCard />);
+    const text = container.querySelector('section[aria-labelledby="license-renewal"]')?.textContent ?? '';
+    expect(text).toContain('Stripe may still try to collect it');
+    expect(text).toContain('devinllewis+tallymetrics@pm.me');
+    expect(text).not.toContain('won\'t be charged');
+  });
+
+  it('reminds someone on a district license that their own solo plan keeps renewing', async () => {
+    client.refreshLicenseIfDue.mockResolvedValue({ state: 'active', plan: 'district_member', expiresAt: Date.now() + 1000 });
+    client.storedLicenseKey.mockReturnValue(KEY);
+    await render(<LicenseCard />);
+    expect(container.textContent).toContain('Also bought a solo plan yourself?');
+    expect(container.textContent).not.toContain('Stop automatic renewal');
+    expect(container.querySelector('a[href^="https://billing.stripe.com/"]')).not.toBeNull();
+  });
+
   it('stops offering to sell once a license is activated in another tab', async () => {
     await render(<LicenseCard />);
     expect(container.textContent).toContain('Buy a license');

@@ -2,6 +2,7 @@ import React from 'react';
 import { ReceiptText } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { APP_NAME } from '@/lib/appConstants';
+import { CUSTOMER_PORTAL_URL, isStripeLink } from '@/lib/licensing/plans';
 
 // Refund and Cancellation Policy, part of the Terms of Service and in effect since December 25, 2026. Keep this page in step
 // with docs/legal/refund-policy.md.
@@ -40,7 +41,10 @@ export default function RefundContent() {
       <Section title="Cancelling">
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Cancel any time in Settings → License → <strong>Manage subscription</strong>, or by writing to
+            Cancel any time in Settings → License →{' '}
+            {isStripeLink(CUSTOMER_PORTAL_URL)
+              ? <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline hover:text-primary">Manage subscription</a>
+              : <strong>Manage subscription</strong>}, or by writing to
             devinllewis+tallymetrics@pm.me.
           </li>
           <li>Cancelling stops the next renewal. You keep full access until the end of the period you already paid for, then a 30-day grace period, then the app is read-only. The grace period applies to paid licenses only: a free trial goes straight to read-only when it ends, with no grace period.</li>

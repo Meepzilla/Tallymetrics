@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.13.1",
+    date: "2026-12-25",
+    title: "Easier to Stop a Renewal",
+    summary: "Settings → License now shows how to stop a solo plan's automatic renewal.",
+    changes: [
+      { category: "improved", summary: "Steps to Stop Automatic Renewal", detail: "Settings → License now says how to stop your monthly or yearly plan from renewing, with the Manage subscription button beside the steps. You keep the app until the end of the period you paid for. If you use a district license, it reminds you that a solo plan you bought yourself keeps renewing until you cancel it. The refund policy page links there too." },
+    ],
+  },
+  {
     version: "6.13.0",
     date: "2026-12-25",
     title: "New Web Address",

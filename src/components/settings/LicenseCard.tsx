@@ -129,6 +129,43 @@ function TrialSharingSwitch({ running }: { running: boolean }) {
   );
 }
 
+/**
+ * How to stop the automatic renewal. A solo key's owner gets the steps. Someone on any other license (a district's, say)
+ * gets one line, because a solo plan they bought earlier goes on renewing and nothing else here would say so.
+ * lapsed: past its end, so the last payment may have failed. Cancelling then doesn't drop that payment.
+ */
+function RenewalHelp({ solo, lapsed }: { solo: boolean; lapsed: boolean }) {
+  if (!isStripeLink(CUSTOMER_PORTAL_URL)) return null;
+  if (!solo) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Also bought a solo plan yourself? It keeps renewing until you cancel it in{' '}
+        <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Manage subscription</a>.
+      </p>
+    );
+  }
+  return (
+    <section aria-labelledby="license-renewal" className="space-y-2 rounded-lg border p-4 text-sm">
+      <h3 id="license-renewal" className="font-semibold">Stop automatic renewal</h3>
+      <p>
+        A plan bought online renews every month or year until you cancel. To stop it, open Manage subscription, sign in
+        with the email you bought it with, and cancel there.{' '}
+        {lapsed
+          ? 'If your last payment failed, Stripe may still try to collect it after you cancel: write to us to have it dropped.'
+          : 'You won\'t be charged for another period, and the app keeps working until the end of the one you paid for.'}
+      </p>
+      <p>
+        Can&apos;t sign in there, or no longer have that email? Write to devinllewis+tallymetrics@pm.me and we&apos;ll stop
+        it for you.
+      </p>
+      <p>Removing the license from this device, or deleting the app, doesn&apos;t stop the payments.</p>
+      <Button asChild variant="outline">
+        <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer">Manage subscription</a>
+      </Button>
+    </section>
+  );
+}
+
 export default function LicenseCard() {
   if (!licensingEnabled()) return null;
   return <LicenseCardBody />;
@@ -258,13 +295,9 @@ function LicenseCardBody() {
           <Button type="submit" disabled={busy || typed.trim() === ''}>{busy ? 'Checking…' : 'Activate'}</Button>
         </form>
         {error && <p id="license-error" role="alert" className="text-sm text-destructive">{error}</p>}
+        {savedKey && status?.plan && <RenewalHelp solo={status.plan === 'monthly' || status.plan === 'yearly'} lapsed={status.state !== 'active'} />}
         {savedKey && (
           <div className="flex flex-wrap gap-2">
-            {(status?.plan === 'monthly' || status?.plan === 'yearly') && isStripeLink(CUSTOMER_PORTAL_URL) && (
-              <Button asChild variant="outline">
-                <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer">Manage subscription</a>
-              </Button>
-            )}
             <Button type="button" variant="outline" onClick={remove} disabled={busy}>
               Remove license from this device
             </Button>
