@@ -11,9 +11,10 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
   {
     version: "6.12.0",
     date: "2026-12-25",
-    title: "Terms on the First Screen",
-    summary: "The first screen on a new device now links to the Terms of Service and Privacy Notice.",
+    title: "Buy a License in the App",
+    summary: "Solo plans can be bought in Settings → License, and the first screen links to the Terms and Privacy Notice.",
     changes: [
+      { category: "added", summary: "Buy a Solo License in Settings", detail: "Settings → License now has Buy buttons for the monthly ($24) and yearly ($219) solo plans. Payment is by card through Stripe, and then Stripe brings you back to a page with your license key. If you use Tallymetrics from the Home Screen, copy the key and enter it there. The plans renew automatically until you cancel, and the renewal terms are shown above the buttons." },
       { category: "added", summary: "Agreement to the Terms on the First Screen", detail: "Before you choose a passcode, the app now says that continuing means you agree to the Terms of Service and have read the Privacy Notice, with links to both. On a new device the free trial starts only after that screen." },
       { category: "improved", summary: "Read the Terms Before You Start", detail: "The Terms of Service, refund policy and Privacy Notice now open on a new device without choosing a passcode first." },
     ],

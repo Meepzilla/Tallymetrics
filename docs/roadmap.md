@@ -42,7 +42,7 @@ The product is feature-rich and mature: 30 goal types, 900+ goal templates, repo
 
 Sell Tallymetrics to individual clinicians by subscription, and to districts by quote and invoice, without ever sending student data anywhere.
 
-Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). Solo checkout is off: the Terms, refund policy and support email are published, and the lawyer review is still to do. [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
+Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). Solo checkout is on since December 25, 2026; the lawyer review of the Terms and refund policy is still to do. [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). 
 | **Legal documents:** the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026 ([legal/](legal/README.md)). Left: lawyer review, and changing the party to Tallymetrics LLC once it is filed and in effect. | Developer | M |
 | **Optional usage analytics:** proposed, not built. Off by default, with a district switch and a yes from each clinician ([spec](usage-analytics-spec.md); draft DPA, Section 3.7). Settle the DPA clause before a district signs. | Developer | L |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
-| **Production launch:** licensing has been on since December 20, 2026. Left: turn solo checkout back on after the lawyer review ([steps](licensing.md#solo-checkout-is-off)), and issue the owner's lifetime key if that isn't done yet. | Developer | S |
+| **Production launch:** licensing has been on since December 20, 2026. Solo checkout is back on ([details](licensing.md#solo-checkout)). Left: the lawyer review, sales tax settings, and issue the owner's lifetime key if that isn't done yet. | Developer | S |
 
 ### Launch readiness (business)
 

@@ -6,7 +6,7 @@ They are written to match what the code does, but they are not legal advice and 
 
 | Document | File | Where it goes |
 |---|---|---|
-| Terms of Service | [terms-of-service.md](terms-of-service.md) | The Terms page in the app (`src/components/legal/TermsContent.tsx`), linked from Settings; also to be linked from the checkout at launch. Keep the two in step |
+| Terms of Service | [terms-of-service.md](terms-of-service.md) | The Terms page in the app (`src/components/legal/TermsContent.tsx`), linked from Settings, the first screen and the Buy buttons in Settings → License; not yet linked from Stripe's checkout page. Keep the two in step |
 | Refund and cancellation policy | [refund-policy.md](refund-policy.md) | Part of the Terms, with its own page in the app (`src/components/legal/RefundContent.tsx`), linked from Settings. Keep the two in step |
 | Privacy Notice | [privacy-policy.md](privacy-policy.md) | The Privacy page in the app (`src/components/legal/PrivacyContent.tsx`). Its licensing section appears only while `LICENSING_ENABLED` is on |
 | Data privacy agreement | [data-privacy-agreement-DRAFT.md](data-privacy-agreement-DRAFT.md) | For districts that need one. Not for signature yet |
@@ -18,7 +18,7 @@ They are written to match what the code does, but they are not legal advice and 
 - Business legal name: decided 2026-12-25, Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027. It is not filed yet. Once the filing is complete and the LLC is in effect, change the name in all three published documents and their pages (Terms: the opening paragraph and Contact; Privacy Notice: "Published by"), which say Devin Lewis, doing business as Tallymetrics; move the Stripe account to the LLC; sign the assignment of the Tallymetrics IP to the LLC; and remove the "not filed yet" notes from the drafts.
 - App address: decided 2026-12-25, https://tallymetrics.app. The domain is not registered or in use yet. Before launch, finish [the move](../roadmap.md#moving-to-tallymetricsapp) and remove the "planned" notes from the data privacy agreement and the VPAT.
 - Published with these values: governing law Oregon, contact devinllewis+tallymetrics@pm.me, effective December 25, 2026.
-- Settled prices and trial (confirmed 2026-12-23, already carried in the Terms, Refund, licensing doc and plans data): Solo $24 per month or $219 per year, District $199 per teacher per year, and a 60-day free trial with no card, then read-only. The 30-day grace period after a paid license expires and the 30-day yearly refund window are separate numbers and do not change with the trial. Solo checkout stays paused pending legal review and both buy links stay null until it reopens.
+- Settled prices and trial (confirmed 2026-12-23, already carried in the Terms, Refund, licensing doc and plans data): Solo $24 per month or $219 per year, District $199 per teacher per year, and a 60-day free trial with no card, then read-only. The 30-day grace period after a paid license expires and the 30-day yearly refund window are separate numbers and do not change with the trial. Solo checkout is on since 2026-12-25, before the lawyer review.
 - District refund fallback (where a quote or invoice is silent) is an open decision: the policy says only that the quote or invoice decides. The DPA wording is open too.
 
 ## Questions for the lawyer
