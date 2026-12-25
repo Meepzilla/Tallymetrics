@@ -62,6 +62,7 @@ Not code, but each blocks taking money.
 | Item | Owner | Size |
 | --- | --- | --- |
 | **Business setup:** file Tallymetrics LLC (Oregon, effective January 1, 2027; not filed yet), a business bank account in the LLC's live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
+| **Web address:** move the app to tallymetrics.app ([steps](#moving-to-tallymetricsapp)). Best done before selling, while few devices have data at the current address. | Developer | S |
 | **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
 | **Support:** confirm and publish the support email. The district quote contact is set in `plans.ts`. | Developer | S |
 | **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
@@ -70,6 +71,17 @@ Not code, but each blocks taking money.
 **Things to keep in mind**
 
 - If the Android app is ever listed on Google Play, Play's billing rules apply to in-app purchases. Selling only on the website avoids this while the APK is installed directly.
+
+### Moving to tallymetrics.app
+
+A browser keeps each web address's data separate, so **a device's students and sessions don't follow it to the new address**. Each person moves their own data with a backup file. Don't redirect the current address to the new one until everyone has moved: a redirect would leave them unable to open the app that holds their data.
+
+1. Register tallymetrics.app and add it to the Cloudflare account that hosts the app.
+2. Add it to the `tallymetrics` Worker as a custom domain. Keep the workers.dev address on. Both then serve the same app and the same license server.
+3. On each device: at the current address, save a full backup (Settings) and check that the file is there. Then remove the license from the device, which frees its place. Open tallymetrics.app, restore the backup, enter the license key, set a passcode and add the app to the Home Screen again. Check the students and sessions before deleting anything at the old address.
+4. Set the success URL of each Stripe Payment Link to the new address ([licensing.md](licensing.md#turning-it-on)). The Android app isn't affected by the move.
+5. Change the address in the README, SECURITY.md, the [IT overview](it-overview.md) and the [data privacy prep page](data-privacy-agreement-prep.md), and remove the "planned" notes from the [legal drafts](legal/README.md).
+6. Tell district IT to allow tallymetrics.app, if they filter web addresses.
 
 ### Data safety without a server
 

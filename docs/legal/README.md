@@ -15,6 +15,7 @@ Drafts of the documents Tallymetrics needs before it takes payment. **None is in
 
 The bracketed placeholders from the first drafts are prefilled from the review's DECISIONS.md and flagged inline as `[DECISION n - prefilled, confirm or change]`. Unless marked decided or settled, none is final until Devin confirms it:
 - Business legal name: decided 2026-12-25, Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027. It is not filed yet. Once the filing is complete and the LLC is in effect, and before launch: change the name on the in-app Terms page (`src/app/(app)/terms/page.tsx`, the opening paragraph and Contact), which still says Devin Lewis, doing business as Tallymetrics; move the Stripe account to the LLC; sign the assignment of the Tallymetrics IP to the LLC; and remove the "not filed yet" notes from the drafts.
+- App address: decided 2026-12-25, https://tallymetrics.app. The domain is not registered or in use yet. Before launch, finish [the move](../roadmap.md#moving-to-tallymetricsapp) and remove the "planned" notes from the data privacy agreement and the VPAT.
 - Governing law state: prefilled as Oregon.
 - Support email: prefilled as devinllewis+tallymetrics@pm.me, the district quote contact. Confirm before it becomes the published support, refund and privacy address.
 - Effective date: left blank in each document, to be set to the launch day.
