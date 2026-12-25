@@ -1,7 +1,7 @@
 -- 0006-key-emailed.sql: adds `licenses.key_emailed_at`, when the key was last emailed to the license's email address. The
 -- license server sets it after a purchase (key-email.ts), and the admin app when a key is emailed from a license's page.
 --
--- STATE: not applied yet (see README.md). The license server and the admin app work without it: the key is still emailed,
+-- STATE: applied to production 2026-12-25, not to staging. The license server and the admin app work without it: the key is still emailed,
 -- but neither can say when.
 --
 -- Don't run 0001 to 0003 after it: they rebuild `licenses` from a fixed column list, which would drop this column.
