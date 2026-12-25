@@ -47,21 +47,34 @@ function statusLine(status: LicenseStatus, suspended = false): string {
 
 /** The plans to buy, for a device without a current license. A plan whose link isn't set up yet says so. */
 function BuyPlans() {
+  const onSale = SOLO_PLANS.filter(p => isStripeLink(p.paymentLink));
   return (
     <section aria-labelledby="license-plans" className="space-y-3">
       <h3 id="license-plans" className="font-semibold">Buy a license</h3>
-      {/* Above the Buy buttons on purpose: renewal terms have to be plain before someone buys (docs/legal/README.md, question 1). */}
-      {SOLO_PLANS.some(p => isStripeLink(p.paymentLink)) && (
-        <p className="text-sm">
-          <strong>Solo plans renew automatically</strong> every month or year, at the price shown plus any tax, and your
-          card is charged each time until you cancel. Cancel any time through{' '}
-          {isStripeLink(CUSTOMER_PORTAL_URL)
-            ? <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Manage subscription</a>
-            : 'Manage subscription'}, or by writing to devinllewis+tallymetrics@pm.me. By buying, you agree to the{' '}
-          <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and the{' '}
-          <Link href="/refund" className="underline hover:text-primary">Refund and Cancellation Policy</Link>. After you
-          pay, your license key is shown in your browser: copy it and enter it above.
-        </p>
+      {/* Set apart and above the Buy buttons on purpose: the renewal terms, with the amounts, what cancelling does and the
+          refund rule, have to be plain before someone buys (docs/legal/README.md, question 1). */}
+      {onSale.length > 0 && (
+        <div role="group" aria-labelledby="renewal-terms" className="space-y-2 rounded-lg border-2 border-primary p-4">
+          <p id="renewal-terms" className="text-lg font-bold">Solo plans renew automatically</p>
+          <p>
+            Your card is charged <strong>{onSale.map(p => `${p.price} every ${p.plan === 'yearly' ? 'year' : 'month'} (${p.name})`).join(' or ')}</strong>,
+            plus any tax, until you cancel. We&apos;ll tell you before any price change. Cancelling stops the next renewal,
+            and the app keeps working until the end of the period you paid for.
+          </p>
+          <p>
+            Refunds: a month already started isn&apos;t refunded. A yearly plan is refunded in full if you ask within 30
+            days of the purchase or of a renewal.
+          </p>
+          <p className="text-sm">
+            Cancel any time through{' '}
+            {isStripeLink(CUSTOMER_PORTAL_URL)
+              ? <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Manage subscription</a>
+              : 'Manage subscription'}, or by writing to devinllewis+tallymetrics@pm.me. By buying, you agree to these
+            renewal terms, the <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and the{' '}
+            <Link href="/refund" className="underline hover:text-primary">Refund and Cancellation Policy</Link>. After you
+            pay, your license key is shown in your browser and emailed to you: enter it above.
+          </p>
+        </div>
       )}
       <ul className="grid gap-3 sm:grid-cols-2">
         {SOLO_PLANS.map(p => (

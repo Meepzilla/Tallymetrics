@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.14.1",
+    date: "2026-12-25",
+    title: "Clearer Renewal Terms and Privacy Notice",
+    summary: "The renewal terms stand out before you buy, and the Privacy Notice is more complete.",
+    changes: [
+      { category: "improved", summary: "Renewal Terms Before You Buy", detail: "Settings → License now shows the renewal terms in a box above the Buy buttons: what your card is charged each month or year, what cancelling does and when you can get a refund. The email with your license key says the same." },
+      { category: "improved", summary: "A More Complete Privacy Notice", detail: "The Privacy Notice now says more exactly what a district's license administrators can see, what a license record and Stripe hold, and how network addresses are used. It says the app is designed to help districts meet their duties under FERPA and Oregon's student privacy law, not that the app meets the requirements for them. What the app does with your data hasn't changed, and student data still never leaves your device unless you share a file." },
+    ],
+  },
+  {
     version: "6.14.0",
     date: "2026-12-25",
     title: "Your License Key by Email",

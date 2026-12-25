@@ -13,7 +13,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   |---|---|---|
   | `monthly` | $24 a month | Stripe checkout |
   | `yearly` | $219 a year | Stripe checkout |
-  | `district_member` (district) | $199 per clinician per year | quote and invoice; one key per clinician, issued from the district's seat pool in the admin app or district portal |
+  | `district_member` (district) | $199 per clinician per year | quote and invoice; one key per clinician, issued from the district's seat pool in the admin app (or the district portal, once it opens) |
   | `site` | no longer offered | one shared key for a whole district (the older model); an existing key still works |
   | `lifetime` | not sold | issued by hand, for the owner's own account |
   | `developer` | not sold | issued by hand, for testing |
@@ -61,7 +61,7 @@ Settings → License has a Buy button for each solo plan, from `paymentLink` in 
 
 A link also has to be **active in Stripe**. Turn it on in Stripe before an app version with the button goes live, because a deactivated link opens a page that says so. To stop selling, deactivate the links in Stripe (it works at once, for every copy of the app), then set `paymentLink` to `null`, which shows "Not available yet". Keys, trials, renewals and Manage subscription work either way.
 
-The renewal terms, with links to the Terms and refund policy, are above the buttons. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links send buyers to `https://app.tallymetrics.app/license-purchased/` since 25 December 2026. tallymetrics.app itself is the marketing page and can't show a key.
+The renewal terms are in a bordered box above the buttons, with both prices, what cancelling does, the refund rule, and links to the Terms and refund policy. Stripe's own checkout page doesn't repeat them yet. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links send buyers to `https://app.tallymetrics.app/license-purchased/` since 25 December 2026. tallymetrics.app itself is the marketing page and can't show a key.
 
 ## Not finished yet
 
@@ -146,7 +146,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 
 ### The key email
 
-When Stripe says a checkout was paid, the license server emails the key to the address given at checkout (`worker/licensing/key-email.ts`), through [Resend](https://resend.com). It is off until the `tallymetrics` Worker has the secret `RESEND_API_KEY`. The sender is `LICENSE_EMAIL_FROM` in `wrangler.jsonc`, and replies go to the contact address. To turn it on, before the release that announces it is merged (an extra secret does nothing until then, and a purchase made while it is off is never emailed later):
+When Stripe says a checkout was paid, the license server emails the key to the address given at checkout (`worker/licensing/key-email.ts`), through [Resend](https://resend.com). It has been on in production since version 6.14.0 (December 25, 2026), sending from `licenses@mail.tallymetrics.app`. It works only while the `tallymetrics` Worker has both the secret `RESEND_API_KEY` and `LICENSE_EMAIL_FROM` (in `wrangler.jsonc`). Replies go to the contact address. To set it up in a fresh environment (a purchase made while it is off is never emailed later):
 
 1. In Resend, add the domain `mail.tallymetrics.app` (a subdomain, so its records can't affect email for the main address) and add the DNS records it shows to the tallymetrics.app zone in Cloudflare, each set to DNS only. Wait until Resend says Verified. Leave open and click tracking off.
 2. Create an API key with sending access only.
@@ -165,7 +165,7 @@ The key is worked out from the checkout, so it can always be recovered. The data
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.
 2. Send a quote, then a Stripe invoice (net 30, purchase orders accepted).
-3. Once it's paid, create the district as an organization in the admin app (`tallymetrics-admin`), with its seat limit set to the number of clinicians and its term dates. Issue the clinicians' keys there, or invite a district admin to issue them from the district portal. Each clinician gets their own key, for up to 3 devices.
+3. Once it's paid, create the district as an organization in the admin app (`tallymetrics-admin`), with its seat limit set to the number of clinicians and its term dates. Issue the clinicians' keys there, or, once the district portal is open, invite a district admin to issue them from it. The portal is deployed but not open yet, because its email isn't set up, so issue keys in the admin app until then. Each clinician gets their own key, for up to 3 devices.
 
 The production database accepts these keys since 2026-12-22 (`worker/licensing/migrations/0003-device-default.sql`).
 

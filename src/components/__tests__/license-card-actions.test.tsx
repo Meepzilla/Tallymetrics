@@ -112,6 +112,8 @@ describe('Settings → License', () => {
     expect(text).not.toContain('Not available yet');
     expect(text.indexOf('Solo plans renew automatically')).toBeGreaterThan(-1);
     expect(text.indexOf('Solo plans renew automatically')).toBeLessThan(text.indexOf('Buy Solo monthly'));
+    const terms = container.querySelector('[aria-labelledby="renewal-terms"]')?.textContent ?? '';
+    for (const part of ['$24 every month', '$219 every year', 'until you cancel', 'keeps working until the end', 'within 30 days']) expect(terms).toContain(part);
     for (const href of ['/terms', '/refund', 'https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00']) expect(container.querySelector(`a[href="${href}"]`)).not.toBeNull();
   });
 
