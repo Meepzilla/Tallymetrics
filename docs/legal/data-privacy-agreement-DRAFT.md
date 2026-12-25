@@ -6,7 +6,7 @@
 >
 > Correction 2026-12-23 at Devin's direction: HIPAA and FERPA are both treated as applicable for the populations this tool can be used for; earlier not-applicable framing removed.
 >
-> Update 2026-12-24 at Devin's direction: settled facts applied and their DECISION flags removed, mirroring the BAA update in PR 385. Vendor is Tallymetrics LLC, sole member Devin Lewis, effective January 1, 2027, IP assigned. Governing law is Oregon. Contact is devinllewis+tallymetrics@pm.me (the +git address is the admin and sign-in identity only). Section 6.1 states the amend-before-ship commitment plainly, matching BAA Section 3.3. Still open: the deletion window in Section 9.2, the subprocessor notice period in Section 10, deletion certification in Section 9.3, the effective date in Decision 4, the DPA posture in Decision 6, and every LAWYER REVIEW item.
+> Update 2026-12-24 at Devin's direction: settled facts applied and their DECISION flags removed, mirroring the BAA update in PR 385. Vendor is Tallymetrics LLC, sole member Devin Lewis, effective January 1, 2027, IP assigned. Governing law is Oregon. Contact is devinllewis+tallymetrics@pm.me (the +git address is the admin and sign-in identity only). Section 6.1 states the amend-before-ship commitment plainly, matching BAA Section 3.3. Section 3.7 (optional usage counts, off by default) was added 2026-12-25 for a feature that is not built. Still open: the deletion window in Section 9.2, the subprocessor notice period in Section 10, deletion certification in Section 9.3, the effective date in Decision 4, the DPA posture in Decision 6, and every LAWYER REVIEW item.
 >
 
 ---
@@ -59,9 +59,27 @@ Separately, when a free trial is running on a device with no license key, the ap
 
 3.4 **Hosting visibility.** The app's code is served from Cloudflare hosting. Like any website host, Cloudflare sees the network (IP) address, time, and path requested on each app load, license check and trial count in order to answer it. The license server does not record IP addresses.
 
-3.5 **What the app does not collect.** No accounts or sign-in, no analytics (other than the count of free trials in Section 3.1), no advertising, no tracking, no third-party scripts. The app sets no cookies. The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
+3.5 **What the app does not collect.** No accounts or sign-in, no analytics (other than the count of free trials in Section 3.1 and, only if the District turns it on, the usage counts in Section 3.7), no advertising, no tracking, no third-party scripts. The app sets no cookies. The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
 
 3.6 **Imports stay on the device.** Importing students (Settings → Import Students) reads a spreadsheet or an IEP at a Glance PDF on the device. The file is not uploaded or kept; only the names, IEP dates, service minutes, and goals the clinician confirms are saved, as if typed in.
+
+3.7 **Optional usage counts (off unless the District turns them on).** The app does not send usage analytics as of this draft. If Vendor offers them, this Section applies.
+
+(a) **Off by default.** Vendor will not collect Usage Counts from a device using a District license unless the District has turned them on, either by the election below or later in writing by a person with authority to do so. A clinician's agreement alone is not enough. While they are off, the app does not ask the District's clinicians to share them, and sends none.
+
+(b) **The clinician also chooses.** If the District turns Usage Counts on, a device sends them only after its user agrees in the app. The user can stop at any time.
+
+(c) **What they are.** "Usage Counts" means, at most once a week for each device, which features on a list published by Vendor were used that week (for example, Reports or Backup). They never include Student Data; anything typed into the app; the number of students, goals or sessions; the goal types or data collection methods used; the day or time of use; or a name, email address, license key, device ID or anything naming the District. Vendor keeps only the total for each feature and week, does not keep the individual messages, and deletes the totals after 24 months.
+
+(d) **What they are for.** Vendor will use Usage Counts only to maintain and improve Tallymetrics. Vendor will not sell them, use them for advertising, use them to evaluate or identify any clinician, student or school, or try to link them to a person, device or the District.
+
+(e) **Turning them off.** The District can turn Usage Counts off at any time, for any reason, through the district portal or by writing to Vendor. This does not affect the price, the features or the support the District receives. Vendor will change the setting within 5 business days of a written request, and each device stops at its next license check after that. Totals already counted cannot be separated or removed, because nothing in them shows where they came from.
+
+(f) **Changes.** Vendor will give the District at least 30 days' written notice before adding a feature to the list, and the District may turn Usage Counts off instead. Collecting anything that (c) excludes needs a written amendment to this DPA signed by both parties.
+
+**District election:** ☐ On ☐ Off. If neither is marked, Usage Counts are off.
+
+[LAWYER REVIEW — new 2026-12-25. Confirm: that a check-in's IP address, which Cloudflare sees in order to answer the request (§3.4), does not undercut "never include"; that use for product improvement is allowed under ORS 336.184 and the District's own DPA or the NDPA, some of which limit any use beyond the service; and who at a District has authority to turn this on. DECISION — confirm 24 months, 5 business days and 30 days.]
 
 ## 4. Roles; FERPA school official
 
@@ -69,7 +87,7 @@ Separately, when a free trial is running on a device with no license key, the ap
 
 4.2 **School official designation.** To the extent any Student Data is treated as disclosed to Vendor — for example, if a clinician shows Vendor a screen or sends Vendor a file for support — the District designates Vendor as a **school official with a legitimate educational interest** under FERPA, 34 CFR § 99.31(a)(1)(i)(B), and Vendor will be under the District's direct control with respect to the use and maintenance of Education Records, will use them only for the purpose described in §4.3, and will not redisclose them except as §99.31(a)(1) and §99.33 permit. [LAWYER REVIEW — confirm the school-official criteria wording against §99.31(a)(1)(i)(B)(1)–(3), including the requirement that Vendor be subject to §99.33(a) use and redisclosure limits, and that the District's annual FERPA notification criteria are met by the District.]
 
-4.3 **Purpose limitation.** Vendor will use Student Data (if any is ever in its hands under §4.2) and License and Billing Data only to provide, license, secure, and support Tallymetrics under the Agreement, and, for License and Billing Data only, to manage renewals and work out the totals described in Section 3.2. No other purpose is permitted.
+4.3 **Purpose limitation.** Vendor will use Student Data (if any is ever in its hands under §4.2) and License and Billing Data only to provide, license, secure, and support Tallymetrics under the Agreement, and, for License and Billing Data only, to manage renewals and work out the totals described in Section 3.2. If the District turns on Usage Counts, Vendor may also use them as Section 3.7(d) allows. No other purpose is permitted.
 
 4.4 **No sale, no advertising, no profiling, no AI training.** Vendor does not and will not: sell Student Data or License and Billing Data; use it for advertising or marketing to students or families; use it to build profiles of students; or use it to train artificial intelligence or machine learning models. This matches the app's Privacy Notice and Oregon's Student Information Protection Act (ORS 336.184). [LAWYER REVIEW — confirm ORS 336.184 citation and any Oregon-specific DPA terms the District requires.]
 
@@ -135,7 +153,7 @@ Vendor uses only the following Subprocessors, and only for license and billing f
 
 | Subprocessor | Function | Data it touches |
 | --- | --- | --- |
-| Cloudflare | App hosting; license server (Workers) and license database (D1) | App code requests (IP address, time, path, seen transiently to answer); license key, random device ID, app version, Stripe checkout reference; stored license records in §3.2; the day a free trial started and the total per day (§3.1) |
+| Cloudflare | App hosting; license server (Workers) and license database (D1) | App code requests (IP address, time, path, seen transiently to answer); license key, random device ID, app version, Stripe checkout reference; stored license records in §3.2; the day a free trial started and the total per day (§3.1); Usage Counts, only if the District turns them on (§3.7) |
 | Resend | Email delivery for the district portal and license admin app (license keys, sign-in links, reminders, and seat and renewal requests) | Email addresses of District administrators and clinicians, and the message, which can hold a license key |
 | Stripe | Payment processing | Buyer name, email address, billing address where needed for tax, card details, and the random device ID sent by the Buy link, collected by Stripe under its own privacy policy. Vendor never sees card numbers. |
 | [DECISION — name the provider of the support mailbox] | Holds messages sent to Vendor | Sender's name and email address, and whatever the message contains, which can include a license key |
