@@ -15,7 +15,7 @@ Out of scope: following one person over time, funnels, why a customer left, and 
 | Monthly or yearly | Yes, once |
 | District, setting off (the default) | Never asked, nothing sent |
 | District, setting on | Yes, once. Each clinician still chooses |
-| Free trial, no license | Never. The app can't tell whether a trial device belongs to a district |
+| Free trial, no license | Never. The app can't tell whether a trial device belongs to a district. (The trial's own record, which has a device ID, is separate and holds no usage: see `docs/licensing.md`) |
 | Older shared district key (`site`), `lifetime`, `developer` | Never |
 
 Leaving out trials costs useful data about new users. It is what makes the promise to districts true, so it should stay.

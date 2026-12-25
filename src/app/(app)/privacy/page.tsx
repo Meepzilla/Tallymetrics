@@ -36,22 +36,25 @@ function LicenseSection() {
         <li>the license key you entered;</li>
         <li>a random ID the app made for this device (not a hardware or advertising ID);</li>
         <li>the app&apos;s version number;</li>
+        <li>the kind of device and browser, such as iPad and Safari, each a word from a short list;</li>
         <li>just after buying online, Stripe&apos;s reference for that checkout, to fetch your new key.</li>
       </ul>
       <p>
         A licensed device checks in when the app opens, when you come back to it, and every few minutes while it is open
-        and online.
+        and online. We use the kind of device and browser to support you and decide what to test on. A district can ask us not to keep it for its licenses; the app still sends it, and the server discards it.
       </p>
       <p>
-        <strong>Free trials are counted.</strong> When a free trial is running on a device with no license key, the app
-        tells the license server the day the trial started, and nothing else: no name, email address, device ID or student
-        data. It does this once per device (Safari and the Home Screen app count separately). The server adds one to that day&apos;s total and keeps only the totals, which
-        don&apos;t show who started a trial.
+        <strong>Free trials are counted.</strong> When a free trial is running on a device with no license key, the app tells the license server the day the trial started, in a message with nothing else in it: no name, email address, device ID or student data. It does this once per device (Safari and the Home Screen app count separately). The server adds one to that day&apos;s total and keeps only the totals, which don&apos;t show who started a trial.
+      </p>
+      <p>
+        <strong>A trial&apos;s device ID.</strong> During a trial that starts in app version 6.11.0 or later, or an earlier trial if you turn this on, the app also sends the license server this device&apos;s random ID, the day the trial started and the kind of device and browser. It contains no name, email address or student data. We use it to see which trials lead to a purchase. If you buy online on the same device, the trial can be matched to your purchase, and so to you.
+      </p>
+      <p>
+        This is on unless you turn it off in Settings → License, which deletes the record. We also delete it when the device gets a district license, when you use Delete All Data while online, and in any case 24 months after the trial started. Turning it off doesn&apos;t affect the trial. Delete All Data starts a new trial, which shares its device ID unless you had turned this off.
       </p>
       <p>
         The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,
-        its plan, status and end date, the devices it is active on (their random IDs, the app version, and when each was
-        first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers and the
+        its plan, status and end date, the devices it is active on (their random IDs, the app version, the kind of device and browser, and when each was first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers and the
         email address given at checkout, so your key can be delivered and resent. For a license bought online it also
         keeps an encrypted copy of the key, so a lost key can be reissued to the buyer; the copy can only be opened with
         a secret that is kept separately from the license database. For a license from your district, it
@@ -60,7 +63,7 @@ function LicenseSection() {
         a short note we add about the license, such as why it was issued. It keeps no card details, and no buyer or
         clinician names unless we put one in such a note. Like
         any website, Cloudflare sees the network (IP) address, the time, and the path requested on each app load,
-        license check and trial count in order to answer it; the license server does not record IP addresses.
+        license check and free trial message in order to answer it; the license server does not record IP addresses.
       </p>
       <p>
         <strong>Payments</strong> are handled by Stripe, which collects your name, email address and card details,
@@ -73,7 +76,7 @@ function LicenseSection() {
       </p>
       <p>
         <strong>On this device</strong> the app also keeps the license key, the signed license it was given, the
-        device&apos;s random ID, the day the free trial started and whether that trial has been counted. Removing the license in Settings → License deletes the
+        device&apos;s random ID, the day the free trial started, whether that trial has been counted and whether it shares its device ID. Removing the license in Settings → License deletes the
         key and the signed license from this device and, when the device is online, frees its place on the license.
       </p>
       <p>
@@ -112,8 +115,7 @@ function BusinessSection() {
       </p>
       <p>
         <strong>Totals.</strong> We count such things as licenses sold, renewed and ended, trials started, and how soon
-        new licenses are first used. These are worked out from the records described in this notice. The app sends
-        nothing extra for them, and trials can&apos;t be matched to buyers.
+        new licenses are first used. These are worked out from the records described in this notice. The app sends nothing extra for them. A trial can be matched to a buyer only if it shared its device ID (see Licenses and payments).
       </p>
       <p>
         <strong>What you choose to tell us.</strong> If you write to us, we keep the messages and what we did about them.
@@ -154,13 +156,13 @@ export default function PrivacyPage() {
         <CardContent className="text-sm leading-relaxed">
           <p className="mb-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
             <strong>DRAFT, not in effect.</strong> This draft was updated on December 22, 2026 from the legal
-            review{licensing && ', and on December 25, 2026 to add Business information'}.
+            review{licensing && ', and on December 25, 2026 to add Business information, the kind of device sent with license checks, and the device ID sent by new free trials'}.
             Nothing in it is final until the decisions flagged in the draft documents are confirmed.
           </p>
           <p>
             <strong>In short:</strong> {APP_NAME} keeps student information only on the device where you enter it.{' '}
             {licensing
-              ? "Student data is never sent to a server, the developer, or anyone else. The app itself sends only license checks (your license key, a random device ID and the app version) and the day a free trial started, to count trials. If you buy online, it also gives Stripe the device ID and uses Stripe's checkout reference to fetch your key (see Licenses and payments). It has no accounts or advertising, and doesn't track what you do in it. We keep the business records needed to sell and support licenses, and use totals from them to run the business (see Business information)."
+              ? "Student data is never sent to a server, the developer, or anyone else. The app itself sends only license checks (your license key, a random device ID, the app version and the kind of device and browser) and, for a free trial, the day it started and, unless you turn it off, the device's random ID and kind. If you buy online, it also gives Stripe the device ID and uses Stripe's checkout reference to fetch your key (see Licenses and payments). It has no accounts or advertising, and doesn't track what you do in it. We keep the business records needed to sell and support licenses, and use totals from them to run the business (see Business information)."
               : 'Nothing is sent to a server, the developer, or anyone else. There are no accounts, analytics, advertising or tracking.'}
           </p>
         </CardContent>

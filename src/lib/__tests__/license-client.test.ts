@@ -48,13 +48,13 @@ describe('license client', () => {
     expect(await client.currentLicenseStatus(options)).toMatchObject({ state: 'active' });
   });
 
-  it('sends only the key, the device ID and the app version', async () => {
+  it('sends only the key, the device ID, the app version and the kind of device', async () => {
     const s = await testServer();
     const { json } = await s.issue({ plan: 'developer' });
     await client.activateLicense(json.key as string, { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, enabled: true });
     await client.removeLicense({ fetchImpl: s.fetchImpl, enabled: true });
     expect(s.requests.map(r => Object.keys(r.body as object).sort())).toEqual([
-      ['appVersion', 'deviceId', 'key'],
+      ['appVersion', 'browser', 'deviceId', 'deviceType', 'key'],
       ['deviceId', 'key'],
     ]);
   });

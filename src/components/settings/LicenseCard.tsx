@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { KeyRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { formatDate } from '@/lib/helpers';
 import { readLocal } from '@/lib/safe-storage';
 import { licensingEnabled } from '@/lib/licensing/config';
 import {
   LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY, activateLicense, getDeviceId, isLicenseSuspended, refreshLicenseIfDue,
-  removeLicense, storedLicenseKey, withClientReference,
+  removeLicense, setTrialSharing, storedLicenseKey, subscribeTrialSharing, trialSharing, trialStartKnown,
+  withClientReference,
 } from '@/lib/licensing/client';
 import { maskLicenseKey } from '@/lib/licensing/key-format';
 import { refreshEntitlement, useEntitlement } from '@/lib/licensing/entitlement-store';
@@ -70,6 +72,45 @@ function BuyPlans() {
           && <a className="underline" href={SITE_QUOTE_CONTACT} target="_blank" rel="noopener noreferrer">Ask for a quote</a>}
       </div>
     </section>
+  );
+}
+
+/**
+ * Whether this trial's device ID is shared with Tallymetrics: shown during a trial, and afterwards for as long as the
+ * server may still hold the record, so it can be deleted.
+ */
+function TrialSharingSwitch({ running }: { running: boolean }) {
+  const sharing = useSyncExternalStore(subscribeTrialSharing, trialSharing, () => null);
+  const [busy, setBusy] = useState(false);
+  const [notSaved, setNotSaved] = useState(false);
+  // Stays up once shown, so turning it off after the trial doesn't make it vanish under the pointer.
+  const [held, setHeld] = useState(false);
+  if (!held && (sharing === 'sent' || sharing === 'del')) setHeld(true);
+  if (!held && !(running && trialStartKnown())) return null;
+  const on = sharing === 'due' || sharing === 'sent';
+  const change = async (next: boolean) => {
+    setBusy(true);
+    const result = await setTrialSharing(next);
+    setNotSaved(next !== (result === 'due' || result === 'sent'));
+    setBusy(false);
+  };
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+      <div className="space-y-1">
+        <Label htmlFor="trial-sharing">Share this trial&apos;s device ID</Label>
+        <p id="trial-sharing-about" className="text-sm text-muted-foreground">
+          Helps us see which trials lead to a purchase. It sends this device&apos;s random ID, the day the trial started and the
+          kind of device and browser, never student data. If you buy on this device, the trial can be matched to your
+          purchase. Turning it off deletes the record and changes nothing else. A trial is still counted once by its start
+          day, with nothing that says whose it is.
+        </p>
+        <p role="status" className="text-sm">
+          {!busy && notSaved && 'This choice couldn\'t be saved on this device, which may be out of storage space. Free some space, then try again.'}
+          {!busy && !notSaved && sharing === 'del' && 'Off. The record will be deleted when this device next reaches the license server.'}
+        </p>
+      </div>
+      <Switch id="trial-sharing" checked={on} onCheckedChange={change} disabled={busy || (!on && !running)} aria-describedby="trial-sharing-about" />
+    </div>
   );
 }
 
@@ -141,8 +182,8 @@ function LicenseCardBody() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" aria-hidden="true" /> License</CardTitle>
         <CardDescription>
-          Your license key is checked with the license server. Only the key, a random ID for this device and the app
-          version are sent; no student data ever is. A free trial is counted once, by the day it started, with nothing that says whose it is.
+          Your license key is checked with the license server. Only the key, a random ID for this device, the app
+          version and the kind of device and browser are sent; no student data ever is.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -154,6 +195,7 @@ function LicenseCardBody() {
               : `The ${TRIAL_DAYS}-day free trial has ended; the app is read-only until a license is entered.`}
           </p>
         )}
+        {status && <TrialSharingSwitch running={entitlement.trial?.state === 'active' && !savedKey} />}
         {savedKey && <p className="text-sm text-muted-foreground">Key: <span className="font-mono">{maskLicenseKey(savedKey)}</span></p>}
         <form onSubmit={activate} className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1">

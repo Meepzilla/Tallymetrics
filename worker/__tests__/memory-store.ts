@@ -7,6 +7,8 @@ export class MemoryLicenseStore implements LicenseStore {
   events = new Set<string>();
   trialStarts = new Map<string, number>();
   organizations = new Map<string, OrganizationRecord>();
+  deviceKinds = new Map<string, { deviceType: string | null; browser: string | null }>();
+  trialDevices = new Map<string, { startedOn: string; deviceType: string | null; browser: string | null }>();
 
   async findByKeyHash(keyHash: string) {
     return [...this.licenses.values()].find(l => l.key_hash === keyHash) ?? null;
@@ -44,6 +46,18 @@ export class MemoryLicenseStore implements LicenseStore {
   }
   async removeActivation(licenseId: string, deviceId: string) {
     this.devices.get(licenseId)?.delete(deviceId);
+  }
+  async recordDeviceKind(licenseId: string, deviceId: string, deviceType: string | null, browser: string | null) {
+    this.deviceKinds.set(`${licenseId}/${deviceId}`, { deviceType, browser });
+  }
+  async recordTrialDevice(deviceId: string, startedOn: string, deviceType: string | null, browser: string | null) {
+    this.trialDevices.set(deviceId, { startedOn, deviceType, browser });
+  }
+  async forgetTrialDevice(deviceId: string) {
+    this.trialDevices.delete(deviceId);
+  }
+  async purgeTrialDevices(before: string) {
+    for (const [id, t] of this.trialDevices) if (t.startedOn < before) this.trialDevices.delete(id);
   }
   async hasEvent(id: string) {
     return this.events.has(id);

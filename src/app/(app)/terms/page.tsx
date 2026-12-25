@@ -114,10 +114,11 @@ export default function TermsPage() {
         <p>
           The <Link href="/privacy" className="underline hover:text-primary">Privacy Notice</Link> explains what the
           App stores and what the license server receives. In short: the license server receives only your license
-          key, a random device ID and the App version, and, for a license bought online, the email address given at
+          key, a random device ID, the App version and the kind of device and browser, and, for a license bought online, the email address given at
           checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider’s
-          checkout ID, which the purchase page sends once to show you your key. During a free trial it receives only the
-          day the trial started, once per device, and keeps only a total for each day. The Privacy Notice also covers
+          checkout ID, which the purchase page sends once to show you your key. During a free trial it receives the
+          day the trial started, once per device, and keeps a total for each day; unless you turn it off in Settings →
+          License, it also receives and keeps the device’s random ID, that day and the kind of device and browser. The Privacy Notice also covers
           the business records we keep about customers and districts.
         </p>
         <p>
@@ -128,7 +129,7 @@ export default function TermsPage() {
           email address given for that license and the same kind of encrypted copy. The license server never receives
           student data. Our
           hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load,
-          license check and trial count in order to answer it; the license server does not record IP addresses.
+          license check and free trial message in order to answer it; the license server does not record IP addresses.
         </p>
         <p>
           <strong>Breach notice.</strong> If we ever discover a breach affecting license or purchase information, we

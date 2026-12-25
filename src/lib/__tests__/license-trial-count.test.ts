@@ -66,7 +66,7 @@ describe('counting a free trial', () => {
     const { s, options } = await setup();
     const offline = vi.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
     expect(await store.refreshEntitlement({ ...options, fetchImpl: offline })).toMatchObject({ level: 'trial', canEdit: true });
-    await vi.waitFor(() => expect(offline).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(offline).toHaveBeenCalledTimes(2)); // the count, and the trial's device ID
     await client.reportTrialStart(options);
     expect(s.requests).toEqual([]);
     s.clock.now += HOUR;
