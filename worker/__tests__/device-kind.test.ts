@@ -67,10 +67,10 @@ describe('trial-device and trial-forget', () => {
     expect(s.store.trialDevices.size).toBe(0);
   });
 
-  it('deletes records more than 12 months old when a new one comes in', async () => {
+  it('deletes records more than 24 months old when a new one comes in', async () => {
     const s = await testServer(); // 2027-01-15
-    s.store.trialDevices.set('old', { ...trial, startedOn: '2026-01-14' });
-    s.store.trialDevices.set('kept', { ...trial, startedOn: '2026-01-15' });
+    s.store.trialDevices.set('old', { ...trial, startedOn: '2025-01-14' });
+    s.store.trialDevices.set('kept', { ...trial, startedOn: '2025-01-15' });
     await s.call('trial-device', trial);
     expect([...s.store.trialDevices.keys()]).toEqual(['kept', ID]);
   });

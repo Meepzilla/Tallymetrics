@@ -50,7 +50,7 @@ function LicenseSection() {
         <strong>A trial&apos;s device ID.</strong> During a trial that starts in app version 6.11.0 or later, or an earlier trial if you turn this on, the app also sends the license server this device&apos;s random ID, the day the trial started and the kind of device and browser. It contains no name, email address or student data. We use it to see which trials lead to a purchase. If you buy online on the same device, the trial can be matched to your purchase, and so to you.
       </p>
       <p>
-        This is on unless you turn it off in Settings → License, which deletes the record. We also delete it when the device gets a district license, when you use Delete All Data while online, and in any case 12 months after the trial started. Turning it off doesn&apos;t affect the trial. Delete All Data starts a new trial, which shares its device ID unless you had turned this off.
+        This is on unless you turn it off in Settings → License, which deletes the record. We also delete it when the device gets a district license, when you use Delete All Data while online, and in any case 24 months after the trial started. Turning it off doesn&apos;t affect the trial. Delete All Data starts a new trial, which shares its device ID unless you had turned this off.
       </p>
       <p>
         The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,

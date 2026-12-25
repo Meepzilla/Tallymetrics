@@ -54,7 +54,7 @@ describe('Privacy Notice with licensing on', () => {
     expect(html).toContain('A trial&#x27;s device ID.');
     expect(html).toContain('This is on unless you turn it off in Settings → License, which deletes the record.');
     expect(html).toContain('the trial can be matched to your purchase, and so to you');
-    expect(html).toContain('12 months after the trial started');
+    expect(html).toContain('24 months after the trial started');
     expect(html).toContain('the kind of device and browser, such as iPad and Safari');
     expect(html).not.toContain('can&#x27;t be matched to buyers');
   });

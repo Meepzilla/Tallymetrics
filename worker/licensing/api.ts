@@ -217,7 +217,7 @@ function runningTrialDay(value: unknown, now: number): string | null {
 }
 
 /** How long a trial's record is kept after the trial started. */
-const TRIAL_RECORD_DAYS = 365;
+const TRIAL_RECORD_DAYS = 730;
 
 /** The app's device IDs are UUIDs. Trial records take nothing else, so no other text can be stored as one. */
 const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
@@ -233,7 +233,7 @@ async function trialDevice(body: Record<string, unknown>, server: LicenseServer)
     if (notMigrated(error)) return fail('not_ready', 503); // the app tries again later
     throw error;
   }
-  // The Privacy Notice promises 12 months at most. The portal's daily job deletes old records too, for days with no new trial.
+  // The Privacy Notice promises 24 months at most. The portal's daily job deletes old records too, for days with no new trial.
   await bestEffort(() => server.store.purgeTrialDevices(new Date(server.now() - TRIAL_RECORD_DAYS * DAY_MS).toISOString().slice(0, 10)));
   return json({ ok: true });
 }

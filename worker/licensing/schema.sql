@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS trial_starts (
 );
 
 -- Free trials whose user hasn't turned sharing off, one row per device. Deleted when they turn it off, when the device gets
--- a district license, and 12 months after the trial started (when a new one comes in, and by the portal's daily job in tallymetrics-admin).
+-- a district license, and 24 months after the trial started (when a new one comes in, and by the portal's daily job in tallymetrics-admin).
 CREATE TABLE IF NOT EXISTS trial_devices (
   -- The app's random device ID (not a hardware ID). A purchase made on the same device has it as licenses.client_reference_id.
   device_id TEXT PRIMARY KEY,
