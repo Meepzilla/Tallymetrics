@@ -1,6 +1,6 @@
 # Tallymetrics Refund and Cancellation Policy
 
-> **In effect since December 25, 2026.** The app shows this text on its Refund page (`src/app/(app)/refund/page.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
+> **In effect since December 25, 2026.** The app shows this text on its Refund page (`src/components/legal/RefundContent.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
 
 Effective December 25, 2026
 

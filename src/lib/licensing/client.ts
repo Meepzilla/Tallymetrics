@@ -54,7 +54,7 @@ export type LicenseError =
 
 export const LICENSE_ERROR_MESSAGES: Record<LicenseError, string> = {
   bad_format: 'That doesn\'t look like a license key. Keys start with TM- and have four groups of four letters and numbers.',
-  unknown_key: 'That license key wasn\'t found. Check it against your receipt.',
+  unknown_key: 'That license key wasn\'t found. Check it for typing mistakes against the copy you saved or were given.',
   revoked: 'That license key is no longer active. Contact support if you think this is a mistake.',
   expired: 'That license key has ended, so it can\'t be added to another device. Renew it, or contact support if you think this is a mistake.',
   device_limit: 'That license key is already in use on as many devices as it allows. Remove it from a device you no longer use, then try again.',

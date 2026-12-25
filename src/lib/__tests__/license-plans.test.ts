@@ -18,6 +18,14 @@ describe('license plans', () => {
     expect([...SOLO_PLANS, ...DISTRICT_OFFERS].some(p => (p.plan as string) === 'lifetime')).toBe(false);
   });
 
+  // Each link's price, plan metadata and return address were read from the live Stripe account on 2026-12-25.
+  it('have the live payment link made for each price', () => {
+    expect(Object.fromEntries(SOLO_PLANS.map(p => [p.plan, p.paymentLink]))).toEqual({
+      monthly: 'https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04',
+      yearly: 'https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05',
+    });
+  });
+
   it('only ever link to Stripe, or to an email or https contact', () => {
     for (const p of SOLO_PLANS) expect(p.paymentLink === null || isStripeLink(p.paymentLink)).toBe(true);
     expect(CUSTOMER_PORTAL_URL === null || isStripeLink(CUSTOMER_PORTAL_URL)).toBe(true);

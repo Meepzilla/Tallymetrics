@@ -27,6 +27,7 @@ const client = vi.hoisted(() => ({
   storedLicenseKey: vi.fn(),
   waitForCheckoutKey: vi.fn(),
   getDeviceId: vi.fn(() => 'device-1'),
+  currentLicenseStatus: vi.fn(),
 }));
 vi.mock('@/lib/licensing/client', async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/licensing/client')>()),
@@ -45,6 +46,7 @@ import LicenseCard from '@/components/settings/LicenseCard';
 import LicensePurchasedPage from '@/app/(app)/license-purchased/page';
 import { LICENSE_ERROR_MESSAGES, LICENSE_KEY_KEY, LICENSE_SUSPENDED_KEY, LICENSE_TOKEN_KEY } from '@/lib/licensing/client';
 import { UNRESTRICTED, entitlementFor } from '@/lib/licensing/entitlement';
+import { storageKey } from '@/lib/storage-names';
 
 const KEY = 'TM-ABCD-EFGH-JKLM-NPQR';
 let root: Root | null = null;
@@ -85,6 +87,8 @@ beforeEach(() => {
   client.getDeviceId.mockReturnValue('device-1');
   client.refreshLicenseIfDue.mockResolvedValue({ state: 'none' });
   client.removeLicense.mockResolvedValue(undefined);
+  client.currentLicenseStatus.mockResolvedValue({ state: 'none' });
+  sessionStorage.clear();
   client.storedLicenseKey.mockReturnValue(null);
   store.refreshEntitlement.mockResolvedValue(undefined);
 });
@@ -97,6 +101,48 @@ afterEach(() => {
 });
 
 describe('Settings → License', () => {
+  it('sells both solo plans, with the renewal terms above the buttons', async () => {
+    await render(<LicenseCard />);
+    const buy = [...container.querySelectorAll('a')].filter(link => link.textContent?.startsWith('Buy '));
+    expect(buy.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Buy Solo monthly', 'https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04?client_reference_id=device-1'],
+      ['Buy Solo yearly', 'https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05?client_reference_id=device-1'],
+    ]);
+    const text = container.textContent ?? '';
+    expect(text).not.toContain('Not available yet');
+    expect(text.indexOf('Solo plans renew automatically')).toBeGreaterThan(-1);
+    expect(text.indexOf('Solo plans renew automatically')).toBeLessThan(text.indexOf('Buy Solo monthly'));
+    for (const href of ['/terms', '/refund', 'https://billing.stripe.com/p/login/14A28r2B090Sbcd5Uv2Nq00']) expect(container.querySelector(`a[href="${href}"]`)).not.toBeNull();
+  });
+
+  it('doesn\'t offer to sell a second license while one is active', async () => {
+    client.refreshLicenseIfDue.mockResolvedValue({ state: 'active', plan: 'yearly', expiresAt: Date.now() + 1000 });
+    client.storedLicenseKey.mockReturnValue(KEY);
+    await render(<LicenseCard />);
+    expect(container.textContent).not.toContain('Buy a license');
+  });
+
+  it('stops offering to sell once a license is activated in another tab', async () => {
+    await render(<LicenseCard />);
+    expect(container.textContent).toContain('Buy a license');
+    client.currentLicenseStatus.mockResolvedValue({ state: 'active', plan: 'yearly', expiresAt: Date.now() + 1000 });
+    client.storedLicenseKey.mockReturnValue(KEY);
+    await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: LICENSE_TOKEN_KEY })); });
+    expect(container.textContent).not.toContain('Buy a license');
+    expect(container.textContent).toContain('Manage subscription');
+    expect(client.refreshLicenseIfDue).toHaveBeenCalledTimes(1);
+  });
+
+  it('catches up when the app rechecks the license, without asking the server again', async () => {
+    await render(<LicenseCard />);
+    client.currentLicenseStatus.mockResolvedValue({ state: 'active', plan: 'monthly', expiresAt: Date.now() + 1000 });
+    held.entitlement = entitlementFor({ state: 'active' }, true);
+    await act(async () => { root!.render(<LicenseCard />); });
+    expect(container.textContent).not.toContain('Buy a license');
+    expect(client.refreshLicenseIfDue).toHaveBeenCalledTimes(1);
+    expect(store.refreshEntitlement).not.toHaveBeenCalled();
+  });
+
   it('updates the app\'s entitlement when the check on opening gets a new token', async () => {
     localStorage.setItem(LICENSE_TOKEN_KEY, 'old-token');
     client.refreshLicenseIfDue.mockImplementation(async () => {
@@ -187,6 +233,28 @@ describe('after buying (/license-purchased/)', () => {
     await click(button(/Activate on this device/));
     expect(container.textContent).toContain(LICENSE_ERROR_MESSAGES.offline);
     expect(store.refreshEntitlement).not.toHaveBeenCalled();
+  });
+
+  it('shows the key again after a reload, and says to enter it in a Home Screen app too', async () => {
+    window.history.replaceState(null, '', '/license-purchased/?session_id=cs_test_123');
+    client.waitForCheckoutKey.mockResolvedValue({ ok: true, key: KEY });
+    await render(<LicensePurchasedPage />);
+    expect(container.textContent).toContain('Home Screen icon');
+    expect(window.location.search).toBe('');
+    act(() => root!.unmount());
+    container.remove();
+    await render(<LicensePurchasedPage />);
+    expect(client.waitForCheckoutKey).toHaveBeenLastCalledWith('cs_test_123');
+    expect(container.textContent).toContain(KEY);
+  });
+
+  it('forgets the checkout once its day has passed', async () => {
+    sessionStorage.setItem(storageKey('checkout_session'), 'cs_test_123');
+    window.history.replaceState(null, '', '/license-purchased/');
+    client.waitForCheckoutKey.mockResolvedValue({ ok: false, error: 'expired' });
+    await render(<LicensePurchasedPage />);
+    expect(container.textContent).toContain('only shows the key for a day');
+    expect(sessionStorage.length).toBe(0);
   });
 
   it('links straight to the License card when there is no checkout to show', async () => {

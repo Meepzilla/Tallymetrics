@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Lock, Loader2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -290,7 +291,7 @@ function SetPasscodeForm({ onEnabled }: { onEnabled: () => void }) {
     <form onSubmit={submitPasscode} className="space-y-3">
       <div className="space-y-1">
         <Label htmlFor="setup-passcode">Passcode (at least {MIN_PASSCODE_LENGTH} characters)</Label>
-        <Input id="setup-passcode" type="password" autoComplete="new-password" autoFocus value={passcode}
+        <Input id="setup-passcode" aria-describedby={AGREEMENT_ID} type="password" autoComplete="new-password" autoFocus value={passcode}
           onChange={e => { setPasscode(e.target.value); setError(''); }} disabled={busy} />
       </div>
       <div className="space-y-1">
@@ -336,7 +337,7 @@ function SetupShell({ title, intro, children }: { title: string; intro: string; 
         <div className="m-auto w-full max-w-sm space-y-5 rounded-lg border bg-card p-6 shadow-lg">
           <div className="flex flex-col items-center gap-2 text-center">
             <ShieldCheck className="h-10 w-10 text-primary" />
-            <h1 className="text-xl font-semibold">{title}</h1>
+            <h1 tabIndex={-1} className="text-xl font-semibold focus:outline-none">{title}</h1>
             {intro && <p className="text-sm text-muted-foreground">{intro}</p>}
           </div>
           {children}
@@ -372,6 +373,20 @@ function OptOutConfirm({ onConfirm, onBack }: { onConfirm: () => void; onBack: (
   );
 }
 
+// Shown above the passcode choices; PasscodeGate opens both pages from here. On a new device that is before the app opens
+// and the free trial starts, because the Terms say that starting a trial means agreeing to them. On the one-time offer
+// the trial may already be running. The passcode field, which takes focus first, names it as its description.
+const AGREEMENT_ID = 'setup-agreement';
+function AgreementLine() {
+  return (
+    <p id={AGREEMENT_ID} className="text-center text-sm">
+      By continuing, you agree to the{' '}
+      <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and confirm you&apos;ve read
+      the <Link href="/privacy" className="underline hover:text-primary">Privacy Notice</Link>.
+    </p>
+  );
+}
+
 // First run on a fresh install: the app does not open until a passcode is set or the user explicitly
 // continues without one, after acknowledging the data will not be encrypted.
 function FirstRunSetup({ onDone }: { onDone: () => void }) {
@@ -394,6 +409,7 @@ function FirstRunSetup({ onDone }: { onDone: () => void }) {
       title="Protect student data on this device"
       intro={`${APP_NAME} keeps student information only on this device. A passcode encrypts it, so it can only be opened with the passcode. Without one, anyone who opens the app on this device can see student names, goals and session notes.`}
     >
+      <AgreementLine />
       <SetPasscodeForm onEnabled={onDone} />
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
@@ -441,6 +457,7 @@ function PasscodeOffer({ onDone, onLater }: { onDone: () => void; onLater: () =>
       title="Passcode protection is now the default"
       intro="This device already has student data, and nothing about it changes: it stays open without a passcode unless you set one. A passcode encrypts the data on the device, so it can only be opened with the passcode."
     >
+      <AgreementLine />
       {showForm ? (
         <div className="space-y-3">
           <SetPasscodeForm onEnabled={onDone} />

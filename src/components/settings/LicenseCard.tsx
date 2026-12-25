@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { KeyRound } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,8 @@ import { formatDate } from '@/lib/helpers';
 import { readLocal } from '@/lib/safe-storage';
 import { licensingEnabled } from '@/lib/licensing/config';
 import {
-  LICENSE_ERROR_MESSAGES, LICENSE_TOKEN_KEY, activateLicense, getDeviceId, isLicenseSuspended, refreshLicenseIfDue,
+  LICENSE_ERROR_MESSAGES, LICENSE_KEY_KEY, LICENSE_SUSPENDED_KEY, LICENSE_TOKEN_KEY, activateLicense,
+  currentLicenseStatus, getDeviceId, isLicenseSuspended, refreshLicenseIfDue,
   removeLicense, setTrialSharing, storedLicenseKey, subscribeTrialSharing, trialSharing, trialStartKnown,
   withClientReference,
 } from '@/lib/licensing/client';
@@ -48,6 +50,19 @@ function BuyPlans() {
   return (
     <section aria-labelledby="license-plans" className="space-y-3">
       <h3 id="license-plans" className="font-semibold">Buy a license</h3>
+      {/* Above the Buy buttons on purpose: renewal terms have to be plain before someone buys (docs/legal/README.md, question 1). */}
+      {SOLO_PLANS.some(p => isStripeLink(p.paymentLink)) && (
+        <p className="text-sm">
+          <strong>Solo plans renew automatically</strong> every month or year, at the price shown plus any tax, and your
+          card is charged each time until you cancel. Cancel any time through{' '}
+          {isStripeLink(CUSTOMER_PORTAL_URL)
+            ? <a href={CUSTOMER_PORTAL_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Manage subscription</a>
+            : 'Manage subscription'}, or by writing to devinllewis+tallymetrics@pm.me. By buying, you agree to the{' '}
+          <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and the{' '}
+          <Link href="/refund" className="underline hover:text-primary">Refund and Cancellation Policy</Link>. After you
+          pay, your license key is shown in your browser: copy it and enter it above.
+        </p>
+      )}
       <ul className="grid gap-3 sm:grid-cols-2">
         {SOLO_PLANS.map(p => (
           <li key={p.plan} className="flex flex-col gap-2 rounded-lg border p-4">
@@ -129,6 +144,7 @@ function LicenseCardBody() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const entitlement = useEntitlement();
+  const seenEntitlement = useRef(entitlement);
 
   useEffect(() => {
     let cancelled = false;
@@ -144,6 +160,33 @@ function LicenseCardBody() {
     });
     return () => { cancelled = true; };
   }, []);
+
+  // A license bought and activated in another tab (Buy opens one) shows here too, so this card doesn't go on offering to
+  // sell a second one. It reads only what is stored on the device: asking the server here would loop, because each answer
+  // changes the entitlement.
+  const loaded = status !== null;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  useEffect(() => {
+    if (!loaded) return;
+    let cancelled = false;
+    const reread = () => {
+      if (busyRef.current) return;
+      void currentLicenseStatus().then(next => {
+        if (cancelled || busyRef.current) return;
+        setStatus(next);
+        setSavedKey(storedLicenseKey());
+        setSuspended(isLicenseSuspended());
+      });
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || [LICENSE_KEY_KEY, LICENSE_TOKEN_KEY, LICENSE_SUSPENDED_KEY].includes(event.key)) reread();
+    };
+    if (seenEntitlement.current !== entitlement) reread();
+    seenEntitlement.current = entitlement;
+    window.addEventListener('storage', onStorage);
+    return () => { cancelled = true; window.removeEventListener('storage', onStorage); };
+  }, [loaded, entitlement]);
 
   const activate = async (event: React.FormEvent) => {
     event.preventDefault();

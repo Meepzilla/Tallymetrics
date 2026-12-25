@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import TopEdgeBar from '@/components/layout/TopEdgeBar';
+import LegalPageView, { legalPathOf } from '@/components/legal/LegalPageView';
 import PasscodeScreens from './passcode/PasscodeScreens';
 import { getAutoLockMinutes, isPasscodeEnabled, isUnlocked, keyStillCurrent, lockNow, PASSCODE_CONFIG_KEY, PASSCODE_ERASED_KEY, removeStoredStudentLinkedPrefs } from '@/lib/secure-store';
 import { DATA_CHANGED_CHANNEL, isOwnDataChangedMessage } from '@/lib/data-transaction';
@@ -15,6 +17,10 @@ import { needsFirstRunPrompt, needsPasscodeOffer, passcodeGateStatus } from '@/l
 // it opens (or an explicit opt-out), and on a device that already has student data it offers it once
 // instead. Existing data is never locked behind a passcode (see passcode-onboarding.ts). Repeated wrong
 // passcodes lock the screen for a growing time (see attempt-lockout.ts).
+//
+// The first screen says that continuing means agreeing to the Terms, so the Terms, refund policy and Privacy Notice open
+// before the passcode choice, on their own: the app, the student data and the free trial (LicenseBanner) all start below
+// this gate, only once it is open. A locked device shows the lock screen on every address, as before.
 
 export const PASSCODE_CHANGE_EVENT = 'tallymetrics-passcode-change';
 
@@ -36,6 +42,13 @@ export default function PasscodeGate({ children }: { children: React.ReactNode }
   const [protectedOn, setProtectedOn] = useState(false);
   // "Remind me later" on the one-time offer dismisses it for this session only (no decision recorded).
   const offerDismissed = useRef(false);
+  const pathname = usePathname();
+  const legalPath = legalPathOf(pathname);
+  // Where Back on a legal page goes: the last other address, whole, so a purchase link keeps its checkout reference.
+  const returnTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (pathname && !legalPathOf(pathname)) returnTo.current = pathname + window.location.search + window.location.hash;
+  }, [pathname]);
 
   useEffect(() => {
     const check = () => {
@@ -95,6 +108,16 @@ export default function PasscodeGate({ children }: { children: React.ReactNode }
     };
   }, []);
 
+  // Back from a legal page, the keyboard and screen reader start at the passcode screen's heading (the link that was
+  // focused is gone, and the screen was only hidden, so nothing in it takes focus by itself).
+  const showLegal = legalPath !== null && (status === 'setup' || status === 'offer');
+  const screensRef = useRef<HTMLDivElement>(null);
+  const wasLegal = useRef(false);
+  useEffect(() => {
+    if (wasLegal.current && !showLegal) screensRef.current?.querySelector('h1')?.focus();
+    wasLegal.current = showLegal;
+  }, [showLegal]);
+
   // Auto-lock after inactivity.
   const lastActive = useRef(Date.now());
   useEffect(() => {
@@ -138,11 +161,17 @@ export default function PasscodeGate({ children }: { children: React.ReactNode }
   if (status === 'checking') return <LoadingGate />;
 
   return (
-    <PasscodeScreens
-      mode={status}
-      onDone={() => { window.dispatchEvent(new Event(PASSCODE_CHANGE_EVENT)); setStatus('open'); }}
-      onLater={() => { offerDismissed.current = true; setStatus('open'); }}
-      onUnlocked={() => setStatus('open')}
-    />
+    <>
+      {/* Hidden, not removed, while a legal page is read, so a passcode already typed is still there on the way back. */}
+      <div ref={screensRef} className={showLegal ? 'hidden' : 'contents'}>
+        <PasscodeScreens
+          mode={status}
+          onDone={() => { window.dispatchEvent(new Event(PASSCODE_CHANGE_EVENT)); setStatus('open'); }}
+          onLater={() => { offerDismissed.current = true; setStatus('open'); }}
+          onUnlocked={() => setStatus('open')}
+        />
+      </div>
+      {showLegal && <LegalPageView path={legalPath} returnTo={returnTo.current} />}
+    </>
   );
 }

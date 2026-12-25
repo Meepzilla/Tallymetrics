@@ -1,9 +1,9 @@
 // What Tallymetrics costs and where to buy it. Shown in Settings → License (LicenseCard).
 //
-// The prices were re-settled 2026-12-23 ($24/mo, $219/yr, district $199). Solo checkout is off since 2026-12-22: both
-// payment links are null until a lawyer has reviewed the published Terms and refund policy (docs/legal/). The
-// links to put back then are in docs/licensing.md, "Solo checkout is off". The customer portal link is shared across
-// prices. The district quote contact was set 2026-12-21 (Devin's pick, the same address the landing page uses), so
+// The prices were re-settled 2026-12-23 ($24/mo, $219/yr, district $199). Solo checkout was off from
+// 2026-12-22 and is on again since 2026-12-25. Each link also has to be active in Stripe, or its button opens a page
+// saying it is deactivated; docs/licensing.md, "Solo checkout", says how to turn it off. The customer portal link is
+// shared across prices. The district quote contact was set 2026-12-21 (Devin's pick, the same address the landing page uses), so
 // Settings shows an "Ask for a quote" link for districts. A plan with no link shows as "not available yet" rather
 // than a broken button.
 //
@@ -31,8 +31,8 @@ export interface SoloPlan {
 }
 
 export const SOLO_PLANS: readonly SoloPlan[] = [
-  { plan: 'monthly', name: 'Solo monthly', price: '$24', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: null },
-  { plan: 'yearly', name: 'Solo yearly', price: '$219', per: 'per year', summary: 'One clinician. $69 less than paying monthly.', paymentLink: null },
+  { plan: 'monthly', name: 'Solo monthly', price: '$24', per: 'per month', summary: 'One clinician. Cancel any time.', paymentLink: 'https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04' },
+  { plan: 'yearly', name: 'Solo yearly', price: '$219', per: 'per year', summary: 'One clinician. $69 less than paying monthly.', paymentLink: 'https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05' },
 ];
 
 export interface DistrictOffer {

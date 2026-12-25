@@ -10,12 +10,24 @@ import {
   LICENSE_ERROR_MESSAGES, activateLicense, parseCheckoutSessionId, waitForCheckoutKey,
 } from '@/lib/licensing/client';
 import { refreshEntitlement } from '@/lib/licensing/entitlement-store';
+import { storageKey } from '@/lib/storage-names';
 
 // Where Stripe sends a buyer after paying (the Payment Link's success URL,
 // /license-purchased/?session_id={CHECKOUT_SESSION_ID}): shows their license key and offers to activate it here.
 //
 // The session ID only lets this page ask the license server for the key bought in that checkout; it can't enable or
 // unlock anything. While licensing is off (lib/licensing/config.ts) the page reads nothing and sends nothing.
+
+// The checkout ID, kept for this tab only, so the key comes back if the page reloads (the app locked, or updated itself)
+// before the buyer has copied it. The server's 24-hour limit still applies, and Delete All Data clears it.
+const CHECKOUT_KEY = storageKey('checkout_session');
+const keptCheckout = () => { try { return window.sessionStorage.getItem(CHECKOUT_KEY); } catch { return null; } };
+const keepCheckout = (id: string | null) => {
+  try {
+    if (id) window.sessionStorage.setItem(CHECKOUT_KEY, id);
+    else window.sessionStorage.removeItem(CHECKOUT_KEY);
+  } catch { /* storage unavailable: the key is still shown this once */ }
+};
 
 type View =
   | { kind: 'off' }
@@ -31,7 +43,8 @@ export default function LicensePurchasedPage() {
 
   useEffect(() => {
     if (!licensingEnabled()) return;
-    const sessionId = parseCheckoutSessionId(new URLSearchParams(window.location.search).get('session_id'));
+    const sessionId = parseCheckoutSessionId(new URLSearchParams(window.location.search).get('session_id'))
+      ?? parseCheckoutSessionId(keptCheckout());
     // Once the key is shown, the checkout ID comes out of the address bar, history and bookmarks. It stays until then,
     // so reloading the page asks again.
     const forgetSessionId = () => window.history.replaceState(null, '', window.location.pathname);
@@ -43,17 +56,20 @@ export default function LicensePurchasedPage() {
     waitForCheckoutKey(sessionId).then(result => {
       if (cancelled) return;
       if (result.ok) {
+        keepCheckout(sessionId);
         forgetSessionId();
         setView({ kind: 'key', key: result.key, activated: false });
       } else if (result.error === 'pending') {
-        setView({ kind: 'error', message: 'Your payment hasn\'t reached the license server yet. Wait a minute, then reload this page. If it still doesn\'t appear, contact support with your receipt: your key can be recovered from it.' });
+        setView({ kind: 'error', message: 'Your payment hasn\'t reached the license server yet. Wait a minute, then reload this page. If it still doesn\'t appear, write to devinllewis+tallymetrics@pm.me with your receipt: your key can be recovered from it.' });
       } else if (result.error === 'expired') {
         // The checkout ID only shows the key for a day after buying (it lingers in history); support can still recover it.
+        keepCheckout(null);
         forgetSessionId();
-        setView({ kind: 'error', message: 'This page only shows the key for a day after buying. Contact support with your receipt: your key can be recovered from it.' });
+        setView({ kind: 'error', message: 'This page only shows the key for a day after buying. Write to devinllewis+tallymetrics@pm.me with your receipt: your key can be recovered from it.' });
       }
       else if (result.error === 'revoked') {
         // Asking again won't change the answer, so the checkout ID comes out of the address bar too.
+        keepCheckout(null);
         forgetSessionId();
         setView({ kind: 'error', message: LICENSE_ERROR_MESSAGES.revoked });
       }
@@ -105,6 +121,12 @@ export default function LicensePurchasedPage() {
               <p className="text-sm text-muted-foreground">
                 Save it somewhere safe, such as a password manager. You&apos;ll need it to use Tallymetrics on another
                 device, and it isn&apos;t in your receipt email.
+              </p>
+              {/* Checkout returns to the browser, whose storage the Home Screen app doesn't share, so this stays after activating. */}
+              <p className="rounded-lg border p-4 text-sm">
+                <strong>Do you open Tallymetrics from a Home Screen icon?</strong> Copy this key, open that app and enter
+                it in Settings → License. The browser and the Home Screen app are licensed separately, and each counts as
+                one of your 3 devices, so you don&apos;t need to activate it here too.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={() => copy(view.key)}>{copied ? 'Copied' : 'Copy key'}</Button>

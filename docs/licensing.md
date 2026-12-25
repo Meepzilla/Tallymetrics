@@ -1,6 +1,6 @@
 # Licensing
 
-Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 60-day free trial, the License card and license checks, and the Stripe live-mode webhook and customer portal are set up. Solo checkout is currently off (see [Solo checkout is off](#solo-checkout-is-off)). With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
+Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 60-day free trial, the License card and license checks, and the Stripe live-mode webhook and customer portal are set up. Solo checkout is on since December 25, 2026 (see [Solo checkout](#solo-checkout)). With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
 
 There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. Tests set the switch themselves (`enabled: true`, or a mock), so they don't depend on it. The staging Worker below, whose app build comes from a branch that is never merged, is where the trial, grace and read-only states are tried by hand.
 
@@ -53,19 +53,21 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 - **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch, when the app comes back into focus or the tab becomes visible (at most once every 45 seconds), and every 5 minutes while it is open. A revoked license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). Revoke a key rather than deleting its row: a key the server doesn't know ("unknown_key") stays on the device, because a misconfigured server would say that of every key, and works until its token and grace period run out. A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
 - **No developer mode**: the app has no built-in switch that unlocks it. Anyone can read the app's code in their browser, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
-## Solo checkout is off
+## Solo checkout
 
-Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. The payment links are also deactivated in Stripe, so they take no payments. The two below were made for the prices set on 2026-12-23.
+Settings → License has a Buy button for each solo plan, from `paymentLink` in `src/lib/licensing/plans.ts`. It was off from December 22 to 25, 2026.
+- Monthly ($24): `https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04` (`plink_1UpryQFsJ8mFF9B8gKdKMV2C`)
+- Yearly ($219): `https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05` (`plink_1UpryUFsJ8mFF9B8W2TaMHQ9`)
 
-The Terms, refund policy and support email are published, but a lawyer hasn't reviewed them yet (automatic renewal above all, see [legal/](legal/README.md)). To turn it back on, reactivate both links in Stripe, then set `paymentLink` to:
-- Monthly ($24): `https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04`
-- Yearly ($219): `https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05`
+A link also has to be **active in Stripe**. Turn it on in Stripe before an app version with the button goes live, because a deactivated link opens a page that says so. To stop selling, deactivate the links in Stripe (it works at once, for every copy of the app), then set `paymentLink` to `null`, which shows "Not available yet". Keys, trials, renewals and Manage subscription work either way.
+
+The renewal terms, with links to the Terms and refund policy, are above the buttons. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links return to the app's current address, so change them when the app moves to tallymetrics.app.
 
 ## Not finished yet
 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change. Until then the free trial runs there but a key can't be activated, so don't publish an APK before this is built and tested on a device.
-- **Legal documents**: the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026. They are in [legal/](legal/README.md), with open questions for a lawyer, and on pages in the app, linked from Settings. The in-app Privacy Notice has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section.
+- **Legal documents**: the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026. They are in [legal/](legal/README.md), with open questions for a lawyer, and on pages in the app, linked from Settings. The first screen on a new device says that continuing means agreeing to the Terms, and the three pages open before the passcode step (`PasscodeGate`). The in-app Privacy Notice has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section.
 
 ## Turning it on
 
@@ -137,7 +139,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 
 **Clinicians buy for themselves.**
 1. They see the plans in Settings → License, which links to Stripe's checkout.
-2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt. For a revoked license it answers 410 "revoked" at any time; `admin/checkout-key` still gives the key.
+2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. It keeps the ID for that tab only (sessionStorage), so the key comes back if the page reloads before the buyer copies it. Checkout returns to the browser, not to a Home Screen app, so the page also says to copy the key into that app. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt. For a revoked license it answers 410 "revoked" at any time; `admin/checkout-key` still gives the key.
 3. Subscribers cancel or change cards through the "Manage subscription" link, which goes to Stripe's customer portal.
 
 If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the admin route, which has no time limit:
