@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.14.2",
+    date: "2026-12-25",
+    title: "Library Security Update",
+    summary: "The framework the app is built with is updated to its latest security release.",
+    changes: [
+      { category: "fixed", summary: "Library Security Update", detail: "Next.js, the framework the app is built with, is updated to its latest 15.5 security release. Nothing about how the app works or what it does with your data changes." },
+    ],
+  },
+  {
     version: "6.14.1",
     date: "2026-12-25",
     title: "Clearer Renewal Terms and Privacy Notice",

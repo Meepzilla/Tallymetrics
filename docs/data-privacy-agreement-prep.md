@@ -1,6 +1,6 @@
 # Tallymetrics Data Privacy Agreement Prep
 
-Last updated: December 25, 2026 · Tallymetrics 6.14.1
+Last updated: December 25, 2026 · Tallymetrics 6.14.2
 
 Tallymetrics may need little or no data privacy agreement, because the app never sends student data off the teacher's device. Even so, a district's IT department will probably want the answers below on file. This page collects them so they can be pasted into whichever form IT uses.
 
