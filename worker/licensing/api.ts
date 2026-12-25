@@ -9,7 +9,7 @@
 //   POST /api/license/trial-start    { startedOn }                   → { ok }    (adds one to that day's count of free trials)
 //   POST /api/license/trial-device   { deviceId, startedOn, deviceType, browser } → { ok }  (records a trial that shares its device ID)
 //   POST /api/license/trial-forget   { deviceId }                    → { ok }    (deletes that record)
-//   POST /api/license/checkout-key   { sessionId }                   → { key }   (within 24 hours of a Stripe checkout; not once revoked)
+//   POST /api/license/checkout-key   { sessionId }                   → { key, emailing }  (within 24 hours of a Stripe checkout; not once revoked)
 //   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
 //   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
 //   POST /api/license/admin/revoke   { key } or { subscriptionId } or { checkoutSessionId },
@@ -26,6 +26,7 @@ import { BROWSERS, DEVICE_TYPES, type Browser, type DeviceType } from '../../src
 import { TRIAL_DAYS, isTrialDay } from '../../src/lib/licensing/trial';
 import { LICENSE_PLANS, TOKEN_VERSION, importPrivateKey, signLicenseToken, type LicensePlan } from '../../src/lib/licensing/token';
 import { checkoutLicenseKey, randomId, randomLicenseKey, sha256Hex, timingSafeEqual } from './crypto';
+import { keyEmailEnabled, sendKeyEmail, type KeyEmail, type KeyEmailEnv } from './key-email';
 import { D1LicenseStore, type D1Database, type LicenseRecord, type LicenseStore, type OrganizationRecord } from './store';
 import { DEFAULT_MAX_DEVICES, handleStripeEvent, verifyStripeSignature, type StripeEvent } from './stripe';
 
@@ -34,7 +35,7 @@ export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
-export interface LicenseEnv {
+export interface LicenseEnv extends KeyEmailEnv {
   /** "true" turns the license server on. */
   LICENSING_ENABLED?: string;
   /** The D1 database (binding in wrangler.jsonc). */
@@ -261,7 +262,9 @@ async function checkoutKey(body: Record<string, unknown>, server: LicenseServer,
   if (!admin && server.now() - license.created_at > CHECKOUT_KEY_WINDOW_MS) return fail('expired', 410);
   // A revoked license (refunded, or ended for misuse) isn't handed out again from the checkout ID; support still can.
   if (!admin && license.status === 'revoked') return fail('revoked', 410);
-  return json({ key: await checkoutLicenseKey(secret, sessionId) });
+  const key = await checkoutLicenseKey(secret, sessionId);
+  // emailing: the key also goes to the buyer's email address, so the page can say so.
+  return json(admin ? { key } : { key, emailing: keyEmailEnabled(server.env) && !!license.email });
 }
 
 async function stripeWebhook(request: Request, rawBody: string, server: LicenseServer): Promise<Response> {
@@ -272,7 +275,8 @@ async function stripeWebhook(request: Request, rawBody: string, server: LicenseS
   if (!(await verifyStripeSignature(rawBody, request.headers.get('Stripe-Signature'), secret, now))) return fail('bad_signature', 400);
   const event = parseJson(rawBody) as StripeEvent | null;
   if (!event || typeof event.id !== 'string' || typeof event.type !== 'string') return fail('bad_request', 400);
-  const outcome = await handleStripeEvent(event, { store: server.store, keySecret, vaultSecretV2: server.env.KEY_VAULT_SECRET_V2, now });
+  const outcome = await handleStripeEvent(event, { store: server.store, keySecret, vaultSecretV2: server.env.KEY_VAULT_SECRET_V2, now,
+    ...(keyEmailEnabled(server.env) ? { emailKey: (email: KeyEmail) => sendKeyEmail(server.env, email) } : {}) });
   // Stripe delivers again anything not answered with a 2xx: used for an event that arrived before it can be applied.
   if (outcome.retry) return json({ received: false, ...outcome }, 409);
   return json({ received: true, ...outcome });

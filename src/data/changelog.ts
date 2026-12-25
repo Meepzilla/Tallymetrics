@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.14.0",
+    date: "2026-12-25",
+    title: "Your License Key by Email",
+    summary: "After you buy online, your license key is also emailed to you.",
+    changes: [
+      { category: "added", summary: "License Key by Email", detail: "When you buy a monthly or yearly plan, your license key is emailed to the address you gave at checkout, with how to use it on your other devices and how to cancel. The page you see after paying still shows it. The email holds nothing about your students." },
+    ],
+  },
+  {
     version: "6.13.1",
     date: "2026-12-25",
     title: "Easier to Stop a Renewal",

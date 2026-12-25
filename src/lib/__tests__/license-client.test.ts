@@ -550,7 +550,7 @@ describe('buying a license', () => {
       if (sleeps === 2) await s.stripe(paidCheckout('cs_test_buy'));
     };
     const result = await client.waitForCheckoutKey('cs_test_buy', { ...options, sleep, attempts: 5 });
-    expect(result.ok).toBe(true);
+    expect(result).toMatchObject({ ok: true, emailing: false });
     expect(sleeps).toBe(2);
     if (!result.ok) return;
     expect(await client.activateLicense(result.key, options)).toMatchObject({ ok: true, status: { state: 'active', plan: 'yearly' } });

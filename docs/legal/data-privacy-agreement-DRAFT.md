@@ -159,7 +159,7 @@ Vendor uses only the following Subprocessors, and only for license and billing f
 | Subprocessor | Function | Data it touches |
 | --- | --- | --- |
 | Cloudflare | App hosting; license server (Workers) and license database (D1) | App code requests (IP address, time, path, seen transiently to answer); license key, random device ID, app version, kind of device and browser, Stripe checkout reference; stored license records in §3.2; the day a free trial started and the total per day, and the records of free trials (§3.1); Usage Counts, only if the District turns them on (§3.7) |
-| Resend | Email delivery for the district portal and license admin app (license keys, sign-in links, reminders, and seat and renewal requests) | Email addresses of District administrators and clinicians, and the message, which can hold a license key |
+| Resend | Email delivery for the license server (the key after an online purchase), the district portal and license admin app (license keys, sign-in links, reminders, and seat and renewal requests) | Email addresses of buyers, District administrators and clinicians, and the message, which can hold a license key |
 | Stripe | Payment processing | Buyer name, email address, billing address where needed for tax, card details, and the random device ID sent by the Buy link, collected by Stripe under its own privacy policy. Vendor never sees card numbers. |
 | [DECISION — name the provider of the support mailbox] | Holds messages sent to Vendor | Sender's name and email address, and whatever the message contains, which can include a license key |
 

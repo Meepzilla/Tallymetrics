@@ -17,9 +17,21 @@ const fresh = () => {
   return db;
 };
 
+// schema.sql before 0006-key-emailed.sql, which 0001 to 0003 predate: they rebuild the table without its column.
+const beforeKeyEmailed = () => {
+  const column = /,\n  -- When the key was last emailed[^\n]*\n  key_emailed_at INTEGER/;
+  const sql = read('schema.sql');
+  if (!column.test(sql)) throw new Error('schema.sql: key_emailed_at changed; update this test');
+  return sql.replace(column, '');
+};
+const freshBeforeKeyEmailed = () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(beforeKeyEmailed());
+  return db;
+};
 const withPlans = (check: string) => {
   const current = "CHECK (plan IN ('monthly', 'yearly', 'lifetime', 'site', 'developer', 'district_member'))";
-  const sql = read('schema.sql');
+  const sql = beforeKeyEmailed();
   if (!sql.includes(current)) throw new Error('schema.sql: the plan CHECK changed; update this test');
   return sql.replace(current, check);
 };
@@ -36,7 +48,7 @@ const OLD_PLAN_LIST = withOldDeviceDefault(withPlans(
 const COLUMNS = [
   'id', 'key_hash', 'plan', 'status', 'expires_at', 'max_devices', 'note', 'stripe_customer_id', 'stripe_subscription_id',
   'stripe_checkout_session_id', 'created_at', 'updated_at', 'email', 'client_reference_id', 'key_ciphertext', 'key_nonce',
-  'key_last4', 'key_vault_version',
+  'key_last4', 'key_vault_version', 'key_emailed_at',
 ];
 const columns = (db: DatabaseSync) => (db.prepare("SELECT name FROM pragma_table_info('licenses')").all() as { name: string }[]).map(r => r.name);
 const insertLicense = (db: DatabaseSync, id: string, plan: string, extra: Record<string, unknown> = {}) => {
@@ -141,7 +153,7 @@ describe('migrations/0001-plan-list.sql', () => {
     insertLicense(db, 'school-row', 'school');
     db.prepare('DELETE FROM licenses').run();
     db.exec(read('migrations/0001-plan-list.sql'));
-    expect(columns(db)).toEqual(columns(fresh()));
+    expect(columns(db)).toEqual(columns(freshBeforeKeyEmailed()));
     // The same definition, not just the same column names: constraints, UNIQUEs and defaults survive the rebuild.
     for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(fivePlans(), table));
     insertLicense(db, 'dup', 'site', { stripe_subscription_id: 'sub_1', stripe_checkout_session_id: 'cs_1' });
@@ -216,7 +228,7 @@ describe('migrations/0002-district-member.sql', () => {
     db.exec(read(file));
     // 0003 brings the rebuilt table's max_devices default in line with schema.sql (3, was 5).
     db.exec(read('migrations/0003-device-default.sql'));
-    const created = fresh();
+    const created = freshBeforeKeyEmailed();
     created.exec(ADD_ORG);
     for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(created, table));
     expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'idx_licenses_org'").all()).toHaveLength(1);
@@ -233,7 +245,7 @@ describe('migrations/0002-district-member.sql', () => {
     const before = rows();
     db.exec(read('migrations/0003-device-default.sql'));
     expect(rows()).toEqual(before);
-    const created = fresh();
+    const created = freshBeforeKeyEmailed();
     created.exec(ADD_ORG);
     for (const table of ['licenses', 'activations']) expect(normalizedDdl(db, table)).toBe(normalizedDdl(created, table));
   });

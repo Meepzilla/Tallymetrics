@@ -432,7 +432,8 @@ export function parseCheckoutSessionId(value: string | null): string | null {
 }
 
 export type CheckoutKeyResult =
-  | { ok: true; key: string }
+  /** emailing: the server also emails the key to the buyer. */
+  | { ok: true; key: string; emailing: boolean }
   | { ok: false; error: 'pending' | 'expired' | 'revoked' | 'offline' | 'server_error' | 'disabled' };
 
 /**
@@ -448,7 +449,7 @@ export async function fetchCheckoutKey(sessionId: string, options: LicenseClient
   if (reply.status === 410 && reply.json.error === 'expired') return { ok: false, error: 'expired' };
   if (reply.status === 410 && reply.json.error === 'revoked') return { ok: false, error: 'revoked' };
   const key = typeof reply.json.key === 'string' ? normalizeLicenseKey(reply.json.key) : null;
-  return reply.status === 200 && key ? { ok: true, key } : { ok: false, error: 'server_error' };
+  return reply.status === 200 && key ? { ok: true, key, emailing: reply.json.emailing === true } : { ok: false, error: 'server_error' };
 }
 
 /**

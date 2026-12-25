@@ -30,6 +30,8 @@ export interface LicenseRecord {
   key_nonce?: string | null;
   key_last4?: string | null;
   key_vault_version?: number | null;
+  /** When the key was last emailed to `email`. Absent until 0006-key-emailed.sql is applied. */
+  key_emailed_at?: number | null;
   /** The district organization a district_member license belongs to. Null or absent on every other license. */
   org_id?: string | null;
 }
@@ -54,6 +56,8 @@ export interface LicenseStore {
   findOrganization(id: string): Promise<OrganizationRecord | null>;
   insert(record: LicenseRecord): Promise<void>;
   update(id: string, changes: LicenseUpdate, now: number): Promise<void>;
+  /** Notes that the key was emailed. Fails on a database without 0006-key-emailed.sql. */
+  markKeyEmailed(id: string, now: number): Promise<void>;
   /** The device IDs the license is active on. */
   activations(licenseId: string): Promise<string[]>;
   /**
@@ -142,6 +146,10 @@ export class D1LicenseStore implements LicenseStore {
     const sets = [...columns.map(c => `${c} = ?`), 'updated_at = ?'].join(', ');
     await this.db.prepare(`UPDATE licenses SET ${sets} WHERE id = ?`)
       .bind(...columns.map(c => changes[c] ?? null), now, id).run();
+  }
+
+  async markKeyEmailed(id: string, now: number) {
+    await this.db.prepare('UPDATE licenses SET key_emailed_at = ? WHERE id = ?').bind(now, id).run();
   }
 
   async activations(licenseId: string) {
