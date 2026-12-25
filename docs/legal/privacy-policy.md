@@ -1,6 +1,6 @@
 # Tallymetrics Privacy Notice
 
-> **In effect since December 25, 2026.** The app shows this text on its Privacy page (`src/app/(app)/privacy/page.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
+> **In effect since December 25, 2026.** The app shows this text on its Privacy page (`src/components/legal/PrivacyContent.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
 
 In effect and last updated December 25, 2026
 

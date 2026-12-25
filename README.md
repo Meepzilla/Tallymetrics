@@ -60,7 +60,7 @@ It runs entirely on the device: there is no account and no AI, and no server rec
 - Backups to a file, optionally password-protected; restoring can merge or replace. Quick Backup makes a protected backup with one press, using a password chosen once (the key made from it is stored, encrypted when passcode protection is on; the password is not).
 - A Student Access Lock with a PIN.
 - A strict Content Security Policy: only the app's own scripts can run.
-- A [Privacy Notice](src/app/(app)/privacy/page.tsx) page in the app.
+- A [Privacy Notice](src/components/legal/PrivacyContent.tsx) page in the app.
 - Found a security problem? See [SECURITY.md](SECURITY.md) for how to report it. Do not include real student data in a report.
 
 Five color themes (Settings → Interface): Dark (the default, navy and gold), Light (white and gold), High Contrast (black, white and bright yellow), Pastel (soft lavender, baby blue and mint, with plum buttons) and Pink (soft pink and warm white, with deep rose buttons), saved on each device. All five meet WCAG AA text contrast. A sixth, Custom, takes an accent and a background color the user picks and works out the rest (src/lib/custom-theme.ts), adjusting a pick where needed to keep AA text contrast.

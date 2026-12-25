@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.12.0",
+    date: "2026-12-25",
+    title: "Terms on the First Screen",
+    summary: "The first screen on a new device now links to the Terms of Service and Privacy Notice.",
+    changes: [
+      { category: "added", summary: "Agreement to the Terms on the First Screen", detail: "Before you choose a passcode, the app now says that continuing means you agree to the Terms of Service and have read the Privacy Notice, with links to both. On a new device the free trial starts only after that screen." },
+      { category: "improved", summary: "Read the Terms Before You Start", detail: "The Terms of Service, refund policy and Privacy Notice now open on a new device without choosing a passcode first." },
+    ],
+  },
+  {
     version: "6.11.1",
     date: "2026-12-25",
     title: "Terms and Privacy Notice in Effect",
