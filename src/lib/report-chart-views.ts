@@ -918,6 +918,8 @@ export function buildPromptSummary(
 
 export interface GoalOutcomeRow {
   goalId: string;
+  /** 'prompts': a goal scored by prompt level, where `correct` holds the independent responses and `incorrect` the prompted ones. */
+  scoredBy: 'trials' | 'prompts';
   goalName: string;
   typeLabel: string;
   sessionCount: number;
@@ -931,8 +933,20 @@ export interface GoalOutcomeRow {
   target: number | null;
 }
 
+/** A goal measured as % independent: its responses are tallied by prompt level, not as correct or incorrect. */
+function isPromptLevelGoal(goal: Goal): boolean {
+  const cap = captureTypeOf(goal);
+  return cap === 'CUSTOM' ? goal.customType?.kind === 'prompting' : cap === 'PROMPTING';
+}
+
+function promptLevelResponses(data: Record<string, any>): { correct: number; approximate: number; incorrect: number } {
+  const { Independent: independent, ...prompted } = promptTotals(data);
+  return { correct: independent, approximate: 0, incorrect: Object.values(prompted).reduce((a, b) => a + b, 0) };
+}
+
 /**
- * Side-by-side response breakdown per active trial-based goal (replaces the Sankey flow diagram).
+ * Response breakdown per active goal scored by trials (correct, approximate, incorrect) or by prompt level
+ * (independent, prompted), for the At a glance comparison bars. Other goals have no row.
  */
 export function buildGoalOutcomeComparison(
   sessions: SessionData[],
@@ -943,7 +957,8 @@ export function buildGoalOutcomeComparison(
   const rows: GoalOutcomeRow[] = [];
 
   for (const goal of goals) {
-    if (pooledTrialResponses(goal) === null) continue;
+    const byPrompts = isPromptLevelGoal(goal);
+    if (!byPrompts && pooledTrialResponses(goal) === null) continue;
     let correct = 0;
     let approximate = 0;
     let incorrect = 0;
@@ -952,7 +967,7 @@ export function buildGoalOutcomeComparison(
     for (const session of sessions) {
       const entry = (session.goals ?? []).find(g => g.goalId === goal.id);
       if (!entry?.data) continue;
-      const resp = pooledTrialResponses(goal, withoutRunningTimers(entry.data));
+      const resp = byPrompts ? promptLevelResponses(entry.data) : pooledTrialResponses(goal, withoutRunningTimers(entry.data));
       if (!resp) continue;
       const opps = resp.correct + resp.approximate + resp.incorrect;
       if (opps === 0) continue;
@@ -967,6 +982,7 @@ export function buildGoalOutcomeComparison(
 
     rows.push({
       goalId: goal.id,
+      scoredBy: byPrompts ? 'prompts' : 'trials',
       goalName: fillNameBlanks(goal),
       typeLabel: goalTypeLabel(goal),
       sessionCount,
