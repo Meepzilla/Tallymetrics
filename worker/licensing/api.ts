@@ -6,6 +6,7 @@
 //
 //   POST /api/license/activate       { key, deviceId, appVersion }   → { token }
 //   POST /api/license/deactivate     { key, deviceId }               → { ok }
+//   POST /api/license/trial-start    { startedOn }                   → { ok }    (adds one to that day's count of free trials)
 //   POST /api/license/checkout-key   { sessionId }                   → { key }   (within 24 hours of a Stripe checkout; not once revoked)
 //   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
 //   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
@@ -14,9 +15,11 @@
 //   POST /api/license/admin/checkout-key { sessionId },             Authorization: Bearer ADMIN_TOKEN → { key }
 //                                                                   (a buyer's lost key, at any time)
 //
-// Requests carry only a license key, the app's random device ID and its version. Nothing about students.
+// License requests carry only a license key, the app's random device ID and its version. A trial's carries only the day
+// it started, and only a total per day is kept. Nothing about students.
 
 import { normalizeLicenseKey } from '../../src/lib/licensing/key-format';
+import { TRIAL_DAYS, isTrialDay } from '../../src/lib/licensing/trial';
 import { LICENSE_PLANS, TOKEN_VERSION, importPrivateKey, signLicenseToken, type LicensePlan } from '../../src/lib/licensing/token';
 import { checkoutLicenseKey, randomId, randomLicenseKey, sha256Hex, timingSafeEqual } from './crypto';
 import { D1LicenseStore, type D1Database, type LicenseRecord, type LicenseStore } from './store';
@@ -162,6 +165,20 @@ async function deactivate(body: Record<string, unknown>, server: LicenseServer):
   return json({ ok: true });
 }
 
+/**
+ * Counts a free trial on the day it started. The day is the device's own, which can be a day either side of UTC. A day
+ * a running trial can't have started on is refused, so the table can't be filled with made-up days. Nothing about
+ * the sender is stored.
+ */
+async function trialStart(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const day = typeof body.startedOn === 'string' && isTrialDay(body.startedOn) ? body.startedOn : null;
+  if (!day) return fail('bad_request', 400);
+  const daysAgo = Math.floor(server.now() / DAY_MS) - Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+  if (daysAgo < -1 || daysAgo > TRIAL_DAYS) return fail('bad_request', 400);
+  await server.store.countTrialStart(day);
+  return json({ ok: true });
+}
+
 /** The key bought in a checkout. Without `admin`, only within CHECKOUT_KEY_WINDOW_MS of the license being created. */
 async function checkoutKey(body: Record<string, unknown>, server: LicenseServer, admin = false): Promise<Response> {
   const secret = server.env.LICENSE_KEY_SECRET;
@@ -268,6 +285,7 @@ export async function handleLicenseRoute(request: Request, server: LicenseServer
   switch (path) {
     case 'activate': return activate(body, server);
     case 'deactivate': return deactivate(body, server);
+    case 'trial-start': return trialStart(body, server);
     case 'checkout-key': return checkoutKey(body, server);
     case 'admin/issue':
     case 'admin/revoke':

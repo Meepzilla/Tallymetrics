@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 import { licensingEnabled } from './config';
 import { UNRESTRICTED, type Entitlement } from './entitlement';
-import { currentEntitlement, refreshLicense, type LicenseClientOptions } from './client';
+import { currentEntitlement, refreshLicense, reportTrialStart, type LicenseClientOptions } from './client';
 
 /** Shown when a change is refused because the app is read-only. */
 export const READ_ONLY_MESSAGE =
@@ -43,6 +43,8 @@ function startCheck(options: LicenseClientOptions): Promise<Entitlement> {
     await refreshLicense(options);
     const next = await currentEntitlement(options);
     setEntitlement(next);
+    // Not waited for: counting the trial must never delay or change what the user may do.
+    void reportTrialStart(options).catch(() => undefined);
     return next;
   })();
   inFlight = run;

@@ -64,3 +64,10 @@ CREATE TABLE IF NOT EXISTS stripe_events (
   type TEXT NOT NULL,
   received_at INTEGER NOT NULL
 );
+
+-- How many free trials started on each day. Only totals: nothing says which device or person a trial belongs to.
+CREATE TABLE IF NOT EXISTS trial_starts (
+  -- The day the trials started, on the device's own calendar (YYYY-MM-DD).
+  day TEXT PRIMARY KEY,
+  trials INTEGER NOT NULL
+);

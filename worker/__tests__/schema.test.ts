@@ -71,6 +71,20 @@ describe('schema.sql', () => {
     expect(db.prepare('SELECT COUNT(*) AS n FROM licenses').get()).toEqual({ n: 1 });
   });
 
+  it('counts trials per day, the same from schema.sql and from 0004-trial-starts.sql', async () => {
+    const migrated = new DatabaseSync(':memory:');
+    migrated.exec(read('migrations/0004-trial-starts.sql'));
+    migrated.exec(read('migrations/0004-trial-starts.sql')); // safe to run again
+    const ddl = (db: DatabaseSync) => db.prepare("SELECT sql FROM sqlite_master WHERE name = 'trial_starts'").get();
+    expect(ddl(migrated)).toEqual(ddl(fresh()));
+    const d1 = { prepare: (sql: string) => ({ bind: (...args: never[]) => ({ run: async () => { migrated.prepare(sql).run(...args); return {}; } }) }) };
+    const store = new D1LicenseStore(d1 as never);
+    for (const day of ['2027-01-15', '2027-01-15', '2027-01-16']) await store.countTrialStart(day);
+    expect(migrated.prepare('SELECT day, trials FROM trial_starts ORDER BY day').all()).toEqual([
+      { day: '2027-01-15', trials: 2 }, { day: '2027-01-16', trials: 1 },
+    ]);
+  });
+
   it('runs every statement the license server uses', () => {
     const db = fresh();
     insertLicense(db, 'a', 'developer');

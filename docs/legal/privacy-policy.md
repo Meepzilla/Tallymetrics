@@ -8,7 +8,7 @@
 
 Last updated [DECISION 4 - prefilled, confirm or change: date left blank, to be set to the launch day]
 
-**In short:** Tallymetrics keeps student information only on the device where you enter it. Student data is never sent to a server, the developer, or anyone else; the only thing sent is your license key, to check it (see Licenses and payments). There are no accounts, analytics, advertising or tracking.
+**In short:** Tallymetrics keeps student information only on the device where you enter it. Student data is never sent to a server, the developer, or anyone else; the only things sent are your license key, to check it, and the day a free trial started, to count trials (see Licenses and payments). There are no accounts, advertising or tracking, and no analytics beyond that count.
 
 Published by Tallymetrics LLC, an Oregon limited liability company.
 
@@ -42,18 +42,20 @@ Encryption at rest is opt-in. Student data is encrypted on the device only when 
 
 ## Licenses and payments
 
-To check a license, the app contacts Tallymetrics's license server, which runs on Cloudflare at the app's own address. **It never receives student data.** Each request carries only:
+To check a license, the app contacts Tallymetrics's license server, which runs on Cloudflare at the app's own address. **It never receives student data.** Each license request carries only:
 
 - the license key you entered;
 - a random ID the app made for this device (not a hardware or advertising ID);
 - the app's version number;
 - just after buying online, Stripe's reference for that checkout, to fetch your new key.
 
+**Free trials are counted.** When a free trial is running on a device with no license key, the app tells the license server the day the trial started, and nothing else: no name, email address, device ID or student data. It does this once per device. The server adds one to that day's total and keeps only the totals, which don't show who started a trial.
+
 The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself, its plan, status and end date, the devices it is active on (their random IDs, the app version, and when each was first and last seen), and, for a license bought online, the payment processor's reference numbers and the email address given at checkout, so your key can be delivered and resent. For a license bought online it also keeps an encrypted copy of the key, so a lost key can be reissued to the buyer; the copy can only be opened with a separate secret held on the license admin service, not on this server. For a license from your district, it keeps the email address your district gave for you and the same kind of encrypted copy. For a license we issue to you directly, it keeps the email address given for that license and the same kind of encrypted copy. It keeps no names or card details.
 
 **Payments** are handled by Stripe, which collects your name, email address and card details under its own privacy policy (https://stripe.com/privacy). The app and the license server never see your card number.
 
-**On this device** the app also keeps the license key, the signed license it was given, the device's random ID and the day the free trial started. Removing the license in Settings → License deletes the key and the signed license from this device and frees its place on the license.
+**On this device** the app also keeps the license key, the signed license it was given, the device's random ID, the day the free trial started and whether that trial has been counted. Removing the license in Settings → License deletes the key and the signed license from this device and frees its place on the license.
 
 License records are kept while the license is active and afterwards for as long as tax and accounting rules require. To ask what is held about a license, to have the email address on it removed, or to have a device's record removed, contact [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me]. If we are ever legally compelled to disclose license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. Student data cannot be affected by a server breach, because it never reaches a server.
 

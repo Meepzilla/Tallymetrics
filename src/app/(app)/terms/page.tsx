@@ -116,7 +116,8 @@ export default function TermsPage() {
           App stores and what the license server receives. In short: the license server receives only your license
           key, a random device ID and the App version, and, for a license bought online, the email address given at
           checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider’s
-          checkout ID, which the purchase page sends once to show you your key.
+          checkout ID, which the purchase page sends once to show you your key. During a free trial it receives only the
+          day the trial started, once per device, and keeps only a total for each day.
         </p>
         <p>
           The license server also keeps an <strong>encrypted, recoverable copy of your license key</strong>, so a lost

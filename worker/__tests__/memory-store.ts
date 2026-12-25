@@ -5,6 +5,7 @@ export class MemoryLicenseStore implements LicenseStore {
   licenses = new Map<string, LicenseRecord>();
   devices = new Map<string, Map<string, { appVersion: string; firstSeen: number; lastSeen: number }>>();
   events = new Set<string>();
+  trialStarts = new Map<string, number>();
   organizations = new Map<string, OrganizationRecord>();
 
   async findByKeyHash(keyHash: string) {
@@ -49,5 +50,8 @@ export class MemoryLicenseStore implements LicenseStore {
   }
   async recordEvent(id: string) {
     this.events.add(id);
+  }
+  async countTrialStart(day: string) {
+    this.trialStarts.set(day, (this.trialStarts.get(day) ?? 0) + 1);
   }
 }
