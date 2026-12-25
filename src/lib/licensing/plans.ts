@@ -1,7 +1,7 @@
 // What Tallymetrics costs and where to buy it. Shown in Settings → License (LicenseCard).
 //
 // The prices were re-settled 2026-12-23 ($24/mo, $219/yr, district $199). Solo checkout is off since 2026-12-22: both
-// payment links are null until the Terms of Service, refund policy and support email are published (docs/legal/). The
+// payment links are null until a lawyer has reviewed the published Terms and refund policy (docs/legal/). The
 // links to put back then are in docs/licensing.md, "Solo checkout is off". The customer portal link is shared across
 // prices. The district quote contact was set 2026-12-21 (Devin's pick, the same address the landing page uses), so
 // Settings shows an "Ask for a quote" link for districts. A plan with no link shows as "not available yet" rather

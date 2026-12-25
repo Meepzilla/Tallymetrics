@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.11.1",
+    date: "2026-12-25",
+    title: "Terms and Privacy Notice in Effect",
+    summary: "The Terms of Service, refund policy and Privacy Notice are no longer drafts.",
+    changes: [
+      { category: "improved", summary: "Terms, Refund Policy and Privacy Notice in Effect", detail: "All three took effect on December 25, 2026, and each page shows the date. Some wording is clearer too: what counts as a device, when there is no grace period, how a trial is counted, and a refund of the unused part if you cancel over a change to the Terms. You can read them from Settings. What the app does with your data hasn't changed, and student data still never leaves your device." },
+    ],
+  },
+  {
     version: "6.11.0",
     date: "2026-12-25",
     title: "Device Type and Trial Sharing",

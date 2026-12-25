@@ -57,7 +57,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 
 Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. The payment links are also deactivated in Stripe, so they take no payments. The two below were made for the prices set on 2026-12-23.
 
-To turn it back on, once the Terms, refund policy and support email are published, reactivate both links in Stripe, then set `paymentLink` to:
+The Terms, refund policy and support email are published, but a lawyer hasn't reviewed them yet (automatic renewal above all, see [legal/](legal/README.md)). To turn it back on, reactivate both links in Stripe, then set `paymentLink` to:
 - Monthly ($24): `https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04`
 - Yearly ($219): `https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05`
 
@@ -65,7 +65,7 @@ To turn it back on, once the Terms, refund policy and support email are publishe
 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change. Until then the free trial runs there but a key can't be activated, so don't publish an APK before this is built and tested on a device.
-- **Legal documents**: the Terms of Service and refund policy are drafts, not in effect. They are in [legal/](legal/README.md), with decisions to confirm and questions for a lawyer, and as draft pages in the app, linked from Settings. The in-app Privacy Notice has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section.
+- **Legal documents**: the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026. They are in [legal/](legal/README.md), with open questions for a lawyer, and on pages in the app, linked from Settings. The in-app Privacy Notice has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section.
 
 ## Turning it on
 
@@ -159,7 +159,7 @@ Districts usually also ask for a data privacy agreement, a W-9 and an accessibil
 
 ## Refunds
 
-The draft policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 30 days of purchase or renewal; districts follow their quote or invoice.
+The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 30 days of purchase or renewal; districts follow their quote or invoice. Someone who cancels because they don't accept a material change to the Terms gets the unused part back.
 
 To process one:
 1. Refund the payment in Stripe.

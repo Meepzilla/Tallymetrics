@@ -4,10 +4,9 @@ import { FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { APP_NAME } from '@/lib/appConstants';
 
-// Terms of Service. DRAFT, not in effect: this page carries the fixed draft from docs/legal/terms-of-service.md
-// (legal review, December 22, 2026; section 8 expanded December 25, 2026). The [DECISION n] values are prefilled and not yet confirmed, and the DRAFT
-// banner stays until they are. Keep this page in step with docs/legal/terms-of-service.md, except the
-// business name: this page keeps Devin Lewis, doing business as Tallymetrics, until the LLC is filed and in effect.
+// Terms of Service, in effect since December 25, 2026. Keep this page in step with docs/legal/terms-of-service.md. The
+// party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. A material change
+// needs a new effective date and 30 days' email notice to subscribers (section 13).
 
 export const metadata = { title: `Terms of Service | ${APP_NAME}` };
 
@@ -31,18 +30,14 @@ export default function TermsPage() {
             <FileText className="h-10 w-10 shrink-0 text-primary" aria-hidden />
             <div>
               <h1 className="text-3xl font-bold">Terms of Service</h1>
-              <p className="text-sm text-muted-foreground">Draft updated December 25, 2026</p>
+              <p className="text-sm text-muted-foreground">Effective December 25, 2026</p>
             </div>
           </div>
         </CardHeader>
         <CardContent className="text-sm leading-relaxed">
-          <p className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
-            <strong>DRAFT, not in effect.</strong> Nothing on this page is final until the decisions flagged in the
-            draft documents are confirmed. Review with a lawyer before publishing.
-          </p>
-          <p className="mt-3">
+          <p>
             These terms are an agreement between you and Devin Lewis, doing business as {APP_NAME}
-            {/* Becomes Tallymetrics LLC, as in docs/legal/terms-of-service.md, once the LLC is filed and in effect. Also in Contact, below. */}
+            {/* Becomes Tallymetrics LLC once the LLC is filed and in effect. Also in Contact, below. */}
             {' '}(“we”, “us”) for your use of {APP_NAME} (the “App”). By starting a trial, buying a license, or using a
             license key, you agree to them. If you are agreeing for a district or other organization, you confirm you
             are authorized to bind it, and “you” means that organization.
@@ -62,8 +57,7 @@ export default function TermsPage() {
         <p>
           Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes{' '}
           <strong>read-only</strong> until a license is entered: you can still view, print, export, back up, restore
-          and delete your data, but you can’t add or change it. There is no grace period after a free trial.
-          Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
+          and delete your data, but you can’t add or change it. There is no grace period after a free trial. If the device already has students when the trial begins, the 60 days count from the day the earliest of them was added. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
         </p>
       </Section>
 
@@ -71,7 +65,7 @@ export default function TermsPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Solo plans.</strong> A monthly subscription at $24 per month or a yearly subscription at $219 per year, for one clinician, bought online.</li>
           <li><strong>District plans.</strong> A yearly site license at $199 per teacher (clinician) per year, bought by quote and invoice. The order or quote sets the number of clinicians and the term.</li>
-          <li><strong>License keys.</strong> A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians’ keys, up to the number of clinicians in the order.</li>
+          <li><strong>License keys.</strong> A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians’ keys, up to the number of clinicians in the order. Each browser or Home Screen app where you enter the key counts as one device, so Safari and the Home Screen app on the same iPad count as two. Removing the license in Settings → License while online frees its place; if you can’t, write to us and we’ll free it.</li>
           <li><strong>Lifetime licenses</strong> are hand-issued only and are not for sale.</li>
           <li>There is no School tier.</li>
           <li><strong>Don’t share keys</strong> outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.</li>
@@ -87,7 +81,6 @@ export default function TermsPage() {
           <li>
             <strong>Cancel any time</strong> through the “Manage subscription” link in Settings → License, or by
             writing to devinllewis+tallymetrics@pm.me.
-            {/* [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me] */}
             {' '}Cancelling stops the next renewal. The App keeps working until the end of the period you paid for.
           </li>
           <li>District licenses are invoiced and do not renew automatically unless the order says so.</li>
@@ -104,7 +97,7 @@ export default function TermsPage() {
 
       <Section title="6. When a license ends">
         <ul className="list-disc space-y-1 pl-5">
-          <li><strong>Paid licenses only:</strong> when a paid license ends or is cancelled and not renewed, the App keeps working for a 30-day grace period, then becomes read-only (see section 2).</li>
+          <li><strong>Paid licenses only:</strong> when a paid license ends or is cancelled and not renewed, the App keeps working for a 30-day grace period, then becomes read-only (see section 2). There is no grace period when a license is refunded or revoked, or when a district’s license is suspended or closed: the license stops working the next time the device is online.</li>
           <li><strong>Free trial:</strong> no grace period. When the 60-day free trial ends, the App becomes read-only straight away.</li>
           <li><strong>Your data is never deleted or locked away by us</strong>: it stays on your device, and viewing, exporting, CSV export, backup, restore and deletion always work, in read-only mode and at every other stage. Exports are never locked.</li>
         </ul>
@@ -113,12 +106,7 @@ export default function TermsPage() {
       <Section title="7. Your data and privacy">
         <p>
           The <Link href="/privacy" className="underline hover:text-primary">Privacy Notice</Link> explains what the
-          App stores and what the license server receives. In short: the license server receives only your license
-          key, a random device ID, the App version and the kind of device and browser, and, for a license bought online, the email address given at
-          checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider’s
-          checkout ID, which the purchase page sends once to show you your key. During a free trial it receives the
-          day the trial started, once per device, and keeps a total for each day; unless you turn it off in Settings →
-          License, it also receives and keeps the device’s random ID, that day and the kind of device and browser. The Privacy Notice also covers
+          App stores and what the license server receives. In short: the App sends the license server only your license key, a random device ID, the App version and the kind of device and browser and, just after an online purchase, Stripe’s checkout reference, to show you your key (this works for 24 hours). For a license bought online, Stripe also tells the server about the purchase, and the server keeps the email address given at checkout, so your key can be delivered and resent, the device ID the Buy link gave Stripe, and Stripe’s reference numbers. During a free trial the App also sends the day the trial started, once for each trial, and the server keeps a total for each day. For a trial that starts in App version 6.11.0 or later, unless you turn it off in Settings → License, the server also receives and keeps the device’s random ID, that day and the kind of device and browser. The Privacy Notice also covers
           the business records we keep about customers and districts.
         </p>
         <p>
@@ -141,7 +129,6 @@ export default function TermsPage() {
           For districts, the App’s handling of student data is described in our data privacy documentation. A data
           privacy agreement (DPA) is in preparation and is not yet available to sign. We will consider a district’s
           own DPA on request.
-          {/* [DECISION 6 - prefilled default, confirm or change: DPA in preparation, will consider a district's own DPA] */}
         </p>
       </Section>
 
@@ -209,13 +196,12 @@ export default function TermsPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Governing law:</strong> the laws of the State of Oregon, without regard to its conflict-of-law rules.
-            {/* [DECISION 2 - prefilled, confirm or change: Oregon] */}
           </li>
           <li><strong>Changes:</strong> we may update these terms. We’ll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don’t, cancel and ask for a pro-rated refund of any prepaid period.</li>
           <li><strong>Order of precedence:</strong> for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.</li>
           <li>
             <strong>Contact:</strong> Devin Lewis, doing business as {APP_NAME}, devinllewis+tallymetrics@pm.me.
-            {/* The name becomes Tallymetrics LLC once it is filed and in effect. [DECISION 3 - prefilled, confirm or change] */}
+            {/* The name becomes Tallymetrics LLC once it is filed and in effect. */}
           </li>
         </ul>
       </Section>
