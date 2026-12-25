@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { APP_NAME } from '@/lib/appConstants';
 
 // Terms of Service. DRAFT, not in effect: this page carries the fixed draft from docs/legal/terms-of-service.md
-// (legal review, December 22, 2026). The [DECISION n] values are prefilled and not yet confirmed, and the DRAFT
+// (legal review, December 22, 2026; section 8 expanded December 25, 2026). The [DECISION n] values are prefilled and not yet confirmed, and the DRAFT
 // banner stays until they are. Keep this page in step with docs/legal/terms-of-service.md.
 
 export const metadata = { title: `Terms of Service | ${APP_NAME}` };
@@ -30,7 +30,7 @@ export default function TermsPage() {
             <FileText className="h-10 w-10 shrink-0 text-primary" aria-hidden />
             <div>
               <h1 className="text-3xl font-bold">Terms of Service</h1>
-              <p className="text-sm text-muted-foreground">Draft prepared December 22, 2026</p>
+              <p className="text-sm text-muted-foreground">Draft updated December 25, 2026</p>
             </div>
           </div>
         </CardHeader>
@@ -140,11 +140,24 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="8. Acceptable use">
+      <Section title="8. Ownership and acceptable use">
         <p>
-          Don’t attempt to bypass licensing, reverse-engineer license keys, overload the license server, or use the
-          App in breach of law (including student privacy laws). You are responsible for having the right to record
-          the student information you enter.
+          We own the App, including its code, design, text, artwork and built-in goal bank, or have the right to use them. These terms give you a right to use the App, not ownership of any part of it.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><strong>No copying or reselling.</strong> Don’t copy, modify, translate, republish, sell, rent, sublicense or distribute the App or any part of it, except for the copies your device makes when you install and use it normally.</li>
+          <li><strong>No reverse engineering.</strong> Don’t decompile, disassemble or reverse-engineer the App or its license keys, or try to obtain its source code.</li>
+          <li><strong>No extracting the goal bank.</strong> Don’t scrape, bulk-export or republish the built-in goal bank, templates or other content, or use them to build another goal bank, dataset or product, or to train AI models.</li>
+          <li><strong>No competing products.</strong> Don’t use the App, its content or its design to create, or help someone else create, a product that competes with it.</li>
+          <li><strong>No getting around licensing.</strong> Don’t bypass or tamper with licensing, trials or device limits, or overload or interfere with the license server.</li>
+          <li><strong>Our notices and name.</strong> Don’t remove copyright or other notices, or use the Tallymetrics name or logo in a way that suggests we made or endorse something we didn’t.</li>
+          <li><strong>Follow the law.</strong> Don’t use the App in breach of any law, including student privacy laws. You are responsible for having the right to record the student information you enter.</li>
+        </ul>
+        <p>
+          <strong>Your work stays yours.</strong> Nothing here limits your own data, or your professional use of goals from the goal bank: you can edit them, put them in students’ IEPs, and print, export and share the reports, plans and records you make, during and after your license.
+        </p>
+        <p>
+          These limits apply as far as the law allows. They don’t take away rights the law says can’t be waived, or rights you have under the licenses of open-source components in the App.
         </p>
       </Section>
 
@@ -177,7 +190,7 @@ export default function TermsPage() {
       <Section title="12. Ending these terms">
         <p>
           You can stop using the App at any time. We may suspend or end a license that breaks these terms, after
-          notice where reasonable. Sections 6, 10, 11 and 13 continue after these terms end.
+          notice where reasonable. Sections 6, 8, 10, 11 and 13 continue after these terms end.
         </p>
       </Section>
 

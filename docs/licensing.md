@@ -151,7 +151,7 @@ The key is worked out from the checkout, so it can always be recovered. The data
 
 The production database accepts these keys since 2026-12-22 (`worker/licensing/migrations/0003-device-default.sql`).
 
-Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT). Before selling to any district, check with your employer about ownership of the app and any conflict-of-interest rules, which matter most for a district you work for.
+Districts usually also ask for a data privacy agreement, a W-9 and an accessibility statement (the VPAT).
 
 ## Refunds
 

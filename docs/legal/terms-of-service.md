@@ -2,6 +2,8 @@
 
 > **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in DECISIONS.md in this folder. Review with a lawyer before publishing.
 >
+> Updated 2026-12-25: section 8 now covers ownership, copying, reverse engineering, the goal bank and competing products, and continues after the terms end (section 12). *(Lawyer: confirm section 8 is enforceable for consumers and public agencies.)*
+>
 > Fixed draft prepared 2026-12-22 from repo master `docs/legal/terms-of-service.md`. Changes from the source draft: section 6 grace period limited to paid licenses, section 7 now discloses the encrypted recoverable key copy and carries the 72-hour breach notice, DPA wording softened, prices and device limits named, placeholders prefilled from DECISIONS.md and flagged inline.
 
 Effective [DECISION 4 - prefilled, confirm or change: effective date left blank, to be set to the launch day]
@@ -54,9 +56,21 @@ The license server also keeps an **encrypted, recoverable copy of your license k
 
 For districts, the App's handling of student data is described in our data privacy documentation. [DECISION 6 - prefilled default, confirm or change: A data privacy agreement (DPA) is in preparation and is not yet available to sign. We will consider a district's own DPA on request.]
 
-## 8. Acceptable use
+## 8. Ownership and acceptable use
 
-Don't attempt to bypass licensing, reverse-engineer license keys, overload the license server, or use the App in breach of law (including student privacy laws). You are responsible for having the right to record the student information you enter.
+We own the App, including its code, design, text, artwork and built-in goal bank, or have the right to use them. These terms give you a right to use the App, not ownership of any part of it.
+
+- **No copying or reselling.** Don't copy, modify, translate, republish, sell, rent, sublicense or distribute the App or any part of it, except for the copies your device makes when you install and use it normally.
+- **No reverse engineering.** Don't decompile, disassemble or reverse-engineer the App or its license keys, or try to obtain its source code.
+- **No extracting the goal bank.** Don't scrape, bulk-export or republish the built-in goal bank, templates or other content, or use them to build another goal bank, dataset or product, or to train AI models.
+- **No competing products.** Don't use the App, its content or its design to create, or help someone else create, a product that competes with it.
+- **No getting around licensing.** Don't bypass or tamper with licensing, trials or device limits, or overload or interfere with the license server.
+- **Our notices and name.** Don't remove copyright or other notices, or use the Tallymetrics name or logo in a way that suggests we made or endorse something we didn't.
+- **Follow the law.** Don't use the App in breach of any law, including student privacy laws. You are responsible for having the right to record the student information you enter.
+
+**Your work stays yours.** Nothing here limits your own data, or your professional use of goals from the goal bank: you can edit them, put them in students' IEPs, and print, export and share the reports, plans and records you make, during and after your license.
+
+These limits apply as far as the law allows. They don't take away rights the law says can't be waived, or rights you have under the licenses of open-source components in the App.
 
 ## 9. Updates and availability
 
@@ -72,7 +86,7 @@ To the extent the law allows, we are not liable for indirect, incidental, specia
 
 ## 12. Ending these terms
 
-You can stop using the App at any time. We may suspend or end a license that breaks these terms, after notice where reasonable. Sections 6, 10, 11 and 13 continue after these terms end.
+You can stop using the App at any time. We may suspend or end a license that breaks these terms, after notice where reasonable. Sections 6, 8, 10, 11 and 13 continue after these terms end.
 
 ## 13. General
 

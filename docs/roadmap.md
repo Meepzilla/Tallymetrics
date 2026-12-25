@@ -61,12 +61,11 @@ Not code, but each blocks taking money.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Employer clearance:** written confirmation from the employer that the developer owns Tallymetrics and may sell it, and how conflict-of-interest rules apply, above all to districts the employer serves. Do this first. | Developer | S |
 | **Business setup:** a legal entity (or a sole proprietorship with an EIN), a business bank account in the live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
 | **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
 | **Support:** a support email, and the district quote contact in `plans.ts`. | Developer | S |
 | **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
-| **Marketing:** a landing page (screenshots, pricing, the privacy pitch, a free-trial link), a short demo video, and a paid pilot with SLPs outside the employer's districts for testimonials. | Developer, SLP lead | L |
+| **Marketing:** a landing page (screenshots, pricing, the privacy pitch, a free-trial link), a short demo video, and a paid pilot with SLPs for testimonials. | Developer, SLP lead | L |
 
 **Things to keep in mind**
 
@@ -111,7 +110,7 @@ Not code, but each blocks taking money.
 
 ## Open questions
 
-1. **Who is it for?** Decided: sold to individual clinicians and districts. A Lane ESD rollout is now one possible customer, subject to the employer clearance above.
-2. **Who buys it?** Decided: individual clinicians by card; districts by quote and invoice. Before selling at all, confirm ownership and conflict-of-interest rules with your employer.
+1. **Who is it for?** Decided: sold to individual clinicians and districts.
+2. **Who buys it?** Decided: individual clinicians by card; districts by quote and invoice.
 3. **Do users ask for sync or multi-device use?** This decides whether Later holds an optional sync feature or stays focused on a single device.
 4. **Is Android a real target or a side channel?** This sets how much the signing and filesystem work is worth, and whether Google Play billing rules apply.

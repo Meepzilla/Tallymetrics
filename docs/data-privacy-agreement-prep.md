@@ -2,12 +2,12 @@
 
 Last updated: December 20, 2026 · Tallymetrics 5.15.1
 
-Tallymetrics may need little or no data privacy agreement, because no student data ever leaves the teacher's device. Even so, Lane ESD IT will probably want the answers below on file. This page collects them so they can be pasted into whichever form IT uses.
+Tallymetrics may need little or no data privacy agreement, because no student data ever leaves the teacher's device. Even so, a district's IT department will probably want the answers below on file. This page collects them so they can be pasted into whichever form IT uses.
 
 ## What to ask IT first
 
 - **Which agreement do you use?** Many Oregon districts use the Student Data Privacy Consortium (SDPC) National Data Privacy Agreement (NDPA) with the Oregon exhibit, through the Oregon Student Privacy Alliance. Others use their own form. Some don't require a DPA for a tool that stores nothing off the device.
-- **Who signs as the "Provider"?** Tallymetrics is built and run by a staff member. Once it is sold, the Provider is the business that sells it; until then there is no vendor. Ask whether IT wants you to sign as Provider, or wants the district to adopt the app as a district tool instead (see moving hosting to a district account).
+- **Who signs as the "Provider"?** The Provider is the business that sells Tallymetrics. Ask whether IT wants it to sign as Provider, or wants the district to adopt the app as a district tool instead (see moving hosting to a district account).
 - **Does a self-hosted, on-device app need a DPA at all?** Under FERPA, a DPA governs a third party that receives student records. Tallymetrics's host (Cloudflare) serves only the app's code and never receives student data.
 
 The sections below follow the NDPA's exhibits. The facts come from the app's source code as of the date above.

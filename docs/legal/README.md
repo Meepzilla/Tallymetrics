@@ -20,8 +20,8 @@ The bracketed placeholders from the first drafts are prefilled from the review's
 
 ## Questions for the lawyer
 
-1. **Employer ownership.** Tallymetrics was built by an education service district employee. Confirm ownership of the app and any conflict-of-interest limits before any of these documents are signed or published, above all for sales to the employer or districts it serves.
-2. **Automatic renewal.** Oregon's automatic renewal law (ORS 646A.292–646A.295) and similar laws elsewhere require clear disclosure of renewal terms before purchase, consent, an acknowledgment after purchase, and an easy way to cancel online. Check that the checkout wording, Stripe's receipt and the customer portal meet them.
-3. **Liability cap and warranty disclaimer** wording for consumers and for public-agency buyers, who often can't accept some limits.
-4. **District orders.** Districts usually send their own terms or a purchase order, and may require their data privacy agreement. Decide which document wins when they conflict.
-5. **Sales tax** on software subscriptions in the states you sell to (Stripe Tax can report it).
+1. **Automatic renewal.** Oregon's automatic renewal law (ORS 646A.292–646A.295) and similar laws elsewhere require clear disclosure of renewal terms before purchase, consent, an acknowledgment after purchase, and an easy way to cancel online. Check that the checkout wording, Stripe's receipt and the customer portal meet them.
+2. **Liability cap and warranty disclaimer** wording for consumers and for public-agency buyers, who often can't accept some limits.
+3. **District orders.** Districts usually send their own terms or a purchase order, and may require their data privacy agreement. Decide which document wins when they conflict.
+4. **Sales tax** on software subscriptions in the states you sell to (Stripe Tax can report it).
+5. **Copying and reverse engineering** (Terms, section 8). Check that the limits on copying, reverse engineering, extracting the goal bank and building a competing product are enforceable for consumers and public agencies.
