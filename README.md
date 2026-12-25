@@ -167,7 +167,7 @@ Then in GitHub: Settings → Secrets and variables → Actions → New repositor
 
 **Moving from an earlier build (one time).** APKs built before 7 November 2026 were signed with a development key that was published in this repository, so Android won't let the new, release-signed APK update them. On each device: save a backup in the old app (Settings → Backup & Restore), uninstall it, install the new APK and restore the backup (Replace).
 
-**Moving to the new app ID (one time).** The app's ID is now `io.github.meepzilla.tallymetrics`, to match the app's name (it was `io.github.meepzilla.ascended`, and before that an ID that named a school district). Android treats a new ID as a different app: it installs next to the old one, doesn't update it, and starts empty. On each device that has an older app:
+**Moving to the new app ID (one time).** The app's ID is now `io.github.meepzilla.tallymetrics`, to match the app's name (it was `io.github.meepzilla.ascended`, and before that another ID). Android treats a new ID as a different app: it installs next to the old one, doesn't update it, and starts empty. On each device that has an older app:
 1. In the old app, open Settings → Backup & Restore and save a backup.
 2. Install the new APK.
 3. In the new app, open Settings → Backup & Restore and restore that backup (Replace).

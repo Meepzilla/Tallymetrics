@@ -44,11 +44,31 @@ jobs:
       - name: Build web app and copy it into the Android project
         run: npm run android:sync
 
-      # A debug build, signed with this runner's throwaway key, only to check that the app compiles. It is never
-      # uploaded or handed out.
+      # A release build, so code shrinking (R8), which debug builds skip, is checked before a merge. It is signed
+      # with a throwaway key made here, not the real release key, and is never uploaded or handed out.
       - name: Build APK (check only)
         working-directory: android
-        run: ./gradlew assembleDebug
+        env:
+          ANDROID_KEYSTORE_PASSWORD: throwaway
+          ANDROID_KEY_ALIAS: throwaway
+          ANDROID_KEY_PASSWORD: throwaway
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/throwaway.keystore"
+          keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -alias throwaway -keyalg RSA -keysize 2048 \
+            -validity 1 -storepass throwaway -keypass throwaway -dname "CN=Throwaway CI key"
+          ./gradlew assembleRelease
+
+      # Capacitor finds its plugins (files and sharing, which backups use) by class name when the app runs, so if
+      # shrinking removed or renamed one, the build would still pass but backups would fail on the device.
+      - name: Check that the Capacitor plugins are still in the APK
+        working-directory: android/app
+        run: |
+          unzip -p build/outputs/apk/release/app-release.apk 'classes*.dex' > "$RUNNER_TEMP/classes.dex"
+          plugins=$(jq -er '.[].classpath' src/main/assets/capacitor.plugins.json)
+          for plugin in $plugins; do
+            grep -aqF "L${plugin//.//};" "$RUNNER_TEMP/classes.dex" || { echo "::error::$plugin is missing from the APK"; exit 1; }
+            echo "Found $plugin"
+          done
 
   build-release:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')

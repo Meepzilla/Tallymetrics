@@ -35,7 +35,9 @@ android {
     buildTypes {
         release {
             if (System.getenv('ANDROID_KEYSTORE_FILE')) signingConfig signingConfigs.release
-            minifyEnabled false
+            // R8 removes unused Java/Kotlin code and renames what is left. It covers only the native wrapper: the web
+            // app's own code ships in the APK's assets, minified by its build. Capacitor's own rules keep its plugins.
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.7",
+    date: "2026-12-25",
+    title: "Clearer Draft Terms",
+    summary: "The draft Terms of Service now say what you can and can't do with the app and its goal bank.",
+    changes: [
+      { category: "improved", summary: "Ownership and Acceptable Use in the Draft Terms", detail: "Section 8 of the draft Terms of Service now covers copying, reverse engineering, extracting the goal bank and building competing products. It also says that your own data, and the goals and reports you use for your students, stay yours to use. The Terms are still a draft and not in effect." },
+      { category: "improved", summary: "Smaller Android App Code", detail: "The Android app's built-in code is now shrunk when it is built." },
+    ],
+  },
+  {
     version: "6.9.6",
     date: "2026-12-24",
     title: "Fixes From a Full Review",
