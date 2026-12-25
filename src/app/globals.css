@@ -38,7 +38,7 @@ html.has-app-header {
 }
 
 /* The menu bar (app-header.tsx) is at the top by default. With "Menu bar position: Bottom" in Settings
-   (html.menu-bottom, menu-position.ts) the layout puts it at the end of the page, above the footer: it sticks to
+   (html.menu-bottom, ui-preferences.ts) the layout puts it at the end of the page, above the footer: it sticks to
    the bottom of the screen (clear of the home indicator) while the page scrolls, and the footer scrolls into
    view below it. A thin bar of the same color stays pinned to the top edge so iPadOS still draws the top of the
    screen sharply, and dialog backdrops start below that. Toasts (fixed to the screen) stay above the bar using
@@ -87,7 +87,7 @@ html.menu-bottom.has-app-header {
 }
 
 /* Menus and popovers (Radix positions them with a transform on this wrapper) in browsers that measure zoomed
-   elements in screen pixels (see ZoomCompensation): the wrapper undoes the body's zoom so it is placed in screen
+   elements in screen pixels (see AppBrowserEffects.tsx): the wrapper undoes the body's zoom so it is placed in screen
    pixels, and its content zooms back to the app's size. */
 html.zoomed-rects [data-radix-popper-content-wrapper] {
   zoom: calc(1 / var(--body-zoom));
@@ -118,7 +118,7 @@ html.zoomed-rects [data-radix-popper-content-wrapper] > * {
     --destructive: 0 72% 42%; /* Destructive action color (Red) */
     --destructive-foreground: 0 0% 98%; /* Text color on destructive background */
     --border: 35 40% 80%; /* Border color (Light Golden Brown) */
-    --input: 35 40% 80%; /* Input field background color */
+    --input: 35 40% 80%; /* Input field border color */
     --ring: 35 80% 30%; /* Ring color for focus states (Golden Brown) */
     
     /* Chart specific colors for light mode */
@@ -184,7 +184,7 @@ html.zoomed-rects [data-radix-popper-content-wrapper] > * {
     --destructive: 0 62.8% 30.6%; /* Destructive action color (Dark Red) */
     --destructive-foreground: 0 0% 98%; /* Text color on destructive background */
     --border: 35 30% 35%; /* Border color (Dark Golden Brown) */
-    --input: 35 30% 35%; /* Input field background color */
+    --input: 35 30% 35%; /* Input field border color */
     --ring: 35 75% 55%; /* Ring color for focus states (Golden Brown) */
 
     /* Chart specific colors for dark mode */

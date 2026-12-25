@@ -1,8 +1,6 @@
 
 import type { GoalTemplate } from '../types';
 
-export { COGNITIVE_FIELDS } from './fields';
-
 export const COGNITIVE_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   // --- Executive Functioning ---
   { name: 'Cognitive: Initiate a multi-step task', type: 'COGNITIVE', category: 'Cognition, Memory & Problem Solving', smartGoalPrompt: 'Student will independently initiate a 3-step functional task after a verbal cue.', isDefault: true, sessionTargetValue: 4, generatedSmartGoal: '' },

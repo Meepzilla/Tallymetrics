@@ -20,8 +20,9 @@ import BackUpNowButton from '@/components/settings/BackUpNowButton';
 
 // Settings → Passcode Protection: turn encryption of the student data on or off, change the passcode, pick the
 // auto-lock time, or lock now. Turning it on first prompts for a backup (or an explicit decline after the
-// warning) and then shows a recovery key once. Lists that cannot be read are quarantined, not a reason to
-// refuse a change or turning protection off: they stay exactly as stored, and are named in the result.
+// warning) and then shows a recovery key once. Lists that cannot be read are no reason to refuse a passcode
+// change: they stay exactly as stored, and are named in the result. Turning protection off is refused until they
+// are restored from a backup, since it would remove the only key to them.
 
 type Mode = null | 'enable' | 'change' | 'disable';
 type EnableStep = 'form' | 'backup' | 'recovery';

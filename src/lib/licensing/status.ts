@@ -53,9 +53,6 @@ export function shouldRefresh(payload: LicenseTokenPayload | null, now: number):
   return now - payload.iat >= REFRESH_AFTER_MS || now > payload.exp;
 }
 
-/** Whether the license counts as paid for: active or in its grace period. */
-export const isLicensed = (status: LicenseStatus) => status.state === 'active' || status.state === 'grace';
-
 export const PLAN_LABELS: Record<LicensePlan, string> = {
   monthly: 'Monthly',
   yearly: 'Yearly',

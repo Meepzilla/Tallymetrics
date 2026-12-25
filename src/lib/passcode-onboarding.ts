@@ -5,7 +5,7 @@
 // student data on the device will not be encrypted. On a device that already has student data the
 // prompt is a one-time offer instead: existing data is never locked behind a passcode, and the offer
 // can be dismissed for the session. The decision is plain localStorage, not encrypted: it only
-// records which choice was made, and the passcode config itself (ascended_passcode_v1) is the
+// records which choice was made, and the passcode config itself (tallymetrics_passcode_v1) is the
 // authority on whether protection is on.
 
 import { idbMayHoldStudentData, isPasscodeEnabled } from './secure-store';
@@ -17,7 +17,6 @@ export const PASSCODE_DECISION_KEY = `${KEY_PREFIX}passcode_decision_v1`;
 
 /** Keys holding student data (same shape as the sensitive keys in secure-store). */
 const STUDENT_DATA_KEYS = new RegExp(`^${KEY_PREFIX}(students_v2|sessions_v2|data_entry_draft_v1)_`);
-/** The encrypted form of a stored value (see secure-store). */
 /** Encrypted student data, in the earlier form (`enc1:`) or bound to its place in storage (`enc2:`). */
 const ENCRYPTED_PREFIXES = ['enc1:', 'enc2:'];
 

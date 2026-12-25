@@ -3,10 +3,6 @@
 
 export const DEFAULT_SESSION_MINUTES = 30;
 
-export function toTimeInputValue(d: Date): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
 export function defaultSessionTimes(now = new Date()): { start: string; end: string } {
   const startMinutes = now.getHours() * 60 + now.getMinutes();
   // The end is a time of day, not a date: past midnight it would read earlier than the start, so it is

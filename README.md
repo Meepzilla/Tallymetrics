@@ -104,6 +104,7 @@ npm run dev            # http://localhost:3000
 | `npm run typecheck` | Type check |
 | `npm test` | Unit tests (Vitest, `src/lib/__tests__/`) |
 | `npm run lint` | Lint (ESLint with Next.js's rules, `eslint.config.mjs`) |
+| `npm run test:security-e2e`, `npm run test:storage-names-e2e` | Browser tests of the build in `out/`: attacks on the app, and moving stored data to the current names. Run `build:static` first. |
 | `npm run android:sync` | `build:static`, then copies the result into the Android project |
 
 To try the production build locally: `npm run build:static && npx serve out`.
@@ -112,14 +113,14 @@ To try the production build locally: `npm run build:static && npx serve out`.
 
 | Path | Contents |
 | --- | --- |
-| `src/app/(app)/` | Pages: dashboard, data-entry, manage-sessions, analysis-report, progress-report, student-profile, goal-templates, settings, help, changelog, privacy |
+| `src/app/(app)/` | Pages: dashboard, data-entry, manage-sessions, analysis-report, progress-report, student-profile, goal-templates, settings, help, changelog, privacy, terms, refund, license-purchased |
 | `src/components/` | UI, by area (data-entry, forms, charts, reports, settings…) and shadcn components in `ui/` |
 | `src/hooks/use-student-data.tsx` | All student, goal and session data, and saving to storage |
 | `src/lib/` | Logic without UI: goal types and measures (`goal-constants/`, with the built-in goal statements in `built-in-statements.ts`; custom goal types in `custom-goal-types.ts` and `goal-types/`), goal text (`goal-blanks.ts`), the dashboard's figures (`dashboard.ts`), report narratives, aim lines, service minutes, attendance, session merging, task analysis, encryption (`secure-store.ts`, with the crypto primitives and backup encryption in `secure-crypto.ts`), the names data is stored under (`storage-names.ts`; the app always uses the `tallymetrics_…` names; a device still holding data under the pre-5.9.4 `ascended_…` names moves it in `storage-name-migration.ts`, held on a Finishing the update screen by `StorageNamesGate.tsx` until no other tab is open), backups, importing students from a spreadsheet or PDF (`student-import.ts`, with the .xlsx reader in `xlsx-read.ts` and the PDF text reader, using pdf.js, in `pdf-text.ts`) |
 | `worker/` | The Cloudflare Worker: the HTTPS redirect (`index.js`) and the license server (`licensing/`, on in production; see `docs/licensing.md`) |
-| `docs/` | Goal bank review CSV, the original blueprint, the roadmap and the licensing setup |
+| `docs/` | [IT overview](docs/it-overview.md), [licensing](docs/licensing.md), [roadmap](docs/roadmap.md), [security test report](docs/security-test-report.md), [accessibility report](docs/accessibility-conformance-report.md), [data privacy agreement answers](docs/data-privacy-agreement-prep.md), [legal drafts](docs/legal/README.md) and the goal bank review CSV |
 
-Every pull request runs the type check, lint, the unit tests and the static build (`.github/workflows/checks.yml`). Add or update tests in `src/lib/__tests__/` when you change logic in `src/lib/`.
+Every pull request runs the type check, lint, the unit tests, the static build and the browser tests (`.github/workflows/checks.yml`). Add or update tests in `src/lib/__tests__/` when you change logic in `src/lib/`.
 
 When you change features, add them to What's New and update the Help page if the change affects how the app is used. What's New is a list of versioned releases in `src/data/changelog.ts`, newest first. Each release has a version, a date, a short title, a one-sentence summary and its changes, each marked `added`, `improved` or `fixed` with a one-line summary and an optional detail. To release:
 
@@ -152,7 +153,9 @@ Updates download in the background. A new version starts by itself while the loc
 
 ## Android app
 
-GitHub Actions builds the app on every push to `master` and on pull requests (`.github/workflows/android-apk.yml`). It publishes an installable APK only when the private release key is in the repository's secrets; without it the build is a check only. No signing key is kept in the repository: debug builds use each machine's own debug key and are for testing only.
+GitHub Actions builds the app on every push to `master` and on pull requests (`.github/workflows/android-apk.yml`). A pull request builds a release APK signed with a throwaway key, only to check that it builds; that APK is never uploaded. A push to `master` publishes an installable APK only when the private release key is in the repository's secrets; without it the build is a check only. Release builds shrink the native code with R8. No signing key is kept in the repository: debug builds use each machine's own debug key and are for testing only.
+
+**Not ready to hand out yet.** The free trial runs in the Android app, but a license key can't be activated there, so the app becomes read-only when the trial ends. See the Android note in [docs/licensing.md](docs/licensing.md).
 
 **Setting up the release key (one time).** On your own computer (not in the repository), with a JDK installed:
 
@@ -165,7 +168,7 @@ Then in GitHub: Settings → Secrets and variables → Actions → New repositor
 
 **Installing.** Open the latest **Android APK** run in the repository's **Actions** tab (or start one with **Run workflow**), download the **Tallymetrics-apk** artifact, unzip it to get `Tallymetrics.apk`, and open it on the device (allow installing from that source). Later APKs install over it and keep the data. Don't uninstall to update: uninstalling deletes the data.
 
-**Moving from an earlier build (one time).** APKs built before 7 November 2026 were signed with a development key that was published in this repository, so Android won't let the new, release-signed APK update them. On each device: save a backup in the old app (Settings → Backup & Restore), uninstall it, install the new APK and restore the backup (Replace).
+**Moving from an earlier build (one time).** APKs built before 7 November 2026 were signed with a development key that was in this repository while it was public, so that key can't be trusted, and Android won't let the new, release-signed APK update them. On each device: save a backup in the old app (Settings → Backup & Restore), uninstall it, install the new APK and restore the backup (Replace).
 
 **Moving to the new app ID (one time).** The app's ID is now `io.github.meepzilla.tallymetrics`, to match the app's name (it was `io.github.meepzilla.ascended`, and before that another ID). Android treats a new ID as a different app: it installs next to the old one, doesn't update it, and starts empty. On each device that has an older app:
 1. In the old app, open Settings → Backup & Restore and save a backup.
@@ -196,6 +199,7 @@ This regenerates these files:
 - `src/lib/goal-constants/goal-bank.json`: the templates.
 - `public/goal-bank/details.json`: purpose, activity ideas and tags, loaded when a goal is opened.
 - `docs/goal-bank-review.csv`: every goal with its type, target and the reason they were chosen.
+- `src/lib/goal-constants/goal-bank-ids.json`: each goal's permanent ID. Never delete it or renumber it by hand (see [scripts/GOAL_BANK_IDS.md](scripts/GOAL_BANK_IDS.md)).
 - `src/lib/goal-constants/goal-bank-type-updates.json`, `goal-bank-text-updates.json` and `goal-bank-renames.json`: what changed since the last import, so devices can update their stored copies.
 
 After changing `tidy_text`, run `python3 scripts/import-goal-bank.py --tidy` to apply it without the CSV.
@@ -204,4 +208,4 @@ Devices add new templates automatically, matched by name. Stored templates still
 
 ## License
 
-Copyright (c) 2025-2026 Devin L. Lewis. All rights reserved. This is proprietary software. See LICENSE for the full terms. No permission is granted to use, copy, modify, or distribute this code beyond the viewing GitHub's Terms of Service allow.
+Copyright (c) 2025-2026 Devin L. Lewis. All rights reserved. This is proprietary software. No permission is granted to use, copy, modify, or distribute this code except as [LICENSE](LICENSE) states. See it for the full terms.

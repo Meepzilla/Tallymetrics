@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barrierSummary, cleanContext, cleanSupportsPresent, durationRows, effectiveContext, fadingDirection, frequencyRows, generalization,
-  promptFading, trialTable, type ViewSession,
+  barrierSummary, cleanSupportsPresent, durationRows, effectiveContext, fadingDirection, frequencyRows, generalization,
+  promptFading, readContext, trialTable, type ViewSession,
 } from '../comm-views';
 import { studentModes, type CommTrial } from '../communication-trials';
 import { mergeSessions } from '../session-merge';
@@ -19,9 +19,9 @@ const at = (date: string, data: Record<string, any>, time = '09:00', endTime = '
 });
 
 describe('observation context', () => {
-  it('stores nothing for blank parts and reads blanks as the plan\'s partner and routine', () => {
-    expect(cleanContext({ partner: '  ', setting: '', material: '' })).toBeUndefined();
-    expect(cleanContext({ partner: ' Peer ', other: 'x' })).toEqual({ partner: 'Peer' });
+  it('drops blank parts and reads blanks as the plan\'s partner and routine', () => {
+    expect(readContext({ partner: '  ', setting: '', material: '' })).toEqual({});
+    expect(readContext({ partner: ' Peer ', other: 'x' })).toEqual({ partner: 'Peer' });
     expect(effectiveContext(goal, {})).toEqual({ partner: 'SLP', setting: 'Centers', material: '' });
     expect(effectiveContext(goal, { context: { partner: 'Peer' } })).toEqual({ partner: 'Peer', setting: 'Centers', material: '' });
   });

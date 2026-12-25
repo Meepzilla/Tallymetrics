@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { PHONOLOGICAL_FIELDS } from './fields';
-
 export const PHONOLOGICAL_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   { name: 'Eliminate final consonant deletion in CVC words', type: 'PHONOLOGICAL_PROCESSES', category: 'Phonology', smartGoalPrompt: 'Student will eliminate final consonant deletion in CVC words.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },
   { name: 'Reduce fronting of /k/ and /g/', type: 'PHONOLOGICAL_PROCESSES', category: 'Phonology', smartGoalPrompt: 'Student will reduce fronting of /k, g/ sounds.', isDefault: true, sessionTargetValue: 75, generatedSmartGoal: '' },

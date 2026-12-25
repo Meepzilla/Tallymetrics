@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { OBSERVATION_FIELDS } from './fields';
-
 export const OBSERVATION_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   { name: 'Protest or reject an undesired item or activity', type: 'QUALITATIVE_OBSERVATION', category: 'Functional Communication', smartGoalPrompt: 'Student will use a functional way to protest or reject.', isDefault: true, sessionTargetValue: 4, generatedSmartGoal: '' },
   { name: 'Request for assistance', type: 'QUALITATIVE_OBSERVATION', category: 'Functional Communication', smartGoalPrompt: 'Student will independently request assistance when needed.', isDefault: true, sessionTargetValue: 4, generatedSmartGoal: '' },

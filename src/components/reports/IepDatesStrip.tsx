@@ -9,7 +9,7 @@ import { studentProfileLink } from '@/lib/student-nav';
 import { readableIepDates } from '@/lib/student-overview';
 import { DueBadge } from '@/components/student-profile/IepDetails';
 
-// The report student's IEP dates (student profile → Overview → Edit IEP Details), so an approaching annual
+// The report student's IEP dates (student profile → Edit IEP Details), so an approaching annual
 // review or re-evaluation is in view while reading their progress. Due dates get the same badge as the
 // dashboard's Due Soon: red when overdue, amber within 30 days.
 

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The live app at https://tallymetrics.devinllewis-git.workers.dev (built from `master`) and the latest Android APK from the repository's Actions tab are supported. Older builds are not: update to the latest and check whether the problem is still there before reporting it.
+The live app at https://tallymetrics.devinllewis-git.workers.dev (built from `master`) and, once one is released, the latest Android APK are supported. Older builds are not: update to the latest and check whether the problem is still there before reporting it.
 
 ## Reporting a vulnerability
 
@@ -20,7 +20,7 @@ The web app and the Android app are in scope, including the passcode and PIN pro
 
 The app runs entirely on the device. There is no account, no server receives student data, and student data is never sent anywhere. A vulnerability report never needs to include student data, and one that does will be deleted.
 
-**Licensing (on in production).** Paid licensing is switched on (`LICENSING_ENABLED` in `src/lib/licensing/config.ts`). The app also contacts a license server on its own address (`/api/license/`, a Cloudflare Worker with a D1 database), sending only the license key, a random device ID and the app version (and Stripe's checkout reference just after a purchase), never student data. Keys are looked up by SHA-256 hash, and where the vault secret is set a purchase key also has an AES-GCM encrypted copy that only the private admin app can decrypt; the device keeps an ECDSA P-256 signed token checked offline against a public key built into the app; Stripe webhooks are verified by signature; the admin routes need a separate token. The license server, the Stripe webhook and the admin routes are in scope. See `docs/licensing.md`.
+**Licensing.** Paid licensing is on in production. The app contacts a license server on its own address (`/api/license/`, a Cloudflare Worker with a D1 database), sending only the license key, a random device ID and the app version (and Stripe's checkout reference just after a purchase), never student data. Keys are looked up by SHA-256 hash, and where the vault secret is set a purchase key also has an AES-GCM encrypted copy that only the private admin app can decrypt; the device keeps an ECDSA P-256 signed token checked offline against a public key built into the app; Stripe webhooks are verified by signature; the admin routes need a separate token. The license server, the Stripe webhook and the admin routes are in scope. See `docs/licensing.md`.
 
 ## Security practices
 

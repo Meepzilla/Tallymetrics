@@ -45,8 +45,3 @@ export function writeStudentLinkedPref(storageKey: StudentLinkedPrefKey, value: 
     // Storage full or unavailable: kept in memory for this visit.
   }
 }
-
-/** Test helper: forgets the in-memory values. */
-export function resetStudentLinkedPrefsForTests(): void {
-  memory.clear();
-}

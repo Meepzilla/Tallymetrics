@@ -22,7 +22,7 @@ import {
 } from '@/lib/licensing/plans';
 
 // Settings → License: enter a license key, see the plan and when it renews or ends, and remove it from this device.
-// Shown only when LICENSING_ENABLED is true (lib/licensing/config.ts); until then this renders nothing and makes no
+// Shown only when LICENSING_ENABLED is true (lib/licensing/config.ts); while it is off this renders nothing and makes no
 // requests.
 
 function statusLine(status: LicenseStatus, suspended = false): string {

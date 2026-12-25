@@ -1,6 +1,6 @@
 # Tallymetrics — IT Overview
 
-Last updated: December 24, 2026 · Tallymetrics 6.9.6
+Last updated: December 25, 2026 · Tallymetrics 6.9.8
 
 ## Summary
 
@@ -26,8 +26,6 @@ Tallymetrics is used by an individual clinician or teacher to collect progress-m
 ## Where student data lives
 
 Student data is created, stored and read only on the device; the website's job is to deliver the app's code, and it receives no student data back. (The license check-ins described under Licensing go to the same address and carry no student data.)
-
-*(Diagram in the online version: where student data lives · one device, student data never reaches a server.)*
 
 For student data there is no server-side database, login, analytics, advertising or AI service: students never sign in, and no student data is held on a server. The only copies of student data that leave the app are backup and CSV files the teacher saves on purpose. What does leave the device is the license traffic described under Licensing: to activate and check a license, the app sends the license key, a random device ID and the app version to the license server at the app's own address, and just after an online purchase, Stripe's checkout reference, to fetch the new key. Students, goal templates and sessions are kept in the browser's IndexedDB database (one record per row) and smaller items in local storage; the app asks the browser for persistent storage so the device doesn't clear it when space runs low. Student and goal IDs are kept out of web addresses, so they don't end up in browser history, bookmarks or server logs; the open student is handed over on the device instead.
 
@@ -81,8 +79,8 @@ The teacher controls every copy of the data: backups and exports are files they 
 The app itself is a set of static files (HTML, JavaScript, CSS) with no server code of its own; the only server code is the license server, which runs on the app's own Cloudflare Worker (see Licensing). The app files can be hosted on any static web host, including a district one.
 
 - **Current hosting:** Cloudflare (static assets) at tallymetrics.devinllewis-git.workers.dev, under the developer's personal Cloudflare account. A small Cloudflare Worker runs first on every request and redirects plain HTTP to HTTPS. Cloudflare also builds a preview copy of each proposed change. There is one Worker, tallymetrics; the earlier pilot Worker (ascended-pilot) has been retired, and pilot devices use the main address.
-- **Source code:** in a GitHub repository (Meepzilla/Tallymetrics). Every change goes through a pull request. Automated checks run on each one: GitHub CodeQL security scanning, type checking, code linting, more than 1,800 unit tests in about 180 files (covering encryption, tamper detection and passcode recovery, saving across open tabs and the One Tab at a Time setting, storage, the hosting setup and HTTPS redirect, backups, session merging, reports, attendance, GAS T-scores, service minutes, goal text, student import, the dashboard, custom goal types and how updates are applied) and the full static build with its security check (the Checks workflow, on every pull request and every push to master; the Android workflow also builds the app). A change is released only after it passes. The build workflows use third-party actions pinned to exact versions and run with a read-only token, and checks on proposed changes never have access to the Android signing key.
-- **Releases:** merging a change rebuilds and publishes the site automatically. Installed copies download the new version in the background. It starts by itself while the lock screen is showing (or, without a passcode, when the app is reopened), never in the middle of a session or over an open dialog, a half-typed form or unsaved Progress Report choices, and only when no other Tallymetrics tab is open; otherwise an "App updated" notice offers Reload, and Update all tabs when other tabs are open. Data on the device is kept. Safari and the Home Screen app each update separately. The version number (6.9.6 on 24 December 2026) is shown in Settings and What's New, which lists every release.
+- **Source code:** in a GitHub repository (Meepzilla/Tallymetrics). Every change goes through a pull request. Automated checks run on each one: GitHub CodeQL security scanning, type checking, code linting, more than 1,900 unit tests in about 200 files (covering encryption, tamper detection and passcode recovery, saving across open tabs and the One Tab at a Time setting, storage, the hosting setup and HTTPS redirect, backups, session merging, reports, attendance, GAS T-scores, service minutes, goal text, student import, the dashboard, custom goal types and how updates are applied), the full static build with its security check, and attack tests on the built app in a real browser (the Checks workflow, on every pull request and every push to master; the Android workflow also builds the Android app). A change is released only after it passes. The build workflows use third-party actions pinned to exact versions and run with a read-only token, and checks on proposed changes never have access to the Android signing key.
+- **Releases:** merging a change rebuilds and publishes the site automatically. Installed copies download the new version in the background. It starts by itself while the lock screen is showing (or, without a passcode, when the app is reopened), never in the middle of a session or over an open dialog, a half-typed form or unsaved Progress Report choices, and only when no other Tallymetrics tab is open; otherwise an "App updated" notice offers Reload, and Update all tabs when other tabs are open. Data on the device is kept. Safari and the Home Screen app each update separately. The version number (6.9.8 on 25 December 2026) is shown in Settings and What's New, which lists every release.
 - **Offline:** a service worker stores the app's files on the device, so it works without internet after the first visit.
 - **Maintenance:** currently maintained by the developer. The district may want its own copy of the code and hosting access (see Open items).
 
@@ -96,7 +94,7 @@ On iPad the app is installed as a Home Screen web app; no App Store listing or p
 
 Recommended device settings: a device passcode, district device management with remote wipe, and the district's policy on device backups (data stored by the web app is part of the iPad's local data).
 
-**Android (optional):** an Android app is built from the same code. No signing key is kept in the source code: an installable APK is published only when it is signed with the private release key held in GitHub secrets, and a release build without that key fails. Until the release key is created and stored (see Open items), no APK is published. Devices with an APK from before 7 November 2026 (signed with a development key that was in the source code) need a one-time move: back up, uninstall, install the release APK, restore.
+**Android (optional):** an Android app is built from the same code. No signing key is kept in the source code: an installable APK is published only when it is signed with the private release key held in GitHub secrets, and a release build without that key fails. Until the release key is created and stored (see Open items), no APK is published. The Android app can't activate a license key yet, so it becomes read-only when its free trial ends; that has to be built before an APK is handed out. Devices with an APK from before 7 November 2026 (signed with a development key that was in the source code) need a one-time move: back up, uninstall, install the release APK, restore.
 
 ## Accessibility
 
@@ -112,6 +110,8 @@ A fourth scan on 30 November 2026 (version 4.6.0) covered every page in all four
 | The scrolling table in a goal's Table view can't be reached with the keyboard | Reports | All four |
 | White marks on filled correct (green) and approximate (yellow) trial squares, 2.27:1 and 1.91:1 | Data Entry | Light, Pastel |
 | Release count badges and some What's New labels, 3.94:1 and 4.47:1 | What's New | Light |
+
+The latest check, on 12 December 2026 (versions 5.3.0 and 5.3.1), was a targeted re-check of the changes made since 4.6.1, not a full re-test. It covered the Notes tab and IEP dates on Reports, the One Tab at a Time notice, re-entering a session in a new goal type, and where focus goes when a dialog closes. The problems it found with button names and focus were fixed in 5.3.1.
 
 - **In place:**
   - every page has its own title and a main heading
@@ -140,14 +140,14 @@ Suggested district guidance for staff:
 
 ## Licensing
 
-Tallymetrics is a paid product: individual clinicians by subscription, districts by quote and invoice. Licensing is **on**, and everything above except this section describes the app without it. With licensing on:
+Tallymetrics is a paid product: individual clinicians by subscription, districts by quote and invoice. Licensing is **on**:
 
 - The app contacts a license server at its own address (`/api/license/`, a Cloudflare Worker with a Cloudflare D1 database) to activate a key and, when online, to check it at launch, when the app comes back into focus and every 5 minutes while it is open. Each request carries only the license key, a random device ID made by the app and the app version. **No student data is ever sent**, and an automated test checks the request body.
 - The license server holds a hash of each key, its plan, status and end date, a seat limit, the random IDs of the devices using it (with app version and first and last seen times), and Stripe reference numbers. No names or card numbers. It also keeps the buyer's checkout email for individual purchases, the clinician's email for a district license (entered by whoever issues the key), and, where the vault is set up, an encrypted copy of the key that only the private admin app can read.
-- Individual purchases are paid through Stripe, which holds the buyer's name, email and card under its own privacy policy. District purchases are invoiced; each clinician gets their own key, for up to 3 devices, issued by Tallymetrics or by the district's own license administrator.
+- Individual purchases are not open at the moment (Settings → License shows the plans as "Not available yet"). They are paid through Stripe, which holds the buyer's name, email and card under its own privacy policy. District purchases are invoiced; each clinician gets their own key, for up to 3 devices, issued by Tallymetrics or by the district's own license administrator.
 - The app works offline with a signed license that it checks on the device. After a 60-day free trial or a license's 30-day grace period ends, the app becomes read-only; viewing, printing, export, backup, restore and deletion always work, so student records are never locked away. Restoring a backup continues the free trial it came from instead of starting a new one.
 - The Content Security Policy doesn't change: the license server is on the app's own address.
-- The Privacy Notice has a Licenses and payments section while licensing is on.
+- The Privacy Notice has a Licenses and payments section.
 
 ## Open items and questions for IT
 
@@ -155,9 +155,9 @@ The app is ready for review; these decisions belong to the district.
 
 - [ ] Hosting: keep the current Cloudflare site, or move it to a district account or web address?
 - [ ] Ownership and support: who maintains the app if the developer is unavailable? Should the district hold a copy of the code and hosting access?
-- [ ] Data privacy agreement: is one required when no vendor receives student data? If so, which form (the SDPC NDPA with the Oregon exhibit, or the district's own), and who signs as Provider? Draft answers are in Data Privacy Agreement Prep, and a draft agreement is in the repo (docs/legal/data-privacy-agreement-DRAFT.md), marked DRAFT and not for signature, pending decisions and lawyer review.
-- [ ] Accessibility: the WCAG 2.1 AA review is done and a draft VPAT is in the repo (docs/legal/vpat-DRAFT.md), marked DRAFT and not a certification, pending review. Confirm pinch zoom and VoiceOver on a district iPad (including the goal type builder), and decide whether the chart limitations need fixing before rollout. Features added since 4.6.1 (the Notes tab and IEP dates on Reports, the Unknown communication function, the One Tab at a Time notice, re-entering a session in a new goal type) have not yet had an automated scan.
-- [ ] Android: create the release signing key and add its four GitHub secrets (steps in the README) if Android devices will be used; until then no APK is published.
+- [ ] Data privacy agreement: is one required when no vendor receives student data? If so, which form (the SDPC NDPA with the Oregon exhibit, or the district's own), and who signs as Provider? Draft answers are in [Data Privacy Agreement Prep](data-privacy-agreement-prep.md), and there is a [draft agreement](legal/data-privacy-agreement-DRAFT.md), marked DRAFT and not for signature, pending decisions and lawyer review.
+- [ ] Accessibility: the WCAG 2.1 AA review is done and there is a [draft VPAT](legal/vpat-DRAFT.md), marked DRAFT and not a certification, pending review. Confirm pinch zoom and VoiceOver on a district iPad (including the goal type builder), and decide whether the chart limitations need fixing before rollout. Some features added since 4.6.1 have not yet had an automated scan, including the Unknown communication function. The Notes tab has been scanned in the Dark theme only.
+- [ ] Android: create the release signing key and add its four GitHub secrets (steps in the README) if Android devices will be used. License activation also has to be built for Android first.
 - [ ] Device policy: confirm managed-iPad settings, device backups and remote wipe for devices running the app.
 - [ ] Approval checklist: share the district's software review checklist so any remaining items can be addressed.
 - [ ] Licensing: review the live license server (above), and say whether the district would buy by purchase order.

@@ -2,9 +2,10 @@
 // app runs the 60-day free trial, the License card, and license checks described in docs/licensing.md.
 //
 // There is deliberately no other way to turn licensing on or off: no environment variable, URL parameter,
-// localStorage value, special key or "developer mode". The app's code is public, so any such override would work for
-// anyone. Turning licensing on is a code change to this constant (and a public key below), reviewed like any other;
-// license-entitlement.test.ts fails if it is flipped without updating that test, so it can't happen by accident.
+// localStorage value, special key or "developer mode". Anyone can read the scripts the browser downloads, so any such
+// override would work for anyone. Turning licensing on is a code change to this constant (and a public key below),
+// reviewed like any other; license-entitlement.test.ts fails if it is flipped without updating that test, so it can't
+// happen by accident.
 // Developers and testers get access the same way as everyone else: with a license key (a "developer" code issued by
 // the license server, which is an ordinary license that can expire and be revoked).
 //

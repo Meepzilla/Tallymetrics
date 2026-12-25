@@ -22,7 +22,6 @@ interface ErrorLogContextType {
   clearErrorLogs: () => void; // Function to clear all error logs.
   isErrorLogModalOpen: boolean; // State indicating if the error log modal is open.
   toggleErrorLogModal: () => void; // Function to toggle the error log modal visibility.
-  openErrorLogModal: () => void; // Function to explicitly open the error log modal.
 }
 
 // Create the React Context for error logging.
@@ -79,16 +78,9 @@ export const ErrorLogProvider: React.FC<{ children: ReactNode }> = ({ children }
     setIsErrorLogModalOpen(prev => !prev);
   }, []); // Empty dependency array means this function is memoized and doesn't change.
 
-  /**
-   * Explicitly opens the error log modal.
-   */
-  const openErrorLogModal = useCallback(() => {
-    setIsErrorLogModalOpen(true);
-  }, []); // Empty dependency array means this function is memoized and doesn't change.
-
   return (
     // Provide the error log state and functions to the children components.
-    <ErrorLogContext.Provider value={{ errorLogs, addErrorLog, clearErrorLogs, isErrorLogModalOpen, toggleErrorLogModal, openErrorLogModal }}>
+    <ErrorLogContext.Provider value={{ errorLogs, addErrorLog, clearErrorLogs, isErrorLogModalOpen, toggleErrorLogModal }}>
       {children}
     </ErrorLogContext.Provider>
   );

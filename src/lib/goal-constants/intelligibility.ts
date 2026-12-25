@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { INTELLIGIBILITY_FIELDS } from './fields';
-
 // Built-in Intelligibility goals. Each statement names what is judged (words or utterances), the listener and the
 // speech task, so Data Entry starts every session with those settings (intelligibility.ts reads them from the text).
 

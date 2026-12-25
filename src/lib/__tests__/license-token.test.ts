@@ -4,7 +4,7 @@ import {
   type LicenseTokenPayload,
 } from '../licensing/token';
 import { licenseKeyFromBytes, maskLicenseKey, normalizeLicenseKey } from '../licensing/key-format';
-import { GRACE_PERIOD_MS, REFRESH_AFTER_MS, isLicensed, licenseStatus, shouldRefresh } from '../licensing/status';
+import { GRACE_PERIOD_MS, REFRESH_AFTER_MS, licenseStatus, shouldRefresh } from '../licensing/status';
 
 async function keyPair() {
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
@@ -97,14 +97,6 @@ describe('license status', () => {
     expect(licenseStatus(payload, { ...opts, now: payload.exp + 1 }).state).toBe('grace');
     expect(licenseStatus(payload, { ...opts, now: payload.exp + GRACE_PERIOD_MS }).state).toBe('grace');
     expect(licenseStatus(payload, { ...opts, now: payload.exp + GRACE_PERIOD_MS + 1 }).state).toBe('expired');
-  });
-
-  it('counts active and grace as licensed', () => {
-    expect(isLicensed({ state: 'active' })).toBe(true);
-    expect(isLicensed({ state: 'grace' })).toBe(true);
-    expect(isLicensed({ state: 'expired' })).toBe(false);
-    expect(isLicensed({ state: 'invalid' })).toBe(false);
-    expect(isLicensed({ state: 'none' })).toBe(false);
   });
 
   it('is invalid for a token issued to another device or that failed its check', () => {

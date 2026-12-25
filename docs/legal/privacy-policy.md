@@ -1,6 +1,6 @@
 # Tallymetrics Privacy Notice
 
-> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in DECISIONS.md in this folder.
+> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in the legal review's DECISIONS.md (not in this repository).
 >
 > Fixed draft prepared 2026-12-22 from the in-app Privacy Notice in `src/app/(app)/privacy/page.tsx`, app v6.4.2 (last updated December 20, 2026 in the app). Wording is carried over from that page unless noted. Changes from the source: DPA wording softened, the typed PLAINTEXT confirmation and CSV warning stated in full, Cloudflare visibility stated as IP, time and path on app load, and a named contact prefilled from DECISIONS.md.
 

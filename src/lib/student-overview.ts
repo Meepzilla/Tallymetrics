@@ -9,10 +9,8 @@ export { sessionMinutes } from './helpers';
 export { sessionServiceMinutes, sessionServiceTotal };
 import { schoolYearRange } from './school-year';
 
-// Figures for the student profile's Overview: IEP dates (days until each is due), service minutes delivered
+// Figures for the student profile's at-a-glance tiles: IEP dates (days until each is due), service minutes delivered
 // against what the IEP requires (from the sessions' start and end times), and attendance for the school year.
-
-export { schoolYearStart } from './school-year';
 
 /**
  * The IEP's required-minutes lines, one per service type. An explicit services list wins; otherwise the
@@ -64,7 +62,7 @@ export interface ServiceSummary {
   untimed: number;
 }
 
-/** One service type's figures on the Overview: its own requirement and period, minutes beside it. */
+/** One service type's figures on the student profile: its own requirement and period, minutes beside it. */
 export interface ServiceLineSummary {
   type: ServiceType;
   label: string;

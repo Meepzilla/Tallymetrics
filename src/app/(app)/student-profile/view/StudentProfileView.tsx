@@ -110,7 +110,7 @@ export default function StudentProfileView() {
       } else if (!loading) { // If not loading and student not found
         setCurrentStudent(null);
       }
-    } else if (!loading) { // If no studentId in URL and not loading
+    } else if (!loading) { // If no student was handed over and not loading
       setCurrentStudent(null);
     }
   }, [openStudentRead, openStudentId, students, loading, selectedStudent, setSelectedStudent]);

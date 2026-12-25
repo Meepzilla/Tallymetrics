@@ -1,5 +1,5 @@
 // The app's side of licensing: the license kept on this device, and the requests that activate, refresh and remove
-// it. Only the License card calls these, and it is shown only when licensing is turned on (config.ts).
+// it. Used by the License card, the purchase page, Delete All Data and the entitlement checks (entitlement-store.ts).
 //
 // While licensing is off (config.ts) every function here does nothing: no request is made and nothing is read or
 // stored. Tests turn it on for a call by passing `enabled: true`.
@@ -67,7 +67,7 @@ export interface LicenseClientOptions {
   now?: () => number;
   /** The public key to check tokens with (tests pass their own); defaults to the one built into the app. */
   publicKey?: JsonWebKey | null;
-  /** Whether licensing is on; defaults to the app's switch (off). Tests pass true. */
+  /** Whether licensing is on; defaults to the app's switch (config.ts). Tests pass true. */
   enabled?: boolean;
   /** When the earliest student on this device was created (trial-data.ts); tests pass their own. */
   earliestRecordAt?: () => number | null | undefined;

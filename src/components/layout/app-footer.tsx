@@ -14,7 +14,7 @@ export default function AppFooter() {
   const pathname = usePathname();
   const currentYear = new Date().getFullYear();
 
-  // This list should be kept in sync with useKeyboardShortcuts.ts and help page.
+  // This list should be kept in sync with use-keyboard-shortcuts.ts and the Help page.
   const hotkeys = [
     { key: 'Alt+D', desc: 'Dashboard' },
     { key: 'Alt+1-5', desc: 'Navigate Views' },

@@ -18,7 +18,7 @@ import { CUSTOM_MEASURE_KIND_INFO, customTypeSummary } from '@/lib/goal-types/cu
 import { ShowGettingStartedButton } from '@/components/dashboard/GettingStarted';
 
 // Help: getting started, a guide to each page, the goal types, data safety, hotkeys and troubleshooting.
-// The hotkey lists are kept in sync with use-keyboard-shortcuts.ts, DataEntryContent.tsx and data-entry-hotkeys.ts.
+// The hotkey lists are kept in sync with use-keyboard-shortcuts.ts, use-data-entry-shortcuts.ts and data-entry-hotkeys.ts.
 
 interface Hotkey { keys: string; description: string }
 
@@ -380,7 +380,7 @@ export default function HelpPage() {
             <p>Turn off single-key shortcuts in Settings → Interface. The Alt shortcuts and Ctrl + Enter keep working.</p>
           </Topic>
           <Topic value="ts-error" title="Something went wrong">
-            <p>The error log (<kbd>Alt + J</kbd>, or the icon in the header) lists recent errors with details you can copy when reporting a problem. If data looks wrong, restore your latest backup.</p>
+            <p>The error log (<kbd>Alt + J</kbd>, or Error Log in the account menu) lists recent errors with details you can copy when reporting a problem. If data looks wrong, restore your latest backup.</p>
           </Topic>
         </Accordion>
       </Section>

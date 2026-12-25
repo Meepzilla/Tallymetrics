@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { GAS_FIELDS } from './fields';
-
 export const GAS_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   // --- Communication ---
   { name: 'GAS: Initiate communication with a peer', type: 'GOAL_ATTAINMENT_SCALE', category: 'Social Skills & Pragmatics', smartGoalPrompt: 'Student will initiate communication with a peer during free play or a group activity.', isDefault: true, sessionTargetValue: 0, baseline: -2, generatedSmartGoal: '' },

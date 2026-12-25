@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.8",
+    date: "2026-12-25",
+    title: "Tidying Up",
+    summary: "Unused code is gone, and Help says where to find the error log.",
+    changes: [
+      { category: "fixed", summary: "Correct Location of the Error Log in Help", detail: "Help now says the error log is in the account menu. It used to point to an icon in the header that is no longer there." },
+      { category: "improved", summary: "Unused Code Removed", detail: "Parts of the app's code that nothing used were removed. Nothing works differently." },
+    ],
+  },
+  {
     version: "6.9.7",
     date: "2026-12-25",
     title: "Clearer Draft Terms",

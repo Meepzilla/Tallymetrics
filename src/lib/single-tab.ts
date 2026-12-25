@@ -4,7 +4,7 @@
 //
 // How locking works:
 // - When the browser supports Web Locks (navigator.locks), each screen holds an exclusive lock
-//   (`ascended_single_tab:<scope>`). If the owning tab crashes or closes abruptly, the browser
+//   (`tallymetrics_single_tab:<scope>`). If the owning tab crashes or closes abruptly, the browser
 //   releases the lock immediately — no stale lock is ever left behind.
 // - A BroadcastChannel coordinates instant release notifications, "Use this tab instead" takeovers,
 //   and live propagation when the setting is toggled in Settings.

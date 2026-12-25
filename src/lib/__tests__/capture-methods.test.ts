@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPTURE_METHODS, captureChoiceLabel, captureMethodOf, isRetiredType, searchCaptureMethods } from '@/lib/capture-methods';
+import { CAPTURE_METHODS, captureMethodOf, isRetiredType, searchCaptureMethods } from '@/lib/capture-methods';
 import { convertsCountsToTrials, countDataAsTrials, isUnconvertedCount } from '@/lib/count-to-trials';
 import { GOAL_TYPE_FIELDS, goalDirection } from '@/lib/goal-constants';
 import { goalMeasure } from '@/lib/goal-measures';
@@ -36,11 +36,6 @@ describe('capture methods', () => {
     expect(direction('COMMUNICATION_DURATION')).toBe('increase');
     expect(direction('BEHAVIOR_DURATION')).toBe('decrease');
     expect(direction('RESPONSE_TIME')).toBe('decrease');
-  });
-
-  it('names a choice by its method and use', () => {
-    expect(captureChoiceLabel('AAC')).toBe('Accuracy: AAC');
-    expect(captureChoiceLabel('TASK_ANALYSIS')).toBe('Task analysis');
   });
 });
 

@@ -9,8 +9,7 @@ import { useErrorLog } from './use-error-log';
 import { hotkeyChar, hotkeysBlocked } from '@/lib/data-entry-hotkeys';
 
 /**
- * This hook now only handles GLOBAL keyboard shortcuts.
- * Data-entry specific shortcuts are handled within DataEntryContent.tsx
+ * The keyboard shortcuts that work anywhere in the app. Data Entry's own are in use-data-entry-shortcuts.ts.
  */
 export function useKeyboardShortcuts() {
   const router = useRouter();

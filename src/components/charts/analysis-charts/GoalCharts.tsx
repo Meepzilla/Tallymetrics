@@ -439,7 +439,8 @@ const GoalChartCard: React.FC<{
 
   const lineChartConfig: ChartConfig = isCommFunctions
     ? {
-        // The main line is what counts toward the goal: spontaneous uses only. Emerging is shown beside it, not counted.
+        // The main line is what counts toward the goal: spontaneous uses, plus emerging forms when the goal counts them.
+        // Emerging is shown beside it either way.
         value: { label: commCountsEmerging ? 'Spontaneous and emerging (counts toward the goal)' : 'Spontaneous (counts toward the goal)', color: 'hsl(var(--primary))' },
         emergingFunctions: { label: commCountsEmerging ? 'Emerging (counted)' : 'Emerging (not counted)', color: 'hsl(var(--comm-emerging))' },
         aim: { label: 'Aim line', color: 'hsl(var(--muted-foreground))' },
