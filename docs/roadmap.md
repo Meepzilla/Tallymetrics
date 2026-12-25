@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 25, 2026 · Tallymetrics 6.11.0
+Last updated: December 25, 2026 · Tallymetrics 6.11.1
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
@@ -42,7 +42,7 @@ The product is feature-rich and mature: 30 goal types, 900+ goal templates, repo
 
 Sell Tallymetrics to individual clinicians by subscription, and to districts by quote and invoice, without ever sending student data anywhere.
 
-Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). Solo checkout is off until the Terms, refund policy and support email are published. [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
+Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). Solo checkout is off: the Terms, refund policy and support email are published, and the lawyer review is still to do. [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
@@ -51,10 +51,10 @@ Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). 
 | **Key activation, trial and enforcement in the app:** done. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. Since 5.15.1, removing the stored trial start on a device with students doesn't restart the trial. | Developer | L, done |
 | **District and complimentary keys:** district clinicians each get their own key from the district's seat pool, issued in the admin app or district portal; the license server checks the district's status and term end at every check-in. The production database accepts these keys since 2026-12-22. Left: launch the district portal in production. Complimentary keys: done, issued by hand through `admin/issue`. A revoked key leaves devices at their next online check, with no grace period. | Developer | M |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done, and the staging database is created and bound in `wrangler.staging.jsonc`. Left: the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
-| **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md) and on draft pages in the app; the in-app Privacy Notice has a Licenses and payments section. Left: lawyer review and confirming the prefilled decisions (such as the governing law and support email), and switching the in-app Terms page to Tallymetrics LLC once it is filed and in effect. | Developer | M |
+| **Legal documents:** the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026 ([legal/](legal/README.md)). Left: lawyer review, and changing the party to Tallymetrics LLC once it is filed and in effect. | Developer | M |
 | **Optional usage analytics:** proposed, not built. Off by default, with a district switch and a yes from each clinician ([spec](usage-analytics-spec.md); draft DPA, Section 3.7). Settle the DPA clause before a district signs. | Developer | L |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
-| **Production launch:** licensing has been on since December 20, 2026. Left: turn solo checkout back on once the legal documents are published ([steps](licensing.md#solo-checkout-is-off)), and issue the owner's lifetime key if that isn't done yet. | Developer | S |
+| **Production launch:** licensing has been on since December 20, 2026. Left: turn solo checkout back on after the lawyer review ([steps](licensing.md#solo-checkout-is-off)), and issue the owner's lifetime key if that isn't done yet. | Developer | S |
 
 ### Launch readiness (business)
 
@@ -81,7 +81,7 @@ A browser keeps each web address's data separate, so **a device's students and s
 2. Add it to the `tallymetrics` Worker as a custom domain. Keep the workers.dev address on. Both then serve the same app and the same license server.
 3. On each device: at the current address, save a full backup (Settings) and check that the file is there. Then remove the license from the device, which frees its place. Open tallymetrics.app, restore the backup, enter the license key, set a passcode and add the app to the Home Screen again. Check the students and sessions before deleting anything at the old address.
 4. Set the success URL of each Stripe Payment Link to the new address ([licensing.md](licensing.md#turning-it-on)). The Android app isn't affected by the move.
-5. Change the address in the README, SECURITY.md, the [IT overview](it-overview.md) and the [data privacy prep page](data-privacy-agreement-prep.md), and remove the "planned" notes from the [legal drafts](legal/README.md).
+5. Change the address in the README, SECURITY.md, the [IT overview](it-overview.md) and the [data privacy prep page](data-privacy-agreement-prep.md), and remove the "planned" notes from the draft data privacy agreement and VPAT in [legal/](legal/README.md).
 6. Tell district IT to allow tallymetrics.app, if they filter web addresses.
 
 ### Data safety without a server

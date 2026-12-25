@@ -1,16 +1,10 @@
 # Tallymetrics Terms of Service
 
-> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in the legal review's DECISIONS.md (not in this repository). Review with a lawyer before publishing.
->
-> Update 2026-12-25 at Devin's direction: the business will be Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027, matching the BAA, DPA and VPAT drafts, and the DECISION 1 flag is removed. **The LLC is not filed yet: do not publish this with the LLC's name until the filing is complete and the LLC is in effect (January 1, 2027 or later).** If it must be published sooner, the party is Devin Lewis, doing business as Tallymetrics. The in-app Terms page keeps that name until then.
->
-> Updated 2026-12-25: section 8 now covers ownership, copying, reverse engineering, the goal bank and competing products, and continues after the terms end (section 12). *(Lawyer: confirm section 8 is enforceable for consumers and public agencies.)*
->
-> Fixed draft prepared 2026-12-22 from repo master `docs/legal/terms-of-service.md`. Changes from the source draft: section 6 grace period limited to paid licenses, section 7 now discloses the encrypted recoverable key copy and carries the 72-hour breach notice, DPA wording softened, prices and device limits named, placeholders prefilled from DECISIONS.md and flagged inline.
+> **In effect since December 25, 2026.** The app shows this text on its Terms page (`src/app/(app)/terms/page.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
 
-Effective [DECISION 4 - prefilled, confirm or change: effective date left blank, to be set to the launch day]
+Effective December 25, 2026
 
-These terms are an agreement between you and Tallymetrics LLC, an Oregon limited liability company ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
+These terms are an agreement between you and Devin Lewis, doing business as Tallymetrics ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
 
 ## 1. What Tallymetrics is
 
@@ -18,13 +12,13 @@ Tallymetrics is an app for recording and reporting progress on IEP goals. It sto
 
 ## 2. Free trial
 
-Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes **read-only** until a license is entered: you can still view, print, export, back up, restore and delete your data, but you can't add or change it. There is no grace period after a free trial. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
+Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes **read-only** until a license is entered: you can still view, print, export, back up, restore and delete your data, but you can't add or change it. There is no grace period after a free trial. If the device already has students when the trial begins, the 60 days count from the day the earliest of them was added. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
 
 ## 3. Licenses and plans
 
 - **Solo plans.** A monthly subscription at $24 per month or a yearly subscription at $219 per year, for one clinician, bought online.
 - **District plans.** A yearly site license at $199 per teacher (clinician) per year, bought by quote and invoice. The order or quote sets the number of clinicians and the term.
-- **License keys.** A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians' keys, up to the number of clinicians in the order.
+- **License keys.** A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians' keys, up to the number of clinicians in the order. Each browser or Home Screen app where you enter the key counts as one device, so Safari and the Home Screen app on the same iPad count as two. Removing the license in Settings → License while online frees its place; if you can't, write to us and we'll free it.
 - **Lifetime licenses** are hand-issued only and are not for sale.
 - There is no School tier.
 - **Don't share keys** outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.
@@ -35,7 +29,7 @@ Each device gets a 60-day free trial with full features and no payment card. Whe
 
 - **Solo subscriptions renew automatically** at the end of each month or year, at the price shown when you bought, until you cancel. We'll tell you before any price change takes effect, and you can cancel before it applies.
 - Payments are handled by Stripe. We never see or store your card number.
-- **Cancel any time** through the "Manage subscription" link in Settings → License, or by writing to [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me]. Cancelling stops the next renewal. The App keeps working until the end of the period you paid for.
+- **Cancel any time** through the "Manage subscription" link in Settings → License, or by writing to devinllewis+tallymetrics@pm.me. Cancelling stops the next renewal. The App keeps working until the end of the period you paid for.
 - District licenses are invoiced and do not renew automatically unless the order says so.
 - Prices don't include taxes, which are added where required.
 
@@ -45,19 +39,19 @@ See the Refund and Cancellation Policy, which is part of these terms.
 
 ## 6. When a license ends
 
-- **Paid licenses only:** when a paid license ends or is cancelled and not renewed, the App keeps working for a 30-day grace period, then becomes read-only (see section 2).
+- **Paid licenses only:** when a paid license ends or is cancelled and not renewed, the App keeps working for a 30-day grace period, then becomes read-only (see section 2). There is no grace period when a license is refunded or revoked, or when a district's license is suspended or closed: the license stops working the next time the device is online.
 - **Free trial:** no grace period. When the 60-day free trial ends, the App becomes read-only straight away.
 - **Your data is never deleted or locked away by us**: it stays on your device, and viewing, exporting, CSV export, backup, restore and deletion always work, in read-only mode and at every other stage. Exports are never locked.
 
 ## 7. Your data and privacy
 
-The Privacy Notice (https://tallymetrics.app/privacy/) explains what the App stores and what the license server receives. In short: the license server receives only your license key, a random device ID, the App version and the kind of device and browser, and, for a license bought online, the email address given at checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider's checkout ID, which the purchase page sends once to show you your key. During a free trial it receives the day the trial started, once per device, and keeps a total for each day; unless you turn it off in Settings → License, it also receives and keeps the device's random ID, that day and the kind of device and browser. The Privacy Notice also covers the business records we keep about customers and districts.
+The [Privacy Notice](privacy-policy.md) explains what the App stores and what the license server receives. In short: the App sends the license server only your license key, a random device ID, the App version and the kind of device and browser and, just after an online purchase, Stripe's checkout reference, to show you your key (this works for 24 hours). For a license bought online, Stripe also tells the server about the purchase, and the server keeps the email address given at checkout, so your key can be delivered and resent, the device ID the Buy link gave Stripe, and Stripe's reference numbers. During a free trial the App also sends the day the trial started, once for each trial, and the server keeps a total for each day. For a trial that starts in App version 6.11.0 or later, unless you turn it off in Settings → License, the server also receives and keeps the device's random ID, that day and the kind of device and browser. The Privacy Notice also covers the business records we keep about customers and districts.
 
 The license server also keeps an **encrypted, recoverable copy of your license key**, so a lost key can be reissued to the buyer. The copy is encrypted and can only be opened with a secret that is kept separately from the license database. For a district license, the server keeps the email address the district gave for the clinician and the same kind of encrypted copy. For a license we issue to you directly, it keeps the email address given for that license and the same kind of encrypted copy. The license server never receives student data. Our hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load, license check and free trial message in order to answer it; the license server does not record IP addresses.
 
 **Breach notice.** If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. This notice covers license and purchase data only. Student data cannot be affected by a server breach, because it never reaches a server.
 
-For districts, the App's handling of student data is described in our data privacy documentation. [DECISION 6 - prefilled default, confirm or change: A data privacy agreement (DPA) is in preparation and is not yet available to sign. We will consider a district's own DPA on request.]
+For districts, the App's handling of student data is described in our data privacy documentation. A data privacy agreement (DPA) is in preparation and is not yet available to sign. We will consider a district's own DPA on request.
 
 ## 8. Ownership and acceptable use
 
@@ -87,7 +81,7 @@ The App is a record-keeping tool. It does not make clinical or eligibility decis
 
 ## 11. Limitation of liability
 
-To the extent the law allows, we are not liable for indirect, incidental, special or consequential damages, or for lost data or profits. Our total liability for any claim is limited to the amount you paid for the App in the 12 months before the claim. *(Lawyer: confirm wording, and how it applies to consumers and public agencies. Carried over from the source draft, still open.)*
+To the extent the law allows, we are not liable for indirect, incidental, special or consequential damages, or for lost data or profits. Our total liability for any claim is limited to the amount you paid for the App in the 12 months before the claim.
 
 ## 12. Ending these terms
 
@@ -95,7 +89,7 @@ You can stop using the App at any time. We may suspend or end a license that bre
 
 ## 13. General
 
-- **Governing law:** the laws of the State of [DECISION 2 - prefilled, confirm or change: Oregon], without regard to its conflict-of-law rules. *(Lawyer: public-agency buyers may require their own state's law. Carried over from the source draft, still open.)*
+- **Governing law:** the laws of the State of Oregon, without regard to its conflict-of-law rules.
 - **Changes:** we may update these terms. We'll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don't, cancel and ask for a pro-rated refund of any prepaid period.
 - **Order of precedence:** for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.
-- **Contact:** Tallymetrics LLC, [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me].
+- **Contact:** Devin Lewis, doing business as Tallymetrics, devinllewis+tallymetrics@pm.me.

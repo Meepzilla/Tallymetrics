@@ -120,7 +120,7 @@ Vendor does not claim controls it does not have. The measures below are the comp
 
 - License keys are stored as hashes; the recoverable copy kept for reissue is encrypted, and the secret that opens it is kept separately from the license database.
 - The license server does not record IP addresses.
-- The app allows only its own scripts to run (content security policy) and ships no third-party code; the PDF reader used for imports runs inside the app from the app's own files.
+- The app allows only its own scripts to run (content security policy) and loads nothing from other companies' servers; its open-source components, such as the PDF reader used for imports, run inside the app from its own files.
 - Payments are processed by Stripe; card data never touches Vendor systems.
 - Hosting and the license database run on Cloudflare (Workers and D1). [LAWYER REVIEW / FACT CHECK — no claim is made here about specific Cloudflare certifications, audit reports, encryption-in-transit configuration, or access logging beyond what is stated. If a district requires named controls (for example TLS versions, log retention, or SOC 2 reports), verify each against the actual Cloudflare account and Worker code before agreeing to it.]
 

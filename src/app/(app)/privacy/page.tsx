@@ -44,7 +44,7 @@ function LicenseSection() {
         and online. We use the kind of device and browser to support you and decide what to test on. A district can ask us not to keep it for its licenses; the app still sends it, and the server discards it.
       </p>
       <p>
-        <strong>Free trials are counted.</strong> When a free trial is running on a device with no license key, the app tells the license server the day the trial started, in a message with nothing else in it: no name, email address, device ID or student data. It does this once per device (Safari and the Home Screen app count separately). The server adds one to that day&apos;s total and keeps only the totals, which don&apos;t show who started a trial.
+        <strong>Free trials are counted.</strong> When a free trial is running on a device with no license key, the app tells the license server the day the trial started, in a message with nothing else in it: no name, email address, device ID or student data. It does this once per device (Safari and the Home Screen app count separately), and again if the app&apos;s data is deleted and a new trial starts. The server adds one to that day&apos;s total and keeps only the totals, which don&apos;t show who started a trial.
       </p>
       <p>
         <strong>A trial&apos;s device ID.</strong> During a trial that starts in app version 6.11.0 or later, or an earlier trial if you turn this on, the app also sends the license server this device&apos;s random ID, the day the trial started and the kind of device and browser. It contains no name, email address or student data. We use it to see which trials lead to a purchase. If you buy online on the same device, the trial can be matched to your purchase, and so to you.
@@ -82,7 +82,6 @@ function LicenseSection() {
       <p>
         License records and business information are kept while the license or the district&apos;s order is active, and
         afterwards for as long as tax and accounting rules require. To ask what is held about you, to have your email address removed from a license, or to have a device&apos;s record removed, contact devinllewis+tallymetrics@pm.me.
-        {/* [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me as the published contact] */}
         {' '}The log of changes described under Business information keeps entries already made, which can include an
         email address, for as long as we must keep our records. If we are ever legally compelled to disclose
         license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach
@@ -111,7 +110,7 @@ function BusinessSection() {
       <p>
         <strong>When devices last checked in.</strong> We use these dates to see which licenses are in use, to help
         districts with unused licenses and renewals, and to support you. They show that the app was opened on a licensed
-        device, not what was done in it. We can see them for each license. A district&apos;s license administrators can see, for each clinician, the email address, the license&apos;s status and dates, the last 4 characters of the key, and the devices using it (a shortened device ID, app version and the date first seen). They see later check-ins only as counts for groups of licenses, never when a particular clinician last used the app.
+        device, not what was done in it. We can see them for each license. A district&apos;s license administrators can see, for each clinician, the email address, the license&apos;s status and dates, the last 4 characters of the key (the whole key is shown once, to the administrator who issues or replaces it), and the devices using it (a shortened device ID, app version and the date first seen). They see later check-ins only as counts for groups of licenses, never when a particular clinician last used the app.
       </p>
       <p>
         <strong>Totals.</strong> We count such things as licenses sold, renewed and ended, trials started, and how soon
@@ -132,8 +131,6 @@ function BusinessSection() {
         <strong>Who handles it for us.</strong> Cloudflare hosts the license records, Stripe handles online payments, and
         Resend delivers emails sent by the district portal and our license admin app. Messages you send us are held by our email provider. We
         don&apos;t sell business information, share it for advertising, or use it to build advertising profiles.
-        {/* [DECISION NEEDED - new section, 2026-12-25: confirm the promises on marketing and survey emails, testimonials
-            and optional questions, and name the email provider if the lawyer wants it named] */}
       </p>
     </Section>
   );
@@ -149,21 +146,20 @@ export default function PrivacyPage() {
             <ShieldCheck className="h-10 w-10 shrink-0 text-primary" aria-hidden />
             <div>
               <h1 className="text-3xl font-bold">Privacy Notice</h1>
-              <p className="text-sm text-muted-foreground">Last updated {LAST_UPDATED}</p>
+              <p className="text-sm text-muted-foreground">In effect and last updated {LAST_UPDATED}</p>
             </div>
           </div>
         </CardHeader>
         <CardContent className="text-sm leading-relaxed">
-          <p className="mb-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
-            <strong>DRAFT, not in effect.</strong> This draft was updated on December 22, 2026 from the legal
-            review{licensing && ', and on December 25, 2026 to add Business information, the kind of device sent with license checks, and the device ID sent by new free trials'}.
-            Nothing in it is final until the decisions flagged in the draft documents are confirmed.
-          </p>
           <p>
             <strong>In short:</strong> {APP_NAME} keeps student information only on the device where you enter it.{' '}
             {licensing
               ? "Student data is never sent to a server, the developer, or anyone else. The app itself sends only license checks (your license key, a random device ID, the app version and the kind of device and browser) and, for a free trial, the day it started and, unless you turn it off, the device's random ID and kind. If you buy online, it also gives Stripe the device ID and uses Stripe's checkout reference to fetch your key (see Licenses and payments). It has no accounts or advertising, and doesn't track what you do in it. We keep the business records needed to sell and support licenses, and use totals from them to run the business (see Business information)."
               : 'Nothing is sent to a server, the developer, or anyone else. There are no accounts, analytics, advertising or tracking.'}
+          </p>
+          <p className="mt-3">
+            Published by Devin Lewis, doing business as {APP_NAME} (“we”, “us”).
+            {/* Becomes Tallymetrics LLC once it is filed and in effect, as on the Terms page. */}
           </p>
         </CardContent>
       </Card>
@@ -181,9 +177,10 @@ export default function PrivacyPage() {
         <p>Only what you type or record in the app:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>Student names (a first name or initials is enough).</li>
+          <li>Each student&apos;s communication modes, if you set them up, and your labels for them.</li>
           <li>IEP details you add: IEP, annual review and re-evaluation dates, and required service minutes.</li>
-          <li>Each student&apos;s goals: the goal text, type, session target, target date, baseline, baseline note, mastery criteria, task steps, item lists and, for Goal Attainment Scale goals, the five level descriptions.</li>
-          <li>Session data: dates and times, trial and count results, prompt levels, ratings, attainment levels, behavior records (ABC incidents and the times of behaviors), communication functions used, utterance lengths for language samples, words logged for vocabulary goals, item results for item mastery goals, activity descriptions and notes.</li>
+          <li>Each student&apos;s goals: the goal text, type, session target, target date, baseline, baseline note, mastery criteria, task steps, item lists, for Goal Attainment Scale goals the five level descriptions, and the goal plan if you fill it in (such as routine, partner, support given, who collects data and review date).</li>
+          <li>Session data: dates and times, trial and count results, prompt levels, ratings, attainment levels, behavior records (ABC incidents and the times of behaviors), communication functions used, utterance lengths for language samples, words logged for vocabulary goals, item results for item mastery goals, access barriers noted in a session (such as fatigue or sensory load), activity descriptions and notes.</li>
           <li>Missed sessions and their reason (for example student absent), used for therapy attendance and service minutes. This is not the school&apos;s daily attendance.</li>
           <li>Goal templates, saved student groups (a name and the students in it), custom ABC lists, your communication functions list, the custom goal types you build (their names, labels and targets), and app settings such as the school or district name for printed reports, school-year dates, theme and display size.</li>
           <li>Unsaved Data Entry work, so it isn&apos;t lost if the app closes.</li>
@@ -213,10 +210,9 @@ export default function PrivacyPage() {
         </p>
         <p>
           The app itself (its code, not your data) is downloaded from Cloudflare&apos;s hosting. Like any website,
-          Cloudflare sees the network (IP) address, the time, and the path requested on each app load, in order to
-          answer it; the license server does not record IP addresses. The browser only allows
-          the app&apos;s own scripts to run, and the app has no third-party code. The PDF reader used for importing runs
-          inside the app, from the app&apos;s own files.
+          Cloudflare sees the network (IP) address, the time, and the path requested on each app load
+          {licensing && ', license check and free trial message'}, in order to answer it; the license server does not record IP addresses. The browser only allows
+          the app&apos;s own scripts to run, and the app loads nothing from other companies&apos; servers. It includes open-source components, such as the PDF reader used for importing, which run inside the app from its own files.
         </p>
         <p>
           Encryption at rest is opt-in. Student data is encrypted on the device only when Passcode Protection is set
@@ -233,7 +229,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Anyone who can open the app on this device. The app is single-device and single-user: there are no accounts, and the device lock is the only access control until <strong>Passcode Protection</strong> is set. New installs are asked to set a passcode when the app first opens; with it on, the student data is encrypted (AES-256) and the app locks after a period without use. Goal templates, student groups, custom ABC lists, your communication functions list and your custom goal types are encrypted too, including the built-in goal templates, which share one list with your own templates (the built-in goals themselves are the same on every device and are not private). Turn it on any time in Settings; turning it on encrypts everything already saved, not only new work. When you set a passcode the app shows a recovery key once: keep it somewhere safe, since it is the only way back in if you forget the passcode. After 5 wrong passcodes in a row the lock screen waits a minute before the next try, and longer after more (up to an hour). While Passcode Protection is on, the student and goals you last picked on Reports are remembered only until the app closes, not saved.</li>
           <li>Nobody else. The developer, the hosting company and the district can&apos;t see it unless you share a file.</li>
-          <li>Files you create leave the device only where you put them: <strong>backups</strong> (which can be protected with a password) and <strong>CSV exports</strong> (not encrypted; a de-identified option leaves out names, notes and other written text). Store them only in district-approved places.</li>
+          <li>Files you create leave the device only where you put them: <strong>backups</strong> (which can be protected with a password) and <strong>CSV exports</strong> (not encrypted; a de-identified option leaves out names, notes and other written text), and <strong>progress reports, narratives and session notes</strong> you print, save or copy (not encrypted; they can name the student). Store them only in district-approved places.</li>
           <li>An unencrypted (plaintext) backup can be read by anyone who has the file. Before the app creates one, it warns you and asks you to type the word PLAINTEXT to confirm. Choose a password-protected backup unless you have a specific reason not to.</li>
           <li>CSV exports are not encrypted, and the app warns you before export. A de-identified export leaves out names, notes and other written text, and is the safer choice when the file will be shared.</li>
         </ul>
@@ -248,7 +244,6 @@ export default function PrivacyPage() {
           as a school official, uses it only to provide the service, and does not disclose it again. A data privacy
           agreement (DPA) for districts is in preparation and is not yet available to sign. A district can send its
           own DPA for consideration; contact the address in Questions.
-          {/* [DECISION 6 - prefilled default, confirm or change: DPA in preparation, will consider a district's own DPA] */}
         </p>
       </Section>
 
@@ -279,7 +274,6 @@ export default function PrivacyPage() {
       <Section title="Questions">
         <p>
           Contact devinllewis+tallymetrics@pm.me,{' '}
-          {/* [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me as the published contact] */}
           or your district&apos;s technology or data privacy office, or the staff member who provided {APP_NAME}.
           See also <Link href="/help" className="underline hover:text-primary">Help</Link> and{' '}
           <Link href="/settings" className="underline hover:text-primary">Settings</Link>.
