@@ -2,13 +2,15 @@
 
 > **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in the legal review's DECISIONS.md (not in this repository).
 >
+> Update 2026-12-25 at Devin's direction: the business will be Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027, matching the BAA, DPA and VPAT drafts, and the DECISION 1 flag is removed. **The LLC is not filed yet: do not publish this with the LLC's name until the filing is complete and the LLC is in effect (January 1, 2027 or later).** If it must be published sooner, the party is Devin Lewis, doing business as Tallymetrics.
+>
 > Fixed draft prepared 2026-12-22 from the in-app Privacy Notice in `src/app/(app)/privacy/page.tsx`, app v6.4.2 (last updated December 20, 2026 in the app). Wording is carried over from that page unless noted. Changes from the source: DPA wording softened, the typed PLAINTEXT confirmation and CSV warning stated in full, Cloudflare visibility stated as IP, time and path on app load, and a named contact prefilled from DECISIONS.md.
 
 Last updated [DECISION 4 - prefilled, confirm or change: date left blank, to be set to the launch day]
 
 **In short:** Tallymetrics keeps student information only on the device where you enter it. Student data is never sent to a server, the developer, or anyone else; the only thing sent is your license key, to check it (see Licenses and payments). There are no accounts, analytics, advertising or tracking.
 
-Published by [DECISION 1 - prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics].
+Published by Tallymetrics LLC, an Oregon limited liability company.
 
 ## Who this covers
 
