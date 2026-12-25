@@ -9,8 +9,8 @@ export interface Student {
   createdAt: string; // ISO string
   updatedAt?: string; // ISO string
   userId: string;
-  isArchived?: boolean; // New field for archiving
-  /** IEP dates and required service minutes (student profile → Overview → Edit IEP Details). */
+  isArchived?: boolean;
+  /** IEP dates and required service minutes (student profile → Edit IEP Details). */
   iep?: StudentIep;
   /** The student's own labels for the communication modes, and added modes (communication-trials.ts). */
   commModes?: import('./communication-trials').CommModeLegend;
@@ -50,7 +50,7 @@ export interface Goal {
   id:string;
   name: string;
   type: GoalType;
-  dataCaptureType?: GoalType; // NEW: Specifies which data entry UI to use
+  dataCaptureType?: GoalType; // Which data entry UI to use
   category?: string; // Skill area, carried from the template or entered by the user
   smartGoal: string;
   sessionTargetValue?: number; // Target percentage (0-100) or specific count for some qualitative goals
@@ -64,7 +64,7 @@ export interface Goal {
   /** COMMUNICATION_FUNCTIONS only: count emerging forms toward the goal as well as spontaneous uses (off by default). */
   commCountsEmerging?: boolean;
   targetDirection?: TargetDirection; // Defaults by goal type; see goalDirection()
-  isArchived?: boolean; // New field for archiving
+  isArchived?: boolean;
   /** The template the goal was assigned from, so it is still recognized after the student's copy is renamed. */
   templateId?: string;
   /** The date the goal's criteria should be met by (YYYY-MM-DD), shown with the target on the progress report. */
@@ -210,7 +210,7 @@ export interface GoalTemplate {
   id: string;
   name: string;
   type: GoalType;
-  dataCaptureType?: GoalType; // NEW: Specifies which data entry UI to use
+  dataCaptureType?: GoalType; // Which data entry UI to use
   smartGoalPrompt: string;
   generatedSmartGoal: string;
   sessionTargetValue?: number; // Target percentage (0-100) or specific count
@@ -251,7 +251,7 @@ export interface SessionData {
   studentName: string;
   date: string; 
   time: string; 
-  endTime?: string; // New field for end time
+  endTime?: string;
   activity: string;
   notes: string;
   goals: SessionGoalData[];
@@ -290,7 +290,6 @@ export interface User {
   createdAt?: Date | string;
 }
 
-// Moved from DataEntryPage for use in context
 export interface StudentSessionState {
   studentId: string;
   studentName: string;

@@ -4,7 +4,7 @@ import { daysUntil, serviceLines, servicePeriods, sessionServiceMinutes, session
 import { parseDateOnly } from './helpers';
 
 // What the dashboard's "Due soon" and "Service minutes" sections show, worked out from the students' IEP
-// details and their sessions (the same figures as each student's Overview).
+// details and their sessions (the same figures as each student's profile).
 
 /** IEP reviews due within this many days (or already overdue) are listed. */
 export const DUE_SOON_DAYS = 60;
@@ -80,7 +80,7 @@ export function serviceStatus(
   const behind: ServiceItem[] = [];
   let tracked = 0;
   for (const student of students) {
-    // The requirement lines as the Overview reads them (the IEP's lines, or the single older figure).
+    // The requirement lines as the student profile reads them (the IEP's lines, or the single older figure).
     const lines = serviceLines(student.iep);
     if (student.isArchived || lines.length === 0) continue;
     tracked++;
@@ -89,7 +89,7 @@ export function serviceStatus(
       .filter(s => { const t = parseDateOnly(s.date).getTime(); return t >= from.getTime() && t < to.getTime(); })
       .reduce((sum, s) => sum + sessionServiceTotal(s), 0);
     // Per-type figures, over the same current period (a line with its own period is measured over that
-    // period instead, like the Overview does). The breakdown is attached only when more than one type is
+    // period instead, like the student profile does). The breakdown is attached only when more than one type is
     // in play; single-type students keep the item exactly as it was.
     const typeMinutesIn = (type: ServiceType, from: Date, to: Date) => held
       .filter(s => { const t = parseDateOnly(s.date).getTime(); return t >= from.getTime() && t < to.getTime(); })

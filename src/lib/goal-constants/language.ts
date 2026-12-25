@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { LANGUAGE_FIELDS } from './fields';
-
 export const LANGUAGE_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   // Language Comprehension Goals
   { name: 'Follow 1-step directions with spatial concepts', type: 'LANGUAGE_COMPREHENSION', category: 'Receptive Language', smartGoalPrompt: 'Student will follow 1-step directions with spatial concepts (in, on, under).', isDefault: true, sessionTargetValue: 90, generatedSmartGoal: '' },

@@ -1,12 +1,15 @@
 # Legal drafts
 
-Drafts of the documents Tallymetrics needs before it takes payment. **None is in effect.** Updated 2026-12-22 from the legal consistency review: the Terms, Refund and Privacy drafts in this folder carry the fixed wording from that review, and draft Terms and Refund pages are added in the app on the same branch, linked from Settings → License. Every document is still marked **DRAFT, not in effect**, because the six decisions in the review's DECISIONS.md are prefilled but not yet confirmed by Devin, and the placeholders flagged inline as `[DECISION n - prefilled, confirm or change]` are not final. They are written to match what the code does, but they are not legal advice: have a lawyer review them before launch, especially the parts flagged in each file.
+Drafts of the documents Tallymetrics needs before it takes payment. **None is in effect.** The Terms, Refund and Privacy drafts carry the fixed wording from the legal consistency review of 2026-12-22, and section 8 of the Terms was expanded on 2026-12-25. The app has draft Terms and Refund pages, linked from Settings. Every document is still marked **DRAFT**, because the six decisions in the review's DECISIONS.md (not in this repository) are prefilled but not yet confirmed by Devin, and the placeholders flagged inline as `[DECISION n - prefilled, confirm or change]` are not final. The drafts are written to match what the code does, but they are not legal advice: have a lawyer review them before launch, especially the parts flagged in each file.
 
-| Document | File | Where it goes at launch |
+| Document | File | Where it goes |
 |---|---|---|
-| Terms of Service | [terms-of-service.md](terms-of-service.md) | A Terms page in the app, linked from Settings → License and the checkout |
-| Refund and cancellation policy | [refund-policy.md](refund-policy.md) | Part of the Terms, also linked on its own from Settings → License |
+| Terms of Service | [terms-of-service.md](terms-of-service.md) | The Terms page in the app (`src/app/(app)/terms/page.tsx`), linked from Settings; also to be linked from the checkout at launch. Keep the two in step |
+| Refund and cancellation policy | [refund-policy.md](refund-policy.md) | Part of the Terms, with its own page in the app (`src/app/(app)/refund/page.tsx`), linked from Settings. Keep the two in step |
 | Privacy Notice | [privacy-policy.md](privacy-policy.md) | The Privacy page in the app (`src/app/(app)/privacy/page.tsx`). Its licensing section appears only while `LICENSING_ENABLED` is on |
+| Data privacy agreement | [data-privacy-agreement-DRAFT.md](data-privacy-agreement-DRAFT.md) | For districts that need one. Not for signature yet |
+| Business associate agreement | [business-associate-agreement-DRAFT.md](business-associate-agreement-DRAFT.md) | For customers that need one under HIPAA. Not for signature yet |
+| VPAT (accessibility) | [vpat-DRAFT.md](vpat-DRAFT.md) | For districts that ask for one. A self-assessment, not a certification |
 
 ## Fill in before launch
 

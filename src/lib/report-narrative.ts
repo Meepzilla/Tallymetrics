@@ -330,7 +330,7 @@ function taskAnalysisSentence(name: string, data: Record<string, any>[]): string
 }
 
 /** Language sample: utterances sampled, the MLU across the samples and the longest utterance. */
-function languageSampleSentence(name: string, goal: Goal, data: Record<string, any>[], excludedFromGoal = 0): string | null {
+function languageSampleSentence(goal: Goal, data: Record<string, any>[], excludedFromGoal = 0): string | null {
   const unit = goalSampleUnit(goal);
   // Only samples counted in the goal's current unit are pooled: mixing words and morphemes would
   // manufacture an MLU change out of the unit switch alone. Left-out samples are named as such.
@@ -646,7 +646,7 @@ function detailSentences(name: string, goal: Goal, data: Record<string, any>[], 
   const push = (line: string | null) => { if (line) lines.push(line); };
 
   if (type === 'TASK_ANALYSIS') push(taskAnalysisSentence(name, data));
-  if (isSampleGoal(goal)) push(languageSampleSentence(name, goal, data, excludedSampleCount));
+  if (isSampleGoal(goal)) push(languageSampleSentence(goal, data, excludedSampleCount));
   if (isItemMasteryGoal(goal)) push(itemMasterySentence(name, goal, data, items));
   if (type === 'VOCABULARY_GROWTH') push(vocabularyGrowthSentence(name, goal, data, vocabHistory));
   if (type === 'COMMUNICATION_TRIALS') lines.push(...commTrialsSentences(name, goal, data, modes));

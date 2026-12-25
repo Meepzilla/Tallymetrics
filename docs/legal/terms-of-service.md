@@ -1,6 +1,6 @@
 # Tallymetrics Terms of Service
 
-> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in DECISIONS.md in this folder. Review with a lawyer before publishing.
+> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in the legal review's DECISIONS.md (not in this repository). Review with a lawyer before publishing.
 >
 > Updated 2026-12-25: section 8 now covers ownership, copying, reverse engineering, the goal bank and competing products, and continues after the terms end (section 12). *(Lawyer: confirm section 8 is enforceable for consumers and public agencies.)*
 >

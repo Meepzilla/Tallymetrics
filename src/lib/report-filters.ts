@@ -139,11 +139,6 @@ export const TIME_GROUPING_LABELS: Record<TimeGrouping, string> = {
 
 export type GoalChartView = 'line' | 'bar' | 'table';
 export const GOAL_CHART_VIEWS: GoalChartView[] = ['line', 'bar', 'table'];
-export const GOAL_CHART_VIEW_LABELS: Record<GoalChartView, string> = {
-  line: 'Line',
-  bar: 'Bars',
-  table: 'Table',
-};
 
 const TAB_KEY = `${KEY_PREFIX}report_tab`;
 const GROUPING_KEY = `${KEY_PREFIX}report_grouping`;

@@ -11,7 +11,6 @@ interface TouchControlsProps {
   activeStudentsInSlots: Student[];
   studentSessionStates: Record<string, StudentSessionState>;
   focusedStudentSlotIndex: number;
-  setFocusedStudentSlotIndex: (index: number) => void;
   focusedGoalIndexByStudentId: Record<string, number>;
   setFocusedGoalIndexByStudentId: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   showArchivedByStudentId: Record<string, boolean>;

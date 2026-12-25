@@ -3,7 +3,7 @@
 // (capped at 50 entries, never transmitted; see use-error-log). The raw message goes in the log only —
 // the log's console mirror sanitises it, so student IDs and other identifiers never reach the console.
 //
-// Installed once per page load, where the providers mount (GlobalErrorHandler, inside
+// Installed once per page load, where the providers mount (AppBrowserEffects, inside
 // ErrorLogProvider). Installing twice would log every error twice, so install is idempotent per
 // target and the cleanup only removes the listeners when nothing else is using them.
 //

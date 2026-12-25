@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { VOCABULARY_GROWTH_FIELDS } from './fields';
-
 const OBSERVED = 'as measured by SLP or teacher observation and data collection';
 
 export const VOCABULARY_GROWTH_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [

@@ -1,8 +1,6 @@
 
 import type { GoalTemplate } from '../types';
 
-export { AAC_FIELDS } from './fields';
-
 export const AAC_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   // --- Foundational & Early Communication Functions ---
   { name: 'AAC: Activate single message for cause and effect', type: 'AAC', dataCaptureType: 'COMMUNICATION_TRIALS', category: 'AAC Access & Navigation', smartGoalPrompt: 'Student will activate a single, pre-programmed message on an AAC device or switch to demonstrate cause and effect (e.g., activating "music" to play a song) during a play activity.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },

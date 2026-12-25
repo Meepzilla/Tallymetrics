@@ -5,7 +5,6 @@ import type { Goal } from './types';
 // The session keeps the unit it was counted in, so changing the goal's unit later doesn't change past data.
 
 export type SampleUnit = 'words' | 'morphemes';
-export const SAMPLE_UNITS: SampleUnit[] = ['words', 'morphemes'];
 /** The longest length that can be recorded for one utterance. */
 export const MAX_UTTERANCE_LENGTH = 50;
 /** Length buttons shown in Data Entry; longer utterances are typed in. */

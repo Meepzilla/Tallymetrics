@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 20, 2026 · Tallymetrics 5.15.1
+Last updated: December 25, 2026 · Tallymetrics 6.9.8
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
@@ -22,7 +22,7 @@ This is a draft. The plan is now to sell Tallymetrics to clinicians and district
 
 ## Where Tallymetrics is today
 
-The product is feature-rich and mature: 30 goal types, 900+ goal templates, reports, imports, encryption, WCAG work, and iPad and Android delivery. Recent releases are mostly polish (Students page layout and filters, logo, the Convert flow). The open risks are about adoption, trust, data living on a single device, and how the app is paid for.
+The product is feature-rich and mature: 30 goal types, 900+ goal templates, reports, imports, encryption, WCAG work, and iPad and Android delivery. Recent releases added session and SOAP notes, a simpler goal type picker, a Custom theme and Quick Backup, along with many fixes. The open risks are about adoption, trust, data living on a single device, and how the app is paid for.
 
 ## Now (next 4–6 weeks): make it safe to roll out
 
@@ -32,9 +32,9 @@ The product is feature-rich and mature: 30 goal types, 900+ goal templates, repo
 | **Data privacy agreement:** finish the answers in `data-privacy-agreement-prep.md` and decide who signs as "Provider". | District IT | S |
 | **iPad accessibility check:** confirm pinch zoom and VoiceOver on a district iPad, including the goal type builder. | Accessibility reviewer | S |
 | **Reports chart accessibility:** done in 5.15.0. Every Reports chart has a name that says what it shows and a "Show data as table" button that swaps it for a table of the same figures. | Developer | L, done |
-| **Accessibility scan of newer features:** Notes tab, IEP dates on Reports, Unknown communication function, One Tab at a Time notice, re-entering a session in a new goal type. Update the VPAT to match. | Developer, Accessibility reviewer | M |
+| **Accessibility scan of newer features:** the Unknown function chart, the Count emerging forms switch, the Notes tab in the other themes (it was scanned in Dark only), and everything added since 5.3.1, including the licensing screens. (IEP dates on Reports, the One Tab at a Time notice and re-entering a session in a new goal type were scanned on 5.3.0.) Update the VPAT to match. | Developer, Accessibility reviewer | M |
 | **Android release key:** generate the release signing key and store it in the repository's secrets and a password manager. | Developer | S |
-| **Docs drift:** bring `it-overview.md` and `data-privacy-agreement-prep.md` up to 5.15.1, fix the goal type count (28 vs 29), and add a test or release-checklist step so they track `package.json`. | Developer | S |
+| **Docs drift:** keep `it-overview.md` and `data-privacy-agreement-prep.md` up to date with each release, and add a test or release-checklist step so they track `package.json`. | Developer | S |
 
 ## Next (1–3 months)
 
@@ -42,18 +42,18 @@ The product is feature-rich and mature: 30 goal types, 900+ goal templates, repo
 
 Sell Tallymetrics to individual clinicians by subscription, and to districts by quote and invoice, without ever sending student data anywhere.
 
-Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
+Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). Solo checkout is off until the Terms, refund policy and support email are published. [licensing.md](licensing.md) has the design as built, the staging setup and the launch steps.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Decide the model:** done. $24/month or $219/year by card; districts $199 per clinician per year by quote and invoice (no separate school tier); a 60-day free trial (no card); 3 devices per individual key, 3 per district clinician; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
-| **License server, database and Stripe webhook:** done, behind the switch. Monthly and yearly checkouts, renewals and cancellations; a paused or past-due subscription is not extended, and a cancelled one stays cancelled when Stripe's events arrive out of order. Hardened in 5.15.1 after code review: an ended key takes no new device, the device limit holds under parallel activations, and a checkout's key is shown from its link for 24 hours only (admin recovery after that). | Developer | L, done |
-| **Key activation, trial and enforcement in the app:** done, behind the switch. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. Since 5.15.1, removing the stored trial start on a device with students doesn't restart the trial. | Developer | L, done |
+| **Decide the model:** done. $24/month or $219/year by card; districts $199 per clinician per year by quote and invoice (no separate school tier); a 60-day free trial (no card); 3 devices per key, for individuals and district clinicians; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
+| **License server, database and Stripe webhook:** done. Monthly and yearly checkouts, renewals and cancellations; a paused or past-due subscription is not extended, and a cancelled one stays cancelled when Stripe's events arrive out of order. Hardened in 5.15.1 after code review: an ended key takes no new device, the device limit holds under parallel activations, and a checkout's key is shown from its link for 24 hours only (admin recovery after that). | Developer | L, done |
+| **Key activation, trial and enforcement in the app:** done. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. Since 5.15.1, removing the stored trial start on a device with students doesn't restart the trial. | Developer | L, done |
 | **District and complimentary keys:** district clinicians each get their own key from the district's seat pool, issued in the admin app or district portal; the license server checks the district's status and term end at every check-in. The production database accepts these keys since 2026-12-22. Left: launch the district portal in production. Complimentary keys: done, issued by hand through `admin/issue`. A revoked key leaves devices at their next online check, with no grace period. | Developer | M |
-| **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done; the staging database is reported created. Left: its binding, the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
-| **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md); the in-app Privacy Notice gains a Licenses and payments section automatically when licensing is turned on. Left: lawyer review and the placeholders (business name, support email). | Developer | M |
+| **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done, and the staging database is created and bound in `wrangler.staging.jsonc`. Left: the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
+| **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md) and on draft pages in the app; the in-app Privacy Notice has a Licenses and payments section. Left: lawyer review and confirming the prefilled decisions (such as the business name and support email). | Developer | M |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
-| **Production launch:** production keys, database and secrets; live Stripe products, links, portal and webhook; a reviewed pull request that turns licensing on; the owner's lifetime key. | Developer | M |
+| **Production launch:** licensing has been on since December 20, 2026. Left: turn solo checkout back on once the legal documents are published ([steps](licensing.md#solo-checkout-is-off)), and issue the owner's lifetime key if that isn't done yet. | Developer | S |
 
 ### Launch readiness (business)
 
@@ -63,7 +63,7 @@ Not code, but each blocks taking money.
 | --- | --- | --- |
 | **Business setup:** a legal entity (or a sole proprietorship with an EIN), a business bank account in the live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
 | **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
-| **Support:** a support email, and the district quote contact in `plans.ts`. | Developer | S |
+| **Support:** confirm and publish the support email. The district quote contact is set in `plans.ts`. | Developer | S |
 | **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
 | **Marketing:** a landing page (screenshots, pricing, the privacy pitch, a free-trial link), a short demo video, and a paid pilot with SLPs for testimonials. | Developer, SLP lead | L |
 
@@ -75,10 +75,10 @@ Not code, but each blocks taking money.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Backup nudges:** a "backup due" card on the Dashboard when the last backup is old, and prompts before destructive actions and at end of year. | Developer | M |
+| **Backup nudges:** the Dashboard already shows a reminder when the last backup is more than 7 days old. The delete, restore and passcode screens already say to back up first. Left: a backup button in the delete and restore dialogs, and a prompt at end of year. | Developer | M |
 | **Scheduled export:** Capacitor Filesystem on Android, and a Share-sheet shortcut on iPad. | Developer | M |
 | **Device-to-device transfer:** an encrypted file or QR flow for moving a caseload to a new iPad, replacing backup then restore with Replace. | Developer | L |
-| **Storage health:** show storage use and whether persistent storage was granted, and warn when the browser refuses it. | Developer | S |
+| **Storage health:** Settings already shows storage use. Left: show whether persistent storage was granted, and warn when the browser refuses it. | Developer | S |
 
 ### Reports and quality
 
@@ -87,7 +87,7 @@ Not code, but each blocks taking money.
 | **Progress report templates** for common district formats. | Developer, SLP lead | L |
 | **Report presets** per goal and per reporting period (quarterly). | Developer | M |
 | **Print and PDF layout polish.** | Developer | M |
-| **End-to-end tests** for the main flows (record a session, save it, see it in a report). Today the tests are mostly unit tests on `src/lib/`. | Developer | L |
+| **End-to-end tests** for the main flows (record a session, save it, see it in a report). Today the tests are mostly unit tests; the browser tests cover only security and the move to new storage names. | Developer | L |
 
 ## Later (3–9 months): needs a decision first
 

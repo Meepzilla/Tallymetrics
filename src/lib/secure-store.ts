@@ -77,7 +77,7 @@ export const PASSCODE_ERASED_KEY = ERASED_KEY;
 
 /**
  * Keys holding student data, encrypted when passcode protection is on. The goal templates list is
- * included whole, built-ins and all: custom templates share the list with the 903 seeded built-ins,
+ * included whole, built-ins and all: custom templates share the list with the seeded built-ins,
  * so splitting it per record would need a second store, and a renamed built-in can carry the user's
  * own wording. The built-ins themselves are public content shipped in the app, so encrypting them
  * buys uniformity rather than secrecy — the point is that no custom template can leak through a
@@ -199,10 +199,6 @@ export function clearEraseMarker() {
 /** The cache value for a list key, for hydrateLists to fill after reading durable storage. */
 export function setCachedValue(key: string, value: string | null) {
   cache.set(key, value);
-}
-
-export function getCachedValue(key: string): string | null | undefined {
-  return cache.get(key);
 }
 
 /** Marks a list unreadable (a record in it could not be decrypted): it is never written over. */

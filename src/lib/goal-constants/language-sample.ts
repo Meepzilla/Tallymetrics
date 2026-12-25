@@ -1,7 +1,5 @@
 import type { GoalTemplate } from '../types';
 
-export { LANGUAGE_SAMPLE_FIELDS } from './fields';
-
 const BY_SLP = 'as measured by SLP language sample analysis';
 const OBSERVED = 'as measured by SLP or teacher observation and data collection';
 

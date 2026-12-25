@@ -1,5 +1,5 @@
 // This file aggregates runtime goal constants and domain helpers from individual,
-// domain-specific files. Built-in seed templates, the SLP goal bank JSON (~653 KB),
+// domain-specific files. Built-in seed templates, the SLP goal bank JSON,
 // and template migration functions live in ./seed-bank.ts so they are only loaded
 // when migrating/seeding stored templates.
 

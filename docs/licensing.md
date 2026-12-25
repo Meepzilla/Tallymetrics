@@ -1,13 +1,13 @@
 # Licensing
 
-Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 60-day free trial, the License card and license checks, and Stripe live-mode payment links, webhook and customer portal are set up. With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
+Status: **on in production** (Dec 20, 2026). `LICENSING_ENABLED` in `src/lib/licensing/config.ts` is `true` with the production public key, and the Worker has the production `LICENSE_DB` binding and `LICENSING_ENABLED` set to `true`. The app runs the 60-day free trial, the License card and license checks, and the Stripe live-mode webhook and customer portal are set up. Solo checkout is currently off (see [Solo checkout is off](#solo-checkout-is-off)). With the switch off, the app would behave exactly as before and the Worker's `/api/license/` routes would answer 404.
 
-There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. The trial, grace and read-only states are exercised only in tests, which pass `enabled: true` (or mock the switch), and on the staging Worker below, whose app build comes from a branch that is never merged.
+There is no other way to turn licensing on or off: no environment variable, URL parameter, localStorage value, special key or developer mode. `license-entitlement.test.ts` fails if the switch is changed without updating that test, or if the licensing code reads an environment variable or the address bar. Tests set the switch themselves (`enabled: true`, or a mock), so they don't depend on it. The staging Worker below, whose app build comes from a branch that is never merged, is where the trial, grace and read-only states are tried by hand.
 
 ## How it works
 
 - **License server**: `worker/licensing/` runs on the app's existing Cloudflare Worker, under `/api/license/`. It is on the app's own address, so the Content Security Policy (`connect-src 'self'`) is unchanged.
-- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`, which is the production schema) holds licenses and the devices they are active on. It holds no student data or card details. Keys are looked up by SHA-256 hash. The schema also has columns for the buyer's checkout email, Stripe's client reference ID and an encrypted, recoverable copy of each key (approved Dec 20, 2026, staging-proven). The production database has those columns and holds live licenses, so export it before any change. The license server writes them on a purchase (email and client reference from the checkout, and, when the `KEY_VAULT_SECRET_V2` secret is set, the encrypted vault copy of the key). Licensing is switched on (`LICENSING_ENABLED` true), so a purchase writes them. Changes to an existing database are numbered files in `worker/licensing/migrations/` (see its README); `schema.sql` only creates a new one. `worker/__tests__/schema.test.ts` checks the schema against the code and the app's plan list.
+- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`, which is the production schema) holds licenses and the devices they are active on. It holds no student data or card details. Keys are looked up by SHA-256 hash. The schema also has columns for the buyer's checkout email, Stripe's client reference ID and an encrypted, recoverable copy of each key. The license server writes them on a purchase: the email and client reference from the checkout, and, when the `KEY_VAULT_SECRET_V2` secret is set, the encrypted copy of the key. The production database has those columns and holds live licenses, so export it before any change. Changes to an existing database are numbered files in `worker/licensing/migrations/` (see its README); `schema.sql` only creates a new one. `worker/__tests__/schema.test.ts` checks the schema against the code and the app's plan list.
 - **Plans and prices** (`src/lib/licensing/plans.ts`):
   | Plan | Price | Sold by |
   |---|---|---|
@@ -48,21 +48,21 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - So are student groups, custom goal types, ABC lists and communication functions. Restoring a backup still writes all of them.
   - While licensing is off, `canEditNow()` is always true and none of this reads or stores anything.
 - **Revoking**: a revoked key can't be activated or refreshed. Devices check in with the server at launch, when the app comes back into focus or the tab becomes visible (at most once every 45 seconds), and every 5 minutes while it is open. A revoked license drops the device to read-only at its next online check: the app removes the stored key and token, so the device is unlicensed (a device still in its free trial keeps the trial). Revoke a key rather than deleting its row: a key the server doesn't know ("unknown_key") stays on the device, because a misconfigured server would say that of every key, and works until its token and grace period run out. A device that stays offline keeps working until its token runs out, plus the 30-day grace period. For a subscription that is the end of the paid period; for a hand-issued key, up to 180 days. A failed check for any other reason (no connection, a server error) keeps the license on the device.
-- **No developer mode**: the app has no built-in switch that unlocks it. Its code is public, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
+- **No developer mode**: the app has no built-in switch that unlocks it. Anyone can read the app's code in their browser, so a switch would be a free license for everyone. Developers and testers use a **developer code**, a `developer` license issued from the database that can be limited by date and device count, and revoked.
 
 ## Solo checkout is off
 
-Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. The payment links are also deactivated in Stripe, so they take no payments. The two below were made for the 2026-12-23 prices.
+Since 2026-12-22 the two solo plans have no payment link in `src/lib/licensing/plans.ts`, so Settings → License shows their prices with "Not available yet". Keys, trials, renewals and Manage subscription work as before. The payment links are also deactivated in Stripe, so they take no payments. The two below were made for the prices set on 2026-12-23.
 
 To turn it back on, once the Terms, refund policy and support email are published, reactivate both links in Stripe, then set `paymentLink` to:
 - Monthly ($24): `https://buy.stripe.com/14A5kD7Vkb90fstgz92Nq04`
 - Yearly ($219): `https://buy.stripe.com/cNicN52B0gtk1BD2Ij2Nq05`
 
-## Not built yet
+## Not finished yet
 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
 - **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change. Until then the free trial runs there but a key can't be activated, so don't publish an APK before this is built and tested on a device.
-- **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
+- **Legal documents**: the Terms of Service and refund policy are drafts, not in effect. They are in [legal/](legal/README.md), with decisions to confirm and questions for a lawyer, and as draft pages in the app, linked from Settings. The in-app Privacy Notice has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section.
 
 ## Turning it on
 
@@ -88,6 +88,7 @@ This is how production was turned on, kept as the checklist for a fresh environm
    - `LICENSE_KEY_SECRET`: a long random string (`openssl rand -hex 32`). Never change it once buyers have keys, because it works out each buyer's key from their checkout.
    - `ADMIN_TOKEN`: another long random string, at least 32 characters, for issuing developer codes.
    - `STRIPE_WEBHOOK_SECRET`: from step 4.
+   - `KEY_VAULT_SECRET_V2`: optional, described under Staging below.
 4. **Set up Stripe**:
    - Make the two products ($24 a month, $219 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
@@ -104,18 +105,18 @@ Try the whole flow on staging (below) before doing these for production.
 
 ## Staging
 
-A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **own** database, signing keys, secrets and a Stripe **test-mode** account. Nothing is shared with production, and production never has a way to switch licensing on: the staging app is built from a branch that is never merged.
+A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **own** database, signing keys, secrets and a Stripe **test-mode** account. Nothing is shared with production. The staging app is built from a branch that is never merged.
 
 **Set up** (each of these needs the owner's go-ahead, one at a time):
 1. Signing keys for staging: `node scripts/license-keygen.mjs` (a different pair from production).
-2. Database: `npx wrangler d1 create tallymetrics-licenses-staging`, then `npx wrangler d1 execute tallymetrics-licenses-staging --remote --file worker/licensing/schema.sql`, then add the binding to `wrangler.staging.jsonc`.
+2. Database: `npx wrangler d1 create tallymetrics-licenses-staging`, then `npx wrangler d1 execute tallymetrics-licenses-staging --remote --file worker/licensing/schema.sql`, then add the binding to `wrangler.staging.jsonc`. The binding there now is for the staging database already created.
 3. Secrets, with `npx wrangler secret put <NAME> -c wrangler.staging.jsonc`: `LICENSE_SIGNING_KEY`, `LICENSE_KEY_SECRET`, `ADMIN_TOKEN`, `STRIPE_WEBHOOK_SECRET`.
    - Optional, `KEY_VAULT_SECRET_V2`: the admin app's version 2 key vault secret (base64 of 32 bytes). When it is set, each license a Stripe checkout creates also stores an encrypted copy of its key (`key_ciphertext`, `key_nonce`, `key_last4`, `key_vault_version` 2), which the admin app can reveal. Without it, Stripe keys stay hash-only, as before. A vault problem (bad secret, missing columns) never fails a purchase: the license is stored hash-only instead. `schema.sql` includes the vault columns.
 4. Stripe, in test mode: the two products and Payment Links (success URL on the staging address), the customer portal, and a webhook to `https://<staging address>/api/license/stripe-webhook`.
 
 **Build and deploy**:
-1. Make a branch named `staging/licensing` from master. On it, in `src/lib/licensing/config.ts`, set `LICENSING_ENABLED` to `true` and `LICENSE_PUBLIC_KEY` to the staging public key, and put the test-mode links in `plans.ts`.
-   - `license-entitlement.test.ts` fails on this branch. That is deliberate: its checks stay red, so it can't be merged by mistake. Never open a pull request from it.
+1. Make a branch named `staging/licensing` from master. On it, in `src/lib/licensing/config.ts`, set `LICENSE_PUBLIC_KEY` to the staging public key (`LICENSING_ENABLED` is already `true`), and put the test-mode links in `plans.ts`.
+   - Never open a pull request from this branch. `license-entitlement.test.ts` failed on it while licensing was off in master, but it doesn't check which public key is set, so it no longer stops a merge by mistake.
 2. `npm run build:static && npx wrangler deploy -c wrangler.staging.jsonc`
 
 **End-to-end checklist** (on the staging address; Stripe test card `4242 4242 4242 4242`):
@@ -125,7 +126,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 - [ ] **Activate elsewhere**: the same key on two more browsers works; a fourth is refused with the device limit. Removing it from one frees a place.
 - [ ] **Renew**: on a Stripe test clock, advance past the renewal. In the database the license's `expires_at` moves on; re-entering the key on the device shows the new date.
 - [ ] **Lapse**: cancel in the customer portal and advance the test clock past the period end. With the date moved past that end, the device shows the grace reminder; more than 30 days past it, read-only.
-- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; an hour after the device's last check, relaunch it online and it drops to read-only (see Revoking above).
+- [ ] **Revoke**: issue a developer code with `admin/issue`, activate it, then `admin/revoke` it. Activating it again is refused with "no longer active"; relaunch the app online and the key is gone from the device, which is read-only unless its free trial is still running (see Revoking above).
 - [ ] **Export while lapsed**: with the device read-only, CSV export, printed reports, a backup and restoring that backup all work.
 - [ ] **Offline**: with the network off, a licensed device keeps full access.
 
@@ -155,7 +156,7 @@ Districts usually also ask for a data privacy agreement, a W-9 and an accessibil
 
 ## Refunds
 
-The policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 30 days of purchase or renewal; districts follow their quote or invoice.
+The draft policy is in [legal/refund-policy.md](legal/refund-policy.md): monthly plans aren't refunded; yearly plans are refunded in full within 30 days of purchase or renewal; districts follow their quote or invoice.
 
 To process one:
 1. Refund the payment in Stripe.

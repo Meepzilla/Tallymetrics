@@ -7,7 +7,7 @@
 #   and patch versions come together; a major version (which can need code changes, e.g. Next.js or React)
 #   gets its own pull request.
 #
-# Every update is a pull request: CI (the Android build) and the preview builds run on it, and nothing changes
+# Every update is a pull request: CI (the Checks and Android workflows) and the preview builds run on it, and nothing changes
 # in the app until it is merged.
 version: 2
 updates:
@@ -23,7 +23,7 @@ updates:
     commit-message:
       prefix: deps
 
-  # The GitHub Actions used by the Android build workflow.
+  # The GitHub Actions used by the workflows.
   - package-ecosystem: github-actions
     directory: /
     schedule:

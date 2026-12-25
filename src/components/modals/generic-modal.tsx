@@ -41,7 +41,7 @@ export default function GenericModal({
     lg: 'sm:max-w-xl',
     xl: 'sm:max-w-5xl',
     '2xl': 'sm:max-w-6xl',
-    '3xl': 'sm:max-w-7xl', // New wider size
+    '3xl': 'sm:max-w-7xl',
     full: 'sm:max-w-full h-full sm:h-auto',
   };
 

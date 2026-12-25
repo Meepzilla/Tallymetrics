@@ -178,8 +178,6 @@ export default function ManageSessionsPage() {
               </Button>
               {selectedSessions.length > 0 && mergeBlocked && <p className="text-xs text-muted-foreground" role="status">{mergeBlocked}</p>}
             </div>
-            {/* Optional: Button to navigate to Data Entry Page */}
-            {/* <Link href="/data-entry"><Button size="sm"><PlusCircle className="mr-2 h-4 w-4" /> New Session</Button></Link> */}
           </div>
         </CardHeader>
         <CardContent>

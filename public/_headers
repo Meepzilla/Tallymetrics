@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers.
+# Response headers for the static files Cloudflare serves.
 
 # The browser must always check for a new service worker, or updates would never arrive.
 /sw.js

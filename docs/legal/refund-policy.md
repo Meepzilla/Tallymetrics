@@ -1,6 +1,6 @@
 # Tallymetrics Refund and Cancellation Policy
 
-> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in DECISIONS.md in this folder. Part of the Terms of Service.
+> **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in the legal review's DECISIONS.md (not in this repository). Part of the Terms of Service.
 >
 > Fixed draft prepared 2026-12-22 from repo master `docs/legal/refund-policy.md`. The settled refund policy is unchanged. Changes from the source draft: placeholders prefilled from DECISIONS.md and flagged inline, the internal processing note kept and clearly marked internal, and the district silent-quote fallback left out on purpose (see Decision 5).
 
