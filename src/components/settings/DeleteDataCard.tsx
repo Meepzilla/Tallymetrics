@@ -2,7 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { LICENSE_DEVICE_KEY, LICENSE_KEY_KEY, TRIAL_DEVICE_KEY, forgetTrialDevice, removeLicense, trialSharing } from '@/lib/licensing/client';
+import {
+  LICENSE_DEVICE_KEY, LICENSE_KEY_KEY, TRIAL_COUNTED_KEY, TRIAL_DEVICE_KEY, TRIAL_START_KEY, forgetTrialDevice, removeLicense,
+} from '@/lib/licensing/client';
+import { licensingEnabled } from '@/lib/licensing/config';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,12 +28,17 @@ import { NAMES_FLAG_KEY, isAppStorageKey } from '@/lib/storage-names';
 // - End-of-year clean-up: pick students who have left (archived ones can be selected in one tap) and delete them
 //   with all their sessions.
 // - Delete all data on this device: every student, session, template and setting the app has stored here
-//   (passcode protection included), for handing the device on or leaving the app.
+//   (passcode protection included), for handing the device on or leaving the app. Only the free trial's start day stays.
 
 /** Every key the app stores in this browser (under the current or the pre-5.9.4 names, plus the sidebar setting). */
 const isAppKey = (key: string) => isAppStorageKey(key) || key === 'sidebar_enabled';
 /** Kept until the license server has been told, just before the page restarts. */
 const LICENSE_KEYS = [LICENSE_KEY_KEY, LICENSE_DEVICE_KEY, TRIAL_DEVICE_KEY];
+/**
+ * Never removed: the day the free trial started and whether it was counted, so deleting the data and entering it again
+ * doesn't start another trial. Neither says anything about a student.
+ */
+const TRIAL_KEYS = [TRIAL_START_KEY, TRIAL_COUNTED_KEY];
 
 export default function DeleteDataCard() {
   const { students, sessions, deleteStudents } = useStudentData();
@@ -97,7 +105,7 @@ export default function DeleteDataCard() {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && isAppKey(key) && !LICENSE_KEYS.includes(key)) keys.push(key);
+      if (key && isAppKey(key) && !LICENSE_KEYS.includes(key) && !TRIAL_KEYS.includes(key)) keys.push(key);
     }
     keys.forEach(key => localStorage.removeItem(key));
     // Still recorded as on the current names, so the next launch never moves anything under the old ones back in.
@@ -108,17 +116,13 @@ export default function DeleteDataCard() {
     // Last, once all student data is gone: frees this device's place on its license, which needs the key and device ID,
     // and deletes the server's record of this device's trial.
     // Offline or slow, it is given up on after 3 seconds.
-    const sharing = trialSharing();
     try {
       await Promise.race([Promise.all([removeLicense(), forgetTrialDevice()]), new Promise(done => setTimeout(done, 3000))]);
     } catch {
       /* the key is removed here either way */
     }
     LICENSE_KEYS.forEach(key => localStorage.removeItem(key));
-    // The app starts a new trial next. Someone who turned off sharing its device ID stays opted out.
-    if (sharing === 'off' || sharing === 'del') {
-      try { localStorage.setItem(TRIAL_DEVICE_KEY, 'off'); } catch { /* nothing else to do */ }
-    }
+    // The trial carries on from its own start day, so it doesn't share its device ID again (currentTrial, client.ts).
     // Starts fresh, with nothing of the old data left in memory.
     window.location.href = '/';
   };
@@ -175,6 +179,7 @@ export default function DeleteDataCard() {
           <p className="text-sm text-muted-foreground">
             Removes every student, session, goal template and setting the app has stored on this device, including passcode
             protection. Use this before giving the device to someone else or when you stop using the app.
+            {licensingEnabled() && ' It doesn\'t start a new free trial: the day this device\'s trial started is kept.'}
           </p>
           <Button type="button" variant="destructive" onClick={() => { setTyped(''); setConfirmAll(true); }}>Delete All Data…</Button>
         </div>

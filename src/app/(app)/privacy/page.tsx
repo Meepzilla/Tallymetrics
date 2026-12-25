@@ -50,7 +50,7 @@ function LicenseSection() {
         <strong>A trial&apos;s device ID.</strong> During a trial that starts in app version 6.11.0 or later, or an earlier trial if you turn this on, the app also sends the license server this device&apos;s random ID, the day the trial started and the kind of device and browser. It contains no name, email address or student data. We use it to see which trials lead to a purchase. If you buy online on the same device, the trial can be matched to your purchase, and so to you.
       </p>
       <p>
-        This is on unless you turn it off in Settings → License, which deletes the record. We also delete it when the device gets a district license, when you use Delete All Data while online, and in any case 24 months after the trial started. Turning it off doesn&apos;t affect the trial. Delete All Data starts a new trial, which shares its device ID unless you had turned this off.
+        This is on unless you turn it off in Settings → License, which deletes the record. We also delete it when the device gets a district license, when you use Delete All Data while online, and in any case 24 months after the trial started. Turning it off doesn&apos;t affect the trial. After Delete All Data the trial carries on from the day it started, without sharing its device ID unless you turn that on again.
       </p>
       <p>
         The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,
@@ -256,7 +256,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>One student or session:</strong> delete it on the Students or Sessions page.</li>
           <li><strong>Students who have left:</strong> Settings → Delete Data → End-of-year clean-up.</li>
-          <li><strong>Everything on this device:</strong> Settings → Delete Data → Delete All Data. Removing the app from the Home Screen or clearing Safari&apos;s website data also removes it.</li>
+          <li><strong>Everything on this device:</strong> Settings → Delete Data → Delete All Data. {licensing && 'It keeps only the day the free trial started and whether it has been counted, so deleting your data doesn\'t start a new trial. '}Removing the app from the Home Screen or clearing Safari&apos;s website data also removes it.</li>
         </ul>
         <p>Deleted data can only be recovered from a backup you saved.</p>
       </Section>
