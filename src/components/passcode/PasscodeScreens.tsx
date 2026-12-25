@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { APP_NAME } from '@/lib/appConstants';
 import TopEdgeBar from '@/components/layout/TopEdgeBar';
+import { StartAtNewAddress } from '@/components/MoveNotice';
 import { useKeyboardFrame } from '@/hooks/use-keyboard-frame';
 import { cn } from '@/lib/utils';
 import {
@@ -409,6 +410,7 @@ function FirstRunSetup({ onDone }: { onDone: () => void }) {
       title="Protect student data on this device"
       intro={`${APP_NAME} keeps student information only on this device. A passcode encrypts it, so it can only be opened with the passcode. Without one, anyone who opens the app on this device can see student names, goals and session notes.`}
     >
+      <StartAtNewAddress />
       <AgreementLine />
       <SetPasscodeForm onEnabled={onDone} />
       <div className="flex items-center gap-3 text-xs text-muted-foreground">

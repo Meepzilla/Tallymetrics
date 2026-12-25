@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/use-auth';
 import AppHeader, { TopStrip } from '@/components/layout/app-header';
 import StorageFailureBanner from '@/components/StorageFailureBanner';
 import LicenseBanner from '@/components/LicenseBanner';
+import MoveNotice from '@/components/MoveNotice';
 import { MENU_POSITION_EVENT, SIDEBAR_ENABLED_KEY, getMenuPosition, readSidebarEnabled } from '@/lib/ui-preferences';
 import TopEdgeBar from '@/components/layout/TopEdgeBar';
 import AppFooter from '@/components/layout/app-footer';
@@ -175,6 +176,8 @@ export default function AppLayout({
           <main ref={mainRef} id="main-content" tabIndex={-1} className="flex flex-1 min-w-0 min-h-0 flex-col overflow-y-auto focus:outline-none">
             {/* Storage failures stay visible on every page until fixed or dismissed. */}
             <StorageFailureBanner />
+            {/* At the app's old web address only: how to move to the new one. */}
+            <MoveNotice />
             {/* Trial, grace and read-only notices; nothing at all while licensing is off. */}
             <LicenseBanner />
             {/* On Reports the page is at least as tall as the screen, so the footer (copyright, privacy notice,

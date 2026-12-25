@@ -20,7 +20,7 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 
 **Effective date:** [DECISION 4 — left blank, to be set on signing / launch day]
 
-**App address:** https://tallymetrics.app (planned; not in use yet)
+**App address:** https://app.tallymetrics.app
 
 **Contact for privacy, security, and breach notices:** devinllewis+tallymetrics@pm.me
 

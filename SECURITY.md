@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The live app at https://tallymetrics.devinllewis-git.workers.dev (built from `master`) and, once one is released, the latest Android APK are supported. Older builds are not: update to the latest and check whether the problem is still there before reporting it.
+The live app at https://app.tallymetrics.app (built from `master`) and, once one is released, the latest Android APK are supported. Older builds are not: update to the latest and check whether the problem is still there before reporting it.
 
 ## Reporting a vulnerability
 

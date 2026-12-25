@@ -61,7 +61,7 @@ Settings → License has a Buy button for each solo plan, from `paymentLink` in 
 
 A link also has to be **active in Stripe**. Turn it on in Stripe before an app version with the button goes live, because a deactivated link opens a page that says so. To stop selling, deactivate the links in Stripe (it works at once, for every copy of the app), then set `paymentLink` to `null`, which shows "Not available yet". Keys, trials, renewals and Manage subscription work either way.
 
-The renewal terms, with links to the Terms and refund policy, are above the buttons. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links return to the app's current address, so change them when the app moves to tallymetrics.app.
+The renewal terms, with links to the Terms and refund policy, are above the buttons. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links still return to the old workers.dev address: change them to app.tallymetrics.app ([the move](roadmap.md#moving-to-apptallymetricsapp), step 4). tallymetrics.app itself is the marketing page and can't show a key.
 
 ## Not finished yet
 

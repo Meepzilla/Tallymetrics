@@ -43,6 +43,13 @@ describe('HTTPS redirect worker', () => {
     expect(res.headers.get('Permissions-Policy')).toMatch(/camera=\(\), microphone=\(\), geolocation=\(\)/);
   });
 
+  it('finds files whose brackets were rewritten on the way, instead of redirecting for ever', async () => {
+    for (const path of ['/_next/static/chunks/app/%28app%29/layout-1.js', '/_next/static/chunks/app/(app)/layout-1.js']) {
+      const res = await worker.fetch(new Request(`https://ascended.example${path}`), { ASSETS: assets });
+      expect(await res.text()).toBe('asset /_next/static/chunks/app/(app)/layout-1.js');
+    }
+  });
+
   it('serves HTTPS requests from the static files', async () => {
     const res = await worker.fetch(new Request('https://ascended.example/help/'), { ASSETS: assets });
     expect(res.status).toBe(200);

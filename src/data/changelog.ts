@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.13.0",
+    date: "2026-12-25",
+    title: "New Web Address",
+    summary: "Tallymetrics is now at app.tallymetrics.app, and the old address shows how to move your data.",
+    changes: [
+      { category: "added", summary: "Steps for Moving to the New Address", detail: "The app's address is now app.tallymetrics.app. The old address still works and keeps your data, and shows the steps for moving it: save a backup there, then restore it at the new address. Nothing moves or is deleted by itself." },
+      { category: "fixed", summary: "Loading Behind Some Web Filters", detail: "The app could fail to open, with \"Something went wrong\", on networks that rewrite the brackets in web addresses. It now loads there too." },
+    ],
+  },
+  {
     version: "6.12.0",
     date: "2026-12-25",
     title: "Buy a License in the App",

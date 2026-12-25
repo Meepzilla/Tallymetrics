@@ -8,7 +8,7 @@ Tallymetrics is a data collection and progress reporting app for speech-language
 
 It runs entirely on the device: there is no account and no AI, and no server receives student data. Student data stays in the browser or Home Screen app and is never sent anywhere. (License checks send only the license key, a random device ID, the app version and the kind of device and browser, plus Stripe's checkout reference just after a purchase. A free trial is counted once, by the day it started, with nothing that identifies the device; a new trial also sends the device's random ID, which the user can turn off.) It works offline once installed.
 
-**Live app:** https://tallymetrics.devinllewis-git.workers.dev
+**Live app:** https://app.tallymetrics.app
 
 ## Features
 
