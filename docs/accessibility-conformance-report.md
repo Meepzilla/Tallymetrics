@@ -1,8 +1,8 @@
 # Tallymetrics Accessibility Conformance Report
 
-**Last updated: December 12, 2026 · Tallymetrics 5.3.1.** This update re-checked the focus and button name fixes in 5.3.1, after the 5.3.0 re-check of the changes made since version 4.6.1; the Evaluation methods list says what was re-checked and how. The earlier evaluation notes are kept as they were. Remarks that mention later versions (5.12.6 and 5.15.0) describe changes made since, not new tests. The Pink theme (6.1.0) and the Custom theme were added later and are not covered; "all four color themes" means Dark, Light, High Contrast and Pastel.
+**Last updated: December 25, 2026.** This update corrected the ratings for 1.3.1, 1.4.3 and 1.4.11 and some remarks, from the code and theme colors of version 6.14.0; no new scan was run. **Last tested: December 12, 2026 · Tallymetrics 5.3.1.** That update re-checked the focus and button name fixes in 5.3.1, after the 5.3.0 re-check of the changes made since version 4.6.1; the Evaluation methods list says what was re-checked and how. The earlier evaluation notes are kept as they were. Remarks that mention later versions (5.12.6 and 5.15.0) describe changes made since, not new tests. The Pink theme (6.1.0) and the Custom theme were added later and are not covered by the scans; "all four color themes" means Dark, Light, High Contrast and Pastel.
 
-Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on two criteria involving the Reports charts (1.4.1 and 1.4.13). This report uses the ITI VPAT 2.5 format (WCAG edition).
+Tallymetrics supports the WCAG 2.1 Level A and AA criteria that apply to it, except for partial support on five: 1.3.1 (many card titles are not marked up as headings), 1.4.1 and 1.4.13 (the Reports charts), 1.4.3 (some small badges and numbers) and 1.4.11 (field borders in most themes). The last tests were on version 5.3.1, and later versions have not been fully re-tested. This report uses the ITI VPAT 2.5 format (WCAG edition).
 
 ## Report information
 
@@ -10,7 +10,7 @@ Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on two
 | --- | --- |
 | Product | Tallymetrics (web app and iPad Home Screen app) |
 | Version | Version 5.3.1, checked on 12 December 2026 for its focus and button name fixes, after a re-check of version 5.3.0 the same day for the changes made since 4.6.1 (targeted re-checks, not full re-tests). Version 4.6.1 (PR #238) was re-tested on 30 November 2026: a full re-test of version 4.6.0 and of the 4.6.1 fixes (Next.js 15.5.29). Earlier re-tests on the 21 November 2026 build (the screens added since 16 November); earlier re-tests on the 16 November 2026 build (PR #171, with the attendance calendar color fix; earlier re-test on the 7 November 2026 build, PR #131: Next.js 15.5 and React 19); first assessed on the 31 October 2026 build, including PR #52 (accessibility fixes) |
-| Report date | 12 December 2026 (first issued 31 October 2026; updated 1, 7, 16, 21 and 30 November 2026) |
+| Report date | 12 December 2026 (first issued 31 October 2026; updated 1, 7, 16, 21 and 30 November 2026; ratings corrected 25 December 2026) |
 | Description | A progress-monitoring tool that speech-language pathologists and special education staff use to record IEP goal data during sessions and review it in charts and reports. It is used by staff only, and student data stays on the device. |
 | Contact | The developer of Tallymetrics |
 | Platforms evaluated | Chromium (desktop and iPad viewport sizes), Safari on iPadOS (the main use), and phone viewport sizes |
@@ -18,7 +18,7 @@ Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on two
 **Evaluation methods**
 
 - An automated scan with axe-core 4.10 (rule tags wcag2a, wcag2aa, wcag21a, wcag21aa) covered:
-  - all 10 pages: Dashboard, Data Entry, Sessions, Reports, Students, Student profile, Goals, Changelog, Settings, Help and Privacy
+  - every page: Dashboard, Data Entry, Sessions, Reports, Students, Student profile, Goals, Changelog, Settings, Help and Privacy
   - Data Entry with four goal types
   - the Add Student, Backup, Add Template and Session dialogs
 - Before the fixes, the scan found 9 rule failures. After them it found none.
@@ -48,6 +48,7 @@ Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on two
   - Label in name: no violations on the five Reports tabs (18 number tiles), in the Edit Session dialog or on Data Entry, including the Behavior Frequency tally button in both places and the Add Student button on the Data Entry bottom bar.
   - Not checked in a browser: the Restore password, Student Access Lock PIN and student group name dialogs. They use the same shared dialog and focus their first field as they open, like Back Up Now.
   - The release's unit tests cover focus return for dialogs, for a dialog with a field that takes focus as it opens, and for alert dialogs, and both new names. The full suite (1,142 tests) passes.
+- Rating corrections on 25 December 2026, from a review of the code and contrast worked out from the theme colors in `src/app/globals.css`, on version 6.14.0. This was not a scan or a re-test: nothing was measured in a browser.
 - Manual checks:
   - keyboard-only operation and focus order
   - visible focus
@@ -59,7 +60,7 @@ Tallymetrics supports WCAG 2.1 Level A and AA, except for partial support on two
 
 ## Standards and terms
 
-The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA. These are the levels referenced by Section 508 and by the 2024 ADA Title II rule for state and local governments, including school districts.
+The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA. The ADA Title II web rule for state and local governments, including school districts, uses WCAG 2.1 Level A and AA (28 CFR 35.200). Its compliance dates, as extended in April 2026, are April 26, 2027 (population 50,000 or more) and April 26, 2028 (population under 50,000, and special district governments). Section 508 uses the earlier WCAG 2.0 Level A and AA, which WCAG 2.1 includes.
 
 | Term | Meaning |
 | --- | --- |
@@ -72,11 +73,11 @@ The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA
 
 | Criterion | Conformance | Remarks |
 | --- | --- | --- |
-| 1.1.1 Non-text Content | Supports | Icon buttons, progress bars and form controls have text names, and decorative icons are hidden. Each Reports chart has a name that says what it shows, and a "Show data as table" button under it swaps the chart for a table of the same figures. The data is also available as text on the Sessions page, in the written progress narrative, and in the CSV export. |
+| 1.1.1 Non-text Content | Supports | Icon buttons, progress bars and form controls have text names, and decorative icons are hidden. Each Reports chart has a name that says what it shows, and a "Show data as table" button above it swaps the chart for a table of the same figures. The data is also available as text on the Sessions page, in the written progress narrative, and in the CSV export. |
 | 1.2.1 Audio-only and Video-only (Prerecorded) | Not Applicable | No audio or video content. |
 | 1.2.2 Captions (Prerecorded) | Not Applicable | No video. |
 | 1.2.3 Audio Description or Media Alternative (Prerecorded) | Not Applicable | No video. |
-| 1.3.1 Info and Relationships | Supports | Pages use landmarks (banner, navigation, main) and a level-1 heading per page. Data uses table markup, form fields have programmatic labels, and dialogs are labeled. The IEP dates on Analysis & Reports (5.2.0) are a region labeled "IEP dates", and Edit Session's note about a goal whose type changed (5.3.0) uses role="note". When One Tab at a Time (5.1.0, off by default) blocks Data Entry in a second tab, the notice replaces the page content and the page then has no level-1 heading: the notice's title is not marked up as a heading. The page title still reads "Data Entry \| Tallymetrics". |
+| 1.3.1 Info and Relationships | Partially Supports | Many card titles, such as those on Settings and Reports and the One Tab at a Time notice, look like headings but are not marked up as headings. Pages use landmarks (banner, navigation, main) and a level-1 heading per page. Data uses table markup, form fields have programmatic labels, and dialogs are labeled. The IEP dates on Analysis & Reports (5.2.0) are a region labeled "IEP dates", and Edit Session's note about a goal whose type changed (5.3.0) uses role="note". When One Tab at a Time (5.1.0, off by default) blocks Data Entry in a second tab, the notice replaces the page content and the page then has no level-1 heading: the notice's title is not marked up as a heading. The page title still reads "Data Entry \| Tallymetrics". |
 | 1.3.2 Meaningful Sequence | Supports | DOM order matches the visual order. |
 | 1.3.3 Sensory Characteristics | Supports | Instructions refer to button and field names, not only shape or position. |
 | 1.4.1 Use of Color | Partially Supports | Trial results show icons (check, X, A) as well as color, and prompt levels show text abbreviations. Chart series are told apart by color, with a text legend. The IEP date badges on Analysis & Reports (5.2.0) state the status in words, for example "Overdue by 5 days" or "In 12 days", as well as by red or amber. |
@@ -110,16 +111,16 @@ The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA
 | 1.2.4 Captions (Live) | Not Applicable | No live media. |
 | 1.2.5 Audio Description (Prerecorded) | Not Applicable | No video. |
 | 1.3.4 Orientation | Supports | Works in portrait and landscape on iPad and phone. |
-| 1.3.5 Identify Input Purpose | Supports | The app has no fields for the user's own personal data. Passcode fields use `autocomplete` (current-password and new-password). |
-| 1.4.3 Contrast (Minimum) | Supports | The automated scan reports no contrast failures on any page or dialog. Two failures were fixed in this release: the Independent prompt color and the Sessions table header. The 16 November re-test found the attendance calendar's green and amber day colors at 3.3:1 and 3.2:1 behind white day numbers; they were darkened to 5.0:1 in the 16 November release, and the re-scan found no contrast failures. The 12 December re-check found no contrast failures in the IEP dates and their badges on Analysis & Reports, Edit Session's note and buttons for a goal whose type changed, or the One Tab at a Time notice, in all four color themes. |
+| 1.3.5 Identify Input Purpose | Supports | The Progress Report's "Prepared by" field uses `autocomplete="name"`, and the school or district name in Settings uses `organization`. Passcode fields use `current-password` and `new-password`. |
+| 1.4.3 Contrast (Minimum) | Partially Supports | In the current build, some small text is below 4.5:1 (worked out from the theme colors of version 6.14.0 on 25 December 2026): count badges on Goals and Settings and some report badges, 3.49:1 in the Dark theme; the count badge on the selected Settings category, 4.26:1 in Dark and 4.02:1 in Light; and the small numbers on Data Entry's interval buttons, in every built-in theme except High Contrast (as low as 2.50:1 in Dark). The scans listed above, up to version 5.3.1, found no contrast failures after fixes. Two early failures were fixed: the Independent prompt color and the Sessions table header. The 16 November re-test found the attendance calendar's green and amber day colors at 3.3:1 and 3.2:1 behind white day numbers; they were darkened to 5.0:1 in the 16 November release, and the re-scan found no contrast failures. The 12 December re-check found no contrast failures in the IEP dates and their badges on Analysis & Reports, Edit Session's note and buttons for a goal whose type changed, or the One Tab at a Time notice, in all four color themes. |
 | 1.4.4 Resize Text | Supports | Text can be enlarged to 200% with browser zoom on desktop and pinch zoom on iPad. The Display Size setting changes the overall zoom. The iPad viewport sets `maximum-scale` only to stop Safari's automatic zoom when a field is focused. iPadOS still allows pinch zoom, but this should be confirmed on the district's iPads. |
 | 1.4.5 Images of Text | Supports | No images of text. |
 | 1.4.10 Reflow | Supports | No horizontal page scrolling at 320 CSS px on Dashboard, Data Entry, Sessions, Settings or Privacy. Data Entry's row of student cards scrolls sideways by design, as a two-dimensional layout, and has arrow buttons. On 12 December, Analysis & Reports with the IEP dates and the One Tab at a Time notice on Data Entry also had no horizontal scrolling at 320 CSS px. |
-| 1.4.11 Non-text Contrast | Supports | Field borders are about 3.05:1 against the background, and focus rings and selected states use the high-contrast gold accent. |
+| 1.4.11 Non-text Contrast | Partially Supports | Field borders, and the track of a switch that is off, are below 3:1 against the page background in the Light (1.45:1), Pastel (1.67:1) and Pink (1.74:1) themes. In Dark they are 3.06:1 on the page background but 2.74:1 on a card. In High Contrast they are 10.54:1. Focus rings are 5.8:1 or more against the page background in every built-in theme. These figures were worked out from the theme colors of version 6.14.0 on 25 December 2026. |
 | 1.4.12 Text Spacing | Supports | Tested with WCAG text-spacing overrides on Data Entry, Settings, Sessions and Dashboard. Text that was cut off (dropdowns and ABC list items) was fixed in this release. |
 | 1.4.13 Content on Hover or Focus | Partially Supports | Radix tooltips and menus can be dismissed with Escape and stay open while hovered. Recharts tooltips on the Reports charts disappear when the pointer leaves, and since 5.12.6 Escape hides them until the pointer moves again (not yet re-tested with assistive technology). Tooltips still appear on pointer hover only, so the criterion stays at Partially Supports until that is verified. |
 | 2.4.5 Multiple Ways | Supports | Every page is reachable from the menu bar, Dashboard shortcuts, keyboard shortcuts (Alt+1–6) and the student sidebar. |
-| 2.4.6 Headings and Labels | Supports | Descriptive page headings, section headings and field labels. |
+| 2.4.6 Headings and Labels | Supports | Descriptive page headings, section headings and field labels. Many card titles are not marked up as headings: see 1.3.1. |
 | 2.4.7 Focus Visible | Supports | Every interactive element shows a visible focus ring. |
 | 3.1.2 Language of Parts | Supports | All content is in English. |
 | 3.2.3 Consistent Navigation | Supports | The same menu bar appears on every page, at the top or bottom as set by the user. |
@@ -135,6 +136,9 @@ The report covers [WCAG 2.1](https://www.w3.org/TR/WCAG21/) Level A and Level AA
 | Reports charts had no text alternative (fixed) | 1.1.1 | The same data is on the Sessions page, in the written narrative and in the CSV export. For Goal Attainment Scaling, the GAS summary table gives each goal's levels as text, and a key under each GAS chart says what each level means. The At a glance table at the top of Reports gives every goal's status, latest value, average, target and trend as text, and each attendance calendar day is a button whose name reads out what happened that day | Fixed in 5.15.0: every chart has a "Show data as table" toggle |
 | Chart series are told apart by color | 1.4.1 | A text legend names each series, and the narrative states the results. The attendance calendar marks each day ✓ (held) or ✕ (missed) as well as by color, with a key underneath | Done in 5.12.6 for the one line chart whose series looked alike (Syllable Fluency counts: the second series is dashed with square markers, and the legend shows the dash). Other line charts already used different dash patterns; bar series are still told apart by color and legend text |
 | Chart tooltips can't be dismissed with Escape | 1.4.13 | Moving the pointer away hides them, and the values are available as text | Escape handling added in 5.12.6; pending a re-test |
+| Many card titles are not marked up as headings | 1.3.1 | Each page has a level-1 heading and landmarks, except Data Entry while the One Tab at a Time notice blocks it (no level-1 heading) | Not fixed yet |
+| Some small badges and numbers are below 4.5:1 | 1.4.3 | The High Contrast theme (Settings → Interface) | Not fixed yet |
+| Field borders and switched-off switches are below 3:1 in most themes | 1.4.11 | The High Contrast theme (Settings → Interface) | Not fixed yet |
 | Pinch zoom on iPad not yet confirmed on district devices | 1.4.4 | Display Size setting; desktop browser zoom works | Confirm on a district iPad, and add larger Display Size options if needed |
 
 Only automated testing and keyboard checks were done. A test with VoiceOver on iPad by the district's accessibility staff is recommended before wider rollout.

@@ -38,7 +38,7 @@ describe('the key email', () => {
     expect(sent[0].url).toBe('https://api.resend.com/emails');
     expect(sent[0].headers).toMatchObject({ Authorization: 'Bearer re_test', 'Idempotency-Key': 'license-key/cs_a' });
     expect(sent[0].body).toMatchObject({ from: MAIL.LICENSE_EMAIL_FROM, to: ['buyer@example.com'], reply_to: REPLY_TO });
-    for (const part of [json.key as string, 'Solo yearly', 'https://app.tallymetrics.app', 'renews automatically every year', 'https://billing.stripe.com/']) expect(sent[0].body.text).toContain(part);
+    for (const part of [json.key as string, 'Solo yearly', 'https://app.tallymetrics.app', 'renews automatically', '$219 every year', 'within 30 days', 'https://billing.stripe.com/']) expect(sent[0].body.text).toContain(part);
     expect([...s.store.licenses.values()][0].key_emailed_at).toBe(s.clock.now);
     // The same checkout in another event.
     await s.stripe(checkout('2'));
@@ -122,7 +122,9 @@ describe('the key email', () => {
   });
 
   it('names the monthly period for a monthly plan', () => {
-    expect(keyEmailText({ key: 'TM-X', plan: 'monthly' })).toContain('renews automatically every month');
+    const text = keyEmailText({ key: 'TM-X', plan: 'monthly' });
+    expect(text).toContain('$24 every month');
+    expect(text).toContain('a month already started is not refunded');
   });
 
   it('0006-key-emailed.sql gives the column of schema.sql, which the store writes', async () => {

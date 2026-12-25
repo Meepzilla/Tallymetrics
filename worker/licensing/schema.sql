@@ -13,7 +13,7 @@
 -- It does hold, written by the license server's Stripe webhook:
 --   * the buyer's checkout email (licenses.email), for license administration;
 --   * an encrypted, recoverable copy of each purchase key (key_ciphertext, key_nonce, key_last4, key_vault_version),
---     which only the private admin app can decrypt, with a secret this database never holds.
+--     which the private admin app decrypts, with a secret this database never holds.
 -- Keys are otherwise looked up by SHA-256 hash.
 
 CREATE TABLE IF NOT EXISTS licenses (

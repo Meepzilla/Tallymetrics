@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 25, 2026 · Tallymetrics 6.14.0
+Last updated: December 25, 2026 · Tallymetrics 6.14.1
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
@@ -22,14 +22,14 @@ This is a draft. The plan is now to sell Tallymetrics to clinicians and district
 
 ## Where Tallymetrics is today
 
-The product is feature-rich and mature: 30 goal types, 900+ goal templates, reports, imports, encryption, WCAG work, and delivery as an iPad Home Screen app or in any browser (the Android app is paused). Recent releases added session and SOAP notes, a simpler goal type picker, a Custom theme and Quick Backup, along with many fixes. The open risks are about adoption, trust, data living on a single device, and how the app is paid for.
+The product is feature-rich and mature: 30 goal types, more than 1,100 goal templates, reports, imports, encryption, WCAG work, and delivery as an iPad Home Screen app or in any browser (the Android app is paused). Recent releases added session and SOAP notes, a simpler goal type picker, a Custom theme and Quick Backup, along with many fixes. The open risks are about adoption, trust, data living on a single device, and how the app is paid for.
 
 ## Now (next 4–6 weeks): make it safe to roll out
 
 | Item | Owner | Size |
 | --- | --- | --- |
 | **Hosting:** move the live site from a personal Cloudflare account to a district account, or document why it stays. | District IT, Developer | M |
-| **Data privacy agreement:** finish the answers in `data-privacy-agreement-prep.md` and decide who signs as "Provider". | District IT | S |
+| **Data privacy agreement:** finish the draft ([legal/data-privacy-agreement-DRAFT.md](legal/data-privacy-agreement-DRAFT.md)) and its open decisions, have a lawyer review it, and ask district IT the questions in `data-privacy-agreement-prep.md`. The Provider is Tallymetrics LLC once it is filed and in effect; until then, Devin Lewis, doing business as Tallymetrics. | District IT | S |
 | **iPad accessibility check:** confirm pinch zoom and VoiceOver on a district iPad, including the goal type builder. | Accessibility reviewer | S |
 | **Reports chart accessibility:** done in 5.15.0. Every Reports chart has a name that says what it shows and a "Show data as table" button that swaps it for a table of the same figures. | Developer | L, done |
 | **Accessibility scan of newer features:** the Unknown function chart, the Count emerging forms switch, the Notes tab in the other themes (it was scanned in Dark only), and everything added since 5.3.1, including the licensing screens. (IEP dates on Reports, the One Tab at a Time notice and re-entering a session in a new goal type were scanned on 5.3.0.) Update the VPAT to match. | Developer, Accessibility reviewer | M |
@@ -48,7 +48,7 @@ Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). 
 | **Decide the model:** done. $24/month or $219/year by card; districts $199 per clinician per year by quote and invoice (no separate school tier); a 60-day free trial (no card); 3 devices per key, for individuals and district clinicians; a lapsed license is read-only after a 30-day grace period, with viewing, export, backup, restore and delete always allowed. Lifetime is not sold (owner's own key only). | Developer, SLP lead | S, done |
 | **License server, database and Stripe webhook:** done. Monthly and yearly checkouts, renewals and cancellations; a paused or past-due subscription is not extended, and a cancelled one stays cancelled when Stripe's events arrive out of order. Hardened in 5.15.1 after code review: an ended key takes no new device, the device limit holds under parallel activations, and a checkout's key is shown from its link for 24 hours only (admin recovery after that). | Developer | L, done |
 | **Key activation, trial and enforcement in the app:** done. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. Since 5.15.1, removing the stored trial start on a device with students doesn't restart the trial. | Developer | L, done |
-| **District and complimentary keys:** district clinicians each get their own key from the district's seat pool, issued in the admin app or district portal; the license server checks the district's status and term end at every check-in. The production database accepts these keys since 2026-12-22. Left: launch the district portal in production. Complimentary keys: done, issued by hand through `admin/issue`. A revoked key leaves devices at their next online check, with no grace period. | Developer | M |
+| **District and complimentary keys:** district clinicians each get their own key from the district's seat pool, issued in the admin app or district portal; the license server checks the district's status and term end at every check-in. The production database accepts these keys since 2026-12-22. Left: open the district portal. It is deployed but not open yet, because its email isn't set up. Complimentary keys: done, issued by hand through `admin/issue`. A revoked key leaves devices at their next online check, with no grace period. | Developer | M |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done, and the staging database is created and bound in `wrangler.staging.jsonc`. Left: the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
 | **Legal documents:** the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026 ([legal/](legal/README.md)). Left: lawyer review, and changing the party to Tallymetrics LLC once it is filed and in effect. | Developer | M |
 | **Optional usage analytics:** proposed, not built. Off by default, with a district switch and a yes from each clinician ([spec](usage-analytics-spec.md); draft DPA, Section 3.7). Settle the DPA clause before a district signs. | Developer | L |
@@ -57,16 +57,16 @@ Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). 
 
 ### Launch readiness (business)
 
-Not code, but each blocks taking money.
+Not code, but needed for selling. Solo checkout is already on.
 
 | Item | Owner | Size |
 | --- | --- | --- |
 | **Business setup:** file Tallymetrics LLC (Oregon, effective January 1, 2027; not filed yet), a business bank account in the LLC's live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
 | **Web address:** finish the move to app.tallymetrics.app ([steps](#moving-to-apptallymetricsapp)) while few devices have data at the old address. | Developer | S |
 | **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
-| **Support:** confirm and publish the support email. The district quote contact is set in `plans.ts`. | Developer | S |
+| **Support:** done. The support and district quote contact is devinllewis+tallymetrics@pm.me, published in the Terms, refund policy, Privacy Notice and Settings → License. | Developer | S, done |
 | **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
-| **Marketing:** a landing page (screenshots, pricing, the privacy pitch, a free-trial link), a short demo video, and a paid pilot with SLPs for testimonials. | Developer, SLP lead | L |
+| **Marketing:** the landing page is live at https://tallymetrics.app. Left: replace its own privacy, terms and refund texts with links to the app's pages and correct its cookie policy and accessibility statement ([legal/](legal/README.md)), a short demo video, and a paid pilot with SLPs for testimonials. | Developer, SLP lead | L |
 
 **Things to keep in mind**
 

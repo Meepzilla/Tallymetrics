@@ -52,24 +52,18 @@ function LicenseSection() {
       </p>
       <p>
         The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,
-        its plan, status and end date, the devices it is active on (their random IDs, the app version, the kind of device and browser, and when each was first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers and the
-        email address given at checkout, so your key can be delivered and resent. For a license bought online it also
-        keeps an encrypted copy of the key, so a lost key can be reissued to the buyer; the copy can only be opened with
+        its plan, status and end date, the devices it is active on (their random IDs, the app version, the kind of device and browser, and when each was first and last seen), and, for a license bought online, the payment processor&apos;s reference numbers, the random ID of the device the purchase was made from, the email address given at checkout, so your key can be delivered and resent, and when the key was emailed. For a license bought online it also keeps an encrypted copy of the key and the key&apos;s last 4 characters, so a lost key can be reissued to the buyer; the copy can only be opened with
         a secret that is kept separately from the license database. For a license from your district, it
         keeps the email address your district gave for you and the same kind of encrypted copy. For a license we issue to
         you directly, it keeps the email address given for that license and the same kind of encrypted copy. It may also keep
         a short note we add about the license, such as why it was issued. It keeps no card details, and no buyer or
-        clinician names unless we put one in such a note. Like
-        any website, Cloudflare sees the network (IP) address, the time, and the path requested on each app load,
-        license check and free trial message in order to answer it; the license server does not record IP addresses.
+        clinician names unless we put one in such a note.
       </p>
       <p>
-        <strong>Payments</strong> are handled by Stripe, which collects your name, email address and card details,
-        and a billing address where one is needed for tax, under{' '}
+        <strong>Payments</strong> are handled by Stripe, which collects your name, email address and card details, and any billing details it needs to take the payment or work out tax (such as your country and ZIP code), under{' '}
         <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">its own privacy policy</a>.
         {' '}The Buy link also gives Stripe the device&apos;s random ID, which Stripe passes back to the license server, so a
-        purchase can be tied to the device that made it. We can see your purchase in our Stripe account: your name,
-        email address, billing address, payments, refunds and, if you give one, your reason for cancelling.
+        purchase can be tied to the device that made it. We can see your purchase in our Stripe account: your name, email address, billing details, any phone number you add in Manage subscription, payments and refunds.
         The app and the license server never see your card number.
       </p>
       <p>
@@ -80,8 +74,7 @@ function LicenseSection() {
       <p>
         License records and business information are kept while the license or the district&apos;s order is active, and
         afterwards for as long as tax and accounting rules require. To ask what is held about you, to have your email address removed from a license, or to have a device&apos;s record removed, contact devinllewis+tallymetrics@pm.me.
-        {' '}The log of changes described under Business information keeps entries already made, which can include an
-        email address, for as long as we must keep our records. If we are ever legally compelled to disclose
+        {' '}The log of changes described under Business information can still hold an email address after it is removed from a license, for as long as we must keep our records. For a clinician whose district key has been revoked, we or the district can also erase the address from the district&apos;s log. If we are ever legally compelled to disclose
         license records, we will tell the buyer first unless a court order forbids it. If we ever discover a breach
         affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning
         about it, and say what was affected, when it happened, and what we have done about it. Student data cannot be
@@ -108,7 +101,7 @@ function BusinessSection() {
       <p>
         <strong>When devices last checked in.</strong> We use these dates to see which licenses are in use, to help
         districts with unused licenses and renewals, and to support you. They show that the app was opened on a licensed
-        device, not what was done in it. We can see them for each license. A district&apos;s license administrators can see, for each clinician, the email address, the license&apos;s status and dates, the last 4 characters of the key (the whole key is shown once, to the administrator who issues or replaces it), and the devices using it (a shortened device ID, app version and the date first seen). They see later check-ins only as counts for groups of licenses, never when a particular clinician last used the app.
+        device, not what was done in it. We can see them for each license. A district&apos;s license administrators can see, for each clinician, the email address, the license&apos;s status and dates, the last 4 characters of the key (the whole key is shown once, to the administrator who issues or replaces it), and the devices using it (a shortened device ID, app version and the date first seen). They can also see their district&apos;s other license administrators, and a log of what administrators and we did in the district&apos;s account, with who and when: for example, keys issued, replaced or revoked, a clinician&apos;s email address changed, devices removed, and administrators&apos; sign-ins. They see later check-ins only as counts for groups of licenses, never when a particular clinician last used the app.
       </p>
       <p>
         <strong>Totals.</strong> We count such things as licenses sold, renewed and ended, trials started, and how soon
@@ -157,7 +150,7 @@ export default function PrivacyContent() {
           </p>
           {licensing && (
             <p className="mt-3">
-              <strong>Changed December 25, 2026 (app version 6.14.0):</strong> when you buy online, the license server now sends your license key to the email address you gave at checkout, through Resend, which delivers our email.
+              <strong>Changed December 25, 2026 (app version 6.14.0):</strong> when you buy online, the license server now sends your license key to the email address you gave at checkout, through Resend, which delivers our email. Version 6.14.1, the same day, corrects and completes the wording of this notice; what happens to your information did not change.
             </p>
           )}
           <p className="mt-3">
@@ -185,7 +178,7 @@ export default function PrivacyContent() {
           <li>Each student&apos;s goals: the goal text, type, session target, target date, baseline, baseline note, mastery criteria, task steps, item lists, for Goal Attainment Scale goals the five level descriptions, and the goal plan if you fill it in (such as routine, partner, support given, who collects data and review date).</li>
           <li>Session data: dates and times, trial and count results, prompt levels, ratings, attainment levels, behavior records (ABC incidents and the times of behaviors), communication functions used, utterance lengths for language samples, words logged for vocabulary goals, item results for item mastery goals, access barriers noted in a session (such as fatigue or sensory load), activity descriptions and notes.</li>
           <li>Missed sessions and their reason (for example student absent), used for therapy attendance and service minutes. This is not the school&apos;s daily attendance.</li>
-          <li>Goal templates, saved student groups (a name and the students in it), custom ABC lists, your communication functions list, the custom goal types you build (their names, labels and targets), and app settings such as the school or district name for printed reports, school-year dates, theme and display size.</li>
+          <li>Goal templates, saved student groups (a name and the students in it), custom ABC lists, your communication functions list, the custom goal types you build (their names, labels and targets), and app settings such as the school or district name and your own name and title (Prepared by) for printed reports, school-year dates, theme and display size.</li>
           <li>Unsaved Data Entry work, so it isn&apos;t lost if the app closes.</li>
         </ul>
         <p>
@@ -213,8 +206,8 @@ export default function PrivacyContent() {
         </p>
         <p>
           The app itself (its code, not your data) is downloaded from Cloudflare&apos;s hosting. Like any website,
-          Cloudflare sees the network (IP) address, the time, and the path requested on each app load
-          {licensing && ', license check and free trial message'}, in order to answer it; the license server does not record IP addresses. The browser only allows
+          Cloudflare sees the network (IP) address, the time, and the path requested on each app load{licensing && ', license check, free trial message and district portal visit'}, in order to answer it.{' '}
+          {licensing && 'For license checks, free trial messages and portal sign-in, the address is also used to limit how many requests can come from it in a minute. The license server and the portal do not record IP addresses.'} The browser only allows
           the app&apos;s own scripts to run, and the app loads nothing from other companies&apos; servers. It includes open-source components, such as the PDF reader used for importing, which run inside the app from its own files.
         </p>
         <p>
@@ -241,10 +234,7 @@ export default function PrivacyContent() {
       <Section title="How it is used">
         <p>
           Student information is used only to record and report students&apos; progress on their goals. It is never sold, shared, used for advertising,
-          used to build profiles, or used to train AI models. This meets the requirements of FERPA and Oregon&apos;s
-          Student Information Protection Act (ORS 336.184). The district stays the custodian of its students&apos;
-          education records; for any student information a district treats as disclosed to {APP_NAME}, {APP_NAME} acts
-          as a school official, uses it only to provide the service, and does not disclose it again. A data privacy
+          used to build profiles, or used to train AI models. {APP_NAME} is designed to help districts meet their own duties under FERPA and Oregon&apos;s Student Information Protection Act (ORS 336.184); each district decides how the app fits its obligations. The district stays the custodian of its students&apos; education records. For any student information that does reach {APP_NAME}, such as in a file sent for support, {APP_NAME} uses it only to provide the service and does not disclose it again, and it acts as a school official where a district designates it as one. A data privacy
           agreement (DPA) for districts is in preparation and is not yet available to sign. A district can send its
           own DPA for consideration; contact the address in Questions.
         </p>

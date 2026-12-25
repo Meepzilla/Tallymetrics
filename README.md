@@ -6,7 +6,7 @@
 
 Tallymetrics is a data collection and progress reporting app for speech-language pathologists, special educators and related service providers. It records session data on IEP goals, tracks service minutes and attendance, and turns the data into charts, written narratives and printable progress reports.
 
-It runs entirely on the device: there is no account and no AI, and no server receives student data. Student data stays in the browser or Home Screen app and is never sent anywhere. (License checks send only the license key, a random device ID, the app version and the kind of device and browser, plus Stripe's checkout reference just after a purchase. A free trial is counted once, by the day it started, with nothing that identifies the device; a new trial also sends the device's random ID, which the user can turn off.) It works offline once installed.
+It runs entirely on the device: there is no account and no AI, and no server receives student data. Student data stays in the browser or Home Screen app and is never sent anywhere. (License checks send only the license key, a random device ID, the app version and the kind of device and browser, plus Stripe's checkout reference just after a purchase. A free trial is counted once, by the day it started, with nothing that identifies the device; a new trial also sends the device's random ID, that day and the kind of device and browser, which the user can turn off.) It works offline once installed.
 
 **Live app:** https://app.tallymetrics.app
 
@@ -63,7 +63,7 @@ It runs entirely on the device: there is no account and no AI, and no server rec
 - A [Privacy Notice](src/components/legal/PrivacyContent.tsx) page in the app.
 - Found a security problem? See [SECURITY.md](SECURITY.md) for how to report it. Do not include real student data in a report.
 
-Five color themes (Settings → Interface): Dark (the default, navy and gold), Light (white and gold), High Contrast (black, white and bright yellow), Pastel (soft lavender, baby blue and mint, with plum buttons) and Pink (soft pink and warm white, with deep rose buttons), saved on each device. All five meet WCAG AA text contrast. A sixth, Custom, takes an accent and a background color the user picks and works out the rest (src/lib/custom-theme.ts), adjusting a pick where needed to keep AA text contrast.
+Five color themes (Settings → Interface): Dark (the default, navy and gold), Light (white and gold), High Contrast (black, white and bright yellow), Pastel (soft lavender, baby blue and mint, with plum buttons) and Pink (soft pink and warm white, with deep rose buttons), saved on each device. The main text in all five meets WCAG AA contrast; a few badges and small numbers don't yet (docs/accessibility-conformance-report.md). A sixth, Custom, takes an accent and a background color the user picks and works out the rest (src/lib/custom-theme.ts), adjusting a pick where needed to keep AA text contrast.
 
 The menu bar can sit at the top or the bottom of the screen (Settings → Interface); at the bottom it stays in reach while scrolling and sits above the footer.
 
@@ -71,12 +71,12 @@ In the app, a **Getting Started** checklist on the Dashboard walks a new user th
 
 ## Accessibility
 
-Tallymetrics is built to WCAG 2.1 AA.
+Tallymetrics is built with WCAG 2.1 AA as its target. What it doesn't meet yet is listed in docs/accessibility-conformance-report.md.
 
 - Screen readers: controls are named for screen readers, including icon-only buttons, dropdowns and the Data Entry counters, progress bars report their value, and every page carries its own title and main heading. A Skip to Main Content link appears on the first Tab press.
 - Keyboard: every screen works from the keyboard, including scrolling tables with the arrow keys, and Data Entry runs on single-key shortcuts. Settings → Interface can turn the single-key shortcuts off for speech input or switch users, keeping the Alt and Ctrl/Cmd shortcuts.
 - Touch: buttons and controls are at least 44 px.
-- Vision: all five color themes meet WCAG AA text contrast (4.5:1 or better).
+- Vision: main text meets WCAG AA contrast (4.5:1 or better) in all five color themes; a few badges and small numbers don't yet.
 - Motion: animations respect the device's reduced-motion setting.
 
 ## Tech stack

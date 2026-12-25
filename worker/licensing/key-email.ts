@@ -2,7 +2,7 @@
 // It is off until the Worker has both RESEND_API_KEY and LICENSE_EMAIL_FROM. It carries the key, the plan, and how to
 // use and cancel it: nothing about students, and nothing else the license server holds.
 
-import { CUSTOMER_PORTAL_URL } from '../../src/lib/licensing/plans';
+import { CUSTOMER_PORTAL_URL, SOLO_PLANS } from '../../src/lib/licensing/plans';
 import { APP_ADDRESS } from '../../src/lib/app-address';
 
 /** Where a buyer's reply goes: the contact address the app and its policies give. */
@@ -23,10 +23,12 @@ export const keyEmailEnabled = (env: KeyEmailEnv): boolean => !!env.RESEND_API_K
 
 /**
  * The message. The same purchase must always give the same text: a repeat is sent under the same idempotency key, which
- * Resend refuses if anything in it changed. So no dates.
+ * Resend refuses if anything in it changed. So no dates. It gives the renewal terms with the amount, because the buyer has
+ * to get those in a form they can keep (docs/legal/README.md, question 1).
  */
 export function keyEmailText({ key, plan }: Pick<KeyEmail, 'key' | 'plan'>): string {
   const period = plan === 'yearly' ? 'year' : 'month';
+  const price = SOLO_PLANS.find(p => p.plan === plan)?.price;
   return [
     'Thank you for buying Tallymetrics.',
     '',
@@ -40,10 +42,13 @@ export function keyEmailText({ key, plan }: Pick<KeyEmail, 'key' | 'plan'>): str
     '',
     'If you activated it on the page after paying, that browser is ready. The Home Screen app is separate, even on the same iPad, so enter the key there too. The key works on up to 3 devices, and a browser and the Home Screen app each count as one.',
     '',
-    `Your plan renews automatically every ${period}, at the price shown when you bought it plus any tax, and your card is charged each time until you cancel. We will tell you before any price change takes effect. Cancelling stops the next renewal, and the app keeps working until the end of the period you paid for.`,
+    `Your plan renews automatically: your card is charged ${price} every ${period}, plus any tax, until you cancel. We will tell you before any price change takes effect. Cancelling stops the next renewal, and the app keeps working until the end of the period you paid for.`,
     '',
     ...(CUSTOMER_PORTAL_URL ? [`To cancel or change your card, sign in with this email address at ${CUSTOMER_PORTAL_URL}`] : []),
     'You can also reply to this email and we will cancel it for you.',
+    plan === 'yearly'
+      ? 'Refunds: a full refund if you ask within 30 days of the purchase or of a yearly renewal.'
+      : 'Refunds: a month already started is not refunded.',
     '',
     `Terms of Service: ${APP_ADDRESS}/terms/`,
     `Refund and Cancellation Policy: ${APP_ADDRESS}/refund/`,
