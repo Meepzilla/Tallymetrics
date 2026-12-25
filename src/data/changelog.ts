@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.5",
+    date: "2026-12-24",
+    title: "One Chart for All Goals",
+    summary: "Reports now compares every goal in one chart, with correct and incorrect responses next to targets.",
+    changes: [
+      { category: "improved", summary: "Comparison Bars and Outcome Breakdown Combined", detail: "In Reports, At a glance, Comparison Bars now shows how responses split into correct, approximate and incorrect for goals scored by trials, into independent and prompted for goals scored by prompt level, and the average for other goals such as counts, minutes and ratings. Every bar also has the latest session, the target, the progress status and the trend. This replaces Outcome Breakdown by Goal on the Trials & Outcomes tab; each goal's number of trials or responses is now listed above its bar." },
+    ],
+  },
+  {
     version: "6.9.4",
     date: "2026-12-24",
     title: "Import Matches Names in Any Alphabet",

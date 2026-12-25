@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import GoalCharts from '@/components/charts/analysis-charts/GoalCharts';
-import { goalVisualScale } from '@/components/charts/analysis-charts/GoalSummaryTable';
+import GoalSummaryTable, { goalVisualScale } from '@/components/charts/analysis-charts/GoalSummaryTable';
 import { serviceRows } from '@/components/reports/ProgressReportDocument';
 import { buildProgressReport } from '@/lib/report-narrative';
 import { periodService } from '@/lib/student-overview';
@@ -81,6 +81,42 @@ describe('"At a glance" comparison bars', () => {
     expect(scale.hasData).toBe(true);
     expect(scale.avgBarPct).toBeNull();
     expect(scale.latestBarPct).not.toBeNull();
+  });
+
+  it('shows every goal in one chart: the response split for trial goals, the average for the rest', () => {
+    const artic = { id: 'g-a', name: 'Say /r/ in words', type: 'ARTICULATION', dataCaptureType: 'ARTICULATION', smartGoal: '', sessionTargetValue: 80 } as Goal;
+    const behavior = { id: 'g-b', name: 'Leaves seat', type: 'BEHAVIOR_FREQUENCY', dataCaptureType: 'BEHAVIOR_FREQUENCY', smartGoal: '', sessionTargetValue: 2, targetDirection: 'decrease' } as Goal;
+    const day = (date: string, trials: object, count: number) => session({ date, goals: [
+      { goalId: 'g-a', goalName: artic.name, goalType: 'ARTICULATION', data: trials },
+      { goalId: 'g-b', goalName: behavior.name, goalType: 'BEHAVIOR_FREQUENCY', data: { count, recorded: true } },
+    ] });
+    // 10 of 10, then 5 of 30: the sessions average 58.3%, but 37.5% of all the responses.
+    const sessions = [day('2026-10-01', { correct: 10, approximate: 0, incorrect: 0 }, 5), day('2026-10-08', { correct: 5, approximate: 10, incorrect: 15 }, 3)];
+    const el = render(<GoalSummaryTable student={student} goals={[artic, behavior]} sessions={sessions} history={sessions} />);
+    act(() => [...el.querySelectorAll('button')].find(b => b.textContent === 'Comparison Bars')!.click());
+
+    const [trialBar, countBar] = [...el.querySelectorAll('[role="img"]')];
+    const widths = [...trialBar.querySelectorAll<HTMLElement>('[style*="width"]')].map(d => d.style.width);
+    expect(widths).toEqual(['37.5%', '25%', '37.5%']);
+    expect(trialBar.getAttribute('aria-label')).toBe('Say /r/ in words: 15 correct (37.5%), 10 approximate (25%), 15 incorrect (37.5%), average 58.3%, latest 16.7%, target 80%');
+    expect(trialBar.querySelector<HTMLElement>('[title="Target: 80%"]')!.style.left).toBe('80%');
+    expect(el.textContent).toContain('40 trials in 2 sessions');
+
+    // A count has no correct or incorrect responses: one average bar, on the goal's own scale.
+    expect(countBar.querySelectorAll('[style*="width"]')).toHaveLength(1);
+    expect(countBar.getAttribute('aria-label')).toBe('Leaves seat: average 4, latest 3, target ≤ 2 per session');
+  });
+
+  it('splits a goal scored by prompt level into independent and prompted responses', () => {
+    const prompting = { id: 'g-p', name: 'Wash hands', type: 'PROMPTING', dataCaptureType: 'PROMPTING', smartGoal: '', sessionTargetValue: 70 } as Goal;
+    const sessions = [session({ date: '2026-10-01', goals: [
+      { goalId: 'g-p', goalName: prompting.name, goalType: 'PROMPTING', data: { Independent: 6, Verbal: 3, Gestural: 1 } },
+    ] })];
+    const el = render(<GoalSummaryTable student={student} goals={[prompting]} sessions={sessions} history={sessions} />);
+    act(() => [...el.querySelectorAll('button')].find(b => b.textContent === 'Comparison Bars')!.click());
+    expect(el.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe('Wash hands: 6 independent (60%), 4 prompted (40%), average 60%, latest 60%, target 70%');
+    expect(el.textContent).toContain('10 responses in 1 session');
+    expect(el.textContent).not.toContain('Incorrect');
   });
 });
 

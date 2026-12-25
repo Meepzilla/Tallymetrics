@@ -37,7 +37,6 @@ const GasTScoreLineChart = retryableLazy(() => import('./analysis-charts/GasTSco
 const GasSummaryTable = retryableLazy(() => import('./analysis-charts/GasSummaryTable'));
 const PromptingOverview = retryableLazy(() => import('./analysis-charts/PromptingOverview'));
 const DataSummary = retryableLazy(() => import('./analysis-charts/DataSummary'));
-const GoalOutcomeComparison = retryableLazy(() => import('./analysis-charts/GoalOutcomeComparison'));
 const ProgressOverTimeChart = retryableLazy(() => import('./analysis-charts/ProgressOverTimeChart'));
 const ResponseCountsChart = retryableLazy(() => import('./analysis-charts/ResponseCountsChart'));
 const TrialStatusChart = retryableLazy(() => import('./analysis-charts/TrialStatusChart'));
@@ -410,15 +409,6 @@ const AnalysisCharts: React.FC<AnalysisChartsProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {hasTrialGoals && (
                   <>
-                    <LazyBoundary label="Goal outcome comparison chart">
-                      <Suspense fallback={<ChartSuspenseFallback />}>
-                        <GoalOutcomeComparison
-                          studentSessions={studentSessions}
-                          activeStudentGoals={activeStudentGoals}
-                          selectedGoalId={selectedGoalId}
-                        />
-                      </Suspense>
-                    </LazyBoundary>
                     <LazyBoundary label="Progress over time chart">
                       <Suspense fallback={<ChartSuspenseFallback />}>
                         <ProgressOverTimeChart
