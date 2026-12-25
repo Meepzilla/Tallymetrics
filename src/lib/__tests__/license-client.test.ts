@@ -604,3 +604,64 @@ describe('payment link client_reference_id', () => {
     expect(client.withClientReference(null, 'device-123')).toBeNull();
   });
 });
+
+describe('a background check that finishes after the license changed', () => {
+  /** Holds the refresh's reply until `during` has run. */
+  async function checkWhile(s: Awaited<ReturnType<typeof testServer>>, during: () => Promise<unknown>) {
+    let release = () => {};
+    let asked = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { asked = resolve; });
+    const slowFetch = (async (...args: Parameters<typeof s.fetchImpl>) => {
+      const reply = await s.fetchImpl(...args);
+      asked();
+      await held;
+      return reply;
+    }) as typeof s.fetchImpl;
+    const check = client.refreshLicense({ fetchImpl: slowFetch, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true });
+    await started;
+    await during();
+    release();
+    await check;
+  }
+
+  it('keeps the key activated meanwhile, whether the old key was fine or revoked', async () => {
+    for (const revoked of [false, true]) {
+      const s = await testServer();
+      const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+      const oldKey = (await s.issue({ plan: 'developer' })).json.key as string;
+      const newKey = (await s.issue({ plan: 'developer' })).json.key as string;
+      await client.activateLicense(oldKey, options);
+      if (revoked) await s.call('admin/revoke', { key: oldKey }, { Authorization: `Bearer ${s.env.ADMIN_TOKEN}` });
+      let newToken: string | null = null;
+      await checkWhile(s, async () => {
+        expect(await client.activateLicense(newKey, options)).toMatchObject({ ok: true });
+        newToken = storage.getItem(client.LICENSE_TOKEN_KEY);
+      });
+      expect(client.storedLicenseKey()).toBe(newKey);
+      expect(newToken).toBeTruthy();
+      expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBe(newToken);
+    }
+  });
+
+  it('does not bring back a license removed meanwhile', async () => {
+    const s = await testServer();
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    await client.activateLicense((await s.issue({ plan: 'developer' })).json.key as string, options);
+    await checkWhile(s, () => client.removeLicense(options));
+    expect(client.storedLicenseKey()).toBeNull();
+    expect(storage.getItem(client.LICENSE_TOKEN_KEY)).toBeNull();
+  });
+
+  it('says whether removing a license freed its place on the server', async () => {
+    const s = await testServer();
+    const options = { fetchImpl: s.fetchImpl, publicKey: s.publicJwk, now: () => s.clock.now, enabled: true };
+    const key = (await s.issue({ plan: 'developer' })).json.key as string;
+    await client.activateLicense(key, options);
+    expect(await client.removeLicense(options)).toBe(true);
+    await client.activateLicense(key, options);
+    const offline = (async () => { throw new TypeError('offline'); }) as unknown as typeof s.fetchImpl;
+    expect(await client.removeLicense({ ...options, fetchImpl: offline })).toBe(false);
+    expect(client.storedLicenseKey()).toBeNull();
+  });
+});

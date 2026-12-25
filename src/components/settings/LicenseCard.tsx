@@ -78,6 +78,8 @@ export default function LicenseCard() {
   return <LicenseCardBody />;
 }
 
+const NOT_FREED_MESSAGE = "The license was removed from this device, but the license server couldn't be reached, so this device still counts toward the key's limit. To free its place, enter the key here again when you're online, then remove it.";
+
 function LicenseCardBody() {
   const [status, setStatus] = useState<LicenseStatus | null>(null);
   const [savedKey, setSavedKey] = useState<string | null>(null);
@@ -125,8 +127,9 @@ function LicenseCardBody() {
     setBusy(true);
     // An earlier failed activation's message no longer applies once the license is removed.
     setError(null);
-    await removeLicense();
+    const placeFreed = await removeLicense();
     setBusy(false);
+    if (placeFreed === false) setError(NOT_FREED_MESSAGE);
     setSavedKey(null);
     setSuspended(false);
     setStatus({ state: 'none' });

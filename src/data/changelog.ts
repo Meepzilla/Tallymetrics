@@ -9,6 +9,26 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.6",
+    date: "2026-12-24",
+    title: "Fixes From a Full Review",
+    summary: "Small fixes to goals, imports, reports, restoring and locking.",
+    changes: [
+      { category: "fixed", summary: "Custom Goal Types Created Inside a Goal", detail: "Saving a custom goal type opened from Edit Goal or a goal template no longer saves the goal or template behind it too." },
+      { category: "fixed", summary: "Custom Goals Being Written", detail: "In Assign / Create Goal, looking at the templates no longer clears a custom goal you've started." },
+      { category: "improved", summary: "Undo a Yes/No or Rating Tap", detail: "On custom goal types, tap the selected answer again to clear it." },
+      { category: "fixed", summary: "Targets With Two Decimals", detail: "A result that meets a target such as 0.25 before rounding now counts as met. Some sessions with small rates may change from not met to met." },
+      { category: "fixed", summary: "Cue Levels and Baselines in Goal Text", detail: "A cue level (20% verbal cues), or a percentage written beside a [target] tag, is no longer replaced by the goal's target." },
+      { category: "fixed", summary: "Sessions With Nothing to Score", detail: "Reports now say a goal had no scorable responses, instead of no data, when it was worked on but nothing could be scored." },
+      { category: "fixed", summary: "Notes on Missed Sessions", detail: "A note changed in Edit Session, or brought in by Import Data, now also shows with the missed session in Reports." },
+      { category: "fixed", summary: "Import Data With Two Students of the Same Name", detail: "Sessions that could belong to either student are skipped and counted, instead of going to the first one." },
+      { category: "fixed", summary: "Restoring a Backup", detail: "The restore window stays open and shows Restoring… until it has finished." },
+      { category: "fixed", summary: "Automatic Lock After Sleep", detail: "If the time to lock passed while the device was asleep, the first tap or key now locks the app instead of keeping it open." },
+      { category: "fixed", summary: "Changing or Removing a License", detail: "A license check already running no longer undoes a key you just entered or removed. Removing a license offline now says the device still counts toward the key's limit, and deleting all data frees the device's place when online." },
+      { category: "improved", summary: "Menu Bar and Help", detail: "With the student sidebar turned off, the logo opens the Dashboard. Backup links open Settings at Backup & Restore. Help explains that the Student Access Lock covers only the Data Entry screen." },
+    ],
+  },
+  {
     version: "6.9.5",
     date: "2026-12-24",
     title: "One Chart for All Goals",

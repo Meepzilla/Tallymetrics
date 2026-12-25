@@ -200,6 +200,8 @@ export default function CustomGoalTypeModal({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    // This window can open from inside the goal and template forms, and React passes the submit up to them.
+    e.stopPropagation();
     setErrorMessage(null);
     const candidate: CustomGoalType = {
       ...draft,
@@ -234,7 +236,18 @@ export default function CustomGoalTypeModal({
       description="Build a reusable goal type from measurement pieces. Existing goals keep a snapshot of the type as it was when they were created."
       size="3xl"
     >
-      <form onSubmit={handleSave} className="max-h-[78vh] overflow-y-auto pr-1">
+      <form
+        onSubmit={handleSave}
+        onKeyDown={(e) => {
+          // Ctrl+Enter saves this goal type, not the goal or template form it was opened from.
+          if (e.ctrlKey && e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.requestSubmit();
+          }
+        }}
+        className="max-h-[78vh] overflow-y-auto pr-1"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
           {/* Left column: Builder configuration */}
           <div className="lg:col-span-3 space-y-4">

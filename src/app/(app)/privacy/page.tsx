@@ -59,7 +59,7 @@ function LicenseSection() {
       <p>
         <strong>On this device</strong> the app also keeps the license key, the signed license it was given, the
         device&apos;s random ID and the day the free trial started. Removing the license in Settings → License deletes the
-        key and the signed license from this device and frees its place on the license.
+        key and the signed license from this device and, when the device is online, frees its place on the license.
       </p>
       <p>
         License records are kept while the license is active and afterwards for as long as tax and accounting rules

@@ -145,7 +145,9 @@ function ComparisonBars({ rows, outcomes }: { rows: GoalProgress[]; outcomes: Ma
               </div>
 
               {!hasData ? (
-                <p className="text-xs text-muted-foreground">No sessions recorded for this goal in the selected dates.</p>
+                <p className="text-xs text-muted-foreground">
+                  {g.status === 'not-addressed' ? 'No sessions recorded for this goal in the selected dates.' : 'No scorable responses for this goal in the selected dates.'}
+                </p>
               ) : (
                 <div className="space-y-1.5">
                   <div className="relative h-5 w-full" role="img" aria-label={`${name}: ${barLabel}`}>

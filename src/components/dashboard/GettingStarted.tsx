@@ -50,7 +50,7 @@ export default function GettingStarted() {
     { done: stored.reportViewed, title: 'See their progress', detail: 'Reports shows charts for each goal, writes a progress narrative and prints a progress report.',
       action: { label: 'Reports', href: '/analysis-report' } },
     { done: stored.backedUp, title: 'Back up your data', detail: 'Everything is stored only on this device. A backup file is the only way to get it back if the device is lost or reset.',
-      action: { label: 'Back Up', href: '/settings' } },
+      action: { label: 'Back Up', href: '/settings#data' } },
   ];
   const doneCount = steps.filter(s => s.done).length;
   if (doneCount === steps.length) return null;

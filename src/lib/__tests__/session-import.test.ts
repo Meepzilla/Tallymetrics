@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planSessionImport, type ImportedSession } from '../session-import';
+import { parseSessionCsvRows, planSessionImport, type ImportedSession } from '../session-import';
 import { session } from './helpers';
 import type { Student } from '../types';
 
@@ -187,5 +187,27 @@ describe('custom goal types in a session CSV', () => {
     const { parseSessionCsvRows } = await import('../session-import');
     const [parsed] = parseSessionCsvRows([{ 'Session ID': 's1', 'Student Name': 'Ava', Date: '2026-10-09', 'Start Time': '10:00', 'Goal ID': 'g', 'Goal Name': 'x', 'Goal Type': 'CUSTOM', 'Custom Goal Type': '{"id":"x"}' }]);
     expect(parsed.goals[0]).not.toHaveProperty('customType');
+  });
+});
+
+describe('planSessionImport matching a student by name', () => {
+  const twins = [...students, { ...students[0], id: 'st2' }] as Student[];
+
+  it('leaves out a session that could belong to either of two students with the name', () => {
+    const plan = planSessionImport(twins, [], [{ ...base, studentId: 'other-device' }], 'u');
+    expect(plan).toMatchObject({ newCount: 0, unmatchedCount: 1 });
+  });
+  it('still matches by ID, and by a name only one student has', () => {
+    expect(planSessionImport(twins, [], [{ ...base, studentId: 'st2' }], 'u')).toMatchObject({ newCount: 1, unmatchedCount: 0 });
+    expect(planSessionImport(students, [], [{ ...base, studentId: 'other-device' }], 'u')).toMatchObject({ newCount: 1, unmatchedCount: 0 });
+  });
+});
+
+describe('a missed session from a CSV', () => {
+  it('keeps its note with the reason', () => {
+    const row = { 'Session ID': 'm1', Date: '2026-10-05', 'Student Name': 'Ava', Attendance: 'Missed: Student absent' };
+    const [withNote] = parseSessionCsvRows([{ ...row, 'Session Notes': ' Out sick ' }]);
+    expect(withNote.missed).toMatchObject({ note: 'Out sick' });
+    expect(parseSessionCsvRows([{ ...row, 'Session Notes': '' }])[0].missed).not.toHaveProperty('note');
   });
 });

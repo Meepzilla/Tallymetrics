@@ -28,10 +28,11 @@ const session = {
     { goalId: 'g2', goalName: 'On task', goalType: 'CUSTOM', data: { totalSeconds: 600, recorded: true } },
   ],
 };
+const stored = { session: session as object };
 const updateSession = vi.fn(async (_id: string, _data: unknown) => true);
 vi.mock('@/hooks/use-student-data', () => ({
   useStudentData: () => ({
-    sessions: [session], students: [{ id: 'ava', name: 'Ava', goals: [latencyGoal, timerGoal] }],
+    sessions: [stored.session], students: [{ id: 'ava', name: 'Ava', goals: [latencyGoal, timerGoal] }],
     closeEditSessionModal: () => {}, updateSession, loading: false,
   }),
 }));
@@ -89,5 +90,26 @@ describe('Edit Session', () => {
     await act(async () => { button(/Save Changes/).click(); });
     const saved = updateSession.mock.calls[0][1] as { goals: { data: Record<string, unknown> }[] };
     expect(saved.goals[1].data).toEqual({ totalSeconds: 600, recorded: true });
+  });
+});
+
+describe('Edit Session on a missed session', () => {
+  const save = async (extra: object) => {
+    updateSession.mockClear();
+    stored.session = { ...session, goals: [], ...extra };
+    render(<EditSessionModal sessionToEdit={stored.session as never} />);
+    await act(async () => { button(/Save Changes/).click(); });
+    stored.session = session;
+    return updateSession.mock.calls[0][1] as { missed?: unknown };
+  };
+
+  it('keeps the note Reports shows the same as the session\'s note', async () => {
+    const saved = await save({ notes: 'Out sick', missed: { reason: 'student-absent', note: 'Old note' } });
+    expect(saved.missed).toEqual({ reason: 'student-absent', note: 'Out sick' });
+  });
+
+  it('keeps a note held only with the reason', async () => {
+    const saved = await save({ notes: '', missed: { reason: 'student-absent', note: 'Only here' } });
+    expect(saved.missed).toEqual({ reason: 'student-absent', note: 'Only here' });
   });
 });

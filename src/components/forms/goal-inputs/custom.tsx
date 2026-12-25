@@ -407,7 +407,7 @@ export function CustomGoalInputs({ ctx, customTypeOverride }: { ctx: GoalInputCo
                       'h-auto min-h-11 py-1.5 px-2 flex flex-col items-center justify-center text-center touch-manipulation',
                       selected && 'ring-2 ring-primary ring-offset-1',
                     )}
-                    onClick={(e) => handleInteraction(e, () => handleChange('rating', level))}
+                    onClick={(e) => handleInteraction(e, () => updateFrom('rating', latest => ({ rating: latest.rating !== null && latest.rating !== '' && Number(latest.rating) === level ? undefined : level })))}
                     disabled={isArchived}
                     aria-pressed={selected}
                   >
@@ -421,6 +421,7 @@ export function CustomGoalInputs({ ctx, customTypeOverride }: { ctx: GoalInputCo
                 );
               })}
             </div>
+            <p className="text-[11px] text-muted-foreground">Tap the selected level again to clear it.</p>
           </FormItem>
         );
       }
@@ -477,7 +478,7 @@ export function CustomGoalInputs({ ctx, customTypeOverride }: { ctx: GoalInputCo
                 size="sm"
                 variant={data.met === true ? 'default' : 'outline'}
                 className="min-h-10 flex-1 touch-manipulation"
-                onClick={(e) => handleInteraction(e, () => handleChange('met', true))}
+                onClick={(e) => handleInteraction(e, () => updateFrom('met', latest => ({ met: latest.met === true ? null : true })))}
                 disabled={isArchived}
                 aria-pressed={data.met === true}
               >
@@ -488,13 +489,14 @@ export function CustomGoalInputs({ ctx, customTypeOverride }: { ctx: GoalInputCo
                 size="sm"
                 variant={data.met === false ? 'default' : 'outline'}
                 className="min-h-10 flex-1 touch-manipulation"
-                onClick={(e) => handleInteraction(e, () => handleChange('met', false))}
+                onClick={(e) => handleInteraction(e, () => updateFrom('met', latest => ({ met: latest.met === false ? null : false })))}
                 disabled={isArchived}
                 aria-pressed={data.met === false}
               >
                 <X className="h-4 w-4 mr-1" />No
               </Button>
             </div>
+            <p className="text-[11px] text-muted-foreground">Tap the selected answer again to clear it.</p>
           </FormItem>
         );
       }

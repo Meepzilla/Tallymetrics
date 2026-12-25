@@ -74,10 +74,13 @@ export function goalMeasure(goal: MeasuredGoal, data: Record<string, any> = {}):
 /**
  * Whether a session's measure meets the goal's target (at or below it for decrease goals). The measure is
  * compared as it is shown (to 0.01 for MLU goals, 0.1 otherwise), so a value shown as "5" never reads as missing a target of 5.
+ * A value that meets the target before rounding always counts (0.25 per minute meets a target of 0.25).
  */
 export function meetsTarget(goal: MeasuredGoal, value: number, target: number): boolean {
   const shown = isSampleGoal(goal) ? Math.round(value * 100) / 100 : Math.round(value * 10) / 10;
-  return goalDirection(goal) === 'decrease' ? shown <= target : shown >= target;
+  return goalDirection(goal) === 'decrease'
+    ? shown <= target || value <= target
+    : shown >= target || value >= target;
 }
 
 /**

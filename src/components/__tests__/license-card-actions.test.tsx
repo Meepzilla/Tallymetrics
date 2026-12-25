@@ -195,3 +195,25 @@ describe('after buying (/license-purchased/)', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/settings/#license');
   });
 });
+
+describe('removing the license', () => {
+  const remove = async (placeFreed: boolean) => {
+    client.storedLicenseKey.mockReturnValue(KEY);
+    client.removeLicense.mockResolvedValue(placeFreed);
+    await render(<LicenseCard />);
+    await click(button(/Remove/));
+    const confirm = [...document.querySelectorAll('[role="alertdialog"] button')].find(b => /Remove/.test(b.textContent ?? '')) as HTMLElement | undefined;
+    if (confirm) await click(confirm);
+    expect(client.removeLicense).toHaveBeenCalledTimes(1);
+  };
+
+  it('says the device still counts when the server could not be told', async () => {
+    await remove(false);
+    expect(container.textContent).toMatch(/still counts toward the key's limit/);
+  });
+
+  it('says nothing more when its place was freed', async () => {
+    await remove(true);
+    expect(container.textContent).not.toMatch(/still counts toward/);
+  });
+});

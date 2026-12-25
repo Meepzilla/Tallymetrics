@@ -115,14 +115,20 @@ export default function PasscodeGate({ children }: { children: React.ReactNode }
       if (document.visibilityState === 'hidden' && getAutoLockMinutes() === 0) triggerLock();
       else checkIdle();
     };
+    // The first tap or key after the limit has passed (after the computer slept, or between two checks) locks the app
+    // instead of counting as activity.
+    const onActivity = () => {
+      if (Date.now() - lastActive.current > idleMinutes() * 60_000) triggerLock();
+      else touch();
+    };
     touch();
-    window.addEventListener('pointerdown', touch, { passive: true });
-    window.addEventListener('keydown', touch);
+    window.addEventListener('pointerdown', onActivity, { passive: true });
+    window.addEventListener('keydown', onActivity);
     document.addEventListener('visibilitychange', onVisibility);
     const timer = setInterval(checkIdle, 30_000);
     return () => {
-      window.removeEventListener('pointerdown', touch);
-      window.removeEventListener('keydown', touch);
+      window.removeEventListener('pointerdown', onActivity);
+      window.removeEventListener('keydown', onActivity);
       document.removeEventListener('visibilitychange', onVisibility);
       clearInterval(timer);
     };
