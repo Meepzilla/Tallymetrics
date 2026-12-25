@@ -36,22 +36,9 @@ vi.mock('@/lib/backup', () => ({
 
 import PasscodeGate from '@/components/PasscodeGate';
 import DeleteDataCard from '@/components/settings/DeleteDataCard';
-import {
-  LICENSE_DEVICE_KEY, LICENSE_KEY_KEY, LICENSE_TOKEN_KEY, TRIAL_COUNTED_KEY, TRIAL_DEVICE_KEY, TRIAL_START_KEY, currentTrial, trialSharing,
-} from '@/lib/licensing/client';
-import { NAMES_FLAG_KEY, storageKey } from '@/lib/storage-names';
+import { LICENSE_DEVICE_KEY, LICENSE_KEY_KEY, LICENSE_TOKEN_KEY } from '@/lib/licensing/client';
+import { storageKey } from '@/lib/storage-names';
 import BackupRestoreCard from '@/components/settings/BackupRestoreCard';
-
-async function deleteEverything() {
-  const button = (name: RegExp) => [...document.querySelectorAll('button')].find(b => name.test(b.textContent ?? ''))!;
-  await act(async () => { button(/Delete all data/i).click(); });
-  const input = document.getElementById('delete-all-confirm') as HTMLInputElement;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'DELETE');
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await act(async () => { button(/Delete Everything/).click(); });
-}
 
 let root: Root;
 let container: HTMLDivElement;
@@ -134,26 +121,15 @@ describe('Delete all data on this device', () => {
       throw new Error('offline');
     });
     await act(async () => { root.render(<DeleteDataCard />); });
-    await deleteEverything();
+    const button = (name: RegExp) => [...document.querySelectorAll('button')].find(b => name.test(b.textContent ?? ''))!;
+    await act(async () => { button(/Delete all data/i).click(); });
+    const input = document.getElementById('delete-all-confirm') as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'DELETE');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => { button(/Delete Everything/).click(); });
     expect(atRequest).toEqual({ groups: null, key: 'x', device: 'x', otherTabsTold: 1 });
     for (const key of [LICENSE_KEY_KEY, LICENSE_DEVICE_KEY, LICENSE_TOKEN_KEY]) expect(localStorage.getItem(key)).toBeNull();
-  });
-
-  it.each(['off', 'sent'])('keeps the free trial\'s start day, so re-entered students get no new trial (sharing was %s)', async sharing => {
-    localStorage.clear();
-    localStorage.setItem(TRIAL_START_KEY, '2026-10-01');
-    localStorage.setItem(TRIAL_COUNTED_KEY, '1');
-    localStorage.setItem(TRIAL_DEVICE_KEY, sharing);
-    localStorage.setItem(storageKey('student_groups'), 'x');
-    removeLicense.mockReset();
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
-    await act(async () => { root.render(<DeleteDataCard />); });
-    await deleteEverything();
-    vi.unstubAllGlobals();
-    expect(Object.keys(localStorage).filter(k => k !== NAMES_FLAG_KEY).sort()).toEqual([TRIAL_COUNTED_KEY, TRIAL_START_KEY].sort());
-    // What the app then finds: the same students entered again today, 61 days after the trial began.
-    const now = () => new Date(2026, 11, 1, 12).getTime();
-    expect(currentTrial({ enabled: true, now, earliestRecordAt: now })).toMatchObject({ state: 'ended', startedOn: '2026-10-01' });
-    expect(trialSharing()).toBeNull();
   });
 });

@@ -18,7 +18,7 @@ Tallymetrics is an app for recording and reporting progress on IEP goals. It sto
 
 ## 2. Free trial
 
-Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes **read-only** until a license is entered: you can still view, print, export, back up, restore and delete your data, but you can't add or change it. There is no grace period after a free trial. Deleting your data doesn't start a new trial. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
+Each device gets a 60-day free trial with full features and no payment card. When it ends, the App becomes **read-only** until a license is entered: you can still view, print, export, back up, restore and delete your data, but you can't add or change it. There is no grace period after a free trial. Restoring a backup continues the trial it came from, so it can shorten or end the trial on that device.
 
 ## 3. Licenses and plans
 

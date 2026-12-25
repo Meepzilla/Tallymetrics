@@ -9,15 +9,6 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
-    version: "6.11.1",
-    date: "2026-12-25",
-    title: "Free Trial Kept After Deleting Data",
-    summary: "Deleting all data on a device no longer starts a new free trial.",
-    changes: [
-      { category: "fixed", summary: "Delete All Data Keeps the Trial's Start Day", detail: "Delete All Data used to start a new 60-day trial. It now keeps the day this device's trial started and whether it has been counted, and still removes every student, session, template and setting. The draft Privacy Notice and draft Terms say so." },
-    ],
-  },
-  {
     version: "6.11.0",
     date: "2026-12-25",
     title: "Device Type and Trial Sharing",

@@ -4,9 +4,8 @@
 // Without a server a trial can't be tied to a person. If the stored day is missing but the device already has students,
 // the trial counts from the day the earliest of them was created (client.ts, trial-data.ts), so removing
 // that one value doesn't start a new trial. A stored day later than that is moved back to it, so clearing the app's
-// storage (or reinstalling) and restoring a backup continues the old trial. Delete All Data keeps the stored
-// day (DeleteDataCard.tsx). Clearing the browser's storage and starting over with no data does start a new one: that is
-// the practical limit. Moving every record's creation date, on the device or in
+// storage (or reinstalling) and restoring a backup continues the old trial. Clearing everything and starting over with
+// no data does start a new one: that is the practical limit. Moving every record's creation date, on the device or in
 // a backup file, isn't detected. A start day in the future (a clock set back, or an edited value) counts as an ended trial, so it
 // can't be used to stretch the trial out.
 
