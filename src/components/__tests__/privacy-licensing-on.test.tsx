@@ -49,4 +49,12 @@ describe('Privacy Notice with licensing on', () => {
     expect(html).toContain('Changes to this notice');
     expect(html).toContain('Who this covers');
   });
+
+  it('says what business records are kept, how check-in dates are used, and that Stripe gets the device ID', () => {
+    expect(html).toContain('Business information');
+    expect(html).toContain('When devices last checked in.');
+    expect(html).toContain('The Buy link also gives Stripe the device&#x27;s random ID');
+    expect(html).toMatch(/marketing or survey\s+emails only if you have agreed/);
+    expect(html).not.toContain('usage data');
+  });
 });

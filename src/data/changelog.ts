@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.10.1",
+    date: "2026-12-25",
+    title: "Clearer Draft Privacy Notice",
+    summary: "The draft Privacy Notice now also covers the business records kept about licenses and districts.",
+    changes: [
+      { category: "improved", summary: "Business Information in the Privacy Notice", detail: "The draft Privacy Notice now says what is kept about buyers, districts and their license administrators, how the dates devices check in are used, and what Stripe receives when you buy. The app doesn't send anything new, and student data still never leaves your device." },
+    ],
+  },
+  {
     version: "6.10.0",
     date: "2026-12-25",
     title: "Counting Free Trials",

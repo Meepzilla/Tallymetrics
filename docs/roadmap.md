@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 25, 2026 · Tallymetrics 6.10.0
+Last updated: December 25, 2026 · Tallymetrics 6.10.1
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
@@ -52,6 +52,7 @@ Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). 
 | **District and complimentary keys:** district clinicians each get their own key from the district's seat pool, issued in the admin app or district portal; the license server checks the district's status and term end at every check-in. The production database accepts these keys since 2026-12-22. Left: launch the district portal in production. Complimentary keys: done, issued by hand through `admin/issue`. A revoked key leaves devices at their next online check, with no grace period. | Developer | M |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done, and the staging database is created and bound in `wrangler.staging.jsonc`. Left: the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
 | **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md) and on draft pages in the app; the in-app Privacy Notice has a Licenses and payments section. Left: lawyer review and confirming the prefilled decisions (such as the governing law and support email), and switching the in-app Terms page to Tallymetrics LLC once it is filed and in effect. | Developer | M |
+| **Optional usage analytics:** proposed, not built. Off by default, with a district switch and a yes from each clinician ([spec](usage-analytics-spec.md); draft DPA, Section 3.7). Settle the DPA clause before a district signs. | Developer | L |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
 | **Production launch:** licensing has been on since December 20, 2026. Left: turn solo checkout back on once the legal documents are published ([steps](licensing.md#solo-checkout-is-off)), and issue the owner's lifetime key if that isn't done yet. | Developer | S |
 
