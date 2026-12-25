@@ -7,7 +7,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
 ## How it works
 
 - **License server**: `worker/licensing/` runs on the app's existing Cloudflare Worker, under `/api/license/`. It is on the app's own address, so the Content Security Policy (`connect-src 'self'`) is unchanged.
-- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`, which is the production schema) holds licenses and the devices they are active on. It holds no student data or card details. Keys are looked up by SHA-256 hash. The schema also has columns for the buyer's checkout email, Stripe's client reference ID and an encrypted, recoverable copy of each key (approved Dec 20, 2026, staging-proven). The production database already has those columns and is empty. The license server writes them on a purchase (email and client reference from the checkout, and, when the `KEY_VAULT_SECRET_V2` secret is set, the encrypted vault copy of the key). Licensing is switched on (`LICENSING_ENABLED` true), so a purchase writes them. Changes to an existing database are numbered files in `worker/licensing/migrations/` (see its README); `schema.sql` only creates a new one. `worker/__tests__/schema.test.ts` checks the schema against the code and the app's plan list.
+- **Database**: Cloudflare D1 (`worker/licensing/schema.sql`, which is the production schema) holds licenses and the devices they are active on. It holds no student data or card details. Keys are looked up by SHA-256 hash. The schema also has columns for the buyer's checkout email, Stripe's client reference ID and an encrypted, recoverable copy of each key (approved Dec 20, 2026, staging-proven). The production database has those columns and holds live licenses, so export it before any change. The license server writes them on a purchase (email and client reference from the checkout, and, when the `KEY_VAULT_SECRET_V2` secret is set, the encrypted vault copy of the key). Licensing is switched on (`LICENSING_ENABLED` true), so a purchase writes them. Changes to an existing database are numbered files in `worker/licensing/migrations/` (see its README); `schema.sql` only creates a new one. `worker/__tests__/schema.test.ts` checks the schema against the code and the app's plan list.
 - **Plans and prices** (`src/lib/licensing/plans.ts`):
   | Plan | Price | Sold by |
   |---|---|---|
@@ -34,7 +34,7 @@ There is no other way to turn licensing on or off: no environment variable, URL 
   - **Subscriptions**: the token runs to the end of the paid period.
   - **Lifetime, district and developer keys**: the token lasts 180 days, or until the key's own end date if that comes sooner.
   - **Grace period**: a license keeps working for 30 days after its token expires.
-  - **Refresh**: the app asks for a fresh token when online once its token is an hour old.
+  - **Refresh**: when online, the app asks for a fresh token at launch, when its window or tab is returned to, and every 5 minutes while open.
 - **What is sent**: the license key, a random device ID and the app version. Never student data (`license-client.test.ts` checks this).
 - **60-day free trial**: no card. It starts on a device the first time the app runs with licensing on (`src/lib/licensing/trial.ts`); the start day is kept on the device. If that stored day is missing but the device already has students, the trial counts from the day the earliest was created (`src/lib/licensing/trial-data.ts`), so removing that one value doesn't start a new trial. A stored day later than the earliest student is moved back to it, on load and after a restore, so reinstalling the app and restoring a backup continues the old trial. This also means restoring a backup with older students (a colleague's, say) can shorten or end a trial. Clearing everything and starting over with no data does start a new trial: it is a courtesy, not a lock.
 - **Entitlement**: `src/lib/licensing/entitlement.ts` is the single place enforcement is decided. While licensing is off it always gives full access.
@@ -61,7 +61,7 @@ To turn it back on, once the Terms, refund policy and support email are publishe
 ## Not built yet
 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
-- **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change.
+- **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change. Until then the free trial runs there but a key can't be activated, so don't publish an APK before this is built and tested on a device.
 - **Legal documents**: drafts of the Terms of Service and refund policy are in [legal/](legal/README.md), with placeholders and questions for a lawyer. The in-app Privacy Notice already has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section describing what changes at launch.
 
 ## Turning it on
@@ -110,7 +110,7 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 1. Signing keys for staging: `node scripts/license-keygen.mjs` (a different pair from production).
 2. Database: `npx wrangler d1 create tallymetrics-licenses-staging`, then `npx wrangler d1 execute tallymetrics-licenses-staging --remote --file worker/licensing/schema.sql`, then add the binding to `wrangler.staging.jsonc`.
 3. Secrets, with `npx wrangler secret put <NAME> -c wrangler.staging.jsonc`: `LICENSE_SIGNING_KEY`, `LICENSE_KEY_SECRET`, `ADMIN_TOKEN`, `STRIPE_WEBHOOK_SECRET`.
-   - Optional, `KEY_VAULT_SECRET_V2`: the admin app's version 2 key vault secret (base64 of 32 bytes). When it is set, each license a Stripe checkout creates also stores an encrypted copy of its key (`key_ciphertext`, `key_nonce`, `key_last4`, `key_vault_version` 2), which the admin app can reveal. Without it, Stripe keys stay hash-only, as before. A vault problem (bad secret, missing columns) never fails a purchase: the license is stored hash-only instead. The vault columns come from the admin app's D1 migration, not from `schema.sql`.
+   - Optional, `KEY_VAULT_SECRET_V2`: the admin app's version 2 key vault secret (base64 of 32 bytes). When it is set, each license a Stripe checkout creates also stores an encrypted copy of its key (`key_ciphertext`, `key_nonce`, `key_last4`, `key_vault_version` 2), which the admin app can reveal. Without it, Stripe keys stay hash-only, as before. A vault problem (bad secret, missing columns) never fails a purchase: the license is stored hash-only instead. `schema.sql` includes the vault columns.
 4. Stripe, in test mode: the two products and Payment Links (success URL on the staging address), the customer portal, and a webhook to `https://<staging address>/api/license/stripe-webhook`.
 
 **Build and deploy**:
@@ -142,7 +142,7 @@ curl -X POST https://<app address>/api/license/admin/checkout-key \
   -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
   -d '{"sessionId":"cs_…"}'
 ```
-The key is worked out from the checkout, so it can always be recovered, even though it isn't stored.
+The key is worked out from the checkout, so it can always be recovered. The database holds only its hash and, when the vault secret is set, an encrypted copy.
 
 **Districts buy by quote and invoice.**
 1. A district asks for a quote through the contact in Settings → License.

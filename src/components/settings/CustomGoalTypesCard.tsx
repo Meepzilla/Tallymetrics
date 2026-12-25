@@ -367,8 +367,12 @@ export default function CustomGoalTypesCard() {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          deleteCustomType(ct.id);
-                          toast({ title: 'Deleted', description: `Removed “${ct.name}”.` });
+                          try {
+                            deleteCustomType(ct.id);
+                            toast({ title: 'Deleted', description: `Removed “${ct.name}”.` });
+                          } catch (err) {
+                            saveFailed(err);
+                          }
                         }}
                       >
                         <Trash2 className="h-3.5 w-3.5 mr-1" />

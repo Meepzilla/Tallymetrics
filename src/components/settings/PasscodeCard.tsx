@@ -188,7 +188,7 @@ export default function PasscodeCard() {
           Passcode protection is the default for new installs: the app asks for a passcode the first time it opens, and
           a device that already has student data is offered it once instead. The passcode can&apos;t be recovered if it is
           forgotten, so back up first and keep the passcode somewhere safe, or save the recovery key shown when you turn it on.
-          Backup and CSV files aren&apos;t encrypted; store them somewhere protected.
+          CSV files, and backups saved without a password, aren&apos;t encrypted; store them somewhere protected.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

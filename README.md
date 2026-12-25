@@ -6,7 +6,7 @@
 
 Tallymetrics is a data collection and progress reporting app for speech-language pathologists, special educators and related service providers. It records session data on IEP goals, tracks service minutes and attendance, and turns the data into charts, written narratives and printable progress reports.
 
-It runs entirely on the device: there is no account, no server and no AI. Student data stays in the browser or Home Screen app and is never sent anywhere. It works offline once installed.
+It runs entirely on the device: there is no account and no AI, and no server receives student data. Student data stays in the browser or Home Screen app and is never sent anywhere. (License checks send only the license key, a random device ID and the app version, plus Stripe's checkout reference just after a purchase.) It works offline once installed.
 
 **Live app:** https://tallymetrics.devinllewis-git.workers.dev
 
@@ -76,7 +76,7 @@ Tallymetrics is built to WCAG 2.1 AA.
 - Screen readers: controls are named for screen readers, including icon-only buttons, dropdowns and the Data Entry counters, progress bars report their value, and every page carries its own title and main heading. A Skip to Main Content link appears on the first Tab press.
 - Keyboard: every screen works from the keyboard, including scrolling tables with the arrow keys, and Data Entry runs on single-key shortcuts. Settings → Interface can turn the single-key shortcuts off for speech input or switch users, keeping the Alt and Ctrl/Cmd shortcuts.
 - Touch: buttons and controls are at least 44 px.
-- Vision: all four themes meet WCAG AA text contrast (4.5:1 or better).
+- Vision: all five color themes meet WCAG AA text contrast (4.5:1 or better).
 - Motion: animations respect the device's reduced-motion setting.
 
 ## Tech stack
@@ -128,7 +128,7 @@ When you change features, add them to What's New and update the Help page if the
 
 ## Hosting
 
-The static build in `out/` is all that needs hosting. There is no server code. It is also the only supported deployment: the plain `next build` / `next start` server path is not supported. It produces no `out/` directory, so `scripts/add-csp.mjs` (which adds the per-page script-src CSP) has nothing to run on, and a dev or server deployment gets no script-src CSP. Do not deploy from `npm run build` or `npm run start`.
+The static build in `out/` is the whole app. The only server code is the Cloudflare Worker in `worker/` (the HTTPS redirect and the license server). The static build is also the only supported deployment: the plain `next build` / `next start` server path is not supported. It produces no `out/` directory, so `scripts/add-csp.mjs` (which adds the per-page script-src CSP) has nothing to run on, and a dev or server deployment gets no script-src CSP. Do not deploy from `npm run build` or `npm run start`.
 
 ### Cloudflare (the live site)
 

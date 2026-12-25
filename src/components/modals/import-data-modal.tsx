@@ -112,7 +112,7 @@ export default function ImportDataModal({ onClose, onImport }: ImportDataModalPr
       toast({
         title: "Import Complete",
         description: `Imported ${newCount} new sessions. ${duplicateCount} already on this device were skipped.`
-          + (unmatchedCount ? ` ${unmatchedCount} for students not on this device were skipped (add the student with the same name, then import again).` : '')
+          + (unmatchedCount ? ` ${unmatchedCount} were skipped because no one student on this device matches them. Add a student with the same name, or if two students share the name, give one a different name, then import again.` : '')
           + (addedGoalCount ? ` ${addedGoalCount} goal(s) in the file weren't on the student here, so they were added to the student (archive any you don't need).` : ''),
         variant: newCount === 0 && unmatchedCount > 0 ? 'destructive' : 'default',
       });

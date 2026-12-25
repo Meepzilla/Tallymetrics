@@ -169,3 +169,25 @@ describe('Communication Trials goal text follows the criterion', () => {
     expect(matchTextToTarget('in 80% of opportunities', { ...trials('support'), sessionTargetValue: 70 })).toBe('in 70% of opportunities');
   });
 });
+
+describe('percentages that are not the target', () => {
+  const at = (text: string, target = 90, extra = {}) => matchTextToTarget(text, { type: 'ARTICULATION', smartGoal: text, sessionTargetValue: target, ...extra } as never);
+
+  it('leaves a cue level, or a percentage beside a [target] tag, as written', () => {
+    for (const text of ['say /s/ in words with no more than 20% verbal cues', 'say /s/ with 25% prompting', 'say /s/ with 30% verbal and visual cues', 'improve from 40% to [target]']) {
+      expect(at(text)).toBe(text);
+    }
+  });
+
+  it('still follows the target in an accuracy, including "verbal accuracy"', () => {
+    expect(at('say /s/ with 80% accuracy')).toBe('say /s/ with 90% accuracy');
+    expect(at('respond with 80% verbal accuracy')).toBe('respond with 90% verbal accuracy');
+  });
+
+  it('follows the target when the cue level is the goal itself', () => {
+    // An interval behavior goal aims down unless told otherwise.
+    for (const extra of [{ targetDirection: 'decrease' }, {}]) {
+      expect(at('complete the routine with 50% prompts', 20, { type: 'BEHAVIOR_INTERVAL', ...extra })).toBe('complete the routine with 20% prompts');
+    }
+  });
+});

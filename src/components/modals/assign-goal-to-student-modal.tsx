@@ -157,7 +157,8 @@ export default function AssignGoalToStudentModal({ student, isOpen, onClose }: A
         </div>
         </TabsContent>
 
-        <TabsContent value="custom" className="mt-3">
+        {/* Stays mounted, so a goal being written is kept while looking at the templates. */}
+        <TabsContent value="custom" forceMount className="mt-3 data-[state=inactive]:hidden">
           <CustomGoalForm student={student} disabled={dataLoading || isAssigningTemplates} />
         </TabsContent>
       </Tabs>

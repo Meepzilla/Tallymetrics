@@ -31,6 +31,8 @@ const PAGE_TITLES: [string, string][] = [
   ['/settings', 'Settings'],
   ['/help', 'Help'],
   ['/privacy', 'Privacy Notice'],
+  ['/terms', 'Terms of Service'],
+  ['/refund', 'Refund and Cancellation Policy'],
   ['/progress-report', 'Progress Report'],
   ['/license-purchased', 'Your License'],
 ];
@@ -162,7 +164,7 @@ export default function AppLayout({
           Skip to main content
         </a>
         <TopStrip />
-        {!menuAtBottom && <AppHeader />}
+        {!menuAtBottom && <AppHeader sidebarEnabled={isSidebarEnabled} />}
         <div className="flex flex-1 min-h-0 overflow-hidden">
           {isSidebarEnabled ? (
             <>
@@ -185,7 +187,7 @@ export default function AppLayout({
             </div>
             {/* Menu bar at the bottom: after the page and above the footer. It sticks to the bottom of the screen
                 while the page scrolls, and the footer (privacy notice, hotkeys) comes below it at the end. */}
-            {menuAtBottom && <AppHeader atBottom />}
+            {menuAtBottom && <AppHeader atBottom sidebarEnabled={isSidebarEnabled} />}
             <AppFooter />
           </main>
         </div>

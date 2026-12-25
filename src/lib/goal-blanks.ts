@@ -1,5 +1,6 @@
 import { CUSTOM_PERCENT_KINDS, type Goal } from './types';
 import { criterionMeasureInfo } from './goal-plan';
+import { goalDirection } from './goal-constants/behavior';
 
 // Blanks in goal text (goal bank wording such as "using ______ (AAC device) ... in ___ out of ___ opportunities
 // as measured by ______"). A run of three or more underscores is a blank. Blanks are filled where the goal is
@@ -156,6 +157,10 @@ function percentTarget(goal: BlankGoal): boolean {
 
 // "80%", "80 %" or "80 percent" (custom goals are often typed that way).
 const PERCENT = /(?<![\d./])(\d{1,3}(?:\.\d+)?)(\s?%|\s+percent\b)/gi;
+// A written cue level ("no more than 20% verbal prompts"): it needs the cue word itself, so "80% verbal accuracy" isn't one.
+const WRITTEN_CUE_PERCENT = /^(?:\s?%|\s+percent)\s+(?:(?:verbal|visual|physical|tactile|gestural|minimal|moderate|maximal|and|or)[\s,/]+){0,4}(?:cues?|cue?ing|prompts?|prompting|supports?|assistance)\b/i;
+// A tag that already puts the goal's target in the text (goal-placeholders.ts).
+const TARGET_TAG = /\[\s*(?:target|accuracy|percent|criterion)\s*\]/i;
 // What a fraction counts: "6 of 10 opportunities", "4/5 trials".
 const COUNTED = '(?:\\w+\\s+)?(?:opportunit|trials?\\b|attempts?\\b|occasions?\\b|times\\b|items?\\b|questions?\\b|responses?\\b|turns?\\b|exchanges?\\b|prompts?\\b|words?\\b|sentences?\\b|tasks?\\b)';
 // "4 out of 5" (not "2 out of 3 sessions", which is about sessions), "6 of 10 opportunities" and "4/5 trials"
@@ -175,7 +180,12 @@ export function matchTextToTarget(text: string, goal: BlankGoal): string {
   const target = goal.sessionTargetValue;
   if (target !== undefined && target !== null && percentTarget(goal)) {
     const percents = new Set([...out.matchAll(PERCENT)].map(m => Number(m[1])));
-    if (percents.size === 1 && !percents.has(target)) out = out.replace(PERCENT, (_m, _n, unit) => `${target}${unit}`);
+    // Beside a [target] tag, a written percentage is something else (a baseline); so is a cue level, unless less is better.
+    if (percents.size === 1 && !percents.has(target) && !TARGET_TAG.test(out)) {
+      const lessIsBetter = goalDirection({ ...goal, type: goal.type ?? '' }) === 'decrease';
+      out = out.replace(PERCENT, (whole: string, n: string, unit: string, at: number, all: string) =>
+        !lessIsBetter && WRITTEN_CUE_PERCENT.test(all.slice(at + n.length)) ? whole : `${target}${unit}`);
+    }
     const fractions = statesPercent(text, goal) ? [] : [...out.matchAll(FRACTION)];
     const ratios = new Set(fractions.map(m => Math.round((Number(m[1]) / Number(m[3])) * 1000)));
     if (fractions.length && ratios.size === 1 && !ratios.has(Math.round(target * 10))) {

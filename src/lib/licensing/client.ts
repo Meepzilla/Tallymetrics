@@ -151,6 +151,11 @@ const SERVER_ERRORS: readonly LicenseError[] = ['bad_format', 'unknown_key', 're
 
 /** Activates a key on this device (or refreshes it, if it is already active here) and keeps the token. */
 export async function activateLicense(typedKey: string, options: LicenseClientOptions = {}): Promise<LicenseResult> {
+  return requestToken(typedKey, options, () => true);
+}
+
+/** `stillWanted` is asked just before the reply is kept: a background check's reply is dropped once its key has been replaced or removed. */
+async function requestToken(typedKey: string, options: LicenseClientOptions, stillWanted: () => boolean): Promise<LicenseResult> {
   if (!isEnabled(options)) return { ok: false, error: 'disabled' };
   const key = normalizeLicenseKey(typedKey);
   if (!key) return { ok: false, error: 'bad_format' };
@@ -166,6 +171,7 @@ export async function activateLicense(typedKey: string, options: LicenseClientOp
   const jwk = options.publicKey === undefined ? LICENSE_PUBLIC_KEY : options.publicKey;
   const payload = await verify(token, jwk);
   if (!payload || payload.dev !== deviceId) return { ok: false, error: 'bad_token' };
+  if (!stillWanted()) return { ok: true, status: await currentLicenseStatus(options) };
   // A key saved without its token (or a new token beside the old key) would leave the device half-licensed while the
   // card said it worked, so if either write fails (storage full or blocked) put back what was there and say so.
   const previousKey = readLocal(LICENSE_KEY_KEY);
@@ -216,7 +222,11 @@ async function checkLicense(options: LicenseClientOptions, onlyIfDue: boolean): 
   // asking again the device would stay unlicensed (or 'invalid') with a working key until the user re-entered it.
   const payload = token ? decodeLicenseToken(token) : null;
   if (key && (!onlyIfDue || !payload || shouldRefresh(payload, now))) {
-    const result = await activateLicense(key, options);
+    // The user may activate another key, or remove this one, while the reply is on its way: it is then about a key
+    // this device no longer has, and must not overwrite or remove what is stored now.
+    const stillStored = () => storedLicenseKey() === key;
+    const result = await requestToken(key, options, stillStored);
+    if (!stillStored()) return currentLicenseStatus(options);
     if (!result.ok && KEY_GONE_ERRORS.includes(result.error)) {
       removeLocal(LICENSE_KEY_KEY);
       removeLocal(LICENSE_TOKEN_KEY);
@@ -229,14 +239,18 @@ async function checkLicense(options: LicenseClientOptions, onlyIfDue: boolean): 
   return currentLicenseStatus(options);
 }
 
-/** Removes the license from this device, and tells the server so the device no longer counts against the key. */
-export async function removeLicense(options: LicenseClientOptions = {}): Promise<void> {
-  if (!isEnabled(options)) return;
+/**
+ * Removes the license from this device, and tells the server so the device no longer counts against the key. False when
+ * the server couldn't be told (offline, or an error): the license is still removed here, but keeps its place there.
+ */
+export async function removeLicense(options: LicenseClientOptions = {}): Promise<boolean> {
+  if (!isEnabled(options)) return true;
   const key = storedLicenseKey();
-  if (key) await post('deactivate', { key, deviceId: getDeviceId() }, options.fetchImpl ?? fetch);
+  const reply = key && await post('deactivate', { key, deviceId: getDeviceId() }, options.fetchImpl ?? fetch);
   removeLocal(LICENSE_KEY_KEY);
   removeLocal(LICENSE_TOKEN_KEY);
   removeLocal(LICENSE_SUSPENDED_KEY);
+  return !key || (!!reply && reply.status === 200);
 }
 
 /**

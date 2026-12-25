@@ -191,8 +191,15 @@ export default function EditSessionModal({ sessionToEdit }: EditSessionModalProp
       ? goalHeaders.map(h => headerFor(h, formData.goals?.find(g => g.goalId === h.id)?.data))
       : formData.originalGoalHeaders;
 
+    // A missed session keeps its note in `missed` too, which is the copy Reports and Attendance show.
+    const notes = (formData.notes ?? '').trim();
+    const missed = formData.missed && (notes || currentSession.notes)
+      ? { reason: formData.missed.reason, ...(notes ? { note: notes } : {}) }
+      : formData.missed;
+
     const dataToUpdate: Partial<SessionData> = {
         ...formData,
+        ...(missed ? { missed } : {}),
         goals,
         ...(originalGoalHeaders !== undefined ? { originalGoalHeaders } : {}),
         date: finalDateISO,

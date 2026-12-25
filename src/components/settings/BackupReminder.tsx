@@ -56,7 +56,7 @@ export default function BackupReminder() {
           <QuickBackupButton size="sm" />
           <BackUpNowButton size="sm" variant="outline" />
           <Button size="sm" variant="outline" asChild>
-            <Link href="/settings">Backup Settings</Link>
+            <Link href="/settings#data">Backup Settings</Link>
           </Button>
         </div>
       </AlertDescription>

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { LICENSE_DEVICE_KEY, LICENSE_KEY_KEY, removeLicense } from '@/lib/licensing/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -28,6 +29,8 @@ import { NAMES_FLAG_KEY, isAppStorageKey } from '@/lib/storage-names';
 
 /** Every key the app stores in this browser (under the current or the pre-5.9.4 names, plus the sidebar setting). */
 const isAppKey = (key: string) => isAppStorageKey(key) || key === 'sidebar_enabled';
+/** Kept until the license server has been told, just before the page restarts. */
+const LICENSE_KEYS = [LICENSE_KEY_KEY, LICENSE_DEVICE_KEY];
 
 export default function DeleteDataCard() {
   const { students, sessions, deleteStudents } = useStudentData();
@@ -94,7 +97,7 @@ export default function DeleteDataCard() {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && isAppKey(key)) keys.push(key);
+      if (key && isAppKey(key) && !LICENSE_KEYS.includes(key)) keys.push(key);
     }
     keys.forEach(key => localStorage.removeItem(key));
     // Still recorded as on the current names, so the next launch never moves anything under the old ones back in.
@@ -102,6 +105,14 @@ export default function DeleteDataCard() {
     try { sessionStorage.clear(); } catch { /* nothing kept there */ }
     // Other open tabs start over too, instead of saving the data they hold back to this device.
     postDataErased();
+    // Last, once all student data is gone: frees this device's place on its license, which needs the key and device ID.
+    // Offline or slow, it is given up on after 3 seconds.
+    try {
+      await Promise.race([removeLicense(), new Promise(done => setTimeout(done, 3000))]);
+    } catch {
+      /* the key is removed here either way */
+    }
+    LICENSE_KEYS.forEach(key => localStorage.removeItem(key));
     // Starts fresh, with nothing of the old data left in memory.
     window.location.href = '/';
   };

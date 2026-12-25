@@ -269,11 +269,17 @@ function trendSentence(name: string, a: GoalAnalysis): string {
   return `Across all sessions, the trend went ${span}, ${kind === 'improving' ? 'showing progress toward the goal' : 'moving away from the goal'}.`;
 }
 
+/** Worked on in the period, but nothing in it could be scored (no response in any trial, or only declined or inaccessible opportunities). */
+function workedOnUnscored(a: GoalAnalysis): boolean {
+  return a.status === 'no data' && (a.unmeasured.length > 0 || a.unscored.length > 0);
+}
+
 /**
  * A data-based suggestion for the goal, worded as something to consider. Goals without a target are
  * described against the goal's direction only, never "the target".
  */
 function nextStep(a: GoalAnalysis): string | null {
+  if (workedOnUnscored(a)) return 'More sessions are needed before a trend can be judged.';
   const hasTarget = a.target !== undefined;
   // For a decrease goal (less behavior is better) a harder target is a lower one, and "short of it" is above it.
   const decrease = goalDirection(a.goal) === 'decrease';
@@ -777,7 +783,7 @@ const TREND_WORDS: Record<TrendKind, string> = { improving: 'improving', declini
 /** One line per goal: average, latest against the target, and the trend. */
 function briefLine(a: GoalAnalysis, options: Required<NarrativeOptions>): string {
   const label = `Goal ${a.number} – ${a.goal.name}`;
-  if (!a.latest) return `${label}: no data this period.${options.nextSteps ? ` ${nextStep(a)}` : ''}`;
+  if (!a.latest) return `${label}: ${workedOnUnscored(a) ? 'no scorable responses' : 'no data'} this period.${options.nextSteps ? ` ${nextStep(a)}` : ''}`;
   const goal = a.goal;
   const parts = [
     a.values.length > 1
@@ -797,17 +803,18 @@ function briefLine(a: GoalAnalysis, options: Required<NarrativeOptions>): string
 /** Where every goal stands, so the reader sees the whole picture before the details. */
 function overview(analyses: GoalAnalysis[]): string | null {
   if (analyses.length < 2) return null;
-  const groups: [GoalStatus, string][] = [
+  const groups: [GoalStatus | 'unscored', string][] = [
     ['met', 'met their mastery criteria'],
     ['improving', 'are improving'],
     ['stable', 'are steady'],
     ['declining', 'are moving away from the goal'],
     ['too few', 'have too few sessions to show a trend'],
+    ['unscored', 'had no scorable responses'],
     ['no data', 'had no data'],
   ];
   const parts = groups
     .map(([status, words]) => {
-      const numbers = analyses.filter(a => a.status === status).map(a => a.number);
+      const numbers = analyses.filter(a => (workedOnUnscored(a) ? 'unscored' : a.status) === status).map(a => a.number);
       if (!numbers.length) return null;
       const which = numbers.length === analyses.length ? '' : ` (Goal${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')})`;
       const verb = numbers.length === 1 ? words.replace(/^are /, 'is ').replace(/^have /, 'has ') : words;
@@ -846,7 +853,8 @@ export function buildNarrative({ student, goals, sessions, history, rangeLabel, 
     if (!data) return false;
     const saved = withoutRunningTimers(data);
     if (isSampleGoal(goal) && !sessionMatchesGoalUnit(saved, goal)) return false;
-    return goalMeasure(goal, saved) !== null || (isLatencyGoal(goal) && summarizeLatency(saved).trialCount > 0);
+    return goalMeasure(goal, saved) !== null || (isLatencyGoal(goal) && summarizeLatency(saved).trialCount > 0)
+      || (captureTypeOf(goal) === 'COMMUNICATION_TRIALS' && commTrials(saved).length > 0);
   })).length;
   const intro = `This summary covers ${plural(sessionsWithData, 'session')} with ${name} from ${period}, for ${plural(goals.length, 'goal')}.`;
   const body = settings.style === 'brief'
@@ -911,7 +919,7 @@ function progressStatus(a: GoalAnalysis): ProgressStatus {
     case 'stable': return a.latestMet ? 'progressing' : 'limited';
     case 'declining': return a.latestMet ? 'limited' : 'not-progressing';
     case 'too few': return 'too-few';
-    default: return 'not-addressed';
+    default: return workedOnUnscored(a) ? 'too-few' : 'not-addressed';
   }
 }
 

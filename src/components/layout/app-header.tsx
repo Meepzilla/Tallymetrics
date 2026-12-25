@@ -40,8 +40,9 @@ export function TopStrip() {
   );
 }
 
-/** atBottom: Settings → Menu bar position is Bottom (the layout tracks it); the account menu then opens upward. */
-export default function AppHeader({ atBottom = false }: { atBottom?: boolean }) {
+/** atBottom: Settings → Menu bar position is Bottom (the layout tracks it); the account menu then opens upward.
+ *  sidebarEnabled: the student sidebar is on, so the logo shows or hides it; otherwise the logo opens the Dashboard. */
+export default function AppHeader({ atBottom = false, sidebarEnabled = false }: { atBottom?: boolean; sidebarEnabled?: boolean }) {
   const { currentUser, signOut } = useAuth();
   const { isAddStudentModalOpen, openAddStudentModal, closeAddStudentModal, editingStudent, closeEditStudentModal } = useStudentData();
   const { isErrorLogModalOpen, toggleErrorLogModal } = useErrorLog();
@@ -69,6 +70,15 @@ export default function AppHeader({ atBottom = false }: { atBottom?: boolean }) 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   useEffect(() => { setIsMenuOpen(false); }, [pathname]);
 
+
+  const logo = (
+    <>
+      <LogoMark className="h-6 w-6" variant="small" />
+      <div>
+        <Wordmark className="text-foreground" />
+      </div>
+    </>
+  );
 
   // The menu bar is pinned to the top of the screen with a solid background. iPadOS 26 blurs the top edge of
   // a page (under the status bar in the Home Screen app, under the tab bar in Safari) unless a fixed bar
@@ -125,17 +135,20 @@ export default function AppHeader({ atBottom = false }: { atBottom?: boolean }) 
               </div>
             </SheetContent>
           </Sheet>
-          <Button
-            variant="ghost"
-            onClick={toggleSidebar}
-            className="hidden md:flex items-center gap-2 px-2"
-            title="Toggle Sidebar (Alt+K)"
-          >
-            <LogoMark className="h-6 w-6" variant="small" />
-            <div>
-              <Wordmark className="text-foreground" />
-            </div>
-          </Button>
+          {sidebarEnabled ? (
+            <Button
+              variant="ghost"
+              onClick={toggleSidebar}
+              className="hidden md:flex items-center gap-2 px-2"
+              title="Toggle Sidebar (Alt+K)"
+            >
+              {logo}
+            </Button>
+          ) : (
+            <Button variant="ghost" asChild className="hidden md:flex items-center gap-2 px-2">
+              <Link href="/dashboard" title="Dashboard (Alt+D)">{logo}</Link>
+            </Button>
+          )}
         </div>
         
         {/* Desktop Navigation - centered */}
@@ -159,7 +172,7 @@ export default function AppHeader({ atBottom = false }: { atBottom?: boolean }) 
              {currentUser ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full" aria-label="Account menu">
                     <Avatar className="h-8 w-8">
                       <AvatarFallback>{userInitial}</AvatarFallback>
                     </Avatar>

@@ -86,6 +86,7 @@ export default function BackupRestoreCard() {
       summary = await restoreBackup(pendingBackup, mode);
     } catch (error) {
       // Storage full: nothing was changed.
+      setIsConfirmingReplace(false);
       toast({ title: "Couldn't restore the backup", description: error instanceof Error ? error.message : String(error), variant: 'destructive' });
       return;
     } finally {
@@ -157,7 +158,7 @@ export default function BackupRestoreCard() {
         </p>
       </CardContent>
 
-      <Dialog open={!!pendingBackup && !isConfirmingReplace} onOpenChange={(open) => { if (!open) setPendingBackup(null); }}>
+      <Dialog open={!!pendingBackup && !isConfirmingReplace} onOpenChange={(open) => { if (!open && !isRestoring) setPendingBackup(null); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Restore Backup</DialogTitle>
@@ -181,7 +182,7 @@ export default function BackupRestoreCard() {
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" disabled={isRestoring} onClick={() => setPendingBackup(null)}>Cancel</Button>
             <Button variant="destructive" disabled={isRestoring} onClick={() => setIsConfirmingReplace(true)}>Replace All Data</Button>
-            <Button disabled={isRestoring} onClick={() => handleRestore('merge')}>Add to This Device</Button>
+            <Button disabled={isRestoring} onClick={() => handleRestore('merge')}>{isRestoring ? 'Restoring…' : 'Add to This Device'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -210,7 +211,7 @@ export default function BackupRestoreCard() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={isConfirmingReplace} onOpenChange={setIsConfirmingReplace}>
+      <AlertDialog open={isConfirmingReplace} onOpenChange={(open) => { if (!isRestoring) setIsConfirmingReplace(open); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Replace all data on this device?</AlertDialogTitle>
@@ -225,9 +226,12 @@ export default function BackupRestoreCard() {
             <AlertDialogAction
               disabled={isRestoring}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => handleRestore('replace')}
+              onClick={(e) => {
+                e.preventDefault(); // stays open until the restore has finished
+                void handleRestore('replace');
+              }}
             >
-              Replace All Data
+              {isRestoring ? 'Restoring…' : 'Replace All Data'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

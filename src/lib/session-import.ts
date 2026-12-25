@@ -107,7 +107,8 @@ export function parseSessionCsvRows(rows: Record<string, any>[]): ImportedSessio
       };
       // A missed session comes back missed, with its reason (the export's Attendance column).
       const missedReason = missedReasonFromCsv(row['Attendance']);
-      if (missedReason) sessionEntry.missed = { reason: missedReason };
+      const missedNote = (row['Session Notes'] || '').trim();
+      if (missedReason) sessionEntry.missed = { reason: missedReason, ...(missedNote ? { note: missedNote } : {}) };
       // The export's by-type minutes come back as the session's split. The column repeats on
       // every goal row of the session; this first row's value is the one used.
       const serviceMinutes = parseServiceMinutesByType(row['Service Minutes by Type']);
@@ -218,7 +219,11 @@ export function planSessionImport(currentStudents: Student[], currentSessions: S
   const students = currentStudents.map(st => ({ ...st, goals: [...(st.goals || [])] }));
   const findStudent = (s: ImportedSession) => {
     const key = nameKey(s.studentName);
-    return students.find(st => st.id === s.studentId) ?? (key ? students.find(st => nameKey(st.name) === key) : undefined);
+    const byId = students.find(st => st.id === s.studentId);
+    if (byId || !key) return byId;
+    // By name only when one student has it: with two "J.S." the session could belong to either, so it is left out.
+    const sameName = students.filter(st => nameKey(st.name) === key);
+    return sameName.length === 1 ? sameName[0] : undefined;
   };
   const ids = new Set(currentSessions.map(s => s.sessionId));
   const contents = new Set(currentSessions.map(contentKey));
