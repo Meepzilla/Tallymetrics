@@ -78,6 +78,31 @@ describe('counting a free trial', () => {
     const { options } = await setup();
     const page = (async () => new Response('<!doctype html>', { status: 200 })) as typeof fetch;
     await client.reportTrialStart({ ...options, fetchImpl: page });
-    expect(storage.getItem(client.TRIAL_COUNTED_KEY)).toBeNull();
+    expect(storage.getItem(client.TRIAL_COUNTED_KEY)).not.toBe('1');
+  });
+
+  it('counts the device once when several tabs check at the same time', async () => {
+    const { s, options } = await setup();
+    const held = new Set<string>();
+    vi.stubGlobal('navigator', { locks: { request: async (name: string, _o: unknown, fn: (lock: object | null) => Promise<void>) => {
+      if (held.has(name)) return fn(null);
+      held.add(name);
+      try { return await fn({}); } finally { held.delete(name); }
+    } } });
+    const tabs = [client];
+    for (let i = 0; i < 2; i++) { vi.resetModules(); tabs.push(await import('../licensing/client')); }
+    await Promise.all(tabs.map(tab => tab.reportTrialStart(options)));
+    expect(s.store.trialStarts.get('2027-01-15')).toBe(1);
+  });
+
+  it('sends nothing when the device can\'t save that it was counted', async () => {
+    const { s, options } = await setup();
+    const setItem = storage.setItem.bind(storage);
+    storage.setItem = (key: string, value: string) => {
+      if (key === client.TRIAL_COUNTED_KEY) throw new DOMException('full', 'QuotaExceededError');
+      setItem(key, value);
+    };
+    await client.reportTrialStart(options);
+    expect(s.requests).toEqual([]);
   });
 });

@@ -41,7 +41,7 @@ function LicenseSection() {
       <p>
         <strong>Free trials are counted.</strong> When a free trial is running on a device with no license key, the app
         tells the license server the day the trial started, and nothing else: no name, email address, device ID or student
-        data. It does this once per device. The server adds one to that day&apos;s total and keeps only the totals, which
+        data. It does this once per device (Safari and the Home Screen app count separately). The server adds one to that day&apos;s total and keeps only the totals, which
         don&apos;t show who started a trial.
       </p>
       <p>

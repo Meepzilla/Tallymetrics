@@ -142,7 +142,7 @@ function LicenseCardBody() {
         <CardTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5" aria-hidden="true" /> License</CardTitle>
         <CardDescription>
           Your license key is checked with the license server. Only the key, a random ID for this device and the app
-          version are sent; no student data ever is.
+          version are sent; no student data ever is. A free trial is counted once, by the day it started, with nothing that says whose it is.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -126,8 +126,8 @@ export default function TermsPage() {
           for the clinician and the same kind of encrypted copy. For a license we issue to you directly, it keeps the
           email address given for that license and the same kind of encrypted copy. The license server never receives
           student data. Our
-          hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load and
-          license check in order to answer it; the license server does not record IP addresses.
+          hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load,
+          license check and trial count in order to answer it; the license server does not record IP addresses.
         </p>
         <p>
           <strong>Breach notice.</strong> If we ever discover a breach affecting license or purchase information, we

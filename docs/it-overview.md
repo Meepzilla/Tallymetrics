@@ -31,7 +31,7 @@ For student data there is no server-side database, login, analytics, advertising
 
 ## What data is stored
 
-The app stores only what staff type or tap in; it collects nothing automatically about students or the device. The table below covers what is held on the device, plus one record held off it: the license and billing record in the last row, held by the license server (see Licensing).
+The app stores only what staff type or tap in; it collects nothing automatically about students, and about the device only what is described under Licensing. The table below covers what is held on the device, plus the license and billing record in the last row, held by the license server. The server also holds the number of free trials started each day, as totals only.
 
 | Data | Examples | Student data? | Encrypted with passcode protection |
 | --- | --- | --- | --- |

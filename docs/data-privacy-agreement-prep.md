@@ -22,7 +22,7 @@ Ready to paste:
 
 ## Exhibit B: Schedule of data
 
-The teacher enters every item below, and all of it stays on the device. Apart from the license check (see Licensing, below), the app collects nothing automatically: no device IDs, IP addresses, location or usage tracking.
+The teacher enters every item below, and all of it stays on the device. Apart from the license check and the count of free trials (see Licensing, below), the app collects nothing automatically: no device IDs, IP addresses, location or usage tracking.
 
 | NDPA category | Data element | Collected? | Notes |
 | --- | --- | --- | --- |

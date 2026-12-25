@@ -9,7 +9,7 @@
 // sent; license-client.test.ts and license-trial-count.test.ts check the request bodies.
 
 import { readLocal, removeLocal, restoreLocal, writeLocal } from '../safe-storage';
-import { storageKey } from '../storage-names';
+import { CROSS_TAB_PREFIX, storageKey } from '../storage-names';
 import { generateUUID } from '../helpers';
 import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config';
 import { UNRESTRICTED, entitlementFor, type Entitlement } from './entitlement';
@@ -30,7 +30,7 @@ export const LICENSE_DEVICE_KEY = storageKey('license_device');
 export const LICENSE_SUSPENDED_KEY = storageKey('license_suspended');
 /** The day this device's free trial started (YYYY-MM-DD). */
 export const TRIAL_START_KEY = storageKey('trial_started');
-/** Set to '1' once the license server has counted this device's trial, so it is never counted again. */
+/** '1' once the license server has counted this device's trial, so it is never counted again; '0' while it is being asked. */
 export const TRIAL_COUNTED_KEY = storageKey('trial_counted');
 
 /** Why a license request failed, worded for the License card. */
@@ -291,6 +291,7 @@ export function currentTrial(options: LicenseClientOptions = {}): TrialStatus | 
 /** How long to wait before trying again when the trial couldn't be counted (offline, or a server problem). */
 export const TRIAL_COUNT_RETRY_MS = 60 * 60 * 1000;
 let lastTrialCountAttempt: number | null = null;
+const trialUncounted = () => storedLicenseKey() === null && readLocal(TRIAL_COUNTED_KEY) !== '1';
 
 /**
  * Tells the license server, once per device, that a trial started, so trials can be counted. The request holds only the
@@ -299,17 +300,27 @@ let lastTrialCountAttempt: number | null = null;
  * Sent only for a running trial on a device with no license key, once the data has loaded (until then the start day can
  * still move back, see currentTrial). It never affects the trial or what the user may do. A reply that isn't the
  * server's own (the Android app has no license server at its address) doesn't mark the trial as counted.
+ *
+ * One tab at a time, where the browser can say so (Web Locks), so tabs opened together don't each count the device.
  */
 export async function reportTrialStart(options: LicenseClientOptions = {}): Promise<void> {
-  if (!isEnabled(options) || storedLicenseKey() !== null || readLocal(TRIAL_COUNTED_KEY) !== null) return;
+  if (!isEnabled(options) || !trialUncounted()) return;
   if ((options.earliestRecordAt ?? earliestRecordAt)() === undefined) return;
   const trial = currentTrial(options);
   if (trial?.state !== 'active') return;
   const now = (options.now ?? Date.now)();
   if (lastTrialCountAttempt !== null && Math.abs(now - lastTrialCountAttempt) < TRIAL_COUNT_RETRY_MS) return;
   lastTrialCountAttempt = now;
-  const reply = await post('trial-start', { startedOn: trial.startedOn }, options.fetchImpl ?? fetch);
-  if (reply?.status === 200 && reply.json.ok === true) writeLocal(TRIAL_COUNTED_KEY, '1');
+  const send = async () => {
+    // Asked again now that this tab holds the lock. The mark is written first: if it can't be saved, nothing is sent, or the
+    // device would be counted again at every try.
+    if (!trialUncounted() || !writeLocal(TRIAL_COUNTED_KEY, '0')) return;
+    const reply = await post('trial-start', { startedOn: trial.startedOn }, options.fetchImpl ?? fetch);
+    if (reply?.status === 200 && reply.json.ok === true) writeLocal(TRIAL_COUNTED_KEY, '1');
+  };
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  if (!locks?.request) return send();
+  await locks.request(`${CROSS_TAB_PREFIX}-trial-count`, { ifAvailable: true }, async lock => { if (lock) await send(); });
 }
 
 /** What this user may do now. Full access, without reading or storing anything, while licensing is off. */

@@ -51,7 +51,7 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 - the app version number;
 - just after an online purchase, Stripe's checkout reference, to fetch the new key.
 
-Separately, when a free trial is running on a device with no license key, the app sends the license server the day the trial started, once per device, with no other information. The server keeps only the number of trials started on each day.
+Separately, when a free trial is running on a device with no license key, the app sends the license server the day the trial started, once per device, with no other information. The server keeps only the number of trials started on each day, and Vendor uses it only to see how many trials are started, Section 4.3 notwithstanding.
 
 3.2 **License records kept.** For each license, the server keeps: a fingerprint (hash) of the key rather than the key itself; plan, status, and end date; the devices the license is active on (random device IDs, app version, first and last seen dates); for online purchases, Stripe's reference numbers and the email address given at checkout, so the key can be delivered and resent; and an encrypted copy of the key so a lost key can be reissued to the buyer (that copy can only be opened with a separate secret held on the separate license admin service, not on the license server). For a district license, it keeps the email address the District gave for the clinician and the same kind of encrypted key copy. It keeps no student names and no card details.
 
