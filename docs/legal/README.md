@@ -1,10 +1,10 @@
 # Legal drafts
 
-Drafts of the documents Tallymetrics needs before it takes payment. **None is in effect.** The Terms, Refund and Privacy drafts carry the fixed wording from the legal consistency review of 2026-12-22, and section 8 of the Terms was expanded on 2026-12-25. The app has draft Terms and Refund pages, linked from Settings. Every document is still marked **DRAFT**, because the six decisions in the review's DECISIONS.md (not in this repository) are prefilled but not yet confirmed by Devin, and the placeholders flagged inline as `[DECISION n - prefilled, confirm or change]` are not final. The drafts are written to match what the code does, but they are not legal advice: have a lawyer review them before launch, especially the parts flagged in each file.
+Drafts of the documents Tallymetrics needs before it takes payment. **None is in effect.** The Terms, Refund and Privacy drafts carry the fixed wording from the legal consistency review of 2026-12-22, and section 8 of the Terms was expanded on 2026-12-25. The app has draft Terms and Refund pages, linked from Settings. Every document is still marked **DRAFT**, because, apart from the business name (Decision 1, decided 2026-12-25), the decisions in the review's DECISIONS.md (not in this repository) are prefilled but not all confirmed by Devin, and the placeholders flagged inline as `[DECISION n - prefilled, confirm or change]` are not final. The drafts are written to match what the code does, but they are not legal advice: have a lawyer review them before launch, especially the parts flagged in each file.
 
 | Document | File | Where it goes |
 |---|---|---|
-| Terms of Service | [terms-of-service.md](terms-of-service.md) | The Terms page in the app (`src/app/(app)/terms/page.tsx`), linked from Settings; also to be linked from the checkout at launch. Keep the two in step |
+| Terms of Service | [terms-of-service.md](terms-of-service.md) | The Terms page in the app (`src/app/(app)/terms/page.tsx`), linked from Settings; also to be linked from the checkout at launch. Keep the two in step, except the business name: the page keeps Devin Lewis, doing business as Tallymetrics, until the LLC is in effect |
 | Refund and cancellation policy | [refund-policy.md](refund-policy.md) | Part of the Terms, with its own page in the app (`src/app/(app)/refund/page.tsx`), linked from Settings. Keep the two in step |
 | Privacy Notice | [privacy-policy.md](privacy-policy.md) | The Privacy page in the app (`src/app/(app)/privacy/page.tsx`). Its licensing section appears only while `LICENSING_ENABLED` is on |
 | Data privacy agreement | [data-privacy-agreement-DRAFT.md](data-privacy-agreement-DRAFT.md) | For districts that need one. Not for signature yet |
@@ -13,8 +13,8 @@ Drafts of the documents Tallymetrics needs before it takes payment. **None is in
 
 ## Fill in before launch
 
-The bracketed placeholders from the first drafts are prefilled from the review's DECISIONS.md and flagged inline as `[DECISION n - prefilled, confirm or change]`. None is final until Devin confirms it:
-- Business legal name: prefilled as Devin Lewis, doing business as Tallymetrics (sole proprietor, per the Stripe account record).
+The bracketed placeholders from the first drafts are prefilled from the review's DECISIONS.md and flagged inline as `[DECISION n - prefilled, confirm or change]`. Unless marked decided or settled, none is final until Devin confirms it:
+- Business legal name: decided 2026-12-25, Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027. It is not filed yet. Once the filing is complete and the LLC is in effect, and before launch: change the name on the in-app Terms page (`src/app/(app)/terms/page.tsx`, the opening paragraph and Contact), which still says Devin Lewis, doing business as Tallymetrics; move the Stripe account to the LLC; sign the assignment of the Tallymetrics IP to the LLC; and remove the "not filed yet" notes from the drafts.
 - Governing law state: prefilled as Oregon.
 - Support email: prefilled as devinllewis+tallymetrics@pm.me, the district quote contact. Confirm before it becomes the published support, refund and privacy address.
 - Effective date: left blank in each document, to be set to the launch day.

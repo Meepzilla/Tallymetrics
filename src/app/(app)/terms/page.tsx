@@ -6,7 +6,8 @@ import { APP_NAME } from '@/lib/appConstants';
 
 // Terms of Service. DRAFT, not in effect: this page carries the fixed draft from docs/legal/terms-of-service.md
 // (legal review, December 22, 2026; section 8 expanded December 25, 2026). The [DECISION n] values are prefilled and not yet confirmed, and the DRAFT
-// banner stays until they are. Keep this page in step with docs/legal/terms-of-service.md.
+// banner stays until they are. Keep this page in step with docs/legal/terms-of-service.md, except the
+// business name: this page keeps Devin Lewis, doing business as Tallymetrics, until the LLC is filed and in effect.
 
 export const metadata = { title: `Terms of Service | ${APP_NAME}` };
 
@@ -41,7 +42,7 @@ export default function TermsPage() {
           </p>
           <p className="mt-3">
             These terms are an agreement between you and Devin Lewis, doing business as {APP_NAME}
-            {/* [DECISION 1 - prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics] */}
+            {/* Becomes Tallymetrics LLC, as in docs/legal/terms-of-service.md, once the LLC is filed and in effect. Also in Contact, below. */}
             {' '}(“we”, “us”) for your use of {APP_NAME} (the “App”). By starting a trial, buying a license, or using a
             license key, you agree to them. If you are agreeing for a district or other organization, you confirm you
             are authorized to bind it, and “you” means that organization.
@@ -211,7 +212,7 @@ export default function TermsPage() {
           <li><strong>Order of precedence:</strong> for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.</li>
           <li>
             <strong>Contact:</strong> Devin Lewis, doing business as {APP_NAME}, devinllewis+tallymetrics@pm.me.
-            {/* [DECISION 1 and DECISION 3 - prefilled, confirm or change] */}
+            {/* The name becomes Tallymetrics LLC once it is filed and in effect. [DECISION 3 - prefilled, confirm or change] */}
           </li>
         </ul>
       </Section>

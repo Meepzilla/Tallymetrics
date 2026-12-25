@@ -2,13 +2,15 @@
 
 > **DRAFT, not in effect.** Nothing in this document is final until Devin approves the decisions in the legal review's DECISIONS.md (not in this repository). Review with a lawyer before publishing.
 >
+> Update 2026-12-25 at Devin's direction: the business will be Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027, matching the BAA, DPA and VPAT drafts, and the DECISION 1 flag is removed. **The LLC is not filed yet: do not publish this with the LLC's name until the filing is complete and the LLC is in effect (January 1, 2027 or later).** If it must be published sooner, the party is Devin Lewis, doing business as Tallymetrics. The in-app Terms page keeps that name until then.
+>
 > Updated 2026-12-25: section 8 now covers ownership, copying, reverse engineering, the goal bank and competing products, and continues after the terms end (section 12). *(Lawyer: confirm section 8 is enforceable for consumers and public agencies.)*
 >
 > Fixed draft prepared 2026-12-22 from repo master `docs/legal/terms-of-service.md`. Changes from the source draft: section 6 grace period limited to paid licenses, section 7 now discloses the encrypted recoverable key copy and carries the 72-hour breach notice, DPA wording softened, prices and device limits named, placeholders prefilled from DECISIONS.md and flagged inline.
 
 Effective [DECISION 4 - prefilled, confirm or change: effective date left blank, to be set to the launch day]
 
-These terms are an agreement between you and [DECISION 1 - prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics] ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
+These terms are an agreement between you and Tallymetrics LLC, an Oregon limited liability company ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
 
 ## 1. What Tallymetrics is
 
@@ -96,4 +98,4 @@ You can stop using the App at any time. We may suspend or end a license that bre
 - **Governing law:** the laws of the State of [DECISION 2 - prefilled, confirm or change: Oregon], without regard to its conflict-of-law rules. *(Lawyer: public-agency buyers may require their own state's law. Carried over from the source draft, still open.)*
 - **Changes:** we may update these terms. We'll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don't, cancel and ask for a pro-rated refund of any prepaid period.
 - **Order of precedence:** for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.
-- **Contact:** [DECISION 1 - prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics], [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me].
+- **Contact:** Tallymetrics LLC, [DECISION 3 - prefilled, confirm or change: devinllewis+tallymetrics@pm.me].
