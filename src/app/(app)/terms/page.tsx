@@ -75,6 +75,7 @@ export default function TermsPage() {
           <li>There is no School tier.</li>
           <li><strong>Don’t share keys</strong> outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.</li>
           <li><strong>What you get.</strong> We grant you a non-exclusive, non-transferable right to use the App during your license term, subject to these terms. We keep all rights in the App itself.</li>
+          <li><strong>Your content is yours.</strong> You and your district keep every right in the student information, notes, goal text and reports you enter into the App or produce with it. We claim no right in any of it, and nothing in these terms gives us a license to use it. We never receive it in the first place: it stays on your device (see section 1).</li>
         </ul>
       </Section>
 
@@ -158,6 +159,12 @@ export default function TermsPage() {
         </p>
         <p>
           These limits apply as far as the law allows. They don’t take away rights the law says can’t be waived, or rights you have under the licenses of open-source components in the App.
+        </p>
+        <p>
+          <strong>Reporting a security problem.</strong> If you believe you have found a security problem in the App
+          or the license server, please write to devinllewis+tallymetrics@pm.me before doing anything else with it.
+          Good-faith reports are welcome, will be taken seriously, and will not be pursued against the person who
+          made them.
         </p>
       </Section>
 

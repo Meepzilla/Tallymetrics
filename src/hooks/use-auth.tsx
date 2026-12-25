@@ -6,8 +6,8 @@ import type { User } from '@/lib/types';
 // The single local user: a local profile, not an account and not an auth boundary. There is no password,
 // no server and nothing to check: anyone who can open the app on the device can open this profile
 // (the login page is just a Continue button), and leaving it does not protect the data, which stays
-// in this browser's localStorage. Passcode Protection is the thing that keeps student data private.
-// Data is stored in the browser's localStorage, keyed by this uid, so the uid must stay stable for
+// in this browser's storage. Passcode Protection is the thing that keeps student data private.
+// Data is stored on the device (IndexedDB and localStorage), keyed by this uid, so the uid must stay stable for
 // existing data to keep loading.
 const LOCAL_USER: User = {
   uid: 'local-guest-user',

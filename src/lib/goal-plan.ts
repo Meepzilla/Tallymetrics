@@ -46,7 +46,6 @@ export const PLAN_FREQUENCIES = [
   { id: 'every-2-weeks', label: 'Every 2 weeks' },
   { id: 'monthly', label: 'Monthly' },
 ] as const;
-export type PlanFrequency = typeof PLAN_FREQUENCIES[number]['id'];
 
 const text = z.string().max(PLAN_TEXT_MAX).optional();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional();

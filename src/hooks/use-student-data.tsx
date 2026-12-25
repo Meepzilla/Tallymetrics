@@ -30,7 +30,7 @@ import { noteLoadedStudents } from '@/lib/licensing/trial-data';
 // All student data for the app (students, goal templates, sessions) and the actions that change it. Storage
 // lives in use-data-storage.ts and lib/data-store.ts; what happens on load, import and restore is worked out in
 // lib/data-migrations.ts, lib/session-import.ts and lib/restore.ts (plain functions, unit tested) and loaded on
-// demand so heavy parsers, Zod schemas and the 653 KB goal bank stay out of the root layout bundle.
+// demand so heavy parsers, Zod schemas and the goal bank (over 600 KB) stay out of the root layout bundle.
 
 interface StudentDataContextType {
   students: Student[];
@@ -101,7 +101,6 @@ interface StudentDataContextType {
   deleteSession: (sessionId: string) => Promise<void>;
   /** Merges sessions saved in parts into one (session-merge.ts); false when they can't be merged or saving failed. */
   mergeSessionRecords: (sessionIds: string[]) => Promise<boolean>;
-  getSessionsForStudent: (studentId: string) => SessionData[];
   importSessions: (sessionsToImport: ImportedSession[]) => Promise<{ newCount: number; duplicateCount: number; unmatchedCount: number; addedGoalCount: number }>;
   exportBackup: () => Promise<AppBackup>;
   restoreBackup: (backup: AppBackup, mode: RestoreMode) => Promise<RestoreSummary>;
@@ -120,9 +119,8 @@ interface StudentDataContextType {
   openDeleteAssignedGoalConfirmationModal: (studentId: string, goal: Goal) => void;
   closeDeleteAssignedGoalConfirmationModal: () => void;
   isAddGoalTemplateModalOpen: boolean;
-  openAddGoalTemplateModal: (initialPrompt?: string) => void;
+  openAddGoalTemplateModal: () => void;
   closeAddGoalTemplateModal: () => void;
-  addGoalTemplateInitialPrompt: string | null;
   editingGoalTemplate: GoalTemplate | null;
   openEditGoalTemplateModal: (template: GoalTemplate) => void;
   closeEditGoalTemplateModal: () => void;
@@ -131,7 +129,6 @@ interface StudentDataContextType {
   closeEditSessionModal: () => void;
   deletingSession: SessionData | null;
   openDeleteSessionModal: (session: SessionData | null) => void; 
-  closeDeleteSessionModal: () => void;
   editingAssignedGoal: { studentId: string; goal: Goal } | null;
   openEditAssignedGoalModal: (studentId: string, goal: Goal) => void;
   closeEditAssignedGoalModal: () => void;
@@ -796,10 +793,6 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [currentUser, studentsKey, templatesKey, sessionsKey, toast, applyListsQuiet, oneAtATime, mark, unmark]);
   
 
-  const getSessionsForStudent = useCallback((studentId: string) => {
-    return sessions.filter(s => s.studentId === studentId);
-  }, [sessions]);
-
   /** Whether the student is still there; says so when not (deleted meanwhile, e.g. in another tab). */
   const studentStillThere = useCallback((studentId: string) => {
     if (studentsRef.current.some(s => s.id === studentId)) return true;
@@ -937,7 +930,6 @@ export const StudentDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     // Data Actions (the changes queued one at a time)
     ...queued,
-    getSessionsForStudent,
     exportBackup,
 
     // Modal State & Actions

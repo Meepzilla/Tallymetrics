@@ -1,8 +1,6 @@
 
 import type { GoalTemplate } from '../types';
 
-export { FLUENCY_FIELDS } from './fields';
-
 export const FLUENCY_TEMPLATES: Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>[] = [
   { name: 'Reduce stuttering frequency in conversational speech', type: 'FLUENCY_SYLLABLE_STUTTER', category: 'Fluency', smartGoalPrompt: 'Student will demonstrate increased fluency by stuttering on less than 5% of syllables during a 3-minute conversational speech sample.', isDefault: true, sessionTargetValue: 95, generatedSmartGoal: '' },
   { name: 'Use easy onsets to begin speech', type: 'FLUENCY_SYLLABLE_STUTTER', category: 'Fluency', smartGoalPrompt: 'Student will use the "easy onset" strategy to initiate speech at the beginning of sentences in 8 out of 10 opportunities.', isDefault: true, sessionTargetValue: 80, generatedSmartGoal: '' },

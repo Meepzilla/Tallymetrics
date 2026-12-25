@@ -2,14 +2,18 @@
 
 Last updated: December 13, 2026 · Tallymetrics 5.3.3
 
-This report covers Tallymetrics's own attack tests: what was attacked, what held, and the weak points found. The tests are
+This report covers Tallymetrics' own attack tests: what was attacked, what held, and the weak points found. The tests are
 in the repository and run in CI on every pull request, so a change that reopens a hole fails the build. They are not a
 substitute for an independent penetration test.
 
+**This report describes version 5.3.3.** Licensing was turned on later, on 20 December 2026, so the app now also makes license
+checks to a license server on its own address. They carry no student data. The license server is not covered here, and the
+test counts below are those of 5.3.3.
+
 ## Scope and threat model
 
-Tallymetrics has no server, no accounts and no network calls: all student data stays on the device. The attack surface is
-therefore:
+At version 5.3.3, Tallymetrics had no server, no accounts and no network calls: all student data stays on the device. The
+attack surface was therefore:
 
 1. **Files the app reads:** sessions CSV, student spreadsheets, custom goal types, ABC and communication function lists, backups.
 2. **Text people type,** shown again on every screen, report, PDF and print.
@@ -99,7 +103,8 @@ Hardening notes with no exposure today:
 
 ## Not covered
 
-- The live Cloudflare and Netlify hosts and HTTPS/HSTS behaviour (checked from the configuration, not live).
+- The license server (`worker/licensing/`).
+- The live Cloudflare host, the Netlify host used at the time (since removed), and HTTPS/HSTS behaviour (checked from the configuration, not live).
 - The Android app on a real device (checked from the manifest and configuration).
 - Screen readers, memory or swap inspection, timing side channels, and changing the device clock.
 - Real Excel or LibreOffice behaviour for formulas that follow a line break inside a cell.

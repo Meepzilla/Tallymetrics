@@ -64,12 +64,6 @@ export function readContext(value: unknown): ObservationContext {
   return out;
 }
 
-/** The context as stored: undefined when every part is blank, so untouched cards add nothing. */
-export function cleanContext(value: unknown): ObservationContext | undefined {
-  const c = readContext(value);
-  return Object.keys(c).length ? c : undefined;
-}
-
 /** What an observation's context reads as: what was entered, else the plan's partner and routine (as setting). */
 export function effectiveContext(goal: Pick<Goal, 'plan'>, data: Record<string, any> | undefined): Required<ObservationContext> {
   const c = readContext(data?.context);

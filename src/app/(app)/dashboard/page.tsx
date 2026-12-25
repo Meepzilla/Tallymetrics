@@ -31,7 +31,7 @@ export default function DashboardPage() {
   };
 
 
-  // Placeholder data for summary cards
+  // The summary cards: a count of each, with a link to its page.
   const summaryData = [
     { title: 'Total Students', value: loading ? '...' : students.length, icon: Users, href: '/student-profile', buttonLabel: 'Manage Students' },
     { title: 'Goal Templates', value: loading ? '...' : goalTemplates.length, icon: Target, href: '/goal-templates', buttonLabel: 'View Templates' },

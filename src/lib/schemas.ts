@@ -144,7 +144,7 @@ function checkAgainstScale(
 export const GoalTemplateSchema = z.object({
   name: z.string().min(3, "Template name is required."),
   type: z.enum(GOAL_TYPE_VALUES),
-  dataCaptureType: z.enum(GOAL_TYPE_VALUES).optional(), // NEW
+  dataCaptureType: z.enum(GOAL_TYPE_VALUES).optional(),
   category: z.string().max(80, 'Skill area is too long.').optional(),
   customType: CustomGoalTypeSchema.optional(),
   targetDirection: z.enum(['increase', 'decrease']).optional(),
@@ -181,7 +181,7 @@ export const MAX_BASELINE_NOTE = 1000;
 export const AssignedGoalEditSchema = z.object({
   name: z.string().min(3, { message: "Goal name must be at least 3 characters." }),
   smartGoal: z.string().min(10, { message: "SMART goal text must be at least 10 characters." }),
-  dataCaptureType: z.enum(GOAL_TYPE_VALUES).optional(), // NEW
+  dataCaptureType: z.enum(GOAL_TYPE_VALUES).optional(),
   category: z.string().max(80, 'Skill area is too long.').optional(),
   customType: CustomGoalTypeSchema.optional(),
   targetDirection: z.enum(['increase', 'decrease']).optional(),

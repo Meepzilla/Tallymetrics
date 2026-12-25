@@ -1,4 +1,4 @@
-// Staging only: a separate Worker for trying licensing end to end before launch (docs/licensing.md, "Staging").
+// Staging only: a separate Worker for trying licensing changes end to end before production (docs/licensing.md, "Staging").
 // Deploy it with: npx wrangler deploy -c wrangler.staging.jsonc
 // It has its own address, database, signing key, secrets and Stripe test-mode account: none is shared with
 // production.

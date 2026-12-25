@@ -32,7 +32,6 @@ export default function AddGoalTemplateModal() {
   const { 
     goalTemplates = [],
     isAddGoalTemplateModalOpen, 
-    addGoalTemplateInitialPrompt,
     closeAddGoalTemplateModal, 
     addGoalTemplate, 
     loading: dataLoading 
@@ -72,7 +71,7 @@ export default function AddGoalTemplateModal() {
         dataCaptureType: DEFAULT_TYPE,
         customType: undefined,
         category: '',
-        smartGoalPrompt: addGoalTemplateInitialPrompt || '',
+        smartGoalPrompt: '',
         generatedSmartGoal: '',
         gasLevelDescriptions: Array(5).fill(''),
         wordCategory: 'all',
@@ -80,7 +79,7 @@ export default function AddGoalTemplateModal() {
         sessionTargetUses: undefined,
       });
     }
-  }, [isAddGoalTemplateModalOpen, addGoalTemplateInitialPrompt, form]);
+  }, [isAddGoalTemplateModalOpen, form]);
 
 
   const onSubmit = async (data: AddGoalTemplateFormData) => {

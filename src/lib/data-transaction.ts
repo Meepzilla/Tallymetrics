@@ -99,6 +99,8 @@ function stableStringify(value: unknown): string {
   return `{${keys.map(k => `${JSON.stringify(k)}:${stableStringify(record[k])}`).join(',')}}`;
 }
 
+let transactionQueue: Promise<unknown> = Promise.resolve();
+
 /**
  * Writes all three lists and verifies each one reads back from durable storage as written. Returns
  * true only when all three hold the new values; on any write or verification failure every list
@@ -109,8 +111,6 @@ function stableStringify(value: unknown): string {
  * There is no synchronous version: a synchronous write cannot know whether the data reached disk,
  * which is the failure this helper exists to prevent.
  */
-let transactionQueue: Promise<unknown> = Promise.resolve();
-
 export async function runListTransactionAsync(input: ListTransactionInput): Promise<boolean> {
   const nextRun = transactionQueue.then(() => executeListTransactionAsync(input), () => executeListTransactionAsync(input));
   transactionQueue = nextRun.catch(() => {});

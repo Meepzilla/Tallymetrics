@@ -1,8 +1,6 @@
 
 import type { GoalTemplate, GoalType } from '../types';
 
-export { ARTICULATION_FIELDS } from './fields';
-
 type ArticulationTemplate = Omit<GoalTemplate, 'id' | 'createdAt' | 'userId'>;
 
 // English consonants, written in IPA. Symbols that are not plain letters get the familiar spelling as a

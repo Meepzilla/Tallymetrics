@@ -111,16 +111,16 @@ const goalSignature = (goals: Goal[]) =>
   JSON.stringify(goals.map(g => [g.id, g.name, g.type, g.dataCaptureType, g.isArchived, g.sessionTargetValue, g.targetDirection, g.customType?.id, g.customType?.version])
     .sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
 
-/**
- * The cards' states kept in step with the students: a new student gets a state (from the unsaved draft if it has
- * one), a student whose goals changed keeps what was entered for goals that still fit, and students no longer
- * on the device are dropped. Returns `prev` itself when nothing changed.
- */
 /** The object's own entry for the key, or undefined: never a property every object has (`constructor`...). */
 function ownEntry<T>(record: Record<string, T>, key: string): T | undefined {
   return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
 }
 
+/**
+ * The cards' states kept in step with the students: a new student gets a state (from the unsaved draft if it has
+ * one), a student whose goals changed keeps what was entered for goals that still fit, and students no longer
+ * on the device are dropped. Returns `prev` itself when nothing changed.
+ */
 export function syncSessionStates(
   prev: Record<string, StudentSessionState>,
   students: Student[],

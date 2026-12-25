@@ -340,11 +340,6 @@ export function wholeSessionNoteText(note: WholeSessionNote): string {
   return sections.join('\n\n');
 }
 
-/** One goal's lines as plain text. */
-export function goalLinesText(lines: GoalNoteLine[]): string {
-  return lines.map(l => `${l.label}: ${l.text}`).join('\n');
-}
-
 // ---- Reports → Notes tab ----
 
 /** Which notes the Notes tab lists: generated session notes, typed notes, or both (the default). */

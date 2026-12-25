@@ -5,14 +5,8 @@ import React from 'react';
 import GenericModal from './generic-modal';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useErrorLog } from '@/hooks/use-error-log'; // Import from new hook
+import { useErrorLog } from '@/hooks/use-error-log';
 import { AlertTriangle, Info, Trash2 } from 'lucide-react';
-
-// ErrorLogModalProps is no longer needed as isOpen/onClose are handled by useErrorLog
-// interface ErrorLogModalProps {
-//   isOpen: boolean;
-//   onClose: () => void;
-// }
 
 export default function ErrorLogModal() {
   const { errorLogs, clearErrorLogs, isErrorLogModalOpen, toggleErrorLogModal } = useErrorLog();

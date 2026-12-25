@@ -1,9 +1,9 @@
 // The entitlement the app is enforcing right now, held in one place so every save can check it synchronously.
 //
 // While licensing is off (config.ts) canEditNow() is always true and nothing here is read: whatever this holds, the
-// shipped app behaves exactly as before. With licensing on, LicenseEntitlementSync keeps it current
-// (refreshEntitlement), and the save paths refuse changes when it says read-only. Deleting, exporting, backing up and
-// restoring are never checked here: they are always allowed.
+// app gives full access. With licensing on, LicenseBanner keeps it current (refreshEntitlement), and the
+// save paths refuse changes when it says read-only. Deleting, exporting, backing up and restoring are never checked
+// here: they are always allowed.
 
 import { useSyncExternalStore } from 'react';
 import { licensingEnabled } from './config';

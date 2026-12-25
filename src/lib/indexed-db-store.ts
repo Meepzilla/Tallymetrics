@@ -15,7 +15,7 @@
 // wrapper falls back to an in-memory store with the same semantics. That fallback
 // is only for those environments: the migration code never moves real user data
 // into it — without a real IndexedDB the lists stay in localStorage (see
-// list-migration in data-store.ts). Tests opt into the memory store explicitly
+// hydrateLists in data-store.ts). Tests opt into the memory store explicitly
 // with useMemoryIndexedDb().
 
 import { DB_NAME } from './storage-names';
@@ -40,6 +40,7 @@ export const LIST_STORES = {
 
 export type ListStoreName = (typeof LIST_STORES)[keyof typeof LIST_STORES];
 
+// The app stores nothing here, but every device's database has it, so it is still created and copied.
 const META_STORE = 'meta';
 
 /** Test-only switch: use the in-memory store even where IndexedDB exists. */
@@ -96,7 +97,7 @@ function memoryStore(name: string, database: string = DB_NAME): Map<string, IdRe
   return store;
 }
 
-function memoryMetaStore(database: string = DB_NAME): Map<string, unknown> {
+function memoryMetaStore(database: string): Map<string, unknown> {
   let meta = memoryMetas.get(database);
   if (!meta) {
     meta = new Map();
@@ -303,21 +304,6 @@ export async function clearStore(storeName: ListStoreName): Promise<void> {
 /** Removes every row in all three list stores. */
 export async function clearAllListStores(): Promise<void> {
   for (const name of Object.values(LIST_STORES)) await clearStore(name);
-}
-
-export async function getMeta(key: string): Promise<unknown> {
-  if (memoryMode) return memoryMetaStore().get(key) ?? null;
-  return withStore(META_STORE, 'readonly', store => runRequest(store.get(key))).then(
-    (row: unknown) => (row as { value?: unknown } | undefined)?.value ?? null,
-  );
-}
-
-export async function setMeta(key: string, value: unknown): Promise<void> {
-  if (memoryMode) {
-    memoryMetaStore().set(key, value);
-    return;
-  }
-  await withStore(META_STORE, 'readwrite', store => runRequest(store.put({ key, value })));
 }
 
 // ---- Moving the database to its current name (storage-name-migration.ts) ----

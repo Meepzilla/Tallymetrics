@@ -1,6 +1,6 @@
 // Built-in goal templates, SLP goal bank JSON, and template migration helpers.
 // Kept separate from goal-constants/index.ts so pages importing runtime goal helpers
-// (GOAL_TYPES, captureTypeOf, goalDirection, ...) do not bundle ~653 KB of seed JSON.
+// (GOAL_TYPES, captureTypeOf, goalDirection, ...) do not bundle the seed JSON.
 
 import type { Goal, GoalTemplate, GoalType, Student } from '../types';
 import { ARTICULATION_TEMPLATES, ARTICULATION_TEMPLATE_RENAMES } from './articulation';

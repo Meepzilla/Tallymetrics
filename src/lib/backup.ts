@@ -19,7 +19,7 @@ import { cleanPlan } from './goal-plan';
 export { LAST_BACKUP_KEY, MAX_BACKUP_FILE_BYTES, PLAINTEXT_BACKUP_ACKNOWLEDGEMENT, isPlaintextBackupAcknowledged };
 
 // A backup holds everything stored on the device: students (with their goals),
-// goal templates, sessions, and edited settings that belong with the data (the ABC data lists).
+// goal templates, sessions, and edited settings that belong with the data (SETTING_NAMES).
 // It is a JSON file the user saves and can restore later.
 
 export const BACKUP_VERSION = 1;
@@ -75,7 +75,7 @@ export interface DroppedRecord {
 
 /** What parseBackup returns: the backup, plus what it had to leave out. */
 export interface ParsedBackup extends AppBackup {
-  /** Settings blocks (abcLists, studentGroups) that were damaged and dropped. */
+  /** Settings blocks (see SETTING_NAMES) that were damaged and dropped. */
   droppedSettings: string[];
   /** Records dropped because a date on them was not a real date. */
   droppedRecords: DroppedRecord[];

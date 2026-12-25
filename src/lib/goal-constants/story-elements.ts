@@ -13,7 +13,6 @@ export const STORY_PARTS = [
 ] as const;
 
 export const STORY_PART_SCORE_LABELS = ['Missing', 'Partial', 'Complete'] as const;
-export const STORY_MAX_SCORE = STORY_PARTS.length * 2;
 
 /**
  * A story part that wasn't assessed this session. Stored as a number so it survives CSV export and import, and so

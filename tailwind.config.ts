@@ -11,7 +11,6 @@ export default {
   // Specifies the files to scan for Tailwind classes.
   // Tailwind will only include CSS for classes found in these files during compilation.
   content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
@@ -23,8 +22,6 @@ export default {
       // Custom font families.
       fontFamily: {
         body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
-        code: ['monospace'],
       },
       // Custom color palette.
       // HSL values are used with CSS variables for dynamic theming (e.g., light/dark mode).
@@ -112,10 +109,6 @@ export default {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
-      // Custom max-width utility.
-      maxWidth: {
-        '6xl': '72rem', // Added max-width as per proposal
-      }
     },
   },
   // Tailwind CSS plugins.

@@ -372,7 +372,7 @@ function SchoolYearSetting() {
 /** Settings → Interface card grouping all device-local appearance and UI preferences. */
 export default function InterfaceSettingsCard() {
   // Null until the stored value is read on mount: initialising to a guess painted the
-  // switch in the wrong position for one frame (review finding B4). The switch is
+  // switch in the wrong position for one frame. The switch is
   // rendered only once the real value is known; a same-size placeholder holds its place.
   const [isSidebarEnabled, setIsSidebarEnabled] = useState<boolean | null>(null);
   const { toast } = useToast();

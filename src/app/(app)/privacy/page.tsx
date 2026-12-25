@@ -12,7 +12,7 @@ import { licensingEnabled } from '@/lib/licensing/config';
 
 export const metadata = { title: `Privacy Notice | ${APP_NAME}` };
 
-const LAST_UPDATED = 'December 20, 2026';
+const LAST_UPDATED = 'December 25, 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -126,8 +126,8 @@ export default function PrivacyPage() {
           {/* With licensing on, the license server gets a random ID the app made for the device (see Licenses and
               payments), so say which identifiers aren't collected rather than contradict that section. */}
           The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades,{' '}
-          {licensing ? 'hardware or advertising device identifiers' : 'device identifiers'}, location or usage data. The only cookie remembers whether the sidebar is open (it holds &ldquo;true&rdquo; or
-          &ldquo;false&rdquo;). Please don&apos;t enter medical diagnoses or other information the goals don&apos;t need.
+          {licensing ? 'hardware or advertising device identifiers' : 'device identifiers'}, location or usage data. The app sets no
+          cookies. Please don&apos;t enter medical diagnoses or other information the goals don&apos;t need.
         </p>
         <p>
           <strong>Importing students</strong> (Settings → Import Students) reads a spreadsheet, an IEP at a Glance PDF or

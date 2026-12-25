@@ -156,14 +156,6 @@ export function isRetiredType(type: string): boolean {
   return CAPTURE_METHODS.some(m => m.retired?.some(u => u.type === type));
 }
 
-/** A type as the picker names it: its method, with the use where the method has more than one. */
-export function captureChoiceLabel(type: string): string {
-  const method = captureMethodOf(type);
-  if (!method) return goalTypeLabel(type);
-  const use = [...method.uses, ...(method.retired ?? [])].find(u => u.type === type);
-  return method.uses.length > 1 && use ? `${method.label}: ${use.label}` : method.label;
-}
-
 /**
  * Whether a template passes the method filter (ALL, a capture method's id, or CUSTOM:<id>) and the Used for filter
  * (ALL or a stored goal type). A template is found by how its data is recorded and also by its clinical type, when

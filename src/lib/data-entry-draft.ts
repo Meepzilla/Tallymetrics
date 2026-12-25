@@ -15,8 +15,6 @@ import { CROSS_TAB_PREFIX, KEY_PREFIX } from './storage-names';
 const DRAFT_KEY_BASE = `${KEY_PREFIX}data_entry_draft_v1`;
 
 const draftKey = (uid: string | undefined) => `${DRAFT_KEY_BASE}_${uid}`;
-/** The draft's storage key (for matching a background write failure back to the draft). */
-export const dataEntryDraftKey = draftKey;
 
 export interface DataEntryDraft {
   savedAt: string; // ISO

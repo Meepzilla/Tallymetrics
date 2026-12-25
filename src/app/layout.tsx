@@ -49,7 +49,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Tallymetrics" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-        {/* Internal tool: keep it out of search engines. */}
+        {/* Keep the app out of search engines. */}
         <meta name="robots" content="noindex, nofollow" />
       </head>
       {/* Apply font-body CSS variable and antialiased class for smoother text rendering. */}

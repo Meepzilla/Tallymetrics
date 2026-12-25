@@ -67,7 +67,7 @@ export default function ViewSessionDetailsModal({ session, isOpen, onClose }: Vi
       initialFocus="window"
     >
       <div>
-        {/* The outer ScrollArea was removed. The GenericModal itself provides scrolling for its content. */}
+        {/* No scroll area here: GenericModal scrolls its content. */}
         <div className="space-y-6">
           <Card>
             <CardHeader className="pb-2">

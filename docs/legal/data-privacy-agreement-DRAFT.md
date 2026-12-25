@@ -5,13 +5,16 @@
 > Sources: repo master `docs/data-privacy-agreement-prep.md` (updated 2026-12-20, app v5.15.1), `docs/legal/README.md` and `docs/legal/terms-of-service.md` (repo master, fetched 2026-12-23), and the fixed legal drafts of 2026-12-22 in `tallymetrics-legal-review-2026-12-22/` (DECISIONS.md, privacy-policy-DRAFT.md, terms-of-service-DRAFT.md). Defaults from DECISIONS.md are prefilled and flagged. They are not settled.
 >
 > Correction 2026-12-23 at Devin's direction: HIPAA and FERPA are both treated as applicable for the populations this tool can be used for; earlier not-applicable framing removed.
+>
+> Update 2026-12-24 at Devin's direction: settled facts applied and their DECISION flags removed, mirroring the BAA update in PR 385. Vendor is Tallymetrics LLC, sole member Devin Lewis, effective January 1, 2027, IP assigned. Governing law is Oregon. Contact is devinllewis+tallymetrics@pm.me (the +git address is the admin and sign-in identity only). Section 6.1 states the amend-before-ship commitment plainly, matching BAA Section 3.3. Still open: the deletion window in Section 9.2, the subprocessor notice period in Section 10, deletion certification in Section 9.3, the effective date in Decision 4, the DPA posture in Decision 6, and every LAWYER REVIEW item.
+>
 
 ---
 
 This Data Processing Agreement ("DPA") is entered into between:
 
 - **District:** [blank — district / local education agency legal name] ("District," "LEA," or "Customer"), and
-- **Vendor:** [DECISION 1 — prefilled, confirm or change: Devin Lewis, doing business as Tallymetrics] ("Vendor," "Tallymetrics," or "Provider"),
+- **Vendor:** **Tallymetrics LLC** ("Vendor," "Tallymetrics," or "Provider"), a single-member Oregon limited liability company, sole member Devin Lewis, effective January 1, 2027, with the Tallymetrics IP assigned to it. [NOTE — the LLC is not filed yet, nothing filed or paid as of this draft. Do not sign this DPA until the filing is complete. If a DPA must be signed before the filing, the Vendor party is Devin Lewis, doing business as Tallymetrics.],
 
 and is incorporated into the Tallymetrics Terms of Service and any District order, quote, or purchase order for Tallymetrics (together, the "Agreement"). If this DPA conflicts with the Terms of Service for a District purchase, this DPA controls for student data matters. [LAWYER REVIEW — order-of-precedence wording; the Dec 22 legal README lists district order precedence as an open lawyer question.]
 
@@ -19,7 +22,7 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 
 **App address:** [DECISION 4 — prefilled: https://tallymetrics.devinllewis-git.workers.dev]
 
-**Contact for privacy, security, and breach notices:** [DECISION 3 — prefilled, confirm or change: devinllewis+git@pm.me]
+**Contact for privacy, security, and breach notices:** devinllewis+tallymetrics@pm.me
 
 ---
 
@@ -54,7 +57,7 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 
 3.4 **Hosting visibility.** The app's code is served from Cloudflare hosting. Like any website host, Cloudflare sees the network (IP) address, time, and path requested on each app load and license check in order to answer it. The license server does not record IP addresses.
 
-3.5 **What the app does not collect.** No accounts or sign-in, no analytics, no advertising, no tracking, no third-party scripts. The only cookie records whether the sidebar is open ("true" or "false"). The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
+3.5 **What the app does not collect.** No accounts or sign-in, no analytics, no advertising, no tracking, no third-party scripts. The app sets no cookies. The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
 
 3.6 **Imports stay on the device.** Importing students (Settings → Import Students) reads a spreadsheet or an IEP at a Glance PDF on the device. The file is not uploaded or kept; only the names, IEP dates, service minutes, and goals the clinician confirms are saved, as if typed in.
 
@@ -78,7 +81,7 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 
 ## 6. Vendor obligations — general
 
-6.1 Vendor will provide the app and license server as described in the Terms of Service and Privacy Notice, and will not change the architecture so that Student Data leaves the device without first amending this DPA and obtaining the District's written agreement. [DECISION — confirm Vendor can commit to advance written notice (suggested: at least 30 days) before any architecture change that would send Student Data to a server.]
+6.1 Vendor will provide the app and license server as described in the Terms of Service and Privacy Notice, and will not change the architecture so that Student Data leaves the device without first amending this DPA and obtaining the District's written agreement. Vendor commits to that amend-before-ship order, the same commitment made in the Business Associate Agreement, Section 3.3.
 
 6.2 Vendor will limit access to License and Billing Data to what is needed to operate licensing, deliver and resend keys, and handle support and accounting. [LAWYER REVIEW / FACT CHECK — Vendor is currently a sole operator. Do not add workforce, background-check, or training commitments that do not exist. If staff are ever added, this section needs named administrative safeguards.]
 
@@ -159,7 +162,7 @@ Tallymetrics is used with populations and in settings where both HIPAA and FERPA
 
 ## 14. General
 
-- **Governing law:** the laws of the State of [DECISION 2 — prefilled, confirm or change: Oregon], without regard to its conflict-of-law rules. [LAWYER REVIEW — public-agency buyers may require their own state's law; open in the Dec 22 legal README.]
+- **Governing law:** the laws of the State of Oregon, without regard to its conflict-of-law rules. [LAWYER REVIEW — public-agency buyers may require their own state's law; open in the Dec 22 legal README.]
 - **Entire student-data agreement:** for student data, this DPA plus the Privacy Notice describe the whole arrangement; if a District purchase order or District DPA conflicts, [LAWYER REVIEW — state which controls; Terms §13 currently says a signed order or DPA wins for district purchases].
 - **Amendments:** in writing, signed by both parties, except Subprocessor notice under Section 10.
 - **Notices:** to the contact on page 1 for Vendor, and to [blank — District notice contact] for the District.
@@ -168,9 +171,9 @@ Tallymetrics is used with populations and in settings where both HIPAA and FERPA
 
 **[DRAFT — NOT FOR SIGNATURE]**
 
-Vendor: [DECISION 1 — Devin Lewis, doing business as Tallymetrics]
+Vendor: Tallymetrics LLC [NOTE — sign only after the LLC filing is complete; before then, the party is Devin Lewis, doing business as Tallymetrics]
 
-Signature: ______________________________  Name / title: ______________________________  Date: ____________
+Signature: ______________________________  Devin Lewis, Sole Member  Date: ____________
 
 District: [blank — legal name]
 

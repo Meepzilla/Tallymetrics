@@ -126,7 +126,7 @@ export default function DataEntryContent() {
     else setAccessLockDialog('set');
   }, [uid]);
   
-  // UI State moved from useStudentData
+  // What is entered on each student's card, by student id.
   const [studentSessionStates, setStudentSessionStates] = useState<Record<string, StudentSessionState>>({});
   const statesRef = useRef(studentSessionStates);
   statesRef.current = studentSessionStates;
@@ -1046,7 +1046,7 @@ export default function DataEntryContent() {
           <DataEntrySaveBar
             barRef={saveBarRef}
             touchControls={{
-              activeStudentsInSlots, studentSessionStates, focusedStudentSlotIndex, setFocusedStudentSlotIndex,
+              activeStudentsInSlots, studentSessionStates, focusedStudentSlotIndex,
               focusedGoalIndexByStudentId, setFocusedGoalIndexByStudentId, showArchivedByStudentId,
               selectionModalType, setSelectionModalType,
             }}

@@ -56,7 +56,7 @@ export default function AppLayout({
   const [isSidebarEnabled, setIsSidebarEnabled] = useState(false);
 
   // Settings → Menu bar position. At the bottom, the menu bar is part of the page, just above the footer (see the
-  // layout below). Read from the class set on <html> before the first paint (menu-position.ts), so it doesn't jump;
+  // layout below). Read from the class set on <html> before the first paint (display-scale.ts), so it doesn't jump;
   // the first render is the loading screen either way, so server and browser agree. The only place it is tracked.
   const [menuAtBottom, setMenuAtBottom] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('menu-bottom'));
   useEffect(() => {
