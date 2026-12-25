@@ -277,6 +277,20 @@ describe('after buying (/license-purchased/)', () => {
     expect(container.textContent).toContain(KEY);
   });
 
+  it('says the key is also emailed only when the server emails it, and still does after activating', async () => {
+    for (const emailing of [true, false]) {
+      window.history.replaceState(null, '', '/license-purchased/?session_id=cs_test_123');
+      client.waitForCheckoutKey.mockResolvedValue({ ok: true, key: KEY, emailing });
+      client.activateLicense.mockResolvedValue({ ok: true, status: { state: 'active', plan: 'yearly' } });
+      await render(<LicensePurchasedPage />);
+      await click(button(/Activate on this device/));
+      expect(/also arrive by email/.test(container.textContent!)).toBe(emailing);
+      expect(/isn.t in your receipt email/.test(container.textContent!)).toBe(!emailing);
+      act(() => root!.unmount());
+      container.remove();
+    }
+  });
+
   it('forgets the checkout once its day has passed', async () => {
     sessionStorage.setItem(storageKey('checkout_session'), 'cs_test_123');
     window.history.replaceState(null, '', '/license-purchased/');

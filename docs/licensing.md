@@ -94,6 +94,7 @@ This is how production was turned on, kept as the checklist for a fresh environm
    - `ADMIN_TOKEN`: another long random string, at least 32 characters, for issuing developer codes.
    - `STRIPE_WEBHOOK_SECRET`: from step 4.
    - `KEY_VAULT_SECRET_V2`: optional, described under Staging below.
+   - `RESEND_API_KEY`: optional, turns on the buyer's key email (see The key email below).
 4. **Set up Stripe**:
    - Make the two products ($24 a month, $219 a year), and a Payment Link for each, with metadata `plan` set to `monthly` or `yearly`.
    - Set each Payment Link's success URL to `https://<app address>/license-purchased/?session_id={CHECKOUT_SESSION_ID}`.
@@ -142,6 +143,16 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. It keeps the ID for that tab only (sessionStorage), so the key comes back if the page reloads before the buyer copies it. Checkout returns to the browser, not to a Home Screen app, so the page also says to copy the key into that app. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt. For a revoked license it answers 410 "revoked" at any time; `admin/checkout-key` still gives the key.
 3. Subscribers cancel or change cards through "Manage subscription", which goes to Stripe's customer portal. Settings → License gives the steps under "Stop automatic renewal", the refund page links there too, and someone on another license (a district's, for example) is reminded that a solo plan of their own keeps renewing. The portal ends the subscription at the end of the paid period.
 4. To stop a renewal for a customer who writes in, open their license in the admin app and use **Stop renewal** (`tallymetrics-admin`, README → Stopping a renewal). It does the same as the portal: no refund, and the license runs to the end of the paid period.
+
+### The key email
+
+When Stripe says a checkout was paid, the license server emails the key to the address given at checkout (`worker/licensing/key-email.ts`), through [Resend](https://resend.com). It is off until the `tallymetrics` Worker has the secret `RESEND_API_KEY`. The sender is `LICENSE_EMAIL_FROM` in `wrangler.jsonc`, and replies go to the contact address. To turn it on, before the release that announces it is merged (an extra secret does nothing until then, and a purchase made while it is off is never emailed later):
+
+1. In Resend, add the domain `mail.tallymetrics.app` (a subdomain, so its records can't affect email for the main address) and add the DNS records it shows to the tallymetrics.app zone in Cloudflare, each set to DNS only. Wait until Resend says Verified. Leave open and click tracking off.
+2. Create an API key with sending access only.
+3. `npx wrangler secret put RESEND_API_KEY`, or in the Cloudflare dashboard, on the `tallymetrics` Worker.
+
+A failed email never undoes or delays the license. The webhook answers 409, so Stripe delivers the event again and the key is emailed then, for up to 24 hours. Until it works, the delivery shows as failed in Stripe with the reason. An address Resend finds invalid isn't tried again. Each send carries an idempotency key made from the checkout, so repeated deliveries send one email. With `0006-key-emailed.sql` applied, `licenses.key_emailed_at` says when it was sent. To send a key again, use **Email this key** on the license's page in the admin app.
 
 If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the admin route, which has no time limit:
 ```bash

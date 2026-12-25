@@ -32,6 +32,10 @@ export class MemoryLicenseStore implements LicenseStore {
     const l = this.licenses.get(id);
     if (l) this.licenses.set(id, { ...l, ...changes, updated_at: now });
   }
+  async markKeyEmailed(id: string, now: number) {
+    const l = this.licenses.get(id);
+    if (l) this.licenses.set(id, { ...l, key_emailed_at: now });
+  }
   async activations(licenseId: string) {
     return [...(this.devices.get(licenseId)?.keys() ?? [])];
   }

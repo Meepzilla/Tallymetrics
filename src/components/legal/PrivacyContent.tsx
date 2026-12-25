@@ -127,7 +127,7 @@ function BusinessSection() {
       </p>
       <p>
         <strong>Who handles it for us.</strong> Cloudflare hosts the license records, Stripe handles online payments, and
-        Resend delivers emails sent by the district portal and our license admin app. Messages you send us are held by our email provider. We
+        Resend delivers the emails sent by our license server (your key after you buy online), the district portal and our license admin app. Messages you send us are held by our email provider. We
         don&apos;t sell business information, share it for advertising, or use it to build advertising profiles.
       </p>
     </Section>
@@ -155,6 +155,11 @@ export default function PrivacyContent() {
               ? "Student data is never sent to a server, the developer, or anyone else. The app itself sends only license checks (your license key, a random device ID, the app version and the kind of device and browser) and, for a free trial, the day it started and, unless you turn it off, the device's random ID and kind. If you buy online, it also gives Stripe the device ID and uses Stripe's checkout reference to fetch your key (see Licenses and payments). It has no accounts or advertising, and doesn't track what you do in it. We keep the business records needed to sell and support licenses, and use totals from them to run the business (see Business information)."
               : 'Nothing is sent to a server, the developer, or anyone else. There are no accounts, analytics, advertising or tracking.'}
           </p>
+          {licensing && (
+            <p className="mt-3">
+              <strong>Changed December 25, 2026 (app version 6.14.0):</strong> when you buy online, the license server now sends your license key to the email address you gave at checkout, through Resend, which delivers our email.
+            </p>
+          )}
           <p className="mt-3">
             Published by Devin Lewis, doing business as {APP_NAME} (“we”, “us”).
             {/* Becomes Tallymetrics LLC once it is filed and in effect, as on the Terms page. */}

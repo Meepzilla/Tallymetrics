@@ -9,7 +9,9 @@
   "compatibility_date": "2026-10-01",
   "main": "worker/index.js",
   "previews": {},
-  "vars": { "LICENSING_ENABLED": "true" },
+  // LICENSE_EMAIL_FROM: who the buyer's key email comes from (worker/licensing/key-email.ts). Its domain must be verified in
+  // Resend. Nothing is sent until the secret RESEND_API_KEY is set too.
+  "vars": { "LICENSING_ENABLED": "true", "LICENSE_EMAIL_FROM": "Tallymetrics <licenses@mail.tallymetrics.app>" },
   "d1_databases": [
     {
       "binding": "LICENSE_DB",

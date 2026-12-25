@@ -5,7 +5,9 @@
 // through checkout: they are issued by hand (admin/issue, or the admin app for districts).
 //
 // Events handled (choose these when adding the webhook endpoint in Stripe):
-// - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license.
+// - checkout.session.completed, checkout.session.async_payment_succeeded: a paid checkout creates its license, and its key
+//   is emailed to the buyer (key-email.ts). If the email can't be sent for now, the event is answered with an error, so
+//   Stripe delivers it again and the key is emailed then. The license works meanwhile.
 // - customer.subscription.created, customer.subscription.updated: the license runs to the end of the paid period
 //   (this event also arrives on each renewal) while the subscription is active or trialing; a past_due or other
 //   unpaid status leaves it as it is; a subscription that has ended or stopped being paid is cancelled.
@@ -17,6 +19,7 @@
 // A refund ends a license only by cancelling its subscription (refund and cancel in Stripe), or by admin/revoke.
 
 import { checkoutLicenseKey, hmacSha256Hex, randomId, sha256Hex, timingSafeEqual, vaultEncrypt } from './crypto';
+import type { KeyEmail, KeyEmailResult } from './key-email';
 import type { LicenseRecord, LicenseStore } from './store';
 import type { LicensePlan } from '../../src/lib/licensing/token';
 
@@ -89,7 +92,14 @@ export const STRIPE_KEY_VAULT_VERSION = 2;
  * keySecret works out each buyer's key. vaultSecretV2 (KEY_VAULT_SECRET_V2), when set, also stores an encrypted copy
  * of the key that the admin app can reveal; without it the license is hash-only.
  */
-export interface WebhookContext { store: LicenseStore; keySecret: string; vaultSecretV2?: string; now: number }
+export interface WebhookContext {
+  store: LicenseStore;
+  keySecret: string;
+  vaultSecretV2?: string;
+  now: number;
+  /** Emails a buyer their key. Absent when the Worker isn't set up to send email. */
+  emailKey?: (email: KeyEmail) => Promise<KeyEmailResult>;
+}
 
 type VaultFields = Pick<LicenseRecord, 'key_ciphertext' | 'key_nonce' | 'key_last4' | 'key_vault_version'>;
 
@@ -106,6 +116,30 @@ async function vaultFields(key: string, secret: string | undefined): Promise<Vau
 /** retry: the event can't be applied yet, so the webhook answers with an error and Stripe delivers it again. */
 export type WebhookOutcome = { handled: boolean; note: string; retry?: boolean };
 
+/**
+ * How long after a checkout made its license the key may still be emailed by a repeated delivery. It ends the retries, and
+ * stops an old event sent again by hand from emailing a key out of the blue. Resend remembers a sent email as long.
+ */
+export const KEY_EMAIL_WINDOW_MS = DAY_MS;
+
+/** Emails the buyer their key, once. It never undoes or holds up the license, which exists by now. */
+async function emailKey(license: LicenseRecord, key: () => Promise<string>, note: string, ctx: WebhookContext): Promise<WebhookOutcome> {
+  const { plan, stripe_checkout_session_id: sessionId } = license;
+  if (!ctx.emailKey || !license.email || !sessionId || license.key_emailed_at || license.status !== 'active'
+    || (plan !== 'monthly' && plan !== 'yearly') || ctx.now - license.created_at > KEY_EMAIL_WINDOW_MS) return { handled: true, note };
+  const result = await ctx.emailKey({ to: license.email, key: await key(), plan, sessionId });
+  if (!result.sent) {
+    console.error('License key email not sent:', result.reason);
+    return { handled: !result.retry, note: `${note}, key not emailed (${result.reason})`, ...(result.retry ? { retry: true } : {}) };
+  }
+  try {
+    await ctx.store.markKeyEmailed(license.id, ctx.now);
+  } catch {
+    // The column isn't there yet (0006-key-emailed.sql), or the write failed: the email is sent all the same.
+  }
+  return { handled: true, note: `${note}, key emailed` };
+}
+
 async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promise<WebhookOutcome> {
   const sessionId = str(session.id);
   if (!sessionId) return { handled: false, note: 'no session id' };
@@ -114,7 +148,9 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
   }
   const plan = str((session.metadata as StripeObject | undefined)?.plan);
   if (plan !== 'monthly' && plan !== 'yearly') return { handled: false, note: 'no plan in metadata' };
-  if (await ctx.store.findByStripe('stripe_checkout_session_id', sessionId)) return { handled: true, note: 'already created' };
+  // Made by an earlier delivery, which may not have been able to email the key.
+  const existing = await ctx.store.findByStripe('stripe_checkout_session_id', sessionId);
+  if (existing) return emailKey(existing, () => checkoutLicenseKey(ctx.keySecret, sessionId), 'already created', ctx);
 
   const key = await checkoutLicenseKey(ctx.keySecret, sessionId);
   const subscription = idOf(session.subscription);
@@ -138,25 +174,30 @@ async function handleCheckout(session: StripeObject, ctx: WebhookContext): Promi
     // The app install that clicked Buy (its device ID, set on the payment link), or null when the link had none.
     client_reference_id: str(session.client_reference_id),
   };
+  const created = () => emailKey(record, async () => key, `created ${plan} license`, ctx);
   const vault = await vaultFields(key, ctx.vaultSecretV2);
+  let stored = false;
   if (vault) {
     try {
       await ctx.store.insert({ ...record, ...vault });
-      return { handled: true, note: `created ${plan} license` };
+      stored = true;
     } catch {
       // A vault problem (such as a database without the vault columns) never fails the purchase: store it hash-only.
       // Any other failure happens again below and is reported as before.
     }
   }
+  if (stored) return created();
   try {
     await ctx.store.insert(record);
   } catch (error) {
     // Stripe can deliver the same checkout twice at once (or as both completed and async_payment_succeeded): the
     // other delivery made the license between the check above and this insert. Anything else is a real failure.
-    if (await ctx.store.findByStripe('stripe_checkout_session_id', sessionId)) return { handled: true, note: 'already created' };
+    // Its key is emailed from here too: this delivery is recorded as handled, so it must not hide an email that failed.
+    const made = await ctx.store.findByStripe('stripe_checkout_session_id', sessionId);
+    if (made) return emailKey(made, async () => key, 'already created', ctx);
     throw error;
   }
-  return { handled: true, note: `created ${plan} license` };
+  return created();
 }
 
 async function handleSubscription(sub: StripeObject, deleted: boolean, ctx: WebhookContext, createdMs: number | null): Promise<WebhookOutcome> {

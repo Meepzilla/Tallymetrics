@@ -6,6 +6,8 @@ In effect and last updated December 25, 2026
 
 **In short:** Tallymetrics keeps student information only on the device where you enter it. Student data is never sent to a server, the developer, or anyone else. The app itself sends only license checks (your license key, a random device ID, the app version and the kind of device and browser) and, for a free trial, the day it started and, unless you turn it off, the device's random ID and kind. If you buy online, it also gives Stripe the device ID and uses Stripe's checkout reference to fetch your key (see Licenses and payments). It has no accounts or advertising, and doesn't track what you do in it. We keep the business records needed to sell and support licenses, and use totals from them to run the business (see Business information).
 
+**Changed December 25, 2026 (app version 6.14.0):** when you buy online, the license server now sends your license key to the email address you gave at checkout, through Resend, which delivers our email.
+
 Published by Devin Lewis, doing business as Tallymetrics ("we", "us").
 
 ## Who this covers
@@ -75,7 +77,7 @@ This is what we keep to sell, support and run Tallymetrics. None of it is studen
 
 **Email.** We use email addresses to deliver keys and sign-in links, and to write about your license, purchase, renewal or support request, or about changes to our terms or this notice. We send marketing or survey emails only if you have agreed to them, and you can stop them at any time.
 
-**Who handles it for us.** Cloudflare hosts the license records, Stripe handles online payments, and Resend delivers emails sent by the district portal and our license admin app. Messages you send us are held by our email provider. We don't sell business information, share it for advertising, or use it to build advertising profiles.
+**Who handles it for us.** Cloudflare hosts the license records, Stripe handles online payments, and Resend delivers the emails sent by our license server (your key after you buy online), the district portal and our license admin app. Messages you send us are held by our email provider. We don't sell business information, share it for advertising, or use it to build advertising profiles.
 
 ## Who can see it
 

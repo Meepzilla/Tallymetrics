@@ -34,7 +34,7 @@ type View =
   | { kind: 'loading' }
   | { kind: 'no-session' }
   | { kind: 'error'; message: string }
-  | { kind: 'key'; key: string; activated: boolean; activateError?: string };
+  | { kind: 'key'; key: string; emailing: boolean; activated: boolean; activateError?: string };
 
 export default function LicensePurchasedPage() {
   const [view, setView] = useState<View>(() => (licensingEnabled() ? { kind: 'loading' } : { kind: 'off' }));
@@ -58,7 +58,7 @@ export default function LicensePurchasedPage() {
       if (result.ok) {
         keepCheckout(sessionId);
         forgetSessionId();
-        setView({ kind: 'key', key: result.key, activated: false });
+        setView({ kind: 'key', key: result.key, emailing: result.emailing, activated: false });
       } else if (result.error === 'pending') {
         setView({ kind: 'error', message: 'Your payment hasn\'t reached the license server yet. Wait a minute, then reload this page. If it still doesn\'t appear, write to devinllewis+tallymetrics@pm.me with your receipt: your key can be recovered from it.' });
       } else if (result.error === 'expired') {
@@ -87,15 +87,15 @@ export default function LicensePurchasedPage() {
     }
   };
 
-  const activate = async (key: string) => {
+  const activate = async (key: string, emailing: boolean) => {
     setBusy(true);
     const result = await activateLicense(key);
     setBusy(false);
     // As in Settings → License: the new license should lift read-only now, not at the app's next check.
     if (result.ok) void refreshEntitlement({ afterChange: true });
     setView(result.ok
-      ? { kind: 'key', key, activated: true }
-      : { kind: 'key', key, activated: false, activateError: LICENSE_ERROR_MESSAGES[result.error] });
+      ? { kind: 'key', key, emailing, activated: true }
+      : { kind: 'key', key, emailing, activated: false, activateError: LICENSE_ERROR_MESSAGES[result.error] });
   };
 
   return (
@@ -119,8 +119,11 @@ export default function LicensePurchasedPage() {
               <p>Your license key:</p>
               <p className="rounded-lg border p-4 text-center font-mono text-2xl tracking-wider select-all">{view.key}</p>
               <p className="text-sm text-muted-foreground">
+                {view.emailing
+                  ? <>It should also arrive by email at the address you gave at checkout, separately from your receipt. Check your junk folder if you don&apos;t see it. </>
+                  : <>It isn&apos;t in your receipt email. </>}
                 Save it somewhere safe, such as a password manager. You&apos;ll need it to use Tallymetrics on another
-                device, and it isn&apos;t in your receipt email.
+                device.
               </p>
               {/* Checkout returns to the browser, whose storage the Home Screen app doesn't share, so this stays after activating. */}
               <p className="rounded-lg border p-4 text-sm">
@@ -131,7 +134,7 @@ export default function LicensePurchasedPage() {
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={() => copy(view.key)}>{copied ? 'Copied' : 'Copy key'}</Button>
                 {!view.activated && (
-                  <Button type="button" onClick={() => activate(view.key)} disabled={busy}>
+                  <Button type="button" onClick={() => activate(view.key, view.emailing)} disabled={busy}>
                     {busy ? 'Activating…' : 'Activate on this device'}
                   </Button>
                 )}

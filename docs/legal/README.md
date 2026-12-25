@@ -23,7 +23,7 @@ They are written to match what the code does, but they are not legal advice and 
 
 ## Questions for the lawyer
 
-1. **Automatic renewal.** Oregon's automatic renewal law (ORS 646A.292–646A.295) and similar laws elsewhere require clear disclosure of renewal terms before purchase, consent, an acknowledgment after purchase, and an easy way to cancel online. Check that the checkout wording, Stripe's receipt and the customer portal meet them.
+1. **Automatic renewal.** Oregon's automatic renewal law (ORS 646A.292–646A.295) and similar laws elsewhere require clear disclosure of renewal terms before purchase, consent, an acknowledgment after purchase, and an easy way to cancel online. Check that the checkout wording, Stripe's receipt, the key email sent after a purchase (`worker/licensing/key-email.ts`) and the customer portal meet them.
 2. **Liability cap and warranty disclaimer** wording for consumers and for public-agency buyers, who often can't accept some limits.
 3. **District orders.** Districts usually send their own terms or a purchase order, and may require their data privacy agreement. Decide which document wins when they conflict.
 4. **Sales tax** on software subscriptions in the states you sell to (Stripe Tax can report it).

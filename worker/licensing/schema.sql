@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS licenses (
   key_ciphertext TEXT,
   key_nonce TEXT,
   key_last4 TEXT,
-  key_vault_version INTEGER
+  key_vault_version INTEGER,
+  -- When the key was last emailed to the address above (ms since 1970). NULL when it never was.
+  key_emailed_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS activations (
