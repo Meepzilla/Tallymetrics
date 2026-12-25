@@ -61,7 +61,7 @@ Settings → License has a Buy button for each solo plan, from `paymentLink` in 
 
 A link also has to be **active in Stripe**. Turn it on in Stripe before an app version with the button goes live, because a deactivated link opens a page that says so. To stop selling, deactivate the links in Stripe (it works at once, for every copy of the app), then set `paymentLink` to `null`, which shows "Not available yet". Keys, trials, renewals and Manage subscription work either way.
 
-The renewal terms, with links to the Terms and refund policy, are above the buttons. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links still return to the old workers.dev address: change them to app.tallymetrics.app ([the move](roadmap.md#moving-to-apptallymetricsapp), step 4). tallymetrics.app itself is the marketing page and can't show a key.
+The renewal terms, with links to the Terms and refund policy, are above the buttons. A lawyer hasn't reviewed the documents or the checkout wording yet (automatic renewal above all, see [legal/](legal/README.md)). Stripe Tax is off on both links, so no sales tax is collected. In Stripe's failed-payment settings, choose to cancel the subscription once retries run out: the license server treats `unpaid` as ended for good, so someone who paid late would need a new key. Both links send buyers to `https://app.tallymetrics.app/license-purchased/` since 25 December 2026. tallymetrics.app itself is the marketing page and can't show a key.
 
 ## Not finished yet
 
@@ -140,7 +140,8 @@ A second Worker, `tallymetrics-staging` (`wrangler.staging.jsonc`), with its **o
 **Clinicians buy for themselves.**
 1. They see the plans in Settings → License, which links to Stripe's checkout.
 2. After paying, Stripe sends them to `/license-purchased/`. That page asks the license server for their key, shows it with Copy and "Activate on this device" buttons, and then removes the checkout ID from the address bar. It keeps the ID for that tab only (sessionStorage), so the key comes back if the page reloads before the buyer copies it. Checkout returns to the browser, not to a Home Screen app, so the page also says to copy the key into that app. The checkout ID gives the key for 24 hours after the license was created; after that `checkout-key` answers 410 "expired" and the page tells the buyer to contact support with their receipt. For a revoked license it answers 410 "revoked" at any time; `admin/checkout-key` still gives the key.
-3. Subscribers cancel or change cards through the "Manage subscription" link, which goes to Stripe's customer portal.
+3. Subscribers cancel or change cards through "Manage subscription", which goes to Stripe's customer portal. Settings → License gives the steps under "Stop automatic renewal", the refund page links there too, and someone on another license (a district's, for example) is reminded that a solo plan of their own keeps renewing. The portal ends the subscription at the end of the paid period.
+4. To stop a renewal for a customer who writes in, open their license in the admin app and use **Stop renewal** (`tallymetrics-admin`, README → Stopping a renewal). It does the same as the portal: no refund, and the license runs to the end of the paid period.
 
 If a buyer loses their key, find the checkout's ID (`cs_…`) in the Stripe dashboard and call the admin route, which has no time limit:
 ```bash

@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 25, 2026 · Tallymetrics 6.13.0
+Last updated: December 25, 2026 · Tallymetrics 6.13.1
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 
@@ -82,7 +82,7 @@ A browser keeps each web address's data separate, so **a device's students and s
 1. Done: both domains bought, and app.tallymetrics.app added to the `tallymetrics` Worker as a custom domain. The workers.dev address stays on, with the same app and license server.
 2. Done: the old address shows a notice with the steps for moving (`src/components/MoveNotice.tsx`).
 3. On each device, follow that notice: add the new address to the Home Screen and set a passcode, back up at the old address, restore at the new one with **Replace All Data**, enter the license key, check everything, set the school name and school year again (they aren't in the backup), and only then remove the license at the old address.
-4. Set the success URL of each Stripe Payment Link to `https://app.tallymetrics.app/license-purchased/?session_id={CHECKOUT_SESSION_ID}`. The webhook can stay on the old address while that is on. The Android app isn't affected by the move.
+4. Done: both live Stripe Payment Links send buyers to `https://app.tallymetrics.app/license-purchased/?session_id={CHECKOUT_SESSION_ID}`. The webhook can stay on the old address while that is on. The Android app isn't affected by the move.
 5. Tell district IT to allow app.tallymetrics.app, if they filter web addresses.
 
 ### Data safety without a server
