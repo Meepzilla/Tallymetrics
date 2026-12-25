@@ -120,7 +120,7 @@ To try the production build locally: `npm run build:static && npx serve out`.
 | `worker/` | The Cloudflare Worker: the HTTPS redirect (`index.js`) and the license server (`licensing/`, on in production; see `docs/licensing.md`) |
 | `docs/` | [IT overview](docs/it-overview.md), [licensing](docs/licensing.md), [roadmap](docs/roadmap.md), [optional usage analytics spec](docs/usage-analytics-spec.md) (proposed, not built), [security test report](docs/security-test-report.md), [accessibility report](docs/accessibility-conformance-report.md), [data privacy agreement answers](docs/data-privacy-agreement-prep.md), [legal documents](docs/legal/README.md) and the goal bank review CSV |
 
-Every pull request runs the type check, lint, the unit tests, the static build and the browser tests (`.github/workflows/checks.yml`). Add or update tests in `src/lib/__tests__/` when you change logic in `src/lib/`.
+Every pull request runs the type check, lint, the unit tests, the static build and the browser tests (`.github/workflows/checks.yml`). They don't run again after a merge, so merge only when they have passed, and update the branch first if `master` has changed since. Add or update tests in `src/lib/__tests__/` when you change logic in `src/lib/`.
 
 When you change features, add them to What's New and update the Help page if the change affects how the app is used. What's New is a list of versioned releases in `src/data/changelog.ts`, newest first. Each release has a version, a date, a short title, a one-sentence summary and its changes, each marked `added`, `improved` or `fixed` with a one-line summary and an optional detail. To release:
 
@@ -153,7 +153,9 @@ Updates download in the background. A new version starts by itself while the loc
 
 ## Android app
 
-GitHub Actions builds the app on every push to `master` and on pull requests (`.github/workflows/android-apk.yml`). A pull request builds a release APK signed with a throwaway key, only to check that it builds; that APK is never uploaded. A push to `master` publishes an installable APK only when the private release key is in the repository's secrets; without it the build is a check only. Release builds shrink the native code with R8. No signing key is kept in the repository: debug builds use each machine's own debug key and are for testing only.
+**Paused since 25 December 2026.** The Android app isn't supported or updated for now. Its code stays in the repository, but pull requests and merges no longer build it, so check that it still builds before starting again. The rest of this section is for when that happens.
+
+An APK is built only by hand: in the repository's **Actions** tab, open **Android APK** and choose **Run workflow** (`.github/workflows/android-apk.yml`). It uploads an installable APK only when the private release key is in the repository's secrets; without it the build is a check only. Release builds shrink the native code with R8. No signing key is kept in the repository: debug builds use each machine's own debug key and are for testing only.
 
 **Not ready to hand out yet.** The free trial runs in the Android app, but a license key can't be activated there, so the app becomes read-only when the trial ends. See the Android note in [docs/licensing.md](docs/licensing.md).
 
@@ -166,7 +168,7 @@ base64 -w0 ascended-release.keystore > ascended-release.keystore.b64   # macOS: 
 
 Then in GitHub: Settings → Secrets and variables → Actions → New repository secret, add `ANDROID_KEYSTORE_BASE64` (the contents of the `.b64` file), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`ascended`, from the app's former name; it only has to match the key's alias) and `ANDROID_KEY_PASSWORD`. Keep the keystore file and passwords somewhere safe outside the repository (a password manager): every future update must be signed with the same key, and a lost key means teachers have to reinstall.
 
-**Installing.** Open the latest **Android APK** run in the repository's **Actions** tab (or start one with **Run workflow**), download the **Tallymetrics-apk** artifact, unzip it to get `Tallymetrics.apk`, and open it on the device (allow installing from that source). Later APKs install over it and keep the data. Don't uninstall to update: uninstalling deletes the data.
+**Installing.** Open the **Android APK** run you started in the **Actions** tab, download the **Tallymetrics-apk** artifact, unzip it to get `Tallymetrics.apk`, and open it on the device (allow installing from that source). Later APKs install over it and keep the data. Don't uninstall to update: uninstalling deletes the data.
 
 **Moving from an earlier build (one time).** APKs built before 7 November 2026 were signed with a development key that was in this repository while it was public, so that key can't be trusted, and Android won't let the new, release-signed APK update them. On each device: save a backup in the old app (Settings → Backup & Restore), uninstall it, install the new APK and restore the backup (Replace).
 

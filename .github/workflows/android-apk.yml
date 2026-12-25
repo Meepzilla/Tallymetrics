@@ -1,15 +1,14 @@
 name: Android APK
 
+# The Android app is paused (25 December 2026): it isn't supported or updated for now, so nothing here runs by
+# itself. Pull requests and merges don't build it, and a change could break the Android build without anyone
+# noticing. To build an APK anyway, use Run workflow in the Actions tab.
+#
+# Before turning pull request builds back on, put them in a separate job without secrets: this one can read the
+# release signing key. (An earlier version of this file had one, called build-check.)
 on:
-  push:
-    branches: [master]
-  pull_request:
   workflow_dispatch:
 
-# Two jobs, so that a pull request never runs in a job that can read the release signing key.
-# - build-check (pull requests only): checks that the Android app still builds. It has no secrets and uploads nothing.
-# - build-release (pushes to master and manual runs only): the release build, signed with the key from the
-#   repository's secrets, and the APK teachers install.
 # Actions are pinned to full commit SHAs (the version tag is in the comment) so a moved tag can't change what runs.
 
 # The jobs only read the code: the token GitHub hands them can't push, comment or change the repository, even if a
@@ -18,60 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  build-check:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      # Checks the committed gradle-wrapper.jar against Gradle's published checksums before it runs.
-      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build web app and copy it into the Android project
-        run: npm run android:sync
-
-      # A release build, so code shrinking (R8), which debug builds skip, is checked before a merge. It is signed
-      # with a throwaway key made here, not the real release key, and is never uploaded or handed out.
-      - name: Build APK (check only)
-        working-directory: android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: throwaway
-          ANDROID_KEY_ALIAS: throwaway
-          ANDROID_KEY_PASSWORD: throwaway
-        run: |
-          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/throwaway.keystore"
-          keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -alias throwaway -keyalg RSA -keysize 2048 \
-            -validity 1 -storepass throwaway -keypass throwaway -dname "CN=Throwaway CI key"
-          ./gradlew assembleRelease
-
-      # Capacitor finds its plugins (files and sharing, which backups use) by class name when the app runs, so if
-      # shrinking removed or renamed one, the build would still pass but backups would fail on the device.
-      - name: Check that the Capacitor plugins are still in the APK
-        working-directory: android/app
-        run: |
-          unzip -p build/outputs/apk/release/app-release.apk 'classes*.dex' > "$RUNNER_TEMP/classes.dex"
-          plugins=$(jq -er '.[].classpath' src/main/assets/capacitor.plugins.json)
-          for plugin in $plugins; do
-            grep -aqF "L${plugin//.//};" "$RUNNER_TEMP/classes.dex" || { echo "::error::$plugin is missing from the APK"; exit 1; }
-            echo "Found $plugin"
-          done
-
   build-release:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -121,6 +67,19 @@ jobs:
             echo "release=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=No APK published::The release signing key isn't set in this repository's secrets, so the app was built as a check only. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD to publish an installable APK."
           fi
+
+      # Capacitor finds its plugins (files and sharing, which backups use) by class name when the app runs, so if
+      # shrinking (R8) removed or renamed one, the build would still pass but backups would fail on the device.
+      - name: Check that the Capacitor plugins are still in the APK
+        if: steps.apk.outputs.release == 'true'
+        working-directory: android/app
+        run: |
+          unzip -p build/outputs/apk/release/app-release.apk 'classes*.dex' > "$RUNNER_TEMP/classes.dex"
+          plugins=$(jq -er '.[].classpath' src/main/assets/capacitor.plugins.json)
+          for plugin in $plugins; do
+            grep -aqF "L${plugin//.//};" "$RUNNER_TEMP/classes.dex" || { echo "::error::$plugin is missing from the APK"; exit 1; }
+            echo "Found $plugin"
+          done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.apk.outputs.release == 'true'

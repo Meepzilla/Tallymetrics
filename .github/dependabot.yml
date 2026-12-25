@@ -7,8 +7,8 @@
 #   and patch versions come together; a major version (which can need code changes, e.g. Next.js or React)
 #   gets its own pull request.
 #
-# Every update is a pull request: CI (the Checks and Android workflows) and the preview builds run on it, and nothing changes
-# in the app until it is merged.
+# Every update is a pull request: the Checks workflow and the preview builds run on it, and nothing changes in the
+# app until it is merged. The Android app isn't built on pull requests while it is paused.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -19,6 +19,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Capacitor is the Android app's framework, and its packages only work when they share a major version. Major
+    # updates wait while the Android app is paused; security updates still come through.
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
     labels: [dependencies]
     commit-message:
       prefix: deps

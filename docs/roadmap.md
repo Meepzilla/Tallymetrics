@@ -22,7 +22,7 @@ This is a draft. The plan is now to sell Tallymetrics to clinicians and district
 
 ## Where Tallymetrics is today
 
-The product is feature-rich and mature: 30 goal types, 900+ goal templates, reports, imports, encryption, WCAG work, and iPad and Android delivery. Recent releases added session and SOAP notes, a simpler goal type picker, a Custom theme and Quick Backup, along with many fixes. The open risks are about adoption, trust, data living on a single device, and how the app is paid for.
+The product is feature-rich and mature: 30 goal types, 900+ goal templates, reports, imports, encryption, WCAG work, and delivery as an iPad Home Screen app or in any browser (the Android app is paused). Recent releases added session and SOAP notes, a simpler goal type picker, a Custom theme and Quick Backup, along with many fixes. The open risks are about adoption, trust, data living on a single device, and how the app is paid for.
 
 ## Now (next 4–6 weeks): make it safe to roll out
 
@@ -33,7 +33,6 @@ The product is feature-rich and mature: 30 goal types, 900+ goal templates, repo
 | **iPad accessibility check:** confirm pinch zoom and VoiceOver on a district iPad, including the goal type builder. | Accessibility reviewer | S |
 | **Reports chart accessibility:** done in 5.15.0. Every Reports chart has a name that says what it shows and a "Show data as table" button that swaps it for a table of the same figures. | Developer | L, done |
 | **Accessibility scan of newer features:** the Unknown function chart, the Count emerging forms switch, the Notes tab in the other themes (it was scanned in Dark only), and everything added since 5.3.1, including the licensing screens. (IEP dates on Reports, the One Tab at a Time notice and re-entering a session in a new goal type were scanned on 5.3.0.) Update the VPAT to match. | Developer, Accessibility reviewer | M |
-| **Android release key:** generate the release signing key and store it in the repository's secrets and a password manager. | Developer | S |
 | **Docs drift:** keep `it-overview.md` and `data-privacy-agreement-prep.md` up to date with each release, and add a test or release-checklist step so they track `package.json`. | Developer | S |
 
 ## Next (1–3 months)
@@ -90,7 +89,7 @@ A browser keeps each web address's data separate, so **a device's students and s
 | Item | Owner | Size |
 | --- | --- | --- |
 | **Backup nudges:** the Dashboard already shows a reminder when the last backup is more than 7 days old. The delete, restore and passcode screens already say to back up first. Left: a backup button in the delete and restore dialogs, and a prompt at end of year. | Developer | M |
-| **Scheduled export:** Capacitor Filesystem on Android, and a Share-sheet shortcut on iPad. | Developer | M |
+| **Scheduled export:** a Share-sheet shortcut on iPad (and Capacitor Filesystem on Android, if that app is taken up again). | Developer | M |
 | **Device-to-device transfer:** an encrypted file or QR flow for moving a caseload to a new iPad, replacing backup then restore with Replace. | Developer | L |
 | **Storage health:** Settings already shows storage use. Left: show whether persistent storage was granted, and warn when the browser refuses it. | Developer | S |
 
@@ -127,4 +126,4 @@ A browser keeps each web address's data separate, so **a device's students and s
 1. **Who is it for?** Decided: sold to individual clinicians and districts.
 2. **Who buys it?** Decided: individual clinicians by card; districts by quote and invoice.
 3. **Do users ask for sync or multi-device use?** This decides whether Later holds an optional sync feature or stays focused on a single device.
-4. **Is Android a real target or a side channel?** This sets how much the signing and filesystem work is worth, and whether Google Play billing rules apply.
+4. **Is Android a real target or a side channel?** Decided for now: paused on 25 December 2026. It isn't supported or updated, and its build runs only by hand. Taking it up again means building license activation for it first.

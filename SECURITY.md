@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The live app at https://app.tallymetrics.app (built from `master`) and, once one is released, the latest Android APK are supported. Older builds are not: update to the latest and check whether the problem is still there before reporting it.
+The live app at https://app.tallymetrics.app (built from `master`) is supported. Older builds are not: update to the latest and check whether the problem is still there before reporting it. The Android app is paused and isn't supported or updated.
 
 ## Reporting a vulnerability
 
@@ -14,7 +14,7 @@ Do not disclose the problem publicly until it is fixed. I will acknowledge your 
 
 ## Scope
 
-The web app and the Android app are in scope, including the passcode and PIN protection, encrypted storage, backups, imports and exports, and the build and hosting setup.
+The web app is in scope, including the passcode and PIN protection, encrypted storage, backups, imports and exports, and the build and hosting setup.
 
 ## What the app does with your data
 
@@ -29,12 +29,11 @@ The app runs entirely on the device. There is no account, no server receives stu
 - Password-protected backups use AES-256-GCM with a PBKDF2 key (600,000 rounds) and carry a SHA-256 checksum that is checked on restore. Saving an unprotected backup needs a box ticked and the word PLAINTEXT typed. A restore is read back after it is written and undone if it did not land.
 - The app makes no network requests except for its own files, the license checks and the free trial messages described above: the Content Security Policy limits connections to its own site, and beyond the count and records of free trials it has no analytics, tracking, AI or third-party services. The app sets no cookies.
 - Dependencies are updated monthly through Dependabot, with security fixes applied as soon as they arrive.
-- CodeQL code scanning runs on the repository.
 - The static build adds a strict Content Security Policy (only the app's own files and scripts, no pictures, fonts or other content from other sites, forms sent only to the app) and security headers, and the build fails if any of them is missing.
-- The Android app asks only for internet permission (to load its own files) and keeps student data out of Android's cloud backup and, on Android 12 and later, out of phone-to-phone transfer.
+- The Android app (paused) asks only for internet permission (to load its own files) and keeps student data out of Android's cloud backup and, on Android 12 and later, out of phone-to-phone transfer.
 - Imported files are size-checked before they are opened, including the unpacked and declared sizes of an Excel workbook; a backup over 50 MB is refused. Imported and restored data is checked where it comes in: impossible dates, unknown goal types and out-of-range values are rejected or left out, and the app says what was left out.
 - Damaged passcode or PIN settings make unlocking fail straight away with a clear message, and the key-strength setting is capped, so a tampered setting can't freeze the app.
 - Saves that fail (for example, when storage is full) are reported and the entries are kept; the app never reports a failed save as successful.
 - Record IDs come from the browser's cryptographic random number generator.
 - The GitHub Actions workflows run with a read-only token.
-- The Android release APK is signed with a private release key kept in the repository's secrets. No signing key is kept in the repository.
+- An Android release APK is signed with a private release key kept in the repository's secrets. No signing key is kept in the repository.
