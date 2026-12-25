@@ -51,7 +51,7 @@ Status: **on in production** (`LICENSING_ENABLED` is `true`, Stripe live mode). 
 | **Key activation, trial and enforcement in the app:** done. License card, purchase page, signed offline token, trial and read-only enforcement with a banner. Since 5.15.1, removing the stored trial start on a device with students doesn't restart the trial. | Developer | L, done |
 | **District and complimentary keys:** district clinicians each get their own key from the district's seat pool, issued in the admin app or district portal; the license server checks the district's status and term end at every check-in. The production database accepts these keys since 2026-12-22. Left: launch the district portal in production. Complimentary keys: done, issued by hand through `admin/issue`. A revoked key leaves devices at their next online check, with no grace period. | Developer | M |
 | **Staging:** Stripe sandbox (products, payment links, portal, webhook) and the staging signing keys are done, and the staging database is created and bound in `wrangler.staging.jsonc`. Left: the Worker secrets, the `staging/licensing` branch, deploy, and the end-to-end checklist. | Developer | M |
-| **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md) and on draft pages in the app; the in-app Privacy Notice has a Licenses and payments section. Left: lawyer review and confirming the prefilled decisions (such as the business name and support email). | Developer | M |
+| **Legal documents:** drafts of the Terms of Service and refund policy are in [legal/](legal/README.md) and on draft pages in the app; the in-app Privacy Notice has a Licenses and payments section. Left: lawyer review and confirming the prefilled decisions (such as the governing law and support email), and switching the in-app Terms page to Tallymetrics LLC once it is filed and in effect. | Developer | M |
 | **Read-only screens:** after the trial, editors refuse on save with a notice; show them as read-only instead. | Developer | M |
 | **Production launch:** licensing has been on since December 20, 2026. Left: turn solo checkout back on once the legal documents are published ([steps](licensing.md#solo-checkout-is-off)), and issue the owner's lifetime key if that isn't done yet. | Developer | S |
 
@@ -61,7 +61,7 @@ Not code, but each blocks taking money.
 
 | Item | Owner | Size |
 | --- | --- | --- |
-| **Business setup:** a legal entity (or a sole proprietorship with an EIN), a business bank account in the live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
+| **Business setup:** file Tallymetrics LLC (Oregon, effective January 1, 2027; not filed yet), a business bank account in the LLC's live Stripe account, and sales tax settings (Stripe Tax). | Developer | M |
 | **Lawyer review** of the Terms, refund policy and Privacy Notice, including Oregon's automatic renewal law. | Developer | M |
 | **Support:** confirm and publish the support email. The district quote contact is set in `plans.ts`. | Developer | S |
 | **District sales kit:** an updated IT overview and DPA answers (the licensing sections are drafted), a W-9, the VPAT, and a one-page PDF. | Developer, District IT | M |
