@@ -117,12 +117,13 @@ export default function TermsPage() {
           key, a random device ID and the App version, and, for a license bought online, the email address given at
           checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider’s
           checkout ID, which the purchase page sends once to show you your key. During a free trial it receives only the
-          day the trial started, once per device, and keeps only a total for each day.
+          day the trial started, once per device, and keeps only a total for each day. The Privacy Notice also covers
+          the business records we keep about customers and districts.
         </p>
         <p>
           The license server also keeps an <strong>encrypted, recoverable copy of your license key</strong>, so a lost
-          key can be reissued to the buyer. The copy is encrypted and can only be opened with a separate secret held
-          on the license admin service. For a district license, the server keeps the email address the district gave
+          key can be reissued to the buyer. The copy is encrypted and can only be opened with a secret that is kept separately
+          from the license database. For a district license, the server keeps the email address the district gave
           for the clinician and the same kind of encrypted copy. For a license we issue to you directly, it keeps the
           email address given for that license and the same kind of encrypted copy. The license server never receives
           student data. Our

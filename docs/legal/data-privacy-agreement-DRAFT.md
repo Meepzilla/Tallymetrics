@@ -51,9 +51,9 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 - the app version number;
 - just after an online purchase, Stripe's checkout reference, to fetch the new key.
 
-Separately, when a free trial is running on a device with no license key, the app sends the license server the day the trial started, once per device, with no other information. The server keeps only the number of trials started on each day, and Vendor uses it only to see how many trials are started, Section 4.3 notwithstanding.
+Separately, when a free trial is running on a device with no license key, the app sends the license server the day the trial started, once per device, with no other information. The server keeps only the number of trials started on each day, and Vendor uses it only as totals, to see how many trials are started and how that compares with purchases, Section 4.3 notwithstanding.
 
-3.2 **License records kept.** For each license, the server keeps: a fingerprint (hash) of the key rather than the key itself; plan, status, and end date; the devices the license is active on (random device IDs, app version, first and last seen dates); for online purchases, Stripe's reference numbers and the email address given at checkout, so the key can be delivered and resent; and an encrypted copy of the key so a lost key can be reissued to the buyer (that copy can only be opened with a separate secret held on the separate license admin service, not on the license server). For a district license, it keeps the email address the District gave for the clinician and the same kind of encrypted key copy. It keeps no student names and no card details.
+3.2 **License records kept.** For each license, the server keeps: a fingerprint (hash) of the key rather than the key itself; plan, status, and end date; the devices the license is active on (random device IDs, app version, first and last seen dates); for online purchases, Stripe's reference numbers and the email address given at checkout, so the key can be delivered and resent; and an encrypted copy of the key so a lost key can be reissued to the buyer (that copy can only be opened with a secret that is kept separately from the license database). For a district license, it keeps the email address the District gave for the clinician and the same kind of encrypted key copy. It keeps no student names and no card details. For the District as a customer, Vendor also keeps the organization's name, a contact's name and email address, seats and term dates, billing status, purchase order number and Vendor's notes on the order; its license administrators' email addresses, roles and sign-in times; and a log of changes to the organization and its licenses, which can include staff email addresses and the details of a removed device. Vendor works out totals from these records (such as licenses renewed and how soon new licenses are first used) to run the business. [LAWYER REVIEW — added 2026-12-25 to match the Privacy Notice's Business information section; Sections 3.1, 4.3 and 6.2 were widened to allow these totals. Confirm the District's own form allows them.]
 
 3.3 **Payments.** Payments are handled by Stripe. Stripe collects the buyer's name, email address, and card details under Stripe's own privacy policy. Vendor and the license server never see or store card numbers.
 
@@ -69,7 +69,7 @@ Separately, when a free trial is running on a device with no license key, the ap
 
 4.2 **School official designation.** To the extent any Student Data is treated as disclosed to Vendor — for example, if a clinician shows Vendor a screen or sends Vendor a file for support — the District designates Vendor as a **school official with a legitimate educational interest** under FERPA, 34 CFR § 99.31(a)(1)(i)(B), and Vendor will be under the District's direct control with respect to the use and maintenance of Education Records, will use them only for the purpose described in §4.3, and will not redisclose them except as §99.31(a)(1) and §99.33 permit. [LAWYER REVIEW — confirm the school-official criteria wording against §99.31(a)(1)(i)(B)(1)–(3), including the requirement that Vendor be subject to §99.33(a) use and redisclosure limits, and that the District's annual FERPA notification criteria are met by the District.]
 
-4.3 **Purpose limitation.** Vendor will use Student Data (if any is ever in its hands under §4.2) and License and Billing Data only to provide, license, secure, and support Tallymetrics under the Agreement. No other purpose is permitted.
+4.3 **Purpose limitation.** Vendor will use Student Data (if any is ever in its hands under §4.2) and License and Billing Data only to provide, license, secure, and support Tallymetrics under the Agreement, and, for License and Billing Data only, to manage renewals and work out the totals described in Section 3.2. No other purpose is permitted.
 
 4.4 **No sale, no advertising, no profiling, no AI training.** Vendor does not and will not: sell Student Data or License and Billing Data; use it for advertising or marketing to students or families; use it to build profiles of students; or use it to train artificial intelligence or machine learning models. This matches the app's Privacy Notice and Oregon's Student Information Protection Act (ORS 336.184). [LAWYER REVIEW — confirm ORS 336.184 citation and any Oregon-specific DPA terms the District requires.]
 
@@ -85,7 +85,7 @@ Separately, when a free trial is running on a device with no license key, the ap
 
 6.1 Vendor will provide the app and license server as described in the Terms of Service and Privacy Notice, and will not change the architecture so that Student Data leaves the device without first amending this DPA and obtaining the District's written agreement. Vendor commits to that amend-before-ship order, the same commitment made in the Business Associate Agreement, Section 3.3.
 
-6.2 Vendor will limit access to License and Billing Data to what is needed to operate licensing, deliver and resend keys, and handle support and accounting. [LAWYER REVIEW / FACT CHECK — Vendor is currently a sole operator. Do not add workforce, background-check, or training commitments that do not exist. If staff are ever added, this section needs named administrative safeguards.]
+6.2 Vendor will limit access to License and Billing Data to what is needed to operate licensing, deliver and resend keys, and handle support, renewals, accounting and the totals in Section 3.2. [LAWYER REVIEW / FACT CHECK — Vendor is currently a sole operator. Do not add workforce, background-check, or training commitments that do not exist. If staff are ever added, this section needs named administrative safeguards.]
 
 6.3 Vendor will respond to District privacy questions and requests about License and Billing Data sent to the contact on page 1.
 
@@ -95,7 +95,7 @@ Vendor does not claim controls it does not have. The measures below are the comp
 
 ### 7.1 License server and billing data (Vendor side)
 
-- License keys are stored as hashes; the recoverable copy kept for reissue is encrypted, and the secret that opens it is held on a separate admin service, not on the license server.
+- License keys are stored as hashes; the recoverable copy kept for reissue is encrypted, and the secret that opens it is kept separately from the license database.
 - The license server does not record IP addresses.
 - The app allows only its own scripts to run (content security policy) and ships no third-party code; the PDF reader used for imports runs inside the app from the app's own files.
 - Payments are processed by Stripe; card data never touches Vendor systems.
@@ -136,7 +136,9 @@ Vendor uses only the following Subprocessors, and only for license and billing f
 | Subprocessor | Function | Data it touches |
 | --- | --- | --- |
 | Cloudflare | App hosting; license server (Workers) and license database (D1) | App code requests (IP address, time, path, seen transiently to answer); license key, random device ID, app version, Stripe checkout reference; stored license records in §3.2; the day a free trial started and the total per day (§3.1) |
-| Stripe | Payment processing | Buyer name, email address, and card details, collected by Stripe under its own privacy policy. Vendor never sees card numbers. |
+| Resend | Email delivery for the district portal and license admin app (license keys, sign-in links, reminders, and seat and renewal requests) | Email addresses of District administrators and clinicians, and the message, which can hold a license key |
+| Stripe | Payment processing | Buyer name, email address, billing address where needed for tax, card details, and the random device ID sent by the Buy link, collected by Stripe under its own privacy policy. Vendor never sees card numbers. |
+| [DECISION — name the provider of the support mailbox] | Holds messages sent to Vendor | Sender's name and email address, and whatever the message contains, which can include a license key |
 
 Vendor will give the District notice of a new Subprocessor that would touch License and Billing Data before using it. [DECISION — notice period not set; suggest 30 days, with a District right to object or terminate the district order if it objects.] No Subprocessor may be engaged to process Student Data without a prior amendment to this DPA under §6.1.
 
