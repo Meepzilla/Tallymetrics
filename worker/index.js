@@ -27,6 +27,14 @@ export default {
       });
     }
     if (url.pathname.startsWith('/api/license/')) return handleLicenseRequest(request, env);
+    // Next.js names some files after a folder in brackets, "(app)". The static files answer "%28app%29" with a redirect to
+    // "(app)", so when something between the browser and here rewrites the brackets (some proxies and web filters do) the
+    // browser is redirected for ever and the app doesn't load. Asking for the file by its own name avoids the redirect.
+    const pathname = url.pathname.replace(/%28/g, '(').replace(/%29/g, ')');
+    if (pathname !== url.pathname) {
+      url.pathname = pathname;
+      request = new Request(url, request);
+    }
     return env.ASSETS.fetch(request);
   },
 };

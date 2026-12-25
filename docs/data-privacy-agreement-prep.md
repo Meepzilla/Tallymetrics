@@ -18,7 +18,7 @@ Ready to paste:
 
 > Tallymetrics is a web app that speech-language pathologists and special education staff use to record progress-monitoring data on students' IEP goals during sessions, to review that data in charts, written progress narratives and printable IEP progress reports, and to track IEP service minutes (which can be split between Related Service and AAC) and session attendance. It runs in the browser or as a Home Screen app on a district iPad. All student data is stored only in that browser's storage (IndexedDB and local storage) on the device where it was entered. Staff can import a caseload from a spreadsheet or an IEP at a Glance PDF; the file is read on the device and is not uploaded or kept. Student data is never sent to a server, a cloud service or the developer. The app has no accounts, sign-in, advertising or third-party scripts, no analytics other than a count of free trials, and it works offline.
 >
-> The app's code is served as static files from Cloudflare (tallymetrics.devinllewis-git.workers.dev). The host receives no student data. A passcode, offered when the app first opens, encrypts the data on the device (AES-256-GCM), with a recovery key shown once in case the passcode is forgotten. Each encrypted record is tied to its place in storage, so a record that is altered, moved or swapped is refused. Backups are files the teacher saves and can protect with a password (also AES-256). Exports to CSV are files the teacher saves after a warning; a de-identified CSV option leaves out names, notes and all free text, and identifies students only by the app's random record ID.
+> The app's code is served as static files from Cloudflare (app.tallymetrics.app). The host receives no student data. A passcode, offered when the app first opens, encrypts the data on the device (AES-256-GCM), with a recovery key shown once in case the passcode is forgotten. Each encrypted record is tied to its place in storage, so a record that is altered, moved or swapped is refused. Backups are files the teacher saves and can protect with a password (also AES-256). Exports to CSV are files the teacher saves after a warning; a de-identified CSV option leaves out names, notes and all free text, and identifies students only by the app's random record ID.
 
 ## Exhibit B: Schedule of data
 
@@ -78,5 +78,5 @@ Tallymetrics is a paid product and licensing is on, so these answers are needed 
 - [ ] Send them the IT Overview, this page, the Accessibility Conformance Report and the link to the in-app Privacy Notice (Settings → Privacy Notice).
 - [ ] If they use the SDPC NDPA: paste Exhibit A and fill Exhibit B from the tables above.
 - [ ] Ask whether they want hosting moved to a district Cloudflare or GitHub account before signing.
-- [ ] Install the app on the pilot iPad from the main address (tallymetrics.devinllewis-git.workers.dev).
+- [ ] Install the app on the pilot iPad from the main address (app.tallymetrics.app).
 - [ ] Turn on passcode protection on every iPad that holds real student data.
