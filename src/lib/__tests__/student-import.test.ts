@@ -470,3 +470,34 @@ describe('import review fixes (6.9.3)', () => {
     ]);
   });
 });
+
+describe('names and goals in any alphabet', () => {
+  const read = (...rows: string[][]) => readStudentRows([['Student Name', 'Goals'], ...rows]).students;
+  const existing = (...names: string[]) => names.map((name, i) => ({ id: `e${i}`, name, goals: [] })) as unknown as Student[];
+
+  it('never matches a student to another one with a different name', () => {
+    expect(matchExistingStudents(read(['王芳']), existing('Анна'))[0].existingId).toBeUndefined();
+    expect(matchExistingStudents(read(['José']), existing('Josú'))[0].existingId).toBeUndefined();
+    expect(matchExistingStudents(read(['★']), existing('☆'))[0].existingId).toBeUndefined();
+    // Nor by an IEP that started the same day.
+    const [row] = matchExistingStudents([{ ...read(['王芳'])[0], iep: { iepDate: '2026-04-15' } }],
+      [{ ...existing('Анна')[0], iep: { iepDate: '2026-04-15' } }]);
+    expect(row.existingId).toBeUndefined();
+  });
+
+  it('matches the same name, whatever its case or how its accents are stored', () => {
+    for (const [file, saved] of [['王芳', '王芳'], ['АННА', 'Анна'], ['José', 'Jose\u0301'], ['प्रिया', 'प्रिया']]) {
+      expect(matchExistingStudents(read([file]), existing('Sam', saved))[0].existingId, file).toBe('e1');
+    }
+  });
+
+  it('numbers only students who share a name', () => {
+    expect(read(['王芳'], ['Анна'], ['李伟'], ['王芳']).map(s => s.name)).toEqual(['王芳', 'Анна', '李伟', '王芳 (2)']);
+  });
+
+  it('marks a goal as already there only when it is the same goal', () => {
+    const saved = [{ ...existing('Анна')[0], goals: [{ smartGoal: 'Анна назовёт пять предметов на картинке' }] }] as unknown as Student[];
+    const [row] = matchExistingStudents(read(['Анна', 'Анна ответит на вопросы о рассказе | Анна назовёт пять предметов на картинке.']), saved);
+    expect(row.goals.map(g => g.duplicate)).toEqual([false, true]);
+  });
+});

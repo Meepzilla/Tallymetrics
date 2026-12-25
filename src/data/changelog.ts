@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.9.4",
+    date: "2026-12-24",
+    title: "Import Matches Names in Any Alphabet",
+    summary: "Import Students no longer mixes up students whose names aren't written in Latin letters.",
+    changes: [
+      { category: "fixed", summary: "Names and Goals in Other Alphabets", detail: "Import Students ignored letters outside A to Z when it compared names, so two students with names in, for example, Chinese or Cyrillic could count as the same student, and the import could update the wrong one. Goals written in those alphabets could also be marked as already there. Both are now compared in full. If you imported students with such names before, check their IEP dates and goals." },
+    ],
+  },
+  {
     version: "6.9.3",
     date: "2026-12-24",
     title: "Safer Imports and License Checks",
