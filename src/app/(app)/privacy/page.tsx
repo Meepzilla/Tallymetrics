@@ -30,7 +30,7 @@ function LicenseSection() {
     <Section title="Licenses and payments">
       <p>
         To check a license, the app contacts {APP_NAME}&apos;s license server, which runs on Cloudflare at the app&apos;s
-        own address. <strong>It never receives student data.</strong> Each request carries only:
+        own address. <strong>It never receives student data.</strong> Each license request carries only:
       </p>
       <ul className="list-disc space-y-1 pl-5">
         <li>the license key you entered;</li>
@@ -38,6 +38,12 @@ function LicenseSection() {
         <li>the app&apos;s version number;</li>
         <li>just after buying online, Stripe&apos;s reference for that checkout, to fetch your new key.</li>
       </ul>
+      <p>
+        <strong>Free trials are counted.</strong> When a free trial is running on a device with no license key, the app
+        tells the license server the day the trial started, and nothing else: no name, email address, device ID or student
+        data. It does this once per device (Safari and the Home Screen app count separately). The server adds one to that day&apos;s total and keeps only the totals, which
+        don&apos;t show who started a trial.
+      </p>
       <p>
         The license server keeps a record of each license: a fingerprint (hash) of its key rather than the key itself,
         its plan, status and end date, the devices it is active on (their random IDs, the app version, and when each was
@@ -48,8 +54,8 @@ function LicenseSection() {
         keeps the email address your district gave for you and the same kind of encrypted copy. For a license we issue to
         you directly, it keeps the email address given for that license and the same kind of encrypted copy. It keeps no
         names or card details. Like
-        any website, Cloudflare sees the network (IP) address, the time, and the path requested on each app load and
-        license check in order to answer it; the license server does not record IP addresses.
+        any website, Cloudflare sees the network (IP) address, the time, and the path requested on each app load,
+        license check and trial count in order to answer it; the license server does not record IP addresses.
       </p>
       <p>
         <strong>Payments</strong> are handled by Stripe, which collects your name, email address and card details under{' '}
@@ -58,7 +64,7 @@ function LicenseSection() {
       </p>
       <p>
         <strong>On this device</strong> the app also keeps the license key, the signed license it was given, the
-        device&apos;s random ID and the day the free trial started. Removing the license in Settings → License deletes the
+        device&apos;s random ID, the day the free trial started and whether that trial has been counted. Removing the license in Settings → License deletes the
         key and the signed license from this device and, when the device is online, frees its place on the license.
       </p>
       <p>
@@ -98,7 +104,7 @@ export default function PrivacyPage() {
           <p>
             <strong>In short:</strong> {APP_NAME} keeps student information only on the device where you enter it.{' '}
             {licensing
-              ? 'Student data is never sent to a server, the developer, or anyone else; the only thing sent is your license key, to check it (see Licenses and payments). There are no accounts, analytics, advertising or tracking.'
+              ? 'Student data is never sent to a server, the developer, or anyone else; the only things sent are your license key, to check it, and the day a free trial started, to count trials (see Licenses and payments). There are no accounts, advertising or tracking, and no analytics beyond that count.'
               : 'Nothing is sent to a server, the developer, or anyone else. There are no accounts, analytics, advertising or tracking.'}
           </p>
         </CardContent>

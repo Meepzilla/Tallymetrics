@@ -64,6 +64,8 @@ export interface LicenseStore {
   /** Whether this Stripe event was already handled. */
   hasEvent(id: string): Promise<boolean>;
   recordEvent(id: string, type: string, now: number): Promise<void>;
+  /** Adds one to the number of free trials that started on this day (YYYY-MM-DD). */
+  countTrialStart(day: string): Promise<void>;
 }
 
 // The parts of Cloudflare's D1 API used here (so the app's type check needs no Workers type package).
@@ -162,5 +164,9 @@ export class D1LicenseStore implements LicenseStore {
 
   async recordEvent(id: string, type: string, now: number) {
     await this.db.prepare('INSERT OR IGNORE INTO stripe_events (id, type, received_at) VALUES (?, ?, ?)').bind(id, type, now).run();
+  }
+
+  async countTrialStart(day: string) {
+    await this.db.prepare('INSERT INTO trial_starts (day, trials) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET trials = trials + 1').bind(day).run();
   }
 }

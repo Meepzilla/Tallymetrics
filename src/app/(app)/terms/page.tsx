@@ -116,7 +116,8 @@ export default function TermsPage() {
           App stores and what the license server receives. In short: the license server receives only your license
           key, a random device ID and the App version, and, for a license bought online, the email address given at
           checkout so your key can be delivered and resent, and, for 24 hours after buying, the payment provider’s
-          checkout ID, which the purchase page sends once to show you your key.
+          checkout ID, which the purchase page sends once to show you your key. During a free trial it receives only the
+          day the trial started, once per device, and keeps only a total for each day.
         </p>
         <p>
           The license server also keeps an <strong>encrypted, recoverable copy of your license key</strong>, so a lost
@@ -125,8 +126,8 @@ export default function TermsPage() {
           for the clinician and the same kind of encrypted copy. For a license we issue to you directly, it keeps the
           email address given for that license and the same kind of encrypted copy. The license server never receives
           student data. Our
-          hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load and
-          license check in order to answer it; the license server does not record IP addresses.
+          hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load,
+          license check and trial count in order to answer it; the license server does not record IP addresses.
         </p>
         <p>
           <strong>Breach notice.</strong> If we ever discover a breach affecting license or purchase information, we

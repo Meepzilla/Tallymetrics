@@ -9,6 +9,16 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.10.0",
+    date: "2026-12-25",
+    title: "Counting Free Trials",
+    summary: "The app now counts free trials, without anything that says whose they are.",
+    changes: [
+      { category: "added", summary: "Anonymous Count of Free Trials", detail: "While a free trial is running, the app sends the license server the day it started, once per device. It sends no name, email address, device ID or student data, and the server keeps only a total for each day. Devices with a license key don't send it." },
+      { category: "improved", summary: "Updated Privacy Notice", detail: "The Privacy Notice, the draft Terms and Help now describe this count." },
+    ],
+  },
+  {
     version: "6.9.8",
     date: "2026-12-25",
     title: "Tidying Up",
