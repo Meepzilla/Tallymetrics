@@ -12,9 +12,10 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
     version: "6.9.8",
     date: "2026-12-25",
     title: "Tidying Up",
-    summary: "Unused code is gone, and Help says where to find the error log.",
+    summary: "The app no longer sets any cookies, unused code is gone, and Help says where to find the error log.",
     changes: [
       { category: "fixed", summary: "Correct Location of the Error Log in Help", detail: "Help now says the error log is in the account menu. It used to point to an icon in the header that is no longer there." },
+      { category: "improved", summary: "No More Cookies", detail: "The app set one cookie, for whether the sidebar was open, but never used it. It is gone, and the Privacy Notice now says the app sets no cookies. A copy already on a device expires within 7 days." },
       { category: "improved", summary: "Unused Code Removed", detail: "Parts of the app's code that nothing used were removed. Nothing works differently." },
     ],
   },

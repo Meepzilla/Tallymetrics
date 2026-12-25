@@ -26,7 +26,7 @@ Only what you type or record in the app:
 - Goal templates, saved student groups (a name and the students in it), custom ABC lists, your communication functions list, the custom goal types you build (their names, labels and targets), and app settings such as the school or district name for printed reports, school-year dates, theme and display size.
 - Unsaved Data Entry work, so it isn't lost if the app closes.
 
-The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, hardware or advertising device identifiers, location or usage data. The only cookie remembers whether the sidebar is open (it holds "true" or "false"). Please don't enter medical diagnoses or other information the goals don't need.
+The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, hardware or advertising device identifiers, location or usage data. The app sets no cookies. Please don't enter medical diagnoses or other information the goals don't need.
 
 **Importing students** (Settings → Import Students) reads a spreadsheet or an IEP at a Glance PDF on the device. The file is not uploaded or kept: only the names, IEP dates, service minutes and goals you confirm in the review are saved, as if typed in. Other details in the file are ignored.
 

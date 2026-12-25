@@ -1,6 +1,6 @@
 # Tallymetrics Data Privacy Agreement Prep
 
-Last updated: December 20, 2026 · Tallymetrics 5.15.1 (wording edited December 25, 2026)
+Last updated: December 20, 2026 · Tallymetrics 5.15.1 (wording edited December 25, 2026; cookie answer updated for 6.9.8)
 
 Tallymetrics may need little or no data privacy agreement, because no student data ever leaves the teacher's device. Even so, a district's IT department will probably want the answers below on file. This page collects them so they can be pasted into whichever form IT uses.
 
@@ -36,7 +36,7 @@ The teacher enters every item below, and all of it stays on the device. Apart fr
 | Health data | Diagnoses, medications, medical records | No | Feeding and swallowing goals can contain observations; teachers are told not to enter diagnoses |
 | Parent or guardian info | Names, contact details | No |  |
 | Staff data | Staff names, emails or accounts | Optional | No sign-in or accounts; data is labeled with a fixed local placeholder. The Progress Report's "Prepared by" name and the school or district name, if typed, stay on the device |
-| Application technology metadata | IP address, cookies, device identifiers, analytics | Licensing only | See Licensing, below, for the answer to use. No analytics or third-party scripts; the Content Security Policy allows only the app's own scripts. The only cookie is an interface setting (whether the sidebar is open, true or false). Student pages use plain web addresses with no student or goal ID in them, so IDs don't end up in browser history, bookmarks or server logs |
+| Application technology metadata | IP address, cookies, device identifiers, analytics | Licensing only | See Licensing, below, for the answer to use. No analytics or third-party scripts; the Content Security Policy allows only the app's own scripts. The app sets no cookies. Student pages use plain web addresses with no student or goal ID in them, so IDs don't end up in browser history, bookmarks or server logs |
 | Assessment or grades | Test scores, report-card grades | No |  |
 | Enrollment, schedule, transportation, demographics | Any | No |  |
 

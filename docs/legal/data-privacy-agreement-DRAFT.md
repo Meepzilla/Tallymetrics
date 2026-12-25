@@ -54,7 +54,7 @@ and is incorporated into the Tallymetrics Terms of Service and any District orde
 
 3.4 **Hosting visibility.** The app's code is served from Cloudflare hosting. Like any website host, Cloudflare sees the network (IP) address, time, and path requested on each app load and license check in order to answer it. The license server does not record IP addresses.
 
-3.5 **What the app does not collect.** No accounts or sign-in, no analytics, no advertising, no tracking, no third-party scripts. The only cookie records whether the sidebar is open ("true" or "false"). The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
+3.5 **What the app does not collect.** No accounts or sign-in, no analytics, no advertising, no tracking, no third-party scripts. The app sets no cookies. The app does not collect student ID numbers, dates of birth, addresses, photos, parent contacts, grades, location, or device hardware / advertising identifiers. Student pages use addresses with no student or goal ID in them.
 
 3.6 **Imports stay on the device.** Importing students (Settings → Import Students) reads a spreadsheet or an IEP at a Glance PDF on the device. The file is not uploaded or kept; only the names, IEP dates, service minutes, and goals the clinician confirms are saved, as if typed in.
 
