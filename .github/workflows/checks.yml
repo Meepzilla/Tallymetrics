@@ -1,12 +1,19 @@
 name: Checks
 
-# Runs on every pull request and push to master: the type check, lint, the unit tests and the offline build the
-# live site is made from. A pull request shows these as one check that must pass.
+# Runs on every pull request: the type check, lint, the unit tests and the offline build the live site is made
+# from. A pull request shows these as one check, and it is merged only after that check passes.
+#
+# It doesn't run again after a merge, to save GitHub Actions minutes (a private repository has a monthly limit).
+# GitHub tests a pull request as merged with master at the time of its last push, so if master has changed since
+# then, update the branch before merging. To test master itself, use Run workflow in the Actions tab.
 on:
-  push:
-    branches: [master]
   pull_request:
   workflow_dispatch:
+
+# A new push to a pull request stops the run for the push before it, which no longer matters.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 # The jobs only read the code: the token GitHub hands them can't push, comment or change the repository, even if a
 # step or a dependency it runs were compromised.

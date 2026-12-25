@@ -66,7 +66,7 @@ The renewal terms, with links to the Terms and refund policy, are above the butt
 ## Not finished yet
 
 - **Screens that look read-only**: while read-only, saving is refused with a notice and the banner explains why, but editing buttons still show. Disabling them screen by screen can follow.
-- **Android**: the Android app runs from its own local address, so it would need the server's full address and a CSP change. Until then the free trial runs there but a key can't be activated, so don't publish an APK before this is built and tested on a device.
+- **Android** (paused since 25 December 2026, so not planned for now): the Android app runs from its own local address, so it would need the server's full address and a CSP change. Until then the free trial runs there but a key can't be activated, so don't publish an APK before this is built and tested on a device.
 - **Legal documents**: the Terms of Service, refund policy and Privacy Notice have been in effect since December 25, 2026. They are in [legal/](legal/README.md), with open questions for a lawyer, and on pages in the app, linked from Settings. The first screen on a new device says that continuing means agreeing to the Terms, and the three pages open before the passcode step (`PasscodeGate`). The in-app Privacy Notice has a Licenses and payments section that appears only while licensing is on, so it stays accurate either way. `it-overview.md`, `data-privacy-agreement-prep.md` and `SECURITY.md` each have a licensing section.
 
 ## Turning it on
