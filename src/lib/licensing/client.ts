@@ -4,9 +4,11 @@
 // While licensing is off (config.ts) every function here does nothing: no request is made and nothing is read or
 // stored. Tests turn it on for a call by passing `enabled: true`.
 //
-// A license request carries only the license key, this device's random ID and the app version. The trial count
-// (reportTrialStart) carries only the day the trial started. No student data, and nothing typed about students, is ever
-// sent; license-client.test.ts and license-trial-count.test.ts check the request bodies.
+// A license check carries only the license key, this device's random ID, the app version and the kind of device and browser
+// (device-kind.ts). The trial count (reportTrialStart) carries only the day the trial started. The trial's own record
+// (syncTrialDevice), which the user can turn off, carries the random ID, that day and the kind of device. No student data,
+// and nothing typed about students, is ever sent; license-client.test.ts, license-trial-count.test.ts and
+// license-trial-device.test.ts check the request bodies.
 
 import { readLocal, removeLocal, restoreLocal, writeLocal } from '../safe-storage';
 import { CROSS_TAB_PREFIX, storageKey } from '../storage-names';
@@ -15,6 +17,7 @@ import { LICENSE_API_BASE, LICENSE_PUBLIC_KEY, licensingEnabled } from './config
 import { UNRESTRICTED, entitlementFor, type Entitlement } from './entitlement';
 import { isTrialDay, trialStatus, type TrialStatus } from './trial';
 import { earliestRecordAt } from './trial-data';
+import { deviceKind } from './device-kind';
 import { localDayKey } from '../helpers';
 import { normalizeLicenseKey } from './key-format';
 import { licenseStatus, shouldRefresh, type LicenseStatus } from './status';
@@ -32,6 +35,8 @@ export const LICENSE_SUSPENDED_KEY = storageKey('license_suspended');
 export const TRIAL_START_KEY = storageKey('trial_started');
 /** '1' once the license server has counted this device's trial, so it is never counted again; '0' while it is being asked. */
 export const TRIAL_COUNTED_KEY = storageKey('trial_counted');
+/** Whether this trial's device ID is shared with the license server (TrialSharing). Absent on a trial that began before 6.11.0. */
+export const TRIAL_DEVICE_KEY = storageKey('trial_device');
 
 /** Why a license request failed, worded for the License card. */
 export type LicenseError =
@@ -150,6 +155,9 @@ async function post(path: string, body: unknown, fetchImpl: Fetch): Promise<{ st
   }
 }
 
+/** Plans a district or school holds: a device on one keeps no trial record. */
+const DISTRICT_PLANS: readonly string[] = ['district_member', 'site'];
+
 const SERVER_ERRORS: readonly LicenseError[] = ['bad_format', 'unknown_key', 'revoked', 'expired', 'device_limit', 'org_inactive'];
 
 /** Activates a key on this device (or refreshes it, if it is already active here) and keeps the token. */
@@ -164,7 +172,7 @@ async function requestToken(typedKey: string, options: LicenseClientOptions, sti
   if (!key) return { ok: false, error: 'bad_format' };
   const fetchImpl = options.fetchImpl ?? fetch;
   const deviceId = getDeviceId();
-  const reply = await post('activate', { key, deviceId, appVersion: process.env.NEXT_PUBLIC_APP_VERSION ?? '' }, fetchImpl);
+  const reply = await post('activate', { key, deviceId, appVersion: process.env.NEXT_PUBLIC_APP_VERSION ?? '', ...deviceKind() }, fetchImpl);
   if (!reply) return { ok: false, error: 'offline' };
   if (reply.status !== 200) {
     const error = reply.json.error as LicenseError;
@@ -185,6 +193,8 @@ async function requestToken(typedKey: string, options: LicenseClientOptions, sti
     return { ok: false, error: 'storage' };
   }
   removeLocal(LICENSE_SUSPENDED_KEY);
+  // A district's device: its trial record goes. The server drops it too; this also covers a message still on its way.
+  if (DISTRICT_PLANS.includes(payload.plan) && isTrialShared()) writeTrialSharing('del');
   return { ok: true, status: await currentLicenseStatus(options) };
 }
 
@@ -279,11 +289,15 @@ export function currentTrial(options: LicenseClientOptions = {}): TrialStatus | 
     if (earliest === undefined) return trialStatus(today, today);
     started = firstDay !== null && firstDay < today ? firstDay : today;
     writeLocal(TRIAL_START_KEY, started);
+    // Only a trial that starts now shares its device ID: one already running began under a notice that said it wouldn't.
+    if (started === today && trialSharing() === null) writeTrialSharing('due');
   }
   if (!isTrialDay(started)) return { state: 'ended', startedOn: today, endsOn: today, daysLeft: 0 };
   if (firstDay !== null && isTrialDay(firstDay) && firstDay < started && started <= today) {
     started = firstDay;
     writeLocal(TRIAL_START_KEY, started);
+    // A restored backup continues an older trial, so it is no longer one that started here and now: not shared.
+    if (isTrialShared()) writeTrialSharing('del');
   }
   return trialStatus(started, today);
 }
@@ -321,6 +335,89 @@ export async function reportTrialStart(options: LicenseClientOptions = {}): Prom
   const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
   if (!locks?.request) return send();
   await locks.request(`${CROSS_TAB_PREFIX}-trial-count`, { ifAvailable: true }, async lock => { if (lock) await send(); });
+}
+
+/**
+ * Where sharing this trial's device ID stands: 'due' (on, not yet sent), 'sent' (on), 'del' (off, but the server hasn't
+ * confirmed it deleted the record), 'off'. Turning it off never needs a longer word, so it works when storage is full. null on a trial that began before the app shared it, which counts as off.
+ */
+export type TrialSharing = 'due' | 'sent' | 'del' | 'off';
+export function trialSharing(): TrialSharing | null {
+  const value = readLocal(TRIAL_DEVICE_KEY);
+  return value === 'due' || value === 'sent' || value === 'del' || value === 'off' ? value : null;
+}
+const sharingListeners = new Set<() => void>();
+function writeTrialSharing(value: TrialSharing): boolean {
+  const saved = writeLocal(TRIAL_DEVICE_KEY, value);
+  sharingListeners.forEach(listener => listener());
+  return saved;
+}
+/** Calls back when trialSharing() may have changed, in this tab or another. */
+export function subscribeTrialSharing(listener: () => void): () => void {
+  sharingListeners.add(listener);
+  window.addEventListener('storage', listener);
+  return () => { sharingListeners.delete(listener); window.removeEventListener('storage', listener); };
+}
+/** Whether this device's trial has a start day yet: until its data has loaded, it isn't known whether the trial is a new one. */
+export const trialStartKnown = () => readLocal(TRIAL_START_KEY) !== null;
+export function isTrialShared(): boolean {
+  const state = trialSharing();
+  return state === 'due' || state === 'sent';
+}
+
+const accepted = (reply: Awaited<ReturnType<typeof post>>) => reply?.status === 200 && reply.json.ok === true;
+let lastTrialDeviceAttempt: number | null = null;
+
+/**
+ * Sends this trial's device ID, start day and kind of device to the license server, so a trial can be matched to a purchase
+ * made on the same device; or, once turned off, asks for that record to be deleted, again at each check until it is.
+ * Sent only for a running trial on a device with no license key, once the data has loaded. Never affects the trial.
+ * After sending it waits TRIAL_COUNT_RETRY_MS to try again, unless `force` (the user has just used the switch); a deletion
+ * doesn't wait.
+ */
+export async function syncTrialDevice(options: LicenseClientOptions = {}, force = false): Promise<void> {
+  if (!isEnabled(options)) return;
+  const state = trialSharing();
+  if (state !== 'due' && state !== 'del') return;
+  let trial: TrialStatus | null = null;
+  if (state === 'due') {
+    if (storedLicenseKey() !== null || (options.earliestRecordAt ?? earliestRecordAt)() === undefined) return;
+    trial = currentTrial(options);
+    // Asked again: currentTrial may just have found that this is an older trial.
+    if (trial?.state !== 'active' || trialSharing() !== 'due') return;
+  }
+  const now = (options.now ?? Date.now)();
+  if (trial && !force && lastTrialDeviceAttempt !== null && Math.abs(now - lastTrialDeviceAttempt) < TRIAL_COUNT_RETRY_MS) return;
+  if (trial) lastTrialDeviceAttempt = now;
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const deviceId = getDeviceId();
+  if (!trial) {
+    if (accepted(await post('trial-forget', { deviceId }, fetchImpl)) && trialSharing() === 'del') writeTrialSharing('off');
+    return;
+  }
+  // An ID that couldn't be saved is a different one each time: a record under it could never be deleted.
+  if (readLocal(LICENSE_DEVICE_KEY) !== deviceId) return;
+  const reply = await post('trial-device', { deviceId, startedOn: trial.startedOn, ...deviceKind() }, fetchImpl);
+  if (trialSharing() === 'due') {
+    if (accepted(reply)) writeTrialSharing('sent');
+  } else if (!isTrialShared()) {
+    // Turned off while this was on its way: the record may have been made after the deletion, so delete it again.
+    writeTrialSharing('del');
+    await syncTrialDevice(options, true);
+  }
+}
+
+/** The user's switch. Off takes effect here at once; the server's copy is deleted now, or when the device is next online. */
+export async function setTrialSharing(on: boolean, options: LicenseClientOptions = {}): Promise<TrialSharing | null> {
+  if (!isEnabled(options)) return null;
+  if (writeTrialSharing(on ? 'due' : 'del')) await syncTrialDevice(options, true);
+  return trialSharing();
+}
+
+/** For Delete All Data: deletes the server's record of this trial, if there may be one. */
+export async function forgetTrialDevice(options: LicenseClientOptions = {}): Promise<void> {
+  const state = trialSharing();
+  if (isEnabled(options) && state !== null && state !== 'off') await post('trial-forget', { deviceId: getDeviceId() }, options.fetchImpl ?? fetch);
 }
 
 /** What this user may do now. Full access, without reading or storing anything, while licensing is off. */

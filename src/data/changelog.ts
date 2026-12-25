@@ -9,6 +9,17 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.11.0",
+    date: "2026-12-25",
+    title: "Device Type and Trial Sharing",
+    summary: "License checks now say what kind of device you use, and new free trials share a random device ID that you can turn off.",
+    changes: [
+      { category: "added", summary: "A Switch for Sharing Your Trial's Device ID", detail: "A free trial that starts in this version sends the device's random ID, the day it started and the kind of device and browser, so we can see which trials lead to a purchase. It is on unless you turn it off in Settings → License, which deletes the record. A trial that was already running isn't included." },
+      { category: "added", summary: "Kind of Device in License Checks", detail: "A license check now also says the kind of device and browser, such as iPad and Safari, so we can support you and test on what you use. It doesn't include the model or system version." },
+      { category: "improved", summary: "Updated Privacy Notice", detail: "The draft Privacy Notice, the draft Terms and Help describe both. Student data still never leaves your device." },
+    ],
+  },
+  {
     version: "6.10.1",
     date: "2026-12-25",
     title: "Clearer Draft Privacy Notice",

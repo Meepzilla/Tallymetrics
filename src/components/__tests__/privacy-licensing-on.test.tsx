@@ -50,6 +50,15 @@ describe('Privacy Notice with licensing on', () => {
     expect(html).toContain('Who this covers');
   });
 
+  it('says a new trial shares its device ID, how to turn it off, and what the kind of device is for', () => {
+    expect(html).toContain('A trial&#x27;s device ID.');
+    expect(html).toContain('This is on unless you turn it off in Settings → License, which deletes the record.');
+    expect(html).toContain('the trial can be matched to your purchase, and so to you');
+    expect(html).toContain('12 months after the trial started');
+    expect(html).toContain('the kind of device and browser, such as iPad and Safari');
+    expect(html).not.toContain('can&#x27;t be matched to buyers');
+  });
+
   it('says what business records are kept, how check-in dates are used, and that Stripe gets the device ID', () => {
     expect(html).toContain('Business information');
     expect(html).toContain('When devices last checked in.');

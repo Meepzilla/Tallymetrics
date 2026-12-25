@@ -1,6 +1,6 @@
 # Tallymetrics Roadmap
 
-Last updated: December 25, 2026 · Tallymetrics 6.10.1
+Last updated: December 25, 2026 · Tallymetrics 6.11.0
 
 This is a draft. The plan is now to sell Tallymetrics to clinicians and districts; the "Now" section still covers what a district reviewing it will ask for. See Open questions at the end.
 

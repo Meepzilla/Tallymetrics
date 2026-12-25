@@ -292,7 +292,7 @@ describe('D1LicenseStore on schema.sql', () => {
     insertLicense(db, 'm', 'district_member', { org_id: 'org-1' });
     const store = new D1LicenseStore(shim(db));
     expect(await store.findByKeyHash('hash-m')).toMatchObject({ plan: 'district_member', org_id: 'org-1' });
-    expect(await store.findOrganization('org-1')).toEqual({ status: 'suspended', term_end: 5 });
+    expect(await store.findOrganization('org-1')).toMatchObject({ status: 'suspended', term_end: 5 });
     expect(await store.findOrganization('nope')).toBeNull();
   });
 

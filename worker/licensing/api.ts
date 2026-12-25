@@ -4,9 +4,11 @@
 // It answers only when licensing is turned on for the Worker (LICENSING_ENABLED = "true", with the database and
 // signing key set up: see docs/licensing.md). Otherwise every route answers 404 and nothing is read or stored.
 //
-//   POST /api/license/activate       { key, deviceId, appVersion }   → { token }
+//   POST /api/license/activate       { key, deviceId, appVersion, deviceType, browser } → { token }
 //   POST /api/license/deactivate     { key, deviceId }               → { ok }
 //   POST /api/license/trial-start    { startedOn }                   → { ok }    (adds one to that day's count of free trials)
+//   POST /api/license/trial-device   { deviceId, startedOn, deviceType, browser } → { ok }  (records a trial that shares its device ID)
+//   POST /api/license/trial-forget   { deviceId }                    → { ok }    (deletes that record)
 //   POST /api/license/checkout-key   { sessionId }                   → { key }   (within 24 hours of a Stripe checkout; not once revoked)
 //   POST /api/license/stripe-webhook (Stripe's signed event)         → { received }
 //   POST /api/license/admin/issue    { plan, maxDevices?, expiresAt?, note? }, Authorization: Bearer ADMIN_TOKEN → { id, key }
@@ -15,14 +17,16 @@
 //   POST /api/license/admin/checkout-key { sessionId },             Authorization: Bearer ADMIN_TOKEN → { key }
 //                                                                   (a buyer's lost key, at any time)
 //
-// License requests carry only a license key, the app's random device ID and its version. A trial's carries only the day
-// it started, and only a total per day is kept. Nothing about students.
+// License requests carry only a license key, the app's random device ID, its version and the kind of device and browser
+// (two words from fixed lists). The trial count carries only the day it started, and only a total per day is kept. A trial
+// whose user hasn't turned sharing off also records its device ID, start day and kind of device. Nothing about students.
 
 import { normalizeLicenseKey } from '../../src/lib/licensing/key-format';
+import { BROWSERS, DEVICE_TYPES, type Browser, type DeviceType } from '../../src/lib/licensing/device-kind';
 import { TRIAL_DAYS, isTrialDay } from '../../src/lib/licensing/trial';
 import { LICENSE_PLANS, TOKEN_VERSION, importPrivateKey, signLicenseToken, type LicensePlan } from '../../src/lib/licensing/token';
 import { checkoutLicenseKey, randomId, randomLicenseKey, sha256Hex, timingSafeEqual } from './crypto';
-import { D1LicenseStore, type D1Database, type LicenseRecord, type LicenseStore } from './store';
+import { D1LicenseStore, type D1Database, type LicenseRecord, type LicenseStore, type OrganizationRecord } from './store';
 import { DEFAULT_MAX_DEVICES, handleStripeEvent, verifyStripeSignature, type StripeEvent } from './stripe';
 
 /** Cloudflare's rate limit binding. */
@@ -98,6 +102,25 @@ function parseJson(text: string): Record<string, unknown> | null {
   }
 }
 
+/** The kind of device and browser in a request, keeping only the words the app sends. null when it says neither (an older app). */
+function kindOf(body: Record<string, unknown>): { deviceType: DeviceType | null; browser: Browser | null } | null {
+  const deviceType = DEVICE_TYPES.find(t => t === body.deviceType) ?? null;
+  const browser = BROWSERS.find(b => b === body.browser) ?? null;
+  return deviceType || browser ? { deviceType, browser } : null;
+}
+
+/** The database doesn't have a table or column yet: the app is published on merge, which can be before a migration is applied. */
+const notMigrated = (error: unknown) => /no such (table|column)/i.test(String((error as Error)?.message ?? error));
+
+/** Runs a write that must never stop a license from working. */
+async function bestEffort(write: () => Promise<void>): Promise<void> {
+  try {
+    await write();
+  } catch (error) {
+    if (!notMigrated(error)) console.error('License server: optional write failed', error);
+  }
+}
+
 const isDeviceId = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(value);
 
 /** When a token for this license, issued now, stops being valid. */
@@ -118,12 +141,12 @@ export interface LicenseServer {
  * district or shortening its term in the admin app reaches its devices without changing each license row. A member
  * license whose organization can't be found is refused. Any other license is returned as it is.
  */
-async function withinOrganization(license: LicenseRecord, store: LicenseStore): Promise<LicenseRecord | null> {
-  if (license.plan !== 'district_member') return license;
+async function withinOrganization(license: LicenseRecord, store: LicenseStore): Promise<{ license: LicenseRecord; org: OrganizationRecord | null } | null> {
+  if (license.plan !== 'district_member') return { license, org: null };
   const org = license.org_id ? await store.findOrganization(license.org_id) : null;
   if (org?.status !== 'active') return null;
-  if (org.term_end === null) return license;
-  return { ...license, expires_at: Math.min(license.expires_at ?? Infinity, org.term_end) };
+  if (org.term_end === null) return { license, org };
+  return { license: { ...license, expires_at: Math.min(license.expires_at ?? Infinity, org.term_end) }, org };
 }
 
 async function activate(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
@@ -137,8 +160,9 @@ async function activate(body: Record<string, unknown>, server: LicenseServer): P
   // A plan the app doesn't know (a database row from before the plan list was settled, or one a later release adds) would
   // be signed into a token the app discards, leaving the buyer with a key that activates but never works.
   if (!(LICENSE_PLANS as readonly string[]).includes(found.plan)) return fail('bad_plan', 403);
-  const license = await withinOrganization(found, server.store);
-  if (!license) return fail('org_inactive', 403);
+  const within = await withinOrganization(found, server.store);
+  if (!within) return fail('org_inactive', 403);
+  const { license, org } = within;
 
   const now = server.now();
   // A license that has ended (run out, or cancelled and past its end) takes no new devices: a token for it would have
@@ -148,6 +172,14 @@ async function activate(body: Record<string, unknown>, server: LicenseServer): P
   // The device limit is checked in the same write that adds the device, so parallel requests can't pass it together.
   const added = await server.store.claimActivation(license.id, body.deviceId, appVersion, now, ended ? 0 : license.max_devices);
   if (!added) return ended ? fail('expired', 403) : fail('device_limit', 409);
+  const { deviceId } = body;
+  const kind = kindOf(body);
+  // A district can have the kind of device not kept (organizations.record_device_type, set in the admin app). Until that
+  // column exists its choice isn't known, so nothing is kept for it. A site key has no organization to hold a choice.
+  const keepKind = license.plan !== 'site' && (license.plan !== 'district_member' || org?.record_device_type === 1);
+  if (kind) await bestEffort(() => server.store.recordDeviceKind(license.id, deviceId, keepKind ? kind.deviceType : null, keepKind ? kind.browser : null));
+  // A trial on what turns out to be a district's device isn't kept.
+  if (license.plan === 'district_member' || license.plan === 'site') await bestEffort(() => server.store.forgetTrialDevice(deviceId));
   const privateKey = await importPrivateKey(JSON.parse(server.env.LICENSE_SIGNING_KEY!));
   const token = await signLicenseToken(
     { v: TOKEN_VERSION, lid: license.id, plan: license.plan, dev: body.deviceId, iat: now, exp: tokenExpiry(license, now) },
@@ -171,11 +203,49 @@ async function deactivate(body: Record<string, unknown>, server: LicenseServer):
  * the sender is stored.
  */
 async function trialStart(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
-  const day = typeof body.startedOn === 'string' && isTrialDay(body.startedOn) ? body.startedOn : null;
+  const day = runningTrialDay(body.startedOn, server.now());
   if (!day) return fail('bad_request', 400);
-  const daysAgo = Math.floor(server.now() / DAY_MS) - Date.parse(`${day}T00:00:00Z`) / DAY_MS;
-  if (daysAgo < -1 || daysAgo > TRIAL_DAYS) return fail('bad_request', 400);
   await server.store.countTrialStart(day);
+  return json({ ok: true });
+}
+
+/** A day a trial still running now can have started on, or null. */
+function runningTrialDay(value: unknown, now: number): string | null {
+  if (typeof value !== 'string' || !isTrialDay(value)) return null;
+  const daysAgo = Math.floor(now / DAY_MS) - Date.parse(`${value}T00:00:00Z`) / DAY_MS;
+  return daysAgo < -1 || daysAgo > TRIAL_DAYS ? null : value;
+}
+
+/** How long a trial's record is kept after the trial started. */
+const TRIAL_RECORD_DAYS = 365;
+
+/** The app's device IDs are UUIDs. Trial records take nothing else, so no other text can be stored as one. */
+const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
+
+/** Records a free trial that shares its device ID, so it can be matched to a purchase made on the same device. */
+async function trialDevice(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  const day = runningTrialDay(body.startedOn, server.now());
+  if (!day || !isUuid(body.deviceId)) return fail('bad_request', 400);
+  const kind = kindOf(body);
+  try {
+    await server.store.recordTrialDevice(body.deviceId, day, kind?.deviceType ?? null, kind?.browser ?? null);
+  } catch (error) {
+    if (notMigrated(error)) return fail('not_ready', 503); // the app tries again later
+    throw error;
+  }
+  // The Privacy Notice promises 12 months at most. The portal's daily job deletes old records too, for days with no new trial.
+  await bestEffort(() => server.store.purgeTrialDevices(new Date(server.now() - TRIAL_RECORD_DAYS * DAY_MS).toISOString().slice(0, 10)));
+  return json({ ok: true });
+}
+
+/** Deletes a trial's record. The same answer whether or not there was one. */
+async function trialForget(body: Record<string, unknown>, server: LicenseServer): Promise<Response> {
+  if (!isUuid(body.deviceId)) return fail('bad_request', 400);
+  try {
+    await server.store.forgetTrialDevice(body.deviceId);
+  } catch (error) {
+    if (!notMigrated(error)) throw error; // without the table there is nothing to delete
+  }
   return json({ ok: true });
 }
 
@@ -286,6 +356,8 @@ export async function handleLicenseRoute(request: Request, server: LicenseServer
     case 'activate': return activate(body, server);
     case 'deactivate': return deactivate(body, server);
     case 'trial-start': return trialStart(body, server);
+    case 'trial-device': return trialDevice(body, server);
+    case 'trial-forget': return trialForget(body, server);
     case 'checkout-key': return checkoutKey(body, server);
     case 'admin/issue':
     case 'admin/revoke':
