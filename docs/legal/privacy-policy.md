@@ -1,6 +1,6 @@
 # Tallymetrics Privacy Notice
 
-> **In effect since December 25, 2026.** The app shows this text on its Privacy page (`src/components/legal/PrivacyContent.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
+> **In effect since December 25, 2026.**
 
 In effect and last updated December 25, 2026
 
@@ -8,7 +8,7 @@ In effect and last updated December 25, 2026
 
 **Changed December 25, 2026 (app version 6.14.0):** when you buy online, the license server now sends your license key to the email address you gave at checkout, through Resend, which delivers our email. Version 6.14.1, the same day, corrects and completes the wording of this notice; what happens to your information did not change.
 
-Published by Devin Lewis, doing business as Tallymetrics ("we", "us").
+Published by Tallymetrics LLC ("we", "us"), a single-member Oregon limited liability company, sole member Devin Lewis, effective January 1, 2027.
 
 ## Who this covers
 
@@ -77,7 +77,7 @@ This is what we keep to sell, support and run Tallymetrics. None of it is studen
 
 **Email.** We use email addresses to deliver keys and sign-in links, and to write about your license, purchase, renewal or support request, or about changes to our terms or this notice. We send marketing or survey emails only if you have agreed to them, and you can stop them at any time.
 
-**Who handles it for us.** Cloudflare hosts the license records, Stripe handles online payments, and Resend delivers the emails sent by our license server (your key after you buy online), the district portal and our license admin app. Messages you send us are held by our email provider. We don't sell business information, share it for advertising, or use it to build advertising profiles.
+**Who handles it for us.** Cloudflare hosts the license records, Stripe handles online payments, and Resend delivers the emails sent by our license server (your key after you buy online), the district portal and our license admin app. Messages you send us are held by Proton Mail. Messages to our tallymetrics.app addresses are forwarded to that mailbox by Cloudflare Email Routing. We don't sell business information, share it for advertising, or use it to build advertising profiles.
 
 ## Who can see it
 
@@ -92,7 +92,7 @@ This section is about the student information on your device.
 
 ## How it is used
 
-Student information is used only to record and report students' progress on their goals. It is never sold, shared, used for advertising, used to build profiles, or used to train AI models. Tallymetrics is designed to help districts meet their own duties under FERPA and Oregon's Student Information Protection Act (ORS 336.184); each district decides how the app fits its obligations. The district stays the custodian of its students' education records. For any student information that does reach Tallymetrics, such as in a file sent for support, Tallymetrics uses it only to provide the service and does not disclose it again, and it acts as a school official where a district designates it as one. A data privacy agreement (DPA) for districts is in preparation and is not yet available to sign. A district can send its own DPA for consideration; contact the address in Questions.
+Student information is used only to record and report students' progress on their goals. It is never sold, shared, used for advertising, used to build profiles, or used to train AI models. Tallymetrics is designed to help districts meet their own duties under FERPA and Oregon's Student Information Protection Act (ORS 336.184); each district decides how the app fits its obligations. The district stays the custodian of its students' education records. For any student information that does reach Tallymetrics, such as in a file sent for support, Tallymetrics uses it only to provide the service and does not disclose it again, and it acts as a school official where a district designates it as one. A data privacy agreement (DPA) is available for district purchases. A district can send its own DPA for consideration; contact the address in Questions.
 
 ## How to delete it
 

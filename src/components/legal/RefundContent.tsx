@@ -56,7 +56,7 @@ export default function RefundContent() {
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Monthly ($24).</strong> No partial-month refunds: no refund for a month already started. Cancel before the next renewal to avoid the next charge.</li>
           <li><strong>Yearly ($219).</strong> A full refund if you ask within <strong>30 days</strong> of the first purchase or of a yearly renewal. After 30 days, no refund; the license runs to the end of the year.</li>
-          <li><strong>District ($199 per teacher per year).</strong> As set out in the quote or invoice.</li>
+          <li><strong>District ($199 per teacher per year).</strong> As set out in the quote or invoice. Where a quote or invoice is silent, the Solo annual terms apply to that order: a full refund if asked within 30 days of the first purchase or of a yearly renewal.</li>
         </ul>
         <p>We’ll also refund, whatever the plan:</p>
         <ul className="list-disc space-y-1 pl-5">
