@@ -6,7 +6,7 @@
 
 Tallymetrics is a data collection and progress reporting app for speech-language pathologists, special educators and related service providers. It records session data on IEP goals, tracks service minutes and attendance, and turns the data into charts, written narratives and printable progress reports.
 
-It runs entirely on the device: there is no account and no AI, and no server receives student data. Student data stays in the browser or Home Screen app and is never sent anywhere. (License checks send only the license key, a random device ID, the app version and the kind of device and browser, plus Stripe's checkout reference just after a purchase. A free trial is counted once, by the day it started, with nothing that identifies the device; a new trial also sends the device's random ID, that day and the kind of device and browser, which the user can turn off.) It works offline once installed.
+It runs entirely on the device: there is no account and no AI, and the app sends student data to no server. Student data stays in the browser or Home Screen app unless you share it. (License checks send only the license key, a random device ID, the app version and the kind of device and browser, plus Stripe's checkout reference just after a purchase. A free trial is counted once, by the day it started, with nothing that identifies the device; a new trial also sends the device's random ID, that day and the kind of device and browser, which the user can turn off.) It works offline once installed.
 
 **Live app:** https://app.tallymetrics.app
 
