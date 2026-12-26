@@ -36,12 +36,12 @@ describe('GOAL_ATTAINMENT_SCALE type', () => {
     expect(GOAL_TYPE_FIELDS.GOAL_ATTAINMENT_SCALE).toEqual({ gasLevel: undefined, notes: '' });
     expect(GOAL_TYPES_WITHOUT_PROMPT_COUNTERS).toContain('GOAL_ATTAINMENT_SCALE');
   });
-  it('seeds built-in templates at the expected level with baseline -2', () => {
+  it('seeds built-in templates at the expected level with baseline -1', () => {
     const gas = DEFAULT_GOAL_TEMPLATES.filter(t => t.type === 'GOAL_ATTAINMENT_SCALE');
     expect(gas.length).toBeGreaterThanOrEqual(3);
     for (const t of gas) {
       expect(t.sessionTargetValue).toBe(0);
-      expect(t.baseline).toBe(-2);
+      expect(t.baseline).toBe(-1);
       // The goal statement names an attainment level, never "0% accuracy".
       expect(t.generatedSmartGoal).toContain('attainment level');
       expect(t.generatedSmartGoal).not.toContain('0% accuracy');

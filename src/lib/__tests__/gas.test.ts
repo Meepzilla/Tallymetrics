@@ -186,10 +186,10 @@ describe('GAS goal editing', () => {
     expect(AssignedGoalEditSchema.parse({ ...percent, baseline: 40 }).baseline).toBe(40);
     expect(() => AssignedGoalEditSchema.parse({ ...percent, baseline: -2 })).toThrow(/0 or greater/);
   });
-  it('passes a template baseline of -2 to the assigned goal', () => {
+  it('passes a template baseline of -1 to the assigned goal', () => {
     const template = { ...GAS_TEMPLATES[0], id: 't1', createdAt: new Date() };
     const assigned = goalFromTemplate(template);
-    expect(assigned.baseline).toBe(-2);
+    expect(assigned.baseline).toBe(-1);
     expect(assigned.sessionTargetValue).toBe(0);
   });
 });
@@ -208,19 +208,19 @@ describe('GAS backup round-trip', () => {
     });
     const parsed = parseBackup(await backupFileText(backup));
     expect(parsed.data.students[0].goals[0].gasLevelDescriptions?.[2]).toBe('Joins with prompts');
-    expect(parsed.data.goalTemplates[0].baseline).toBe(-2);
+    expect(parsed.data.goalTemplates[0].baseline).toBe(-1);
     expect(parsed.strippedUnknownFields).toBe(false);
   });
 });
 
 describe('default GAS goals by area', () => {
   const areas = ['vocabulary in conversation', 'questions about a story', 'Ask for help', 'Comment to share', 'Combine words to describe', 'Retell a story', 'calm-down strategy', 'Transition between activities', 'Take turns in a conversation', 'Stay on topic', 'Use AAC to comment', 'Use AAC to ask a question', 'Ask for a break', 'do not understand', 'morning routine', 'Pack up belongings'];
-  it('every built-in GAS template targets level 0 from a -2 baseline', () => {
+  it('every built-in GAS template targets level 0 from a -1 baseline', () => {
     expect(GAS_TEMPLATES.length).toBeGreaterThanOrEqual(20);
     for (const template of GAS_TEMPLATES) {
       expect(template.type).toBe('GOAL_ATTAINMENT_SCALE');
       expect(template.sessionTargetValue).toBe(0);
-      expect(template.baseline).toBe(-2);
+      expect(template.baseline).toBe(-1);
     }
   });
   it('each area goal carries five written level descriptions, -2 first', () => {
@@ -236,7 +236,7 @@ describe('default GAS goals by area', () => {
     const assigned = goalFromTemplate(template);
     expect(assigned.gasLevelDescriptions).toHaveLength(5);
     expect(assigned.gasLevelDescriptions?.[2]).toContain('on their own after a reminder');
-    expect(assigned.baseline).toBe(-2);
+    expect(assigned.baseline).toBe(-1);
   });
   it('a template\'s level descriptions survive a backup round-trip', async () => {
     const template = { ...GAS_TEMPLATES.find(t => t.name.includes('Retell a story'))!, id: 't1', createdAt: new Date() };
