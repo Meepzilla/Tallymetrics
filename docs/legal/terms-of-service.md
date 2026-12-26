@@ -2,13 +2,15 @@
 
 > **In effect since December 25, 2026.**
 
-Effective December 25, 2026
+Effective December 26, 2026 (the first version took effect December 25, 2026)
+
+**Changed December 26, 2026 (app version 6.14.4):** sections 1, 3 and 7 now say more exactly that the App never sends us student data, and that we would have some only if someone sent it to us, such as in an email. Section 7 also now points to the Privacy Notice for the email we keep. Nothing else in these terms changed.
 
 These terms are an agreement between you and Tallymetrics LLC ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
 
 ## 1. What Tallymetrics is
 
-Tallymetrics is an app for recording and reporting progress on IEP goals. It stores student information **only on the device where you enter it**. We never receive, store or have access to student data. You are responsible for the data you enter, for keeping the device secure, and for keeping backups.
+Tallymetrics is an app for recording and reporting progress on IEP goals. It stores student information **only on the device where you enter it**. The App never sends us student data, and we have no access to it unless someone sends it to us, such as in an email. You are responsible for the data you enter, for keeping the device secure, and for keeping backups.
 
 ## 2. Free trial
 
@@ -24,7 +26,7 @@ Each device gets a 60-day free trial with full features and no payment card. Whe
 - There is no School tier.
 - **Don't share keys** outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.
 - **What you get.** We grant you a non-exclusive, non-transferable right to use the App during your license term, subject to these terms. We keep all rights in the App itself.
-- **Your content is yours.** You and your district keep every right in the student information, notes, goal text and reports you enter into the App or produce with it. We claim no right in any of it, and nothing in these terms gives us a license to use it. We never receive it in the first place: it stays on your device (see section 1).
+- **Your content is yours.** You and your district keep every right in the student information, notes, goal text and reports you enter into the App or produce with it. We claim no right in any of it, and nothing in these terms gives us a license to use it. The App never sends it to us: it stays on your device unless you share it (see section 1).
 
 ## 4. Payment and automatic renewal
 
@@ -46,11 +48,11 @@ See the Refund and Cancellation Policy, which is part of these terms.
 
 ## 7. Your data and privacy
 
-The [Privacy Notice](privacy-policy.md) explains what the App stores and what the license server receives. In short: the App sends the license server only your license key, a random device ID, the App version and the kind of device and browser and, just after an online purchase, Stripe's checkout reference, to show you your key (this works for 24 hours). For a license bought online, Stripe also tells the server about the purchase, and the server keeps the email address given at checkout, so your key can be delivered and resent, the device ID the Buy link gave Stripe, and Stripe's reference numbers. During a free trial the App also sends the day the trial started, once for each trial, and the server keeps a total for each day. For a trial that starts in App version 6.11.0 or later, unless you turn it off in Settings → License, the server also receives and keeps the device's random ID, that day and the kind of device and browser. The Privacy Notice also covers the business records we keep about customers and districts.
+The [Privacy Notice](privacy-policy.md) explains what the App stores and what the license server receives. In short: the App sends the license server only your license key, a random device ID, the App version and the kind of device and browser and, just after an online purchase, Stripe's checkout reference, to show you your key (this works for 24 hours). For a license bought online, Stripe also tells the server about the purchase, and the server keeps the email address given at checkout, so your key can be delivered and resent, the device ID the Buy link gave Stripe, and Stripe's reference numbers. During a free trial the App also sends the day the trial started, once for each trial, and the server keeps a total for each day. For a trial that starts in App version 6.11.0 or later, unless you turn it off in Settings → License, the server also receives and keeps the device's random ID, that day and the kind of device and browser. The Privacy Notice also covers the business records we keep about customers and districts, and the copies we may keep of email.
 
 The license server also keeps an **encrypted, recoverable copy of your license key**, so a lost key can be reissued to the buyer. The copy is encrypted and can only be opened with a secret that is kept separately from the license database. For a district license, the server keeps the email address the district gave for the clinician and the same kind of encrypted copy. For a license we issue to you directly, it keeps the email address given for that license and the same kind of encrypted copy. The license server never receives student data. Our hosting provider, Cloudflare, sees the network (IP) address, time and requested path of each app load, license check and free trial message in order to answer it. For license checks and free trial messages, the address is also used to limit how many requests can come from it in a minute. The license server does not record IP addresses.
 
-**Breach notice.** If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. This notice covers license and purchase data only. Student data cannot be affected by a server breach, because it never reaches a server.
+**Breach notice.** If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. This promise covers license and purchase data; the Privacy Notice says what we do if a breach affects the email we keep. The App never sends student data to a server, so a breach of the license server cannot affect it.
 
 For districts, the App's handling of student data is described in our data privacy documentation. A data privacy agreement (DPA) is available for district purchases. We will consider a district's own DPA on request.
 

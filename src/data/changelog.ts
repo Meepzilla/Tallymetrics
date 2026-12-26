@@ -11,10 +11,11 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
   {
     version: "6.14.4",
     date: "2026-12-26",
-    title: "Privacy Notice: Copies of Email",
+    title: "Privacy Notice and Terms: Copies of Email",
     summary: "The Privacy Notice now covers the copies we may keep of email to and from Tallymetrics.",
     changes: [
       { category: "improved", summary: "Copies of Email in the Privacy Notice", detail: "The Privacy Notice now says that we may keep a text copy of email sent to our tallymetrics.app addresses, and of the email our services send, for up to 365 days, where it is kept and how to have it deleted. What the app does, and what it sends, hasn't changed. Please leave student information out of any message to us." },
+      { category: "improved", summary: "Matching Wording in the Terms", detail: "The Terms now say more exactly that the app never sends us student data, and that we would have some only if someone sent it to us, such as in an email. They also point to the Privacy Notice for the email we keep. Nothing else in the Terms changed." },
     ],
   },
   {
