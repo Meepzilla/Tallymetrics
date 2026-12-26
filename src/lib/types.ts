@@ -229,7 +229,7 @@ export interface GoalTemplate {
   bankId?: string; // Key into public/goal-bank/details.json (purpose, activity ideas, tags)
   targetDirection?: TargetDirection;
   retired?: boolean; // Built-in duplicate archived once by the app (see RETIRED_DEFAULT_TEMPLATES)
-  /** Where the student started, in the goal's measure; templates that set one pass it to the assigned goal (goalFromTemplate). GAS templates start at -2. */
+  /** Where the student started, in the goal's measure; templates that set one pass it to the assigned goal (goalFromTemplate). GAS templates start at -1. */
   baseline?: number;
   /** GAS templates: the five level descriptions, index 0 = level -2; copied to the assigned goal (goalFromTemplate). */
   gasLevelDescriptions?: string[];
