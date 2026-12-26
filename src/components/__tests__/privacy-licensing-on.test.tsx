@@ -16,7 +16,16 @@ describe('Privacy Notice with licensing on', () => {
 
   it('no longer says nothing is sent to a server', () => {
     expect(html).not.toContain('Nothing is sent to a server');
-    expect(html).toContain('Student data is never sent to a server');
+    expect(html).toContain('The app never sends student data to a server');
+  });
+
+  it('says email is kept, for how long, and that a message can hold student information', () => {
+    expect(html).toContain('Copies of email.');
+    expect(html).toContain('deleted automatically after 365 days');
+    expect(html).toContain('If we find student information in a message');
+    // Email sent to us can carry student information, so neither may be promised without limits.
+    expect(html).not.toContain('it never reaches a server');
+    expect(html).not.toContain('None of it is student data.');
   });
 
   it('lists exactly what the license server receives and that it never receives student data', () => {
