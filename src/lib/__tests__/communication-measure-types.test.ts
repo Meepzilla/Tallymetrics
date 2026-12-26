@@ -118,9 +118,9 @@ describe('goal bank goals moved to the communication measure types', () => {
   const count = (type: GoalType) => bank.filter(t => captureTypeOf(t) === type).length;
 
   it('moves the replacement, timed and counted communication goals off the behavior types', () => {
-    expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(175); // skills used in the moment, where mode isn't the point (6.4.1 + 7 moved in goal bank review)
-    expect(count('COMMUNICATION_DURATION')).toBe(5);
-    expect(count('COMMUNICATION_COUNT')).toBe(10); // includes the four single-function aided language goals (5.12.2)
+    expect(count('COMMUNICATION_OPPORTUNITIES')).toBe(210); // skills used in the moment, where mode isn't the point (6.4.1 + 7 moved in goal bank review, + 35 in the Harvest 2026-12 bank addition)
+    expect(count('COMMUNICATION_DURATION')).toBe(9);
+    expect(count('COMMUNICATION_COUNT')).toBe(22); // includes the four single-function aided language goals (5.12.2)
     expect(count('BEHAVIOR_ABC')).toBe(0);
     expect(count('BEHAVIOR_DURATION')).toBe(0);
     // The one count of a problem behavior to reduce stays a behavior goal.
