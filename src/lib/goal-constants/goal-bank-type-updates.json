@@ -3022,5 +3022,173 @@
  {
   "name": "Use AAC to reject, request, be social, or share information at least 3 times per…",
   "fromType": "COMMUNICATION_FUNCTIONS"
+ },
+ {
+  "name": "Request a break using a break card, sign, words, or AAC",
+  "fromType": "BEHAVIOR_ABC"
+ },
+ {
+  "name": "Use a strategy from a personal regulation menu and return to work",
+  "fromType": "BEHAVIOR_ABC"
+ },
+ {
+  "name": "Respond to 'no' or 'not now' with an accepted reply instead of yelling or leaving",
+  "fromType": "BEHAVIOR_ABC"
+ },
+ {
+  "name": "Use a taught phrase, sign, or AAC message or get an adult when a peer takes a toy",
+  "fromType": "BEHAVIOR_ABC"
+ },
+ {
+  "name": "Use a functional communication response to ask someone to stop instead of hitting",
+  "fromType": "BEHAVIOR_ABC"
+ },
+ {
+  "name": "Ask to leave or request a break instead of leaving without permission",
+  "fromType": "BEHAVIOR_ABC"
+ },
+ {
+  "name": "Wait for and take turns for a full structured game",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Take part in a shared activity with a peer for 5 minutes",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Wait for a preferred item using a visual timer or waiting strategy",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Use a functional pencil grasp for a full 10-minute writing task",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Stay at the table and use materials during a table activity for 5 minutes",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Use a visual timer to work the set minimum time before turning work in",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Stay with the group during circle time and respond to at least 2 teacher prompts",
+  "fromType": "BEHAVIOR_DURATION"
+ },
+ {
+  "name": "Stay engaged with the assigned task during independent work periods",
+  "fromType": "BEHAVIOR_INTERVAL"
+ },
+ {
+  "name": "Keep hands and body in own space while in line or in a group",
+  "fromType": "BEHAVIOR_INTERVAL"
+ },
+ {
+  "name": "Stay on the assigned task during independent work periods",
+  "fromType": "BEHAVIOR_INTERVAL"
+ },
+ {
+  "name": "Follow along during whole-class instruction at 2-minute checks",
+  "fromType": "BEHAVIOR_INTERVAL"
+ },
+ {
+  "name": "Raise a hand or use the class signal and wait to be called on",
+  "fromType": "BEHAVIOR_FREQUENCY"
+ },
+ {
+  "name": "Move to the next activity within 2 minutes after a visual warning",
+  "fromType": "BEHAVIOR_LATENCY"
+ },
+ {
+  "name": "Begin an independent assignment within 2 minutes using a first-step checklist",
+  "fromType": "BEHAVIOR_LATENCY"
+ },
+ {
+  "name": "Stop moving within 3 seconds of a stop signal in movement games",
+  "fromType": "BEHAVIOR_LATENCY"
+ },
+ {
+  "name": "Ask the teacher for an IEP accommodation at least once per grading period",
+  "fromType": "COMMUNICATION_COUNT"
+ },
+ {
+  "name": "Write 35 correct word sequences in a 3-minute story starter probe",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Write 40 correct digits on a mixed addition and subtraction probe",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Answer 30 multiplication facts correctly on a timed probe",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Use speech-to-text or word prediction to draft and edit at least 5 sentences",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Type 20 words per minute with 90% accuracy",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Read grade-level high-frequency words within 3 seconds each",
+  "fromType": "ITEM_MASTERY"
+ },
+ {
+  "name": "Return to the assigned activity within 3 minutes after a break",
+  "fromType": "RESPONSE_TIME"
+ },
+ {
+  "name": "Move to the next activity within 2 minutes after a visual warning",
+  "fromType": "RESPONSE_TIME"
+ },
+ {
+  "name": "Use a practiced coping routine before tests and begin the task within 3 minutes",
+  "fromType": "RESPONSE_TIME"
+ },
+ {
+  "name": "Stop moving within 3 seconds of a stop signal in movement games",
+  "fromType": "RESPONSE_TIME"
+ },
+ {
+  "name": "Wait for a preferred item using a visual timer or waiting strategy",
+  "fromType": "COMMUNICATION_DURATION"
+ },
+ {
+  "name": "Identify own emotional state at check-ins and name a matching strategy",
+  "fromType": "COGNITIVE"
+ },
+ {
+  "name": "Rate own use of target classroom skills and match the teacher's rating",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Review a routine change on a schedule and state or select a plan",
+  "fromType": "QUALITATIVE_OBSERVATION"
+ },
+ {
+  "name": "Choose a coping strategy when stress rates 3 or higher and rate stress again",
+  "fromType": "COGNITIVE"
+ },
+ {
+  "name": "Choose and complete a sensory activity from a visual menu and return to class",
+  "fromType": "TASK_ANALYSIS"
+ },
+ {
+  "name": "Follow a practiced plan during fire drills and planned loud events",
+  "fromType": "TASK_ANALYSIS"
+ },
+ {
+  "name": "Request preferred items or actions using a speech-generating device or communication board",
+  "fromType": "COMMUNICATION_COUNT"
+ },
+ {
+  "name": "Use 25 different core words on an AAC system across settings",
+  "fromType": "VOCABULARY_GROWTH"
+ },
+ {
+  "name": "Answer a question or add to discussion using AAC during lessons",
+  "fromType": "COMMUNICATION_COUNT"
  }
 ]

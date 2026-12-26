@@ -122,6 +122,8 @@ export const CATEGORY_DEVELOPMENTAL_STAGE: Record<string, DevelopmentalStageId> 
   'Written Language': 'literacy-cognition',
   'Cognition, Memory & Problem Solving': 'literacy-cognition',
   'Dysphagia & Swallowing': 'literacy-cognition',
+  'Math': 'literacy-cognition',
+  'Fine Motor & Handwriting': 'literacy-cognition',
 
   // 7. Social, Conversation & Pragmatics
   'Initiating & Questions': 'pragmatics-conversation',
