@@ -9,6 +9,15 @@ import type { ChangelogRelease } from '@/lib/changelog';
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    version: "6.14.3",
+    date: "2026-12-25",
+    title: "Legal Documents in Final Form",
+    summary: "The legal documents are in final form under Tallymetrics LLC, and the data privacy agreement is available for district purchases.",
+    changes: [
+      { category: "improved", summary: "Legal Documents in Final Form", detail: "The Terms, Privacy Notice and Refund Policy now name Tallymetrics LLC as the party. The Terms say an assistant may use the app under the supervision of the clinician who holds the key, and the Refund Policy says what happens when a district quote or invoice is silent about refunds. The data privacy agreement, business associate agreement and accessibility report (VPAT) are renamed out of draft in final form." },
+    ],
+  },
+  {
     version: "6.14.2",
     date: "2026-12-25",
     title: "Library Security Update",

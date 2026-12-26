@@ -120,7 +120,7 @@ function BusinessSection() {
       </p>
       <p>
         <strong>Who handles it for us.</strong> Cloudflare hosts the license records, Stripe handles online payments, and
-        Resend delivers the emails sent by our license server (your key after you buy online), the district portal and our license admin app. Messages you send us are held by our email provider. We
+        Resend delivers the emails sent by our license server (your key after you buy online), the district portal and our license admin app. Messages you send us are held by Proton Mail. Messages to our tallymetrics.app addresses are forwarded to that mailbox by Cloudflare Email Routing. We
         don&apos;t sell business information, share it for advertising, or use it to build advertising profiles.
       </p>
     </Section>
@@ -154,8 +154,7 @@ export default function PrivacyContent() {
             </p>
           )}
           <p className="mt-3">
-            Published by Devin Lewis, doing business as {APP_NAME} (“we”, “us”).
-            {/* Becomes Tallymetrics LLC once it is filed and in effect, as on the Terms page. */}
+            Published by {APP_NAME} LLC (“we”, “us”), a single-member Oregon limited liability company, sole member Devin Lewis, effective January 1, 2027.
           </p>
         </CardContent>
       </Card>
@@ -235,7 +234,7 @@ export default function PrivacyContent() {
         <p>
           Student information is used only to record and report students&apos; progress on their goals. It is never sold, shared, used for advertising,
           used to build profiles, or used to train AI models. {APP_NAME} is designed to help districts meet their own duties under FERPA and Oregon&apos;s Student Information Protection Act (ORS 336.184); each district decides how the app fits its obligations. The district stays the custodian of its students&apos; education records. For any student information that does reach {APP_NAME}, such as in a file sent for support, {APP_NAME} uses it only to provide the service and does not disclose it again, and it acts as a school official where a district designates it as one. A data privacy
-          agreement (DPA) for districts is in preparation and is not yet available to sign. A district can send its
+          agreement (DPA) is available for district purchases. A district can send its
           own DPA for consideration; contact the address in Questions.
         </p>
       </Section>

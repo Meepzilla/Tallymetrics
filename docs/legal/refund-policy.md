@@ -1,6 +1,6 @@
 # Tallymetrics Refund and Cancellation Policy
 
-> **In effect since December 25, 2026.** The app shows this text on its Refund page (`src/components/legal/RefundContent.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
+> **In effect since December 25, 2026.**
 
 Effective December 25, 2026
 
@@ -18,7 +18,7 @@ Tallymetrics has a **60-day free trial with no card**, so you can try it fully b
 |---|---|
 | **Monthly** ($24) | No partial-month refunds: no refund for a month already started. Cancel before the next renewal to avoid the next charge. |
 | **Yearly** ($219) | A full refund if you ask within **30 days** of the first purchase or of a yearly renewal. After 30 days, no refund; the license runs to the end of the year. |
-| **District** ($199 per teacher per year) | As set out in the quote or invoice. |
+| **District** ($199 per teacher per year) | As set out in the quote or invoice. Where a quote or invoice is silent, the Solo annual terms apply to that order: a full refund if asked within 30 days of the first purchase or of a yearly renewal. |
 
 We'll also refund, whatever the plan:
 - a charge made in error (for example a duplicate charge, or a renewal after you cancelled);

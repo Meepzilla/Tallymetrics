@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { APP_NAME } from '@/lib/appConstants';
 
 // Terms of Service, in effect since December 25, 2026. Keep this page in step with docs/legal/terms-of-service.md. The
-// party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. A material change
+// party is Tallymetrics LLC, a single-member Oregon limited liability company, sole member Devin Lewis, effective
+// January 1, 2027. A material change
 // needs a new effective date and 30 days' email notice to subscribers (section 13).
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -34,9 +35,7 @@ export default function TermsContent() {
         </CardHeader>
         <CardContent className="text-sm leading-relaxed">
           <p>
-            These terms are an agreement between you and Devin Lewis, doing business as {APP_NAME}
-            {/* Becomes Tallymetrics LLC once the LLC is filed and in effect. Also in Contact, below. */}
-            {' '}(“we”, “us”) for your use of {APP_NAME} (the “App”). By starting a trial, buying a license, or using a
+            These terms are an agreement between you and {APP_NAME} LLC (“we”, “us”) for your use of {APP_NAME} (the “App”). By starting a trial, buying a license, or using a
             license key, you agree to them. If you are agreeing for a district or other organization, you confirm you
             are authorized to bind it, and “you” means that organization.
           </p>
@@ -64,6 +63,7 @@ export default function TermsContent() {
           <li><strong>Solo plans.</strong> A monthly subscription at $24 per month or a yearly subscription at $219 per year, for one clinician, bought online.</li>
           <li><strong>District plans.</strong> A yearly site license at $199 per teacher (clinician) per year, bought by quote and invoice. The order or quote sets the number of clinicians and the term.</li>
           <li><strong>License keys.</strong> A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians’ keys, up to the number of clinicians in the order. Each browser or Home Screen app where you enter the key counts as one device, so Safari and the Home Screen app on the same iPad count as two. Removing the license in Settings → License while online frees its place; if you can’t, write to us and we’ll free it.</li>
+          <li><strong>Supervised assistants.</strong> An assistant may use the App under the supervision of the clinician who holds the key. That clinician stays responsible for the account and for the assistant’s use of the App under it.</li>
           <li><strong>Lifetime licenses</strong> are hand-issued only and are not for sale.</li>
           <li>There is no School tier.</li>
           <li><strong>Don’t share keys</strong> outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.</li>
@@ -124,7 +124,7 @@ export default function TermsContent() {
         </p>
         <p>
           For districts, the App’s handling of student data is described in our data privacy documentation. A data
-          privacy agreement (DPA) is in preparation and is not yet available to sign. We will consider a district’s
+          privacy agreement (DPA) is available for district purchases. We will consider a district’s
           own DPA on request.
         </p>
       </Section>
@@ -197,8 +197,7 @@ export default function TermsContent() {
           <li><strong>Changes:</strong> we may update these terms. We’ll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don’t, cancel and ask for a pro-rated refund of any prepaid period.</li>
           <li><strong>Order of precedence:</strong> for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.</li>
           <li>
-            <strong>Contact:</strong> Devin Lewis, doing business as {APP_NAME}, devinllewis+tallymetrics@pm.me.
-            {/* The name becomes Tallymetrics LLC once it is filed and in effect. */}
+            <strong>Contact:</strong> {APP_NAME} LLC, devinllewis+tallymetrics@pm.me.
           </li>
         </ul>
       </Section>

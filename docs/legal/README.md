@@ -1,6 +1,6 @@
 # Legal documents
 
-**In effect since December 25, 2026:** the Terms of Service, the refund and cancellation policy (part of the Terms) and the Privacy Notice, published in the app and linked from Settings. **Still drafts, not for signature:** the data privacy agreement, the business associate agreement and the VPAT.
+**In effect since December 25, 2026:** the Terms of Service, the refund and cancellation policy (part of the Terms) and the Privacy Notice, published in the app and linked from Settings. **Final form since December 25, 2026:** the data privacy agreement, the business associate agreement and the VPAT, renamed out of draft.
 
 They are written to match what the code does, but they are not legal advice and **a lawyer has not reviewed them yet**: see the questions below. Changing one that is in effect: update the document and its page together and change the date. Material changes to the Terms need 30 days' email notice to subscribers, and a privacy change that affects license holders or district contacts needs an email before it takes effect.
 
@@ -9,19 +9,19 @@ They are written to match what the code does, but they are not legal advice and 
 | Terms of Service | [terms-of-service.md](terms-of-service.md) | The Terms page in the app (`src/components/legal/TermsContent.tsx`), linked from Settings, the first screen and the Buy buttons in Settings → License; and Stripe's checkout page, where buyers must tick a box agreeing to them. Keep the two in step |
 | Refund and cancellation policy | [refund-policy.md](refund-policy.md) | Part of the Terms, with its own page in the app (`src/components/legal/RefundContent.tsx`), linked from Settings. Keep the two in step |
 | Privacy Notice | [privacy-policy.md](privacy-policy.md) | The Privacy page in the app (`src/components/legal/PrivacyContent.tsx`). Its licensing section appears only while `LICENSING_ENABLED` is on |
-| Data privacy agreement | [data-privacy-agreement-DRAFT.md](data-privacy-agreement-DRAFT.md) | For districts that need one. Not for signature yet |
-| Business associate agreement | [business-associate-agreement-DRAFT.md](business-associate-agreement-DRAFT.md) | For customers that need one under HIPAA. Not for signature yet |
-| VPAT (accessibility) | [vpat-DRAFT.md](vpat-DRAFT.md) | For districts that ask for one. A self-assessment, not a certification |
+| Data privacy agreement | [data-privacy-agreement.md](data-privacy-agreement.md) | For districts that need one |
+| Business associate agreement | [business-associate-agreement.md](business-associate-agreement.md) | For customers that need one under HIPAA |
+| VPAT (accessibility) | [vpat.md](vpat.md) | For districts that ask for one. A self-assessment, not a certification |
 
 ## Still to do
 
-- Business legal name: decided 2026-12-25, Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027. It is not filed yet. Once the filing is complete and the LLC is in effect, change the name in all three published documents and their pages (Terms: the opening paragraph and Contact; Privacy Notice: "Published by"), which say Devin Lewis, doing business as Tallymetrics, and in the shared constant that the admin app and district portal use for their pages and emails (the admin repository's `src/contact.js`); move the Stripe account to the LLC; sign the assignment of the Tallymetrics IP to the LLC; and remove the "not filed yet" notes from the drafts.
+- Business legal name: decided 2026-12-25, Tallymetrics LLC, a single-member Oregon limited liability company, effective January 1, 2027. The name was changed to Tallymetrics LLC in all three published documents and their pages, and in the DPA, BAA and VPAT, on 2026-12-25. Still to do once the filing is complete and the LLC is in effect: change the name in the shared constant that the admin app and district portal use for their pages and emails (the admin repository's `src/contact.js`); move the Stripe account to the LLC; and sign the assignment of the Tallymetrics IP to the LLC.
 - Assumed business name: confirm that Tallymetrics is registered with the Oregon Secretary of State, and register it if it isn't. Oregon requires that of a person doing business under a name other than their own (ORS 648.007), and it applies now, not from the LLC's start. An LLC that trades without "LLC" in its name needs its own registration.
 - App address: https://app.tallymetrics.app since 2026-12-25 ([the move](../roadmap.md#moving-to-apptallymetricsapp)). The marketing page is at https://tallymetrics.app, and tallymetrics.org forwards to it. That page has its own privacy, terms, refund, cookie and accessibility texts, dated December 21, 2026, which don't match the ones here or what the app does now: replace the first three with links to the app's pages, and correct the other two.
 - Published with these values: governing law Oregon, contact devinllewis+tallymetrics@pm.me, effective December 25, 2026.
 - Settled prices and trial (confirmed 2026-12-23, already carried in the Terms, Refund, licensing doc and plans data): Solo $24 per month or $219 per year, District $199 per teacher per year, and a 60-day free trial with no card, then read-only. The 30-day grace period after a paid license expires and the 30-day yearly refund window are separate numbers and do not change with the trial. Solo checkout is on since 2026-12-25, before the lawyer review.
 - How long to keep device records after a license ends. The Privacy Notice says license records are kept for as long as tax and accounting rules require, which is a weak reason for keeping device IDs and check-in dates, and nothing deletes them automatically. Decide a period, add the deletion, and state it in the notice and the DPA together.
-- District refund fallback (where a quote or invoice is silent) is an open decision: the policy says only that the quote or invoice decides. The DPA wording is open too.
+- District refund fallback: decided 2026-12-25. Where a quote or invoice is silent, the Solo annual terms apply to that order (a full refund if asked within 30 days of the first purchase or of a yearly renewal). The refund policy and its page say so.
 
 ## Questions for the lawyer
 

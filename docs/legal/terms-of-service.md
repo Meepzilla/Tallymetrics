@@ -1,10 +1,10 @@
 # Tallymetrics Terms of Service
 
-> **In effect since December 25, 2026.** The app shows this text on its Terms page (`src/components/legal/TermsContent.tsx`): keep the two in step. The party is Devin Lewis, doing business as Tallymetrics, until Tallymetrics LLC is filed and in effect. Open questions for the lawyer are in [README.md](README.md).
+> **In effect since December 25, 2026.**
 
 Effective December 25, 2026
 
-These terms are an agreement between you and Devin Lewis, doing business as Tallymetrics ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
+These terms are an agreement between you and Tallymetrics LLC ("we", "us") for your use of Tallymetrics (the "App"). By starting a trial, buying a license, or using a license key, you agree to them. If you are agreeing for a district or other organization, you confirm you are authorized to bind it, and "you" means that organization.
 
 ## 1. What Tallymetrics is
 
@@ -19,6 +19,7 @@ Each device gets a 60-day free trial with full features and no payment card. Whe
 - **Solo plans.** A monthly subscription at $24 per month or a yearly subscription at $219 per year, for one clinician, bought online.
 - **District plans.** A yearly site license at $199 per teacher (clinician) per year, bought by quote and invoice. The order or quote sets the number of clinicians and the term.
 - **License keys.** A Solo purchase comes with one key, for up to 3 devices belonging to the same clinician. Under a district plan, each clinician in the order gets their own key, for up to 3 devices belonging to that clinician, unless the order states a different number of devices. The district can replace or revoke its clinicians' keys, up to the number of clinicians in the order. Each browser or Home Screen app where you enter the key counts as one device, so Safari and the Home Screen app on the same iPad count as two. Removing the license in Settings → License while online frees its place; if you can't, write to us and we'll free it.
+- **Supervised assistants.** An assistant may use the App under the supervision of the clinician who holds the key. That clinician stays responsible for the account and for the assistant's use of the App under it.
 - **Lifetime licenses** are hand-issued only and are not for sale.
 - There is no School tier.
 - **Don't share keys** outside your license. We may limit or revoke a key that is shared, resold or used beyond its plan.
@@ -51,7 +52,7 @@ The license server also keeps an **encrypted, recoverable copy of your license k
 
 **Breach notice.** If we ever discover a breach affecting license or purchase information, we will tell affected buyers by email within 72 hours of learning about it, and say what was affected, when it happened, and what we have done about it. This notice covers license and purchase data only. Student data cannot be affected by a server breach, because it never reaches a server.
 
-For districts, the App's handling of student data is described in our data privacy documentation. A data privacy agreement (DPA) is in preparation and is not yet available to sign. We will consider a district's own DPA on request.
+For districts, the App's handling of student data is described in our data privacy documentation. A data privacy agreement (DPA) is available for district purchases. We will consider a district's own DPA on request.
 
 ## 8. Ownership and acceptable use
 
@@ -92,4 +93,4 @@ You can stop using the App at any time. We may suspend or end a license that bre
 - **Governing law:** the laws of the State of Oregon, without regard to its conflict-of-law rules.
 - **Changes:** we may update these terms. We'll post the new version with its effective date and, for material changes, tell subscribers by email at least 30 days ahead. Continuing to use the App after that means you accept them; if you don't, cancel and ask for a pro-rated refund of any prepaid period.
 - **Order of precedence:** for district purchases, a signed order or data privacy agreement wins over these terms where they conflict.
-- **Contact:** Devin Lewis, doing business as Tallymetrics, devinllewis+tallymetrics@pm.me.
+- **Contact:** Tallymetrics LLC, devinllewis+tallymetrics@pm.me.

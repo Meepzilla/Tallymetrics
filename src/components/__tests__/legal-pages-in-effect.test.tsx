@@ -27,7 +27,9 @@ describe.each([
   });
 
   it('names the same party as its document', () => {
-    expect(html.includes('LLC')).toBe(false);
-    if (file !== 'refund-policy') for (const text of [html, doc]) expect(text).toContain('Devin Lewis, doing business as Tallymetrics');
+    if (file !== 'refund-policy') {
+      expect(html.includes('LLC')).toBe(true);
+      for (const text of [html, doc]) expect(text).toContain('Tallymetrics LLC');
+    }
   });
 });
